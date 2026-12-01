@@ -5,24 +5,35 @@ import {practiceSeason,nav,click,setInput,field,choose,pageText,installMocks,sho
 // the toolbar is one compact row, the work fills the window, and nothing is clipped. 1000×600 is the smallest window
 // (main.rs WORKSPACE_MIN); it fits a 13-inch Mac set to Larger Text.
 const SIZES:[number,number][]=[[1000,600],[1023,700],[1280,800],[1440,900],[1700,900]];
-const size=async([w,h]:[number,number])=>{await browser.setWindowSize(w,h);await browser.waitUntil(async()=>(await browser.execute(()=>window.innerWidth))===w,{timeout:5000,timeoutMsg:`the window did not become ${w} wide`});await browser.pause(150);};
+// setWindowSize counts the window's frame, which Windows draws beside the page; the second call makes up the difference.
+// False when this computer's screen is too narrow for the size (CI's Windows screen is 1024 wide), so the test is skipped.
+const inner=()=>browser.execute(()=>window.innerWidth);
+const size=async([w,h]:[number,number])=>{
+ if(await browser.execute(()=>window.screen.availWidth)<w+16)return false;
+ await browser.setWindowSize(w,h);await browser.pause(300);const got=await inner();if(got!==w)await browser.setWindowSize(w+(w-got),h);
+ let last=0;await browser.waitUntil(async()=>(last=await inner())===w,{timeout:5000}).catch(async()=>{throw Error(`the window is ${last} wide instead of ${w}, on a ${await browser.execute(()=>`${window.screen.availWidth}×${window.screen.availHeight}`)} screen`);});
+ await browser.pause(150);return true;
+};
+const fitting=async()=>{const out:[number,number][]=[];const wide=await browser.execute(()=>window.screen.availWidth);for(const s of SIZES)if(wide>=s[0]+16)out.push(s);return out;};
 const box=(sel:string)=>browser.execute((s:string)=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height,right:r.right,bottom:r.bottom};},sel);
 const top=()=>browser.execute(()=>window.scrollTo(0,0));
 // The space the app's own chrome takes. The Dev ribbon exists only in Dev builds, so it doesn't count.
 const ribbon=async()=>(await box('.dev-ribbon'))?.h??0;
 describe('The workspace behaves like a Mac window',()=>{
- before(async()=>{await $('h1').waitForDisplayed({timeout:60000});await installMocks();await practiceSeason();});
+ before(async()=>{await $('h1').waitForDisplayed({timeout:60000});await installMocks();await practiceSeason();
+  // A Mac with a mouse, or "Show scroll bars: Always", gives 15 points of every scrolling page to its scroll bar.
+  await browser.execute(()=>{const s=document.createElement('style');s.textContent='::-webkit-scrollbar{width:15px;height:15px}::-webkit-scrollbar-thumb{background:#999}';document.head.append(s);});});
  after(async()=>{await browser.setWindowSize(1440,940);});
  for(const s of SIZES){
-  it(`${s.join('×')}: list and detail stay side by side`,async()=>{
-   await size(s);
+  it(`${s.join('×')}: list and detail stay side by side`,async function(){
+   if(!await size(s))return this.skip();
    for(const [page,sel] of [['Route planner','.planner-grid'],['Address review','.split-view'],['Letter cleanup','.cleanup-grid']] as const){
     await nav(page);const b=await browser.execute((q:string)=>[...document.querySelector(q)!.children].slice(0,2).map(e=>{const r=e.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width};}),sel);
     assert.ok(b.length===2&&b[1].x>=b[0].x+b[0].w-1&&Math.abs(b[1].y-b[0].y)<4,`${page}: ${JSON.stringify(b)}`);assert.ok(b.every(p=>p.w>=300),`${page}: a pane is under 300px: ${JSON.stringify(b)}`);
    }
   });
-  it(`${s.join('×')}: no page scrolls sideways, and no control is off the edge`,async()=>{
-   await size(s);
+  it(`${s.join('×')}: no page scrolls sideways, and no control is off the edge`,async function(){
+   if(!await size(s))return this.skip();
    for(const page of ['Address review','Families','Route planner','Teams','Letter cleanup','Print center','Settings','Change log']){
     await nav(page);const r=await browser.execute(()=>{const w=document.documentElement.clientWidth;const inScroller=(e:Element|null):boolean=>!!e&&(/(auto|scroll)/.test(getComputedStyle(e).overflowX)||inScroller(e.parentElement));return {over:document.documentElement.scrollWidth-w,off:[...document.querySelectorAll('header button,header a,main button,main input,main select')].filter(e=>{const b=e.getBoundingClientRect();return b.width>0&&(b.right>w+1||b.left<-1)&&!inScroller(e);}).map(e=>e.textContent||e.getAttribute('aria-label')).slice(0,5)};});
     assert.ok(r.over<=0&&!r.off.length,`${page}: ${JSON.stringify(r)}`);
@@ -30,32 +41,35 @@ describe('The workspace behaves like a Mac window',()=>{
   });
  }
  it('the toolbar is one row: the brand, the four steps and the season menu',async()=>{
-  for(const s of SIZES){await size(s);await nav('Route planner');const bar=(await box('.topbar'))!,step=(await box('nav.step-bar'))!,avatar=(await box('button.avatar'))!;
+  for(const s of await fitting()){await size(s);await nav('Route planner');const bar=(await box('.topbar'))!,step=(await box('nav.step-bar'))!,avatar=(await box('button.avatar'))!;
    assert.ok(bar.h-await ribbon()<=80,`${s.join('×')}: the toolbar is ${bar.h}px`);assert.ok(Math.abs((step.y+step.h/2)-(avatar.y+avatar.h/2))<8,`${s.join('×')}: the steps share the avatar's row: ${JSON.stringify({step,avatar})}`);
    const wraps=await browser.execute(()=>[...document.querySelectorAll('nav.step-bar button')].filter(b=>{const r=b.getBoundingClientRect();return b.scrollWidth>b.clientWidth+1||r.height>72;}).map(b=>b.textContent));assert.deepEqual(wraps,[],`${s.join('×')}: a step is cut off`);}
  });
  it('the work starts in the top half of the window, so opening a step shows the work',async()=>{
-  for(const s of SIZES){await size(s);for(const [page,sel] of [['Route planner','.planner-grid'],['Address review','.split-view'],['Letter cleanup','.cleanup-grid']] as const){await nav(page);await top();const b=(await box(sel))!,h=await browser.execute(()=>window.innerHeight);assert.ok((b.y-await ribbon())/h<=.5,`${s.join('×')} ${page}: the work starts ${Math.round(b.y)}px down a ${h}px window`);}}
+  for(const s of await fitting()){await size(s);for(const [page,sel] of [['Route planner','.planner-grid'],['Address review','.split-view'],['Letter cleanup','.cleanup-grid']] as const){await nav(page);await top();const b=(await box(sel))!,h=await browser.execute(()=>window.innerHeight);assert.ok((b.y-await ribbon())/h<=.5,`${s.join('×')} ${page}: the work starts ${Math.round(b.y)}px down a ${h}px window`);}}
  });
- it('the page title and its tabs share a row',async()=>{await size([1280,800]);for(const p of ['Route planner','Address review']){await nav(p);await top();const h=(await box('h1'))!,t=(await box('.workspace-sections'))!;assert.ok(Math.abs((h.y+h.h/2)-(t.y+t.h/2))<16,JSON.stringify({h,t}));}});
- it('work screens use a wide window; forms stay readable',async()=>{
-  await size([1700,900]);for(const [page,sel] of [['Route planner','.planner-grid'],['Address review','.split-view'],['Families','.table-wrap'],['Print center','.print-grid']] as const){await nav(page);const b=(await box(sel))!;assert.ok(b.w>=1600,`${page} uses ${Math.round(b.w)} of 1700`);}
+ it('Address review’s tabs and its read-outs share a row at the smallest window',async()=>{
+  await size([1000,600]);await nav('Address review');await top();const t=(await box('.review-head .tabs'))!,r=(await box('.review-head .planner-controls'))!;assert.ok(Math.abs((t.y+t.h/2)-(r.y+r.h/2))<8,JSON.stringify({t,r}));
+ });
+ it('the page title and its tabs share a row',async function(){if(!await size([1280,800]))return this.skip();for(const p of ['Route planner','Address review']){await nav(p);await top();const h=(await box('h1'))!,t=(await box('.workspace-sections'))!;assert.ok(Math.abs((h.y+h.h/2)-(t.y+t.h/2))<16,JSON.stringify({h,t}));}});
+ it('work screens use a wide window; forms stay readable',async function(){
+  if(!await size([1700,900]))return this.skip();for(const [page,sel] of [['Route planner','.planner-grid'],['Address review','.split-view'],['Families','.table-wrap'],['Print center','.print-grid']] as const){await nav(page);const b=(await box(sel))!;assert.ok(b.w>=1600,`${page} uses ${Math.round(b.w)} of 1700`);}
   await nav('Settings');assert.ok((await box('main .panel'))!.w<=1440,'Settings keeps a readable width');
   await nav('Letter cleanup');await click('All letters');const p=(await box('.letter-original p'))!;assert.ok(p.w<=760,`the letter's lines are ${Math.round(p.w)}px wide`);
  });
- it('the route list stays in view while the route beside it scrolls',async()=>{
-  await size([1280,800]);await nav('Route planner');await (await $$('.route-card'))[0].click();await browser.pause(400);const scrolled=await browser.execute(()=>{const g=document.querySelector('.planner-grid')!.getBoundingClientRect();window.scrollTo(0,window.scrollY+g.top+900);return window.scrollY;});await browser.pause(200);assert.ok(scrolled>700,`scrolled ${scrolled}`);
+ it('the route list stays in view while the route beside it scrolls',async function(){
+  if(!await size([1280,800]))return this.skip();await nav('Route planner');await (await $$('.route-card'))[0].click();await browser.pause(400);const scrolled=await browser.execute(()=>{const g=document.querySelector('.planner-grid')!.getBoundingClientRect();window.scrollTo(0,window.scrollY+g.top+900);return window.scrollY;});await browser.pause(200);assert.ok(scrolled>700,`scrolled ${scrolled}`);
   const list=(await box('.route-list'))!,bar=(await box('.topbar'))!,h=await browser.execute(()=>window.innerHeight);const visible=Math.min(list.bottom,h)-Math.max(list.y,bar.bottom);assert.ok(visible>=200,`only ${Math.round(visible)}px of the route list is visible`);
  });
- it('the address map stays in view while the queue beside it scrolls',async()=>{
-  await size([1280,800]);await nav('Address review');await browser.pause(400);const scrolled=await browser.execute(()=>{(document.querySelector('.split-view') as HTMLElement).style.minHeight='3000px';window.scrollTo(0,1200);return window.scrollY;});await browser.pause(200);assert.ok(scrolled>1000,`scrolled ${scrolled}`);
+ it('the address map stays in view while the queue beside it scrolls',async function(){
+  if(!await size([1280,800]))return this.skip();await nav('Address review');await browser.pause(400);const scrolled=await browser.execute(()=>{(document.querySelector('.split-view') as HTMLElement).style.minHeight='3000px';window.scrollTo(0,1200);return window.scrollY;});await browser.pause(200);assert.ok(scrolled>1000,`scrolled ${scrolled}`);
   const map=(await box('.split-view .route-map'))!,bar=(await box('.topbar'))!,h=await browser.execute(()=>window.innerHeight);assert.ok(Math.min(map.bottom,h)-Math.max(map.y,bar.bottom)>=150,JSON.stringify({map,bar,h}));
  });
 });
 describe('Readable and clickable at every size',()=>{
- before(async()=>{await size([1280,800]);});
+ before(async()=>{if(!await size([1280,800]))await size([1000,600]);});
  it('map numbers and labels are at least 13px on screen, however narrow the map',async()=>{
-  for(const s of SIZES){await size(s);await nav('Route planner');await (await $$('.route-card'))[0].click();const px=await browser.execute(()=>{const svg=document.querySelector('.route-map svg') as SVGSVGElement;const k=svg.getBoundingClientRect().width/svg.viewBox.baseVal.width;return [...svg.querySelectorAll('text')].map(t=>parseFloat(getComputedStyle(t).fontSize)*k);});assert.ok(px.length>3,'the selected route is numbered');assert.ok(Math.min(...px)>=12.9,`${s.join('×')}: ${Math.min(...px).toFixed(1)}px`);}
+  for(const s of await fitting()){await size(s);await nav('Route planner');await (await $$('.route-card'))[0].click();const px=await browser.execute(()=>{const svg=document.querySelector('.route-map svg') as SVGSVGElement;const k=svg.getBoundingClientRect().width/svg.viewBox.baseVal.width;return [...svg.querySelectorAll('text')].map(t=>parseFloat(getComputedStyle(t).fontSize)*k);});assert.ok(px.length>3,'the selected route is numbered');assert.ok(Math.min(...px)>=12.9,`${s.join('×')}: ${Math.min(...px).toFixed(1)}px`);}
  });
  it('a family’s checkbox is a 44px target, and a click beside the box ticks it',async()=>{
   await nav('Families');const b=(await box('tbody tr .row-check'))!;assert.ok(b.w>=44&&b.h>=44,JSON.stringify(b));

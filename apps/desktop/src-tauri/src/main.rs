@@ -173,7 +173,8 @@ fn open_map(address:String,app:tauri::AppHandle)->Result<(),String>{use tauri_pl
 const WELCOME:(f64,f64)=(760.0,520.0);
 const WORKSPACE_DEFAULT:(f64,f64)=(1440.0,940.0);
 // Small enough for a 13-inch Mac set to Larger Text (about 1024×640), where 700 was taller than the screen.
-const WORKSPACE_MIN:(f64,f64)=(1000.0,600.0);
+// The page inside the window: with a Mac's 28-point title bar the window is 1000×600.
+const WORKSPACE_MIN:(f64,f64)=(1000.0,572.0);
 static IN_WORKSPACE:Mutex<bool>=Mutex::new(false);
 #[derive(Serialize,Deserialize,Clone,Copy,Debug,PartialEq)]
 struct Frame{x:f64,y:f64,w:f64,h:f64}
@@ -192,13 +193,16 @@ fn place_frame(f:Frame,work:Frame)->Frame{
  let w=f.w.min(work.w).max(WORKSPACE_MIN.0.min(work.w));let h=f.h.min(work.h).max(WORKSPACE_MIN.1.min(work.h));
  Frame{x:f.x.clamp(work.x,work.x+work.w-w),y:f.y.clamp(work.y,work.y+work.h-h),w,h}
 }
+// What is left of the usable screen for the page once the window's own title bar and frame are drawn.
+fn inside(work:Frame,chrome:(f64,f64))->Frame{Frame{w:(work.w-chrome.0).max(0.0),h:(work.h-chrome.1).max(0.0),..work}}
+fn chrome_of(w:&tauri::WebviewWindow)->(f64,f64){let s=w.scale_factor().unwrap_or(1.0);match (w.outer_size(),w.inner_size()){(Ok(o),Ok(i))=>(f64::from(o.width.saturating_sub(i.width))/s,f64::from(o.height.saturating_sub(i.height))/s),_=>(0.0,0.0)}}
 fn usable_area(m:&tauri::Monitor)->Frame{let s=m.scale_factor();let a=m.work_area();let p=a.position.to_logical::<f64>(s);let z=a.size.to_logical::<f64>(s);Frame{x:p.x,y:p.y,w:z.width,h:z.height}}
 // A saved frame is used only if its top-left corner is on a screen that is still attached.
 fn fit(w:&tauri::WebviewWindow,f:Option<Frame>)->(Frame,bool){
- let monitors=w.available_monitors().unwrap_or_default();
+ let monitors=w.available_monitors().unwrap_or_default();let chrome=chrome_of(w);
  let on=|x:f64,y:f64|monitors.iter().find(|m|{let s=m.scale_factor();let p=m.position().to_logical::<f64>(s);let z=m.size().to_logical::<f64>(s);x>=p.x&&y>=p.y&&x<p.x+z.width-40.0&&y<p.y+z.height-40.0});
- if let Some(f)=f{if let Some(m)=on(f.x,f.y){return (place_frame(f,usable_area(m)),true)}}
- let work=w.current_monitor().ok().flatten().map(|m|usable_area(&m)).unwrap_or(Frame{x:0.0,y:0.0,w:WORKSPACE_DEFAULT.0,h:WORKSPACE_DEFAULT.1});
+ if let Some(f)=f{if let Some(m)=on(f.x,f.y){return (place_frame(f,inside(usable_area(m),chrome)),true)}}
+ let work=w.current_monitor().ok().flatten().map(|m|inside(usable_area(&m),chrome)).unwrap_or(Frame{x:0.0,y:0.0,w:WORKSPACE_DEFAULT.0,h:WORKSPACE_DEFAULT.1});
  (place_frame(Frame{x:work.x,y:work.y,w:WORKSPACE_DEFAULT.0.min(work.w*0.96),h:WORKSPACE_DEFAULT.1.min(work.h*0.96)},work),false)
 }
 fn apply_mode(w:&tauri::WebviewWindow,workspace:bool)->tauri::Result<()>{
@@ -401,6 +405,11 @@ fn main(){#[cfg(feature="e2e")]record_panics();let builder=tauri::Builder::defau
  let small=Frame{x:0.0,y:38.0,w:1024.0,h:602.0};
  assert_eq!(place_frame(Frame{x:0.0,y:38.0,w:1440.0,h:940.0},small),Frame{x:0.0,y:38.0,w:1024.0,h:602.0},"Larger Text on a 13-inch Mac");
  assert_eq!(place_frame(Frame{x:0.0,y:0.0,w:1440.0,h:940.0},Frame{x:0.0,y:0.0,w:900.0,h:500.0}),Frame{x:0.0,y:0.0,w:900.0,h:500.0},"even a screen smaller than the minimum");
+ // A frame is the page inside the window, and the screen has to hold the title bar too.
+ for (work,chrome) in [(small,(0.0,28.0)),(Frame{x:0.0,y:0.0,w:1024.0,h:728.0},(16.0,39.0))]{
+  let f=place_frame(Frame{x:0.0,y:0.0,w:1440.0,h:940.0},inside(work,chrome));
+  assert!(f.x+f.w+chrome.0<=work.x+work.w&&f.y+f.h+chrome.1<=work.y+work.h,"the title bar fits on the screen too: {f:?}");
+ }
 }
 #[test]fn move_to_applications_only_from_download_places(){
  let (apps,home)=(Path::new("/Applications"),Path::new("/Users/pat"));
