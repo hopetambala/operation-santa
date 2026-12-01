@@ -131,7 +131,8 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
   // Proposed flags: the guide warns to read the list before Accept all, because one "Move to pickup" takes a family off the routes.
   const flags=await count('Proposed flags');await click(`Proposed flags (${flags})`);const list=await pageText();
   const pickups=(list.match(/Move to pickup/g)||[]).length;facts.flags={families:flags,pickupProposals:pickups};
-  expect(pickups>=away.length,`${pickups} "Move to pickup" proposals; the "${pickupColumn||hardshipColumn}" answers say ${away.length} families can't take a home visit`);
+  // Pickup comes from the family's own answer at import, never from a proposal (Hope, Nov 30); Families ▸ pickup is checked below.
+  expect(pickups===0,`${pickups} "Move to pickup" proposals are still offered; pickup should come only from the form answer`);
   await snap('proposed-flags');start();await click('Accept all');await $('//button[contains(.,"Proposed flags (0)")]').waitForExist({timeout:60000});stop('accept proposed flags');
   // Addresses the map couldn't place: the guide's way is Google Maps → coordinates → "Pin is right".
   await click(`Addresses (${await count('Addresses')})`);let left=await count('Addresses');facts.pinned=left;const reasons=new Set<string>();start();
@@ -149,7 +150,7 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
    left=await count('Addresses');}
   stop('pin missed addresses');facts.pinReasons=[...reasons];facts.pins={suggested,testPins,ids:pinnedIds};await snap('addresses-done');
   messages.stepBarAfterReview=await stepBar();
-  await nav('Families');await choose($('select[aria-label="Filter families"]'),'pickup');const pk=(await $('.table-foot').getText()).replace(/\s+/g,' ');facts.pickupFamilies=pk;expect(pk.startsWith(`${away.length} families`),`Families ▸ pickup shows "${pk}", expected ${away.length}`);await choose($('select[aria-label="Filter families"]'),'all');await noError();
+  await nav('Families');await choose($('select[aria-label="Filter families"]'),'pickup');const pk=(await $('.table-foot').getText()).replace(/\s+/g,' ');facts.pickupFamilies=pk;expect(pk.startsWith(`${away.length} families`)||away.length===0&&/^0 families|No families/.test(pk),`Families ▸ pickup shows "${pk}", expected ${away.length} (the families whose form answer says Santa can't visit)`);await choose($('select[aria-label="Filter families"]'),'all');await noError();
  });
 
  it('checks the committee’s route settings',async()=>{step='4 Settings';
@@ -172,6 +173,9 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
   await saveSettings({'Delivery window ends':'20:30','Hard maximum (minutes)':'225'});
   // Recruit to that number: the volunteer sheet grows to `needed` teams, imported again (existing names update).
   await nav('Teams');writeFileSync(path.join(RUN_DIR,`teams-${needed}.csv`),teamSheet(needed));await importCsv(teamSheet(needed),`teams-${needed}.csv`,'.planner-actions input[type=file]');await $(`//*[contains(text(),"Team ${needed}")]`).waitForExist();messages.teamsReimported=await toastText();
+  // A smaller sheet than the first one (22 after 45) asks whether to drop the teams it leaves out; the coordinator just
+  // recruited to this number, so they go.
+  const drop=$('//*[@role="dialog"]//button[starts-with(normalize-space(.),"Remove ")]');if(await drop.isExisting()){messages.teamRemoval=(await $('[role="dialog"]').getText()).replace(/\s+/g,' ').slice(0,300);await snap('remove-teams');await drop.click();await $('[role="dialog"]').waitForExist({reverse:true});}
   await nav('Route planner');await choose(field('Fleet'),'fixed');await setInput($('input[aria-label="Team count"]'),String(needed));start();let fin=await planAndWait(needed);stop(`plan ${needed} routes`);facts.planFinal=fin;
   if(fin.unrouted>0){note('problem',`Fewest that fit said ${needed} teams, but planning ${needed} fixed teams leaves ${fin.unrouted} unrouted`,fin.warning);await choose(field('Fleet'),'auto');fin=await planAndWait();facts.planFinalAuto=fin;}
   const t=await pageText();expect(!/No team assigned/.test(t),'A route has no team after recruiting to the number Fewest that fit gave');
@@ -273,7 +277,9 @@ async function checkOutputs(){
  expect(letters.map(l=>`${l.route}/${l.stop}`).join()===sheet.stops.map(s=>`${s.route}/${s.stop}`).join(),'Letters are not in route and stop order');
  for(const l of letters)expect(!pickupIds.has(l.id)&&!specialIds.has(l.id),`#${l.id} (pickup or special) has a letter in the route packets`);
  // Golden template order on every letter.
- let golden=0;for(const l of letters){const g=goldenOrder(letterText(pages,l));if(!g.inOrder){golden++;if(golden<=5)note('problem',`#${l.id}: letter misses or reorders golden fields: ${g.missing.join(', ')}`);}}out.lettersOffTemplate=golden;
+ let golden=0;for(const l of letters){const lt=letterText(pages,l);
+  // A family flagged "do not share with volunteers" gets only "Letter held by coordinator" in the team packet, by design.
+  if(/Letter held by coordinator\. Ask the North Pole/.test(lt))continue;const g=goldenOrder(lt);if(!g.inOrder){golden++;if(golden<=5)note('problem',`#${l.id}: letter misses or reorders golden fields: ${g.missing.join(', ')}`);}}out.lettersOffTemplate=golden;
  // Labels: one per bag, at the sheet's route and stop, every child listed once.
  const per=Number((facts.settings as Record<string,string>)['Children per bag']||3);let kidGaps=0;
  for(const s of sheet.stops){const ls=lab.labels.filter(l=>l.id===s.id);const kids=byId[s.id].kids;const bags=Math.max(1,Math.ceil(kids/per));
@@ -302,6 +308,8 @@ async function checkOutputs(){
   expect(!rs.some(s=>s.id===lc.id)&&!rl.some(l=>l.id===lc.id)&&!rlab.some(l=>l.id===lc.id),`Cancelled #${lc.id} still prints in the replacement pages`);
   for(const l of rl){const s=rs.find(r=>r.id===l.id);expect(!!s&&s.stop===l.stop,`Replacement letter #${l.id} Stop ${l.stop} ≠ new sheet ${s?.stop}`);}
   for(const l of rlab){const s=rs.find(r=>r.id===l.id);expect(!!s&&s.stop===l.stop,`Replacement label #${l.id} Stop ${l.stop} ≠ new sheet ${s?.stop}`);}
-  if(rl.length>=rs.length-1&&rs.length>3)note('observation',`One cancellation on ${lc.route} reprinted ${rl.length} of ${rs.length} families' letters: every letter header says "Stop N of ${rs.length}", so the total changes on every page`);}
+  // Letters say "Route 3 · Stop 5", so a cancellation reprints only the letters whose stop number moved.
+  const before=sheet.stops.filter(x=>`Route ${String(x.route).padStart(2,'0')}`===lc.route);const moved=rs.filter(x=>before.find(b=>b.id===x.id)?.stop!==x.stop).length;out.replacementMoved=moved;
+  if(rl.length>moved)note('problem',`One cancellation on ${lc.route} reprinted ${rl.length} letters, but only ${moved} stops moved`);}
  facts.output=out;
 }

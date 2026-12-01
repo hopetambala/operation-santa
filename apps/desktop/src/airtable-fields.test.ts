@@ -25,14 +25,15 @@ describe('Families on hold in Airtable',()=>{
 // The season-size synthetic export in the 2026 Letters table's shape (e2e/support/airtable-export.ts, form '2026').
 // Its default 2025 shape is what the season E2E spec imports; both must give the same pickups and Eaton flags.
 describe('The 2026 form shape at season size',()=>{
- it('proposes pickup from "Pick-Up Event?" and Eaton from "Eaton Fire Impact", for the same families as the 2025 shape',async()=>{
+ it('makes the same families pickup from "Pick-Up Event?" as from 2025’s hardship answer, and reads Eaton from "Eaton Fire Impact"',async()=>{
   const {airtableExport}=await import('../../../e2e/support/airtable-export');const x=airtableExport(740);
   const read=(form:'2025'|'2026')=>parseRows(Papa.parse<Record<string,string>>(x.csv({form}).replace(/^﻿/,''),{header:true,skipEmptyLines:true}).data,'Letters-Mail Merge.csv','h');
   const y25=read('2025'),y26=read('2026');const ids=(p:typeof y25,flag:string)=>p.families.filter(f=>f.proposals.includes(flag)).map(f=>f.id);
   const away=x.families.filter(f=>f.away).map(f=>f.id);
   expect(away.length).toBeGreaterThan(0);
-  expect(ids(y26,'mode:pickup')).toEqual(expect.arrayContaining(away));
-  expect(ids(y26,'mode:pickup')).toEqual(ids(y25,'mode:pickup'));
+  const pickups=(p:typeof y25)=>p.families.filter(f=>f.mode==='pickup').map(f=>f.id);
+  expect(pickups(y26)).toEqual(away);
+  expect(pickups(y26)).toEqual(pickups(y25));
   expect(ids(y26,'eaton_impacted')).toEqual(x.families.filter(f=>f.eaton).map(f=>f.id));
   expect(y26.warnings.join('\n')).not.toMatch(/pickup question|doesn’t recognize/);
  });

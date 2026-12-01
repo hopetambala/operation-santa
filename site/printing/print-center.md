@@ -24,7 +24,7 @@ Each route's packet runs in this order. Every page carries the route, its versio
 1. **Cover**: route name, team, lead and phone, the North Pole's address and phone, number of stops, children and bags, leave and return times, a simple map with numbered stops, and QR codes that open the route in Google Maps on a phone.
 2. **Route sheet**: one row per stop with arrival time, family and Entry ID, address with unit, gate or access notes, phone, children and bags, flags (ES Spanish speaker, +T extra toys, AF adopt-a-family), and a box to tick.
 3. **Packing manifest**: every bag, listed from the last stop to the first, so the car is loaded with the first stop's bags on top. Each bag shows the children in it and their first choice.
-4. **Letters**, one family after another in stop order, in the same layout as the 2025 letters: Rudolph Route, Eaton status, family name, address, gate code, phone, a gift table with one row per child, notes, then each child's letter and drawings. Each family's first page is headed "Route 3 · Stop 5 of 16".
+4. **Letters**, one family after another in stop order, in the same layout as the 2025 letters: Rudolph Route, Eaton status, family name, address, gate code, phone, a gift table with one row per child, notes, then each child's letter and drawings. Each family's first page is headed "Route 3 · Stop 5".
 5. **Bag labels**, one per bag. See [Bag labels]({{ '/printing/labels/' | relative_url }}).
 
 See [Your team packet]({{ '/christmas-eve/team-lead/' | relative_url }}) for how a team lead uses it.

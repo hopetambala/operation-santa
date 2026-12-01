@@ -43,6 +43,7 @@ If the volunteer sign-up sheet is a spreadsheet, save it as CSV or Excel with th
 
 - "Spanish" counts as yes for `yes`, `y`, `sí`, `si`, `true` or `1`.
 - A row whose team name matches an existing team updates that team. New names add new teams.
+- If the sheet leaves out teams the season already has (a 22-team sheet after a 45-team one, say), the app asks "Remove teams that aren't in this sheet?". **Remove** takes them off their routes, and the next plan gives those routes a team from the sheet. **Keep them** leaves everything as it was.
 - Other columns, such as seats in the car, are ignored.
 
 Click **Import CSV** and choose the file. The message says how many teams were imported.

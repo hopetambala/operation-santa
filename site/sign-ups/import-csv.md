@@ -46,13 +46,13 @@ The "Review your import" box shows what will change before anything does:
 - **missing**: families in the season that aren't in this file (for example, someone deleted a duplicate in Airtable). They're marked, never deleted.
 - **uploads to download**: drawings and uploaded letters.
 - **letters changed in Airtable after you looked at them**: shown only when there are some. Those letters go back to "to look at" in step 3, with the new text.
-- **with proposed flags**: families whose notes suggest a flag, such as Spanish speaker or pickup. Nothing is applied until you confirm it in [Address review]({{ '/sign-ups/address-review/' | relative_url }}).
+- **with proposed flags**: families whose notes suggest a flag, such as Spanish speaker or extra toys. Nothing is applied until you confirm it in [Address review]({{ '/sign-ups/address-review/' | relative_url }}). Families whose "Pick-Up Event?" answer says Santa can't visit come in as pickup straight away.
 
 Read the yellow warnings, if any. They name the problem and what to do. For example:
 
 - "This export has no column for …": the Airtable view is hiding fields. Download again from a view that shows them.
-- "… gave a hardship answer the app doesn't recognize, so none … proposed for pickup": check those families in Families and set their delivery yourself.
-- "This export has no column for the pickup question …": the view is hiding "Pick-Up Event?". Without it no family is proposed for pickup, and families who can't take a home visit wait in Address review with no address. Download again from a view that shows it.
+- "… gave a hardship answer the app doesn't recognize, so none … proposed for pickup": none of them came in as pickup. Check those families in Families and set their delivery yourself.
+- "This export has no column for the pickup question …": the view is hiding "Pick-Up Event?". Without it no family comes in as pickup, and families who can't take a home visit wait in Address review with no address. Download again from a view that shows it.
 - "#26014: form says 3 children but 2 were filled in": open the family and check.
 
 Click **Accept import** to bring in the sign-ups. Address lookup and drawing downloads start automatically. Open **Import** → **Address review** for addresses that need a decision.

@@ -4,7 +4,7 @@
 import type {Page} from '../support/pdf';
 
 export type SheetStop={route:number;stop:string;id:string;page:number};
-export type LetterStart={route:number;stop:string;of:number;id:string;page:number};
+export type LetterStart={route:number;stop:string;id:string;page:number};
 export type Label={route:number;stop:string;id:string;bag:number;of:number;kidLines:number;held:boolean;page:number};
 
 // Every packet page carries "Route 07 · v1" in its stamp.
@@ -27,10 +27,11 @@ export function sheetStops(pages:Page[]):{stops:SheetStop[];problems:string[]}{
  return {stops,problems};
 }
 
-// A family's letter starts on a page headed "Route 07 · Stop 3a of 14", with "Team 07 · #26001" at the right.
+// A family's letter starts on a page headed "Route 07 · Stop 3a", with "Team 07 · #26001" at the right; its overflow
+// pages say "Route 07 · Stop 3a (continued)".
 export function letterStarts(pages:Page[]):LetterStart[]{
- return pages.flatMap(p=>{const m=p.text.match(/Route (\d+) · Stop (\d+[a-z]?) of (\d+)/);const id=p.text.match(/· #(\d{5,6})/)?.[1];
-  return m&&id&&!/\(continued\)/.test(p.text.slice(0,200))?[{route:Number(m[1]),stop:m[2],of:Number(m[3]),id,page:p.n}]:[];});
+ return pages.flatMap(p=>{const m=p.text.match(/Route (\d+) · Stop (\d+[a-z]?)\b(?! \(continued\))/);const id=p.text.match(/· #(\d{5,6})/)?.[1];
+  return m&&id&&!/\(continued\)/.test(p.text.slice(0,200))?[{route:Number(m[1]),stop:m[2],id,page:p.n}]:[];});
 }
 
 // Avery 5163 label: "Route 7 – Stop 3a" in large type, then "Entry ID: 26001 · Bag 1 of 2" 20 pt lower in the same
@@ -65,7 +66,7 @@ export function badText(pages:Page[]){
 // The 2025 template's field order (docs/golden-2025-merge-format.md), read across a family's letter pages.
 export const GOLDEN=['Rudolph Route:','Eaton Status:','Family Name:','Address','Phone Number:','Child Name','Child Age','Gender','1st Choice','2nd Choice','Letters:'];
 export function goldenOrder(text:string){const at=GOLDEN.map(k=>text.indexOf(k));return {missing:GOLDEN.filter((_,i)=>at[i]<0),inOrder:at.every((v,i)=>v>=0&&(i===0||v>at[i-1]))};}
-export function letterText(pages:Page[],start:LetterStart){const out=[pages[start.page-1].text];for(const p of pages.slice(start.page)){if(/\(continued\)/.test(p.text)&&!/Stop \d+[a-z]? of \d+/.test(p.text))out.push(p.text);else break;}return out.join(' ');}
+export function letterText(pages:Page[],start:LetterStart){const out=[pages[start.page-1].text];for(const p of pages.slice(start.page)){if(/\(continued\)/.test(p.text)&&!/Stop \d+[a-z]?\b(?! \(continued\))/.test(p.text))out.push(p.text);else break;}return out.join(' ');}
 
 // Groups label page numbers into runs, which is what a print lead types into the printer's page range box.
 export function pageRuns(nums:number[]){const s=[...new Set(nums)].sort((a,b)=>a-b);const runs:[number,number][]=[];for(const n of s){const last=runs.at(-1);if(last&&n===last[1]+1)last[1]=n;else runs.push([n,n]);}return runs;}

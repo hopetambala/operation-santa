@@ -22,13 +22,15 @@ The committee is still deciding whether the pickup packet stays for 2026; it's p
 {: .why }
 In 2025, families who had relocated after the Eaton fire, or couldn't give a home address, came to a pickup event instead of a home visit: 44 families, plus 7 switched later. Their RSVPs lived in the free-text notes, and their letters and labels were a separate merge. The app keeps pickup families out of the routes and prints their packet from the same data.
 
-Families are on the pickup list when their "Delivery" is **pickup**: set in [Families]({{ '/sign-ups/families/' | relative_url }}), by **Move to pickup** in [Address review]({{ '/sign-ups/address-review/' | relative_url }}), or from a proposed flag. Track each family's "Pickup RSVP" (waiting, confirmed, confirmed no kids) on their card.
+A family is on the pickup list when their "Delivery" is **pickup**. The import sets it from their own answer to "Pick-Up Event?" (Santa can't visit their home), and you can change it in [Families]({{ '/sign-ups/families/' | relative_url }}). Pickup families skip Address review and the routes; they only need their letters looked at and this packet. Track each family's "Pickup RSVP" (waiting, confirmed, confirmed no kids) on their card.
 
 To print:
 
-1. Look at any of their letters the app flags in [Letter cleanup]({{ '/sign-ups/letter-cleanup/' | relative_url }}). The packet won't print while a pickup family's letter needs a look or an upload is still downloading.
+1. Look at any of their letters the app flags in [Letter cleanup]({{ '/sign-ups/letter-cleanup/' | relative_url }}).
 2. Open **4 Print** ▸ "Other printouts and exports".
 3. Click **Pickup event packet (N)**, where N is the number of pickup families. Save the PDF (`Pickup event - v1.pdf`).
+
+Families who aren't ready yet (a letter still to look at, an upload still downloading, a hold in Airtable) are left out of the packet. They're listed on the check-in sheet under "Not in this packet", with the reason, and next to the button. Print the packet again once they're sorted out.
 
 The packet holds, sorted by family name:
 
