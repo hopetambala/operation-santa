@@ -577,6 +577,7 @@ button, a, .tabs button, .nav-pills button {
   .text-button:hover, .stop-family:hover strong { text-decoration: underline; text-underline-offset: var(--tk-dlite-semantic-spacing-xxs); }
 }
 /* After the hover rules, which have the same weight: a pressed button is also hovered, and hover used to win. */
+.btn:active:not(:disabled):not(.primary):not(.danger), .icon-btn:active:not(:disabled), .tabs button:not(.active):active, .nav-pills button:not(.active):active { background: var(--tk-dlite-semantic-color-action-secondary-active); }
 .btn.primary:active:not(:disabled), .cta:active, .nav-pills button.active:active { background: var(--tk-dlite-semantic-color-action-primary-active); border-color: var(--tk-dlite-semantic-color-action-primary-active); color: var(--tk-dlite-semantic-color-text-on-primary); }
 /* !important wins over the color transition and the spinner set above. */
 @media (prefers-reduced-motion: reduce) {

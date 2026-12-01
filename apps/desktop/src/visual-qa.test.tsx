@@ -72,3 +72,8 @@ describe('Spacing',()=>{
   expect(rule(layout,'.planner-controls')).toMatch(/padding: var\(--inset-bar\) var\(--inset-panel\)/);expect(rule(layout,'.planner-controls')).toContain('var(--gap-bar)');expect(rule(ui,'.tabs')).toContain('margin-bottom: var(--gap-bar)');
  });
 });
+// Choices from the audit, each built as recommended.
+describe('Choices',()=>{
+ const main=read('./main.tsx'),planner=read('./planner.tsx');
+ it('a pressed secondary button is darker than a hovered one',()=>{const css=read('./brand/generated/variables.css');const v=(n:string)=>css.match(new RegExp(`--tk-dlite-semantic-color-${n}: (#[0-9a-f]{6})`))?.[1];expect(v('action-secondary-active')).not.toBe(v('surface-sunken'));const hover=ui.indexOf('.btn:hover:not(:disabled)');expect(ui.indexOf('color-action-secondary-active',hover)).toBeGreaterThan(hover);});
+});

@@ -367,11 +367,11 @@
                 "$value": {
                   "colorSpace": "srgb",
                   "components": [
-                    0.9569,
-                    0.9451,
-                    0.9176
+                    0.9216,
+                    0.9098,
+                    0.8784
                   ],
-                  "hex": "#f4f1ea"
+                  "hex": "#ebe8e0"
                 }
               },
               "text-link": {

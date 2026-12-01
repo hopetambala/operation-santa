@@ -584,6 +584,7 @@ summary { cursor: pointer; display: flex; align-items: center; min-height: var(-
 @media (hover: hover) and (pointer: fine) {
   .schedule-card:hover, .task:not(.done):hover, .review-row:hover, .route-card:hover { background: var(--tk-dlite-semantic-color-surface-sunken); }
 }
+.review-row:active, .route-card:active { background: var(--tk-dlite-semantic-color-action-secondary-active); }
 
 /* Regular and compact: the two-column work surfaces become one column. */
 @media (--tk-dlite-bp-lg-down) {
@@ -673,6 +674,7 @@ summary { cursor: pointer; display: flex; align-items: center; min-height: var(-
   padding: var(--tk-dlite-semantic-spacing-200) var(--tk-dlite-semantic-spacing-300); border: 0; border-radius: var(--tk-dlite-semantic-border-radius-md);
   background: transparent; color: var(--tk-dlite-semantic-color-text-primary); text-align: left; cursor: pointer; font: inherit; }
 .welcome-action:hover, .recent:hover, .welcome-action:focus-visible, .recent:focus-visible { background: var(--tk-dlite-semantic-color-surface-sunken); }
+.welcome-action:active, .recent:active { background: var(--tk-dlite-semantic-color-action-secondary-active); }
 .welcome-action svg { color: var(--tk-dlite-semantic-color-action-primary); flex: none; }
 .welcome-action strong, .recent strong { display: block; font-size: var(--tk-dlite-semantic-typography-size-350); }
 .welcome-action small, .recent small { display: block; color: var(--tk-dlite-semantic-color-text-tertiary); font-size: var(--tk-dlite-semantic-typography-size-300); }
