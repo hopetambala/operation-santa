@@ -321,6 +321,7 @@ td.flags .proposed { background: var(--tk-dlite-semantic-color-feedback-warning-
 .bulk-bar strong { color: var(--tk-dlite-semantic-color-action-primary); }
 .bulk-bar select { max-width: 100%; }
 /* Wide enough for its whole placeholder. */
+.panel-head > * { min-width: 0; max-width: 100%; }
 .log-search { width: var(--tk-dlite-semantic-sizing-modal-width-narrow); max-width: 100%; }
 .table-foot { padding: var(--tk-dlite-semantic-spacing-400) var(--inset-panel); border-top: var(--tk-dlite-semantic-border-weight-thin) solid var(--tk-dlite-semantic-color-border-subtle); color: var(--tk-dlite-semantic-color-text-tertiary); font-size: var(--tk-dlite-semantic-typography-size-300); }
 .row-link { cursor: pointer; }
@@ -359,7 +360,20 @@ td.flags .proposed { background: var(--tk-dlite-semantic-color-feedback-warning-
 .planner-grid { grid-template-columns: minmax(var(--tk-dlite-semantic-sizing-modal-width-narrow), 26rem) minmax(0, 1fr); }
 .cleanup-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 /* Each side keeps its place while the other scrolls. */
-.split-view > :last-child, .cleanup-grid > :last-child { position: sticky; top: calc(var(--topbar-height, 0px) + var(--tk-dlite-semantic-spacing-300)); align-self: start; max-height: calc(100dvh - var(--topbar-height, 0px) - var(--tk-dlite-semantic-spacing-600)); overflow: auto; }
+.split-view > :last-child, .cleanup-grid > :last-child { position: sticky; top: calc(var(--topbar-height, 0px) + var(--tk-dlite-semantic-spacing-300)); align-self: start; max-height: var(--pane-height); overflow: auto; }
+/* From where the pane starts to the bottom of the window, so its buttons are in view before anything scrolls. 18rem keeps a short
+   window's pane usable. */
+.split-view, .cleanup-grid { --pane-height: max(18rem, calc(100dvh - var(--pane-top, 0px) - var(--tk-dlite-semantic-spacing-300))); }
+.split-view > :has(> .route-map) { display: flex; flex-direction: column; height: var(--pane-height); }
+/* The map takes what the fields and buttons leave (19rem), from 11rem in the shortest window. It keeps its shape inside the space; the
+   street grid fills the rest. */
+.split-view .route-map { flex: 1 0 clamp(11rem, calc(100dvh - var(--pane-top, 0px) - 19rem), 16rem); }
+.split-view .route-map svg { flex: 1 1 0; height: 0; min-height: 0; aspect-ratio: auto; }
+.split-view > :has(> .route-map) > .panel-padding { flex: none; padding-top: var(--tk-dlite-semantic-spacing-400); }
+/* 12 lines in a tall window, at least 6rem in a short one. 21rem is the pane's heading, label and buttons. */
+.cleanup-grid .panel-padding textarea { height: clamp(6rem, calc(100dvh - var(--pane-top, 0px) - 21rem), 19.5rem); }
+.split-view .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pane-actions { position: sticky; bottom: 0; z-index: 1; margin: var(--tk-dlite-semantic-spacing-400) 0 calc(-1 * var(--tk-dlite-semantic-spacing-600)); padding: var(--tk-dlite-semantic-spacing-200) 0 var(--tk-dlite-semantic-spacing-600); background: var(--tk-dlite-semantic-color-surface-base); }
 .letter-original p { max-width: 44rem; }
 .split-view > *, .planner-grid > * { min-width: 0; }
 .review-row {
@@ -588,6 +602,10 @@ summary { cursor: pointer; display: flex; align-items: center; min-height: var(-
   .nav-pills { flex-basis: 100%; }
   .split-view, .planner-grid, .cleanup-grid { grid-template-columns: minmax(0, 1fr); }
   .split-view > :last-child, .cleanup-grid > :last-child, .route-list, .stop-list { position: static; max-height: none; }
+  .split-view > :has(> .route-map) { height: auto; }
+  .split-view .route-map svg { height: auto; aspect-ratio: 8 / 5; flex: none; }
+  .split-view .route-map { flex: none; }
+  .pane-actions { position: static; }
   #page-actions .planner-actions { flex-wrap: wrap; }
   html { scroll-padding-top: 0; }
   .schedule-card { grid-template-columns: minmax(0, 1fr); }
@@ -724,6 +742,9 @@ summary { cursor: pointer; display: flex; align-items: center; min-height: var(-
 .team-table-wrap thead th { position: sticky; top: 0; z-index: 1; }
 /* At the smallest windows the season's name and the estimates note (the map's key says it too) give way, so nothing wraps. */
 @media (--tk-dlite-bp-md-up) and (--tk-dlite-bp-xl-down) {
+  /* Address review's three buttons share a row. */
+  .split-view .pane-actions .btn { padding-inline: var(--tk-dlite-semantic-spacing-300); }
+  .split-view .pane-actions .btn svg { display: none; }
   .page-head { column-gap: var(--tk-dlite-semantic-spacing-300); }
   .page-head .eyebrow { display: none; }
   .planner-controls { column-gap: var(--tk-dlite-semantic-spacing-400); }
