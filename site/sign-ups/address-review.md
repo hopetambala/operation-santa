@@ -23,12 +23,12 @@ Routes can only be planned for families the app can place on a map. In 2025 MyRo
 
 Address lookup starts when you accept the import. The app checks its cache, asks the US Census geocoder for the remaining addresses, then tries OpenStreetMap for any the Census missed.
 
-Open **Import** and choose **Address review** to see the results. If you correct an address or a provider is unavailable, the **Geocode** button retries the remaining addresses.
+Open **Import** and choose **Address review** to see the results. If you correct an address or a provider is unavailable, click **Geocode**, at the right of the title row, to retry the remaining addresses. The button carries how many that is; so does "TO GEOCODE", beside the tabs, with the number of ZIP codes in your "SERVICE AREA".
 
 Confident matches with a valid ZIP are accepted automatically. Low-confidence matches, misses and missing ZIPs stay on the **Addresses** tab.
 
 {: .note }
-Only the street, city, state and ZIP leave the computer, never names, unit numbers, phone numbers or letters. The badge "Only street, city and ZIP are sent" is a reminder.
+Only the street, city, state and ZIP leave the computer, never names, unit numbers, phone numbers or letters. The badge "Only street, city and ZIP are sent", above the list on the **Addresses** tab, is a reminder.
 
 ## Fix the addresses that need a person
 
@@ -40,7 +40,7 @@ The **Addresses** tab lists misses, low-confidence matches and addresses that ne
 4. If the address is right but the pin is wrong, put the pin where the front door is:
    - click that spot on the map, or
    - type or paste the coordinates into "Latitude" and "Longitude".
-5. Click **Pin is right**.
+5. Click **Pin is right**. The button stays in view at the bottom while the rest scrolls.
 
 **Pin is right** marks the address as checked by a person. Later imports never move that pin, and a "new" family becomes "verified".
 
@@ -58,7 +58,7 @@ The **Duplicates** tab groups sign-ups that share the same address and unit. For
 
 - **Merge into #…**: it's the same family twice. The second sign-up's children who aren't already on the first are added to the first, and the second is cancelled.
 - **Cancel this one**: cancel this sign-up without moving anything.
-- **Keep both (different families)**: two households at one address. The change log records who kept the pair. They're marked "duplicate address ok" and stop appearing here.
+- **Keep both (different families)**: two households at one address. The change log records who kept the pair. They're marked "Duplicate address ok" and stop appearing here.
 
 Nothing on this tab asks for a reason until the family's route has been printed. Every merge, cancellation and Keep both still goes into the change log and the family's History.
 
@@ -83,7 +83,7 @@ The [Operation Santa FAQ](https://pasadenajaycees.org/operation-santa/) lists th
 {: .why }
 In 2025 a family's situation lived in a free-text notes column, and nothing could act on it. The app reads the "Jaycee Notes" and the "Eaton Fire Impact" answer (in a 2025 export, the hardship answer) and **proposes** flags. Nothing changes until a person confirms.
 
-Pickup isn't proposed. A family whose "Pick-Up Event?" answer says Santa can't visit their home comes in as **pickup**: they skip this page and the routes, and only need their letters and the [pickup packet]({{ '/printing/pickup-event/' | relative_url }}).
+Pickup isn't proposed. A family whose "Pick-Up Event?" answer says Santa can't visit their home comes in as **Pickup**: they skip this page and the routes, and only need their letters and the [pickup packet]({{ '/printing/pickup-event/' | relative_url }}).
 
 The **Proposed flags** tab lists each family with their note and the proposals, such as:
 

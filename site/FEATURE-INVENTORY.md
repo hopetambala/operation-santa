@@ -74,7 +74,7 @@ Features cut on 2026-10-30 aren't listed and aren't documented anywhere on the s
 
 | Feature | Where in the app | Code | Who | Evidence | Guide |
 |---|---|---|---|---|---|
-| **Geocode N**: cache, then US Census batch, then OpenStreetMap; only street, city, state and ZIP are sent | Address review header | `review.tsx`, `geocode.ts`, `main.rs` `geocode_census`/`geocode_nominatim` | RP | `journey.e2e.ts`, `airtable-export.e2e.ts` | `sign-ups/address-review.md` |
+| **Geocode N**: cache, then US Census batch, then OpenStreetMap; only street, city, state and ZIP are sent | Address review title row | `review.tsx`, `geocode.ts`, `main.rs` `geocode_census`/`geocode_nominatim` | RP | `journey.e2e.ts`, `airtable-export.e2e.ts` | `sign-ups/address-review.md` |
 | Addresses tab: queue, map, **Accept suggestion**, Latitude/Longitude, click map to drop a pin, **Edit address**, **Pin is right** | Address review | `review.tsx` | RP | `journey.e2e.ts`, `airtable-export.e2e.ts` | `sign-ups/address-review.md` |
 | Duplicates tab: **Merge into #…**, **Cancel this one**, **Keep both (different families)** | Address review | `review.tsx`, `workflow.ts` `mergeFamilies` | C, RP | unit | `sign-ups/address-review.md` |
 | Out of area tab: **Move to pickup**, **Special delivery**, **Include anyway** | Address review | `review.tsx`, `model.ts` `inArea` | C, RP | `journey.e2e.ts` (Move to pickup), unit | `sign-ups/address-review.md` |

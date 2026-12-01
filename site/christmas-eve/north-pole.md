@@ -37,7 +37,7 @@ The app never offers an update from December 20 to December 26, so the copy you 
 
 A family calls on the afternoon of December 24 to cancel:
 
-1. Open the season and set the family to **cancelled** with the reason **Cancelled by family**.
+1. Open the season and set the family to **Cancelled** with the reason **Cancelled by family**.
 2. Call the team lead and tell them to skip that stop.
 3. There's no need to reprint: the app has recorded the change and why.
 

@@ -26,19 +26,19 @@ The four numbered steps are the app's task list. Each says how much work is left
 | **3 Letters** | Review the letters the app flags. | Letters that need a look. |
 | **4 Print** | Check route packets, export PDFs, and reprint changed routes. | Before steps 1–3 are done: "After steps 1–3". Then the problems to fix, or "Ready to print". After printing: the routes to reprint, then the routes not printed yet. |
 
-The line above each page's title is the season's name. The save indicator beside your initial shows when a change reaches the encrypted file. Click your initial for **Your season**. This menu holds **Settings**, **Change log**, and the commands to open, create or lock a season. It also holds the purge command and, on builds with automatic updates, **Check for updates**.
+The steps, the save indicator and your initial share one row. Under it, each page's title is on one row with its tabs and its main buttons; the line above the title is the season's name. In a narrow window the season's name is hidden, and the save indicator is only a shield until it has something to say: point at it to read the rest. The indicator shows when a change reaches the encrypted file. Click your initial for **Your season**. This menu holds **Settings**, **Change log**, and the commands to open, create or lock a season. It also holds the purge command and, on builds with automatic updates, **Check for updates**.
 
 ## Messages
 
-- **Green messages** at the bottom of the window confirm something worked. They disappear after a few seconds; click **×** to close one sooner.
-- **Red banners** at the top of the page say something went wrong and what to do. They stay until you close them. See [Troubleshooting]({{ '/reference/troubleshooting/' | relative_url }}).
+- **Messages with a green check mark** at the bottom left of the window (the top left while a box is open) confirm something worked. They disappear after a few seconds; click **×** to close one sooner.
+- **Red banners** at the top of the page say something went wrong and what to do. They stay until you close them or go to another page; a failed save stays until it's dealt with. See [Troubleshooting]({{ '/reference/troubleshooting/' | relative_url }}).
 
 ## "Leave a note for the next person"
 
 Once a route's packet has been printed, the app asks why before it accepts a change that touches that route. Changes to routes that haven't been printed yet never ask, even when the plan is frozen.
 
 1. Choose a reason: **Cancelled by family**, **No response**, **Duplicate**, **Moved to pickup**, **Address fix**, **Added late**, **Rebalanced**, or **Other**.
-2. For **other**, describe the change in a few words.
+2. For **Other**, describe the change in a few words.
 3. Click **Record & continue**.
 
 The reason goes into the [Change log]({{ '/reference/change-log/' | relative_url }}) and the family's History, so whoever picks up the work later knows what happened.

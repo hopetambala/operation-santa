@@ -8,7 +8,7 @@ description: "What the app's messages mean and what to do."
 # Troubleshooting
 {: .no_toc }
 
-Red banners at the top of the page explain what went wrong. Find the message below.
+Red banners at the top of the page explain what went wrong. A banner closes when you go to another page, except a failed save. Find the message below.
 
 1. TOC
 {:toc}

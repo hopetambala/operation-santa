@@ -34,7 +34,7 @@ The list shows every match. The footer counts families and children.
 | DELIVERY | Home, Pickup or Special. Pickup families also show their RSVP. |
 | STATUS | New, Verified, Routed or Cancelled. |
 | ROUTE | The route they're on, or —. |
-| FLAGS | Short words: Spanish, Extra toys, Adopt, Held (held by the coordinator: "do not share with volunteers"). **Airtable hold** means the team marked the family "Issue, Investigating" in Airtable. A **?** means proposed flags are waiting. |
+| FLAGS | Short words: Spanish, Extra toys, Adopt, Held (held by the coordinator: "Do not share with volunteers"). **Airtable hold** means the team marked the family "Issue, Investigating" in Airtable. A **?** means proposed flags are waiting. |
 | ADDRESS | **Pin OK** (good to route) or **Check pin** (still to look up or check in Address review). |
 
 ![The Families list on the demo season, with the filter next to the search box]({{ '/assets/images/families-filter.png' | relative_url }})
@@ -44,11 +44,11 @@ The list shows every match. The footer counts families and children.
 1. Click the family's row. Its card opens on **Details**.
 2. Change what you need. The main fields:
    - Contact and address: "Family name", "Street address", "Apartment / unit", "City & state", "ZIP code", "Phone", "Email", "Gate code / access notes".
-   - "Delivery": **home**, **pickup** or **special**. For pickup, also set "Pickup RSVP".
+   - "Delivery": **Home**, **Pickup** or **Special**. For pickup, also set "Pickup RSVP".
    - "Status".
    - "Rudolph Route": the form's poverty-level answer. It prints on the letter under this quiet name so the sheet never says "poverty".
    - "Hardship" and "Answer language".
-   - Flags: tick spanish speaker, extra toys, adopt a family, do not share with volunteers, duplicate address ok, eaton impacted, paper letter, or include out of area.
+   - Flags: tick **Spanish speaker**, **Extra toys**, **Adopt a family**, **Do not share with volunteers**, **Duplicate address ok**, **Eaton impacted**, **Paper letter** or **Include out of area**.
    - "Additional information (printed)" and "Special requests (printed)" appear on the family's letter.
    - "Coordinator notes (never printed, never used for routing)" are for the committee only.
 3. Click **Save family**.
@@ -60,7 +60,7 @@ Anything you edit here is kept through later imports, even if the family changes
 
 ### Cancelling a family, or moving them to pickup
 
-Set "Status" to **cancelled**, or "Delivery" to **pickup**, and save. The family comes off their route automatically. If that route has already been printed, the app asks for a reason, and the route shows "Needs reprint" in the Print center.
+Set "Status" to **Cancelled**, or "Delivery" to **Pickup**, and save. The family comes off their route automatically. If that route has already been printed, the app asks for a reason, and the route shows "Needs reprint" in the Print center.
 
 ## Add a family by hand
 
@@ -74,19 +74,19 @@ For a family who called or mailed a paper letter instead of using the form.
 The new family goes into the geocoding queue like everyone else.
 
 {: .tip }
-For a mailed paper letter, tick the **paper letter** flag and type the letter into "Letter to Santa".
+For a mailed paper letter, tick the **Paper letter** flag and type the letter into "Letter to Santa".
 
 ## Change many families at once
 
 1. Tick the box at the left of each family, or the box in the header to tick everyone currently shown.
 2. A bar appears: "12 selected". Choose one of:
    - **Set status…**
-   - **Set delivery…** (setting pickup also sets the RSVP to "waiting")
+   - **Set delivery…** (setting pickup also sets the RSVP to "Waiting")
    - **Add flag…**
    - **Remove flag…**
 3. The change applies straight away. Click **Clear** to untick everyone.
 
-A story: the committee decides that every family in a named apartment complex gets extra toys. Search for the complex's street address, tick the box in the header, and choose **Add flag…** ▸ **extra toys**.
+A story: the committee decides that every family in a named apartment complex gets extra toys. Search for the complex's street address, tick the box in the header, and choose **Add flag…** ▸ **Extra toys**.
 
 ## Other buttons
 

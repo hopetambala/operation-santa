@@ -24,7 +24,7 @@ A story: on December 21, after the plan is frozen, the Park family calls the hot
 1. Add them: **Families** ▸ **Add family** for a phone call, or import or sync again for late form sign-ups.
 2. After the automatic lookup, open **Import** → **Address review** and fix the pin if needed. For a family added by hand, click **Geocode** there.
 3. Open **2 Routes** and click **Insert new families**. (It's there once the plan is frozen. Before the freeze, use **Re-plan unlocked routes** instead.)
-4. If a route has been printed, choose a reason, such as **added late**, and click **Record & continue**.
+4. If a route has been printed, choose a reason, such as **Added late**, and click **Record & continue**.
 5. Read the message, for example "1 family inserted."
 
 **Insert new families** puts each waiting family into the unlocked ordinary route where it adds the least time, as long as that route stays within the hard maximum. Every other route stays as it is. A family whose building is already on a route joins that route.
@@ -36,7 +36,7 @@ If a family doesn't fit anywhere, the message says so and suggests what to do: "
 When a family cancels, or switches to the pickup event:
 
 1. Open the family in **Families**.
-2. Set "Status" to **cancelled**, or "Delivery" to **pickup**.
+2. Set "Status" to **Cancelled**, or "Delivery" to **Pickup**.
 3. Click **Save family**. If their route has been printed, choose a reason, such as **Cancelled by family** or **Moved to pickup**.
 
 They come off their route at once. The route's packet shows "Needs reprint" in the Print center, and the team lead goes on the [call list]({{ '/printing/reprints/' | relative_url }}).
@@ -46,7 +46,7 @@ They come off their route at once. The route's packet shows "Needs reprint" in t
 Freeze the plan when the routes are final, just before printing (about December 19).
 
 1. Open **2 Routes**.
-2. Click **Freeze plan**. The badge above the route list changes from "Draft" to "Frozen".
+2. Click **Freeze plan**, at the right of the title row. The badge above the route list changes from a gray "Draft" to a green "Frozen" with a lock.
 
 While the plan is frozen:
 
