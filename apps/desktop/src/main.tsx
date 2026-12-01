@@ -75,7 +75,8 @@ function App(){const [s,setS]=useState<Season>(emptySeason);const current=useRef
  // Settings registers a check for unsaved changes; moving to another page with some asks first (RELEASE-UX-PLAN item 11).
  const leaveGuard=useRef<(()=>boolean)|null>(null);const [leaveTo,setLeaveTo]=useState('');
  const navigate=(name:string)=>{if(name!==page&&leaveGuard.current?.()){setLeaveTo(name);return}go(name)};
- const go=(name:string)=>{setLeaveTo('');setPage(name);setQuery('');setFilter('all');setPicked([]);window.scrollTo(0,0);requestAnimationFrame(()=>document.getElementById('page-title')?.focus())};
+ // An error belongs to the page it happened on; only a failed save stays until it's dealt with.
+ const go=(name:string)=>{if(!saveFailed)setError('');setLeaveTo('');setPage(name);setQuery('');setFilter('all');setPicked([]);window.scrollTo(0,0);requestAnimationFrame(()=>document.getElementById('page-title')?.focus())};
  function withReason(action:(reason:string)=>void|Promise<void>,required:boolean){if(required){setReason('');setPending(()=>action);setModal('reason')}else action('');}
  const openFamily=(f:Family)=>setFamily({f:structuredClone(f),isNew:false,tab:'details'});
  const ctx:Ctx={s,update,withReason,setError,setToast,busy,setBusy,openFamily,navigate,saved,backup,selectedRoute,selectRoute:setSelectedRoute,setLeaveGuard:fn=>{leaveGuard.current=fn}};
