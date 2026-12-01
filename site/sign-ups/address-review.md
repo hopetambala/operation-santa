@@ -81,7 +81,7 @@ The [Operation Santa FAQ](https://pasadenajaycees.org/operation-santa/) lists th
 ## Proposed flags
 
 {: .why }
-In 2025 a family's situation lived in a free-text notes column, and nothing could act on it. The app reads the "Jaycee Notes" and the hardship answer for key phrases and **proposes** flags. Nothing changes until a person confirms.
+In 2025 a family's situation lived in a free-text notes column, and nothing could act on it. The app reads the "Jaycee Notes", the "Pick-Up Event?" answer and the "Eaton Fire Impact" answer (in a 2025 export, the hardship answer) and **proposes** flags. Nothing changes until a person confirms.
 
 The **Proposed flags** tab lists each family with their note and the proposals, such as:
 
@@ -92,9 +92,9 @@ The **Proposed flags** tab lists each family with their note and the proposals, 
 | adopt a family | "adopt a family" in the notes |
 | do not share with volunteers | "do not give … volunteer" in the notes |
 | duplicate address ok | "duplicate address is fine" in the notes |
-| Move to pickup | "pick up" in the notes, or a hardship answer saying they relocated or can't give a home address |
+| Move to pickup | "pick up" in the notes, or a "Pick-Up Event?" answer saying Santa can't visit their home (2025: a hardship answer saying they relocated or can't give a home address) |
 | RSVP confirmed | "confirmed attendance" in the notes |
-| eaton impacted | a hardship answer mentioning the Eaton fire |
+| eaton impacted | "Yes" or "Sí" to "Eaton Fire Impact" (2025: a hardship answer mentioning the Eaton fire) |
 
 For each proposal, click **✓** to accept it or **×** to dismiss it. **Accept all** accepts every proposal on the tab.
 

@@ -52,6 +52,7 @@ Read the yellow warnings, if any. They name the problem and what to do. For exam
 
 - "This export has no column for …": the Airtable view is hiding fields. Download again from a view that shows them.
 - "… gave a hardship answer the app doesn't recognize, so none … proposed for pickup": check those families in Families and set their delivery yourself.
+- "This export has no column for the pickup question …": the view is hiding "Pick-Up Event?". Without it no family is proposed for pickup, and families who can't take a home visit wait in Address review with no address. Download again from a view that shows it.
 - "#26014: form says 3 children but 2 were filled in": open the family and check.
 
 Click **Accept import** to bring in the sign-ups. Address lookup and drawing downloads start automatically. Open **Import** → **Address review** for addresses that need a decision.

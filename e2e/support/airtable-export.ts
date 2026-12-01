@@ -39,19 +39,23 @@ const ES=[(n:string,w:string)=>`Querido Santa, me llamo ${n}. Este año me gusta
 const WISH=['a soccer ball','a paint set','a doll house','a toy truck','building blocks','a superhero','a stuffed bunny','a keyboard','slime','a puzzle','a new backpack','a play kitchen','a microscope','chapter books','a princess dress'];
 
 export type Geo={lat:number;lon:number}|null;
-export type ExportFamily={id:string;name:string;spanish:boolean;hardship:string;away:boolean;city:string;zip:string;street:string;unit:string;kids:number;uploads:string[];geo:Geo;outOfArea:boolean};
-export type SyntheticExport={csv:(o?:{fresh?:boolean})=>string;families:ExportFamily[];census:Record<string,[number,number]>;uploadUrls:(o:{fresh:boolean})=>string[]};
+export type ExportFamily={id:string;name:string;spanish:boolean;hardship:string;away:boolean;eaton:boolean;city:string;zip:string;street:string;unit:string;kids:number;uploads:string[];geo:Geo;outOfArea:boolean};
+// The 2026 Letters table asks 2025's hardship question as two: "Pick-Up Event?" and "Eaton Fire Impact" (answer options as
+// the form gives them; found by the Nov 28 real-data season run). `csv({form:'2026'})` writes that shape.
+export const PICKUP_2026={home:['We are able to participate in the traditional visit from Santa to our home on December 24','Podemos participar en la tradicional visita de Santa Claus a nuestra casa en Nochebuena'],away:['We are not able to have Santa visit our home on December 24 because we are experiencing a hardship or a difficult time','No podemos recibir la visita de Santa Claus en nuestra casa en Nochebuena porque estamos pasando por una situación difícil']} as const;
+export const HEADERS_2026_FORM=HEADERS_2026.flatMap(h=>h==='2025 Eaton Fire / Hardship'?['Pick-Up Event?','Eaton Fire Impact']:[h]);
+export type SyntheticExport={csv:(o?:{fresh?:boolean;form?:'2025'|'2026'})=>string;families:ExportFamily[];census:Record<string,[number,number]>;uploadUrls:(o:{fresh:boolean})=>string[]};
 
 // Upload links: an export downloaded more than a couple of hours ago carries expired links; a fresh one doesn't.
 const uploadUrl=(id:string,n:number,ext:string,fresh:boolean)=>`https://v5.airtableusercontent.com/v3/u/e2e/${fresh?'fresh':'stale'}-${id}-${n}.${ext}`;
 
 export function airtableExport(count=740,seed=2026):SyntheticExport{
  const r=rng(seed);const families:ExportFamily[]=[];const rows:Record<string,string>[]=[];const uploads:{row:Record<string,string>;key:string;files:{id:string;n:number;ext:string}[]}[]=[];
- const census:Record<string,[number,number]>={};const buildings=new Map<string,[number,number]>();
+ const census:Record<string,[number,number]>={};const meta:{L:number;away:boolean;eaton:boolean}[]=[];const buildings=new Map<string,[number,number]>();
  for(let i=0;i<count;i++){
   const id=String(26001+i);const spanish=r()<0.18;const L=spanish?1:0;
   const c=weighted(r,CITIES.map(x=>[x,x.w] as const));
-  const [sname,sfx,ord]=pick(r,c.streets);const house=String(100+Math.floor(r()*2400));
+  const [sname,sfx,ord]=pick<readonly [string,string,string]>(r,c.streets);const house=String(100+Math.floor(r()*2400));
   // A few families share a building (apartments) and a few sign up twice.
   const shareBuilding=i>0&&r()<0.12;const prev=shareBuilding?rows[rows.length-1]:null;
   const street=prev?prev['Street Name']:sname,hn=prev?prev['House Number']:house,od=prev?prev['Ordinal']:(ord||'None'),sx=prev?prev['Suffix']:sfx,city=prev?prev['City & State']:c.city,zip=prev?prev['Zip Code']:pick(r,c.zips);
@@ -84,10 +88,15 @@ export function airtableExport(count=740,seed=2026):SyntheticExport{
   const outOfArea=['El Monte, CA','La Crescenta, CA'].includes(city);
   // The mocked Census geocoder matches 97% of addresses; the rest wait in Address review.
   const matched=r()<0.97;const g=buildings.get(key)!;if(matched)census[id]=g;
-  families.push({id,name:fam,spanish:!!L,hardship,away,city,zip,street:`${hn} ${street}`,unit,kids,uploads:files.map(f=>`${f.n}.${f.ext}`),geo:matched?{lat:g[0],lon:g[1]}:null,outOfArea});
+  meta.push({L,away,eaton:hard==='homeEaton'||hard==='relocated'});
+  families.push({id,name:fam,spanish:!!L,hardship,away,eaton:hard==='homeEaton'||hard==='relocated',city,zip,street:`${hn} ${street}`,unit,kids,uploads:files.map(f=>`${f.n}.${f.ext}`),geo:matched?{lat:g[0],lon:g[1]}:null,outOfArea});
  }
  const fill=(fresh:boolean)=>{for(const u of uploads)for(const f of u.files)u.row[`Child #${f.n}: Upload Letter to Santa`]=`drawing-${f.id}-${f.n}.${f.ext} (${uploadUrl(f.id,f.n,f.ext,fresh)})`;};
  return {families,census,
-  csv:(o={})=>{fill(!!o.fresh);return '﻿'+Papa.unparse({fields:HEADERS_2026,data:rows.map(row=>HEADERS_2026.map(h=>row[h]??''))});},
+  csv:(o={})=>{fill(!!o.fresh);if(o.form!=='2026')return '﻿'+Papa.unparse({fields:HEADERS_2026,data:rows.map(row=>HEADERS_2026.map(h=>row[h]??''))});
+   // Derived from what was already drawn, so the seeded rows stay the same. In the real 2026 export most families who
+   // can't take a home visit leave the address blank (11 of 12), so these do too.
+   const blank=['Full Address','House Number','Ordinal','Street Name','Suffix','Apartment/Unit','Gate Code / Additional Address Info'];
+   return '﻿'+Papa.unparse({fields:HEADERS_2026_FORM,data:rows.map((row,i)=>{const m=meta[i];const r2:Record<string,string>={...row,'Pick-Up Event?':PICKUP_2026[m.away?'away':'home'][m.L],'Eaton Fire Impact':m.eaton?(m.L?'Sí':'Yes'):'No'};if(m.away)for(const k of blank)r2[k]='';return HEADERS_2026_FORM.map(h=>r2[h]??'');})});},
   uploadUrls:({fresh})=>uploads.flatMap(u=>u.files.map(f=>uploadUrl(f.id,f.n,f.ext,fresh)))};
 }

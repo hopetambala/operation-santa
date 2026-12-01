@@ -1,3 +1,4 @@
+import Papa from 'papaparse';
 import {describe,expect,it} from 'vitest';
 import {parseRows,mergeImport} from './importer';
 import {demoSeason,emptySeason,migrate,letterChecks,needsLook,checks,familyChecks,snapshot,TRANSLATION_CONTACT,type Season} from './model';
@@ -20,4 +21,19 @@ describe('Families on hold in Airtable',()=>{
  const held=()=>{const s=demoSeason(12);s.demo=false;const f=s.families.find(f=>f.mode==='home'&&f.geo==='ok')!;const p=parseRows([row({'Entry ID':f.id,'Status':'Issue, Investigating'})],'t','h');expect(p.families[0].airtableStatus).toBe('Issue, Investigating');Object.assign(f,{airtableStatus:p.families[0].airtableStatus,raw:p.families[0].raw});s.routes=solve(s).routes;return {s,f};};
  it('importing “Issue, Investigating” blocks printing that family’s route, but leaves routing alone',()=>{const {s,f}=held();const r=s.routes.find(r=>r.ids.includes(f.id));expect(r,'the family is still routed').toBeTruthy();expect(familyChecks(f,s).errors).toContain(`#${f.id}: on hold in Airtable (Issue, Investigating). Resolve it there, then re-import.`);expect(checks(r!,s).errors.join('\n')).toContain('on hold in Airtable');});
  it('re-importing with Checked clears the block',()=>{const {s,f}=held();mergeImport(s,parseRows([row({'Entry ID':f.id,'Status':'Checked'})],'t','h2'),'');const after=s.families.find(x=>x.id===f.id)!;expect(after.airtableStatus).toBe('Checked');expect(familyChecks(after,s).errors.join('\n')).not.toContain('on hold in Airtable');});
+});
+// The season-size synthetic export in the 2026 Letters table's shape (e2e/support/airtable-export.ts, form '2026').
+// Its default 2025 shape is what the season E2E spec imports; both must give the same pickups and Eaton flags.
+describe('The 2026 form shape at season size',()=>{
+ it('proposes pickup from "Pick-Up Event?" and Eaton from "Eaton Fire Impact", for the same families as the 2025 shape',async()=>{
+  const {airtableExport}=await import('../../../e2e/support/airtable-export');const x=airtableExport(740);
+  const read=(form:'2025'|'2026')=>parseRows(Papa.parse<Record<string,string>>(x.csv({form}).replace(/^﻿/,''),{header:true,skipEmptyLines:true}).data,'Letters-Mail Merge.csv','h');
+  const y25=read('2025'),y26=read('2026');const ids=(p:typeof y25,flag:string)=>p.families.filter(f=>f.proposals.includes(flag)).map(f=>f.id);
+  const away=x.families.filter(f=>f.away).map(f=>f.id);
+  expect(away.length).toBeGreaterThan(0);
+  expect(ids(y26,'mode:pickup')).toEqual(expect.arrayContaining(away));
+  expect(ids(y26,'mode:pickup')).toEqual(ids(y25,'mode:pickup'));
+  expect(ids(y26,'eaton_impacted')).toEqual(x.families.filter(f=>f.eaton).map(f=>f.id));
+  expect(y26.warnings.join('\n')).not.toMatch(/pickup question|doesn’t recognize/);
+ });
 });
