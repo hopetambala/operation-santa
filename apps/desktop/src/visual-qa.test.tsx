@@ -81,5 +81,6 @@ describe('Choices',()=>{
  });
  it('Import is the primary button on Families, and steps back on Address review, where Geocode is',()=>{expect(main).toContain("<Button primary={page==='Families'} disabled={busy||!saved}");});
  it('an error leaves with its page, unless it is about saving',()=>{expect(main).toMatch(/const go=\(name:string\)=>\{[^\n]*if\(!saveFailed\)setError\(''\)/);});
+ it('Draft and Frozen don’t look the same',()=>{expect(planner).toContain("<Badge tone={s.frozen?'green':''}>");});
  it('a pressed secondary button is darker than a hovered one',()=>{const css=read('./brand/generated/variables.css');const v=(n:string)=>css.match(new RegExp(`--tk-dlite-semantic-color-${n}: (#[0-9a-f]{6})`))?.[1];expect(v('action-secondary-active')).not.toBe(v('surface-sunken'));const hover=ui.indexOf('.btn:hover:not(:disabled)');expect(ui.indexOf('color-action-secondary-active',hover)).toBeGreaterThan(hover);});
 });
