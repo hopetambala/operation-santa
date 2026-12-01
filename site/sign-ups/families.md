@@ -22,7 +22,7 @@ In 2025 everything about a family's situation lived in one free-text notes colum
 - **Search**: type any part of a name, address, email or Entry ID in "Search name, address, email or Entry ID…".
 - **Filter**: the menu next to it shows All families, Home delivery, Pickup, Special delivery, New, Verified, Not on a route, Proposed flags, Missing from latest import, or Cancelled.
 
-The list shows the first 400 matches; narrow the search to see others. The footer counts families and children.
+The list shows every match. The footer counts families and children.
 
 ### Reading the table
 

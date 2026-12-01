@@ -55,14 +55,14 @@ The purge can't be undone. That's the point.
 
 ![The "Purge sensitive records" box with the confirmation field (demo season)]({{ '/assets/images/purge-dialog.png' | relative_url }})
 
-After January 31, Settings reminds you: "It is past January 31. Please purge this season."
+After January 31, every page reminds you: "The January 31 retention deadline has passed." The button beside it opens the purge.
 
 ## Delete everything outside the app
 
 The purge only reaches the season file and its backups. Delete these yourself, and empty the Trash or Recycle Bin:
 
 - every exported PDF: team packets, replacement pages, the pickup packet, coordinator holds and label tests;
-- `MyRouteOnline.csv`, `Operation Santa teams.csv` and `Operation Santa change log.csv`;
+- `MyRouteOnline.csv` and `Operation Santa change log.csv`;
 - the Airtable CSV downloads;
 - cleanup packets (`.opsanta-packet`), on your computer and on each cleaner's;
 - printed packets: shred them.

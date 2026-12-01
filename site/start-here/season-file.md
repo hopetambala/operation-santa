@@ -76,7 +76,7 @@ There's no restore button yet. To go back to a backup:
 2. Find the backups folder:
    - **Mac:** in Finder, choose **Go ▸ Go to Folder…** and paste `~/Library/Application Support/org.pasadenajaycees.opsanta/seasons/backups/`
    - **Windows:** paste `%APPDATA%\org.pasadenajaycees.opsanta\seasons\backups\` into the File Explorer address bar.
-3. Open the folder inside it with the newest date. The backup files are named by time, newest last.
+3. Each season has its own folder there, named with a code rather than a date. Open each folder until you find one whose newest file matches when you last worked. The backup files are named by time, newest last.
 4. Copy the backup you want to a safe place, such as next to the season file, and give it a clear name like `Operation Santa 2026 restored.opsanta`.
 5. Open the app and use **Open season…** on that copy, with the usual passphrase.
 

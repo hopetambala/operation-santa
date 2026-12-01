@@ -97,6 +97,9 @@ export function airtableExport(count=740,seed=2026):SyntheticExport{
    // Derived from what was already drawn, so the seeded rows stay the same. In the real 2026 export most families who
    // can't take a home visit leave the address blank (11 of 12), so these do too.
    const blank=['Full Address','House Number','Ordinal','Street Name','Suffix','Apartment/Unit','Gate Code / Additional Address Info'];
-   return '﻿'+Papa.unparse({fields:HEADERS_2026_FORM,data:rows.map((row,i)=>{const m=meta[i];const r2:Record<string,string>={...row,'Pick-Up Event?':PICKUP_2026[m.away?'away':'home'][m.L],'Eaton Fire Impact':m.eaton?(m.L?'Sí':'Yes'):'No'};if(m.away)for(const k of blank)r2[k]='';return HEADERS_2026_FORM.map(h=>r2[h]??'');})});},
+   return '﻿'+Papa.unparse({fields:HEADERS_2026_FORM,data:rows.map((row,i)=>{const m=meta[i];const r2:Record<string,string>={...row,'Pick-Up Event?':PICKUP_2026[m.away?'away':'home'][m.L],'Eaton Fire Impact':m.eaton?(m.L?'Sí':'Yes'):'No'};if(m.away)for(const k of blank)r2[k]='';
+    // About a fifth of children in the real 2026 export sent no letter and no drawing. Position decides, not r(), so the seeded rows stay the same.
+    for(let k=1;k<=13;k++)if((i*3+k)%5===0&&!r2[`Child #${k}: Upload Letter to Santa`]){r2[`Child #${k}: Letter to Santa`]='';if(k<=6)r2[`Child #${k}: Letter to Santa (Spanish to English translation)`]='';}
+    return HEADERS_2026_FORM.map(h=>r2[h]??'');})});},
   uploadUrls:({fresh})=>uploads.flatMap(u=>u.files.map(f=>uploadUrl(f.id,f.n,f.ext,fresh)))};
 }

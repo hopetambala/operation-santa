@@ -1,9 +1,9 @@
 import {browser,$,$$} from '@wdio/globals';
 import assert from 'node:assert/strict';
 import Papa from 'papaparse';
-import {csv} from '../support/fixture';
-import {click,nav,toast,noError,dialogText,clickIn,pageText,newestPdf,setInput,importCsv,installMocks,fill,choose,reasonIfAsked,plan,button,shot} from '../support/app';
-import {createSeason,lookAtFlagged} from '../support/season';
+import {csv,families} from '../support/fixture';
+import {click,nav,toast,noError,dialogText,clickIn,pageText,newestPdf,setInput,importCsv,installMocks,fill,choose,reasonIfAsked,plan,button,shot,setE2e} from '../support/app';
+import {createSeason,lookAtFlagged,readRoutes} from '../support/season';
 import {readPdf} from '../support/pdf';
 // The bugs the Nov 28 real-data run found, as a coordinator meets them. Synthetic sign-ups shaped like the 2026 form:
 // a child with no letter (26004), no ZIP (26010), the same sign-up twice (26002 and 26011), and two families who asked for
@@ -16,8 +16,10 @@ function signUps(){
  const copy=(id:string,as:string,over:Record<string,string>)=>rows.push({...by(id),'Entry ID':as,'Contact Email':`family${as}@example.invalid`,...over});
  by('26004')['Child #1: Letter to Santa']='';by('26010')['Zip Code']='';
  copy('26002','26011',{});
- copy('26009','26012',{'Family Name':'Willow Test','Pick-Up Event?':AWAY,'Status':'Issue, Investigating'});
- copy('26009','26013',{'Family Name':'Yew Test','Pick-Up Event?':AWAY,'Status':'Checked'});
+ // As in the real export, families who can't take a visit left the address blank.
+ const blank={'Full Address':'','House Number':'','Ordinal':'','Street Name':'','Suffix':'','Apartment/Unit':'','Zip Code':''};
+ copy('26009','26012',{...blank,'Family Name':'Willow Test','Pick-Up Event?':AWAY,'Status':'Issue, Investigating'});
+ copy('26009','26013',{...blank,'Family Name':'Yew Test','Pick-Up Event?':AWAY,'Status':'Checked'});
  const fields=[...Object.keys(rows[0]),'Pick-Up Event?'];
  return '﻿'+Papa.unparse({fields,data:rows.map(r=>fields.map(f=>f==='Pick-Up Event?'?r[f]??HOME:r[f]??''))});
 }
@@ -36,7 +38,9 @@ async function printRoute(route:string){
 describe('What the real-data run found (Nov 28)',()=>{
  let mocks:Awaited<ReturnType<typeof installMocks>>;
  before(async()=>{
-  await $('h1').waitForDisplayed({timeout:60000});mocks=await installMocks();await createSeason();
+  await $('h1').waitForDisplayed({timeout:60000});mocks=await installMocks();
+  // The second sign-up has the first one's address, so the map finds it too.
+  const census=Object.fromEntries(families.filter(f=>f.geo.census).map(f=>[f.id,f.geo.census!]));await setE2e({census:{...census,'26011':census['26002']}});await createSeason();
   await importCsv(signUps());await dialogText('Review your import');await click('Accept import');await toast(/Uploads: 1 converted/,60000);await noError();
  });
  it('a family with no ZIP: Pin is right says what is still missing, and there is one edit button',async()=>{
@@ -77,6 +81,7 @@ describe('What the real-data run found (Nov 28)',()=>{
   assert.match(await printStep(),/All printed/);
  });
  it('cancelling a printed family from Duplicates takes them off the route and asks for a reprint',async()=>{
+  await nav('Route planner');assert.equal(Object.values(await readRoutes()).flat().filter(n=>n==='Birch Test').length,2,'both sign-ups are on a route');
   await nav('Address review');await click('Duplicates (1)');
   await (await $('//div[contains(@class,"dup-row")][contains(.,"#26011")]//button[normalize-space(.)="Cancel this one"]')).click();
   await reasonIfAsked('duplicate');await $('//button[contains(.,"Duplicates (0)")]').waitForExist();

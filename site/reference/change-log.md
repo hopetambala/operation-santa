@@ -20,7 +20,7 @@ Click your initial and choose **Change log**. The page lists every recorded chan
 | WHEN | Date and time. |
 | WHO | The display name of whoever made it (Settings ▸ "Your display name"). |
 | RECORD | The Entry ID, route, team, "Settings" or "Season" that changed. |
-| CHANGE | What changed. Click it to see before and after. |
+| CHANGE | What changed. Rest the pointer on it to see before and after. |
 | REASON | The reason given for a change to a printed route, or "Before printing" if none was needed. |
 
 What's recorded: imports and syncs, family edits and merges, address pins, flag decisions, letter reviews, merged cleanup packets, route moves, locks, pins, re-plans, special routes, team changes, freezing, and settings.

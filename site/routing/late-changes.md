@@ -25,7 +25,7 @@ A story: on December 21, after the plan is frozen, the Park family calls the hot
 2. After the automatic lookup, open **Import** → **Address review** and fix the pin if needed. For a family added by hand, click **Geocode** there.
 3. Open **2 Routes** and click **Insert new families**. (It's there once the plan is frozen. Before the freeze, use **Re-plan unlocked routes** instead.)
 4. If a route has been printed, choose a reason, such as **added late**, and click **Record & continue**.
-5. Read the message, for example "1 families inserted."
+5. Read the message, for example "1 family inserted."
 
 **Insert new families** puts each waiting family into the unlocked ordinary route where it adds the least time, as long as that route stays within the hard maximum. Every other route stays as it is. A family whose building is already on a route joins that route.
 
@@ -59,7 +59,7 @@ Freezing doesn't by itself ask for reasons. A change asks for a reason once it t
 
 ## Reasons
 
-After the freeze, or once a route has been printed, the "Leave a note for the next person" box asks why before each change:
+Once a route has been printed, the "Leave a note for the next person" box asks why before each change:
 
 | Reason | Use it when |
 |---|---|
