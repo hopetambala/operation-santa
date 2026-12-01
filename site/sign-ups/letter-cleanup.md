@@ -52,7 +52,7 @@ A letter **needs a look** when:
 - its upload failed, or can't be shown (a Google Docs link, for example);
 - or someone clicked **Flag** on it.
 
-A child who sent no letter and no drawing needs nothing: the badge says **No letter**, nothing blocks printing, and the packet prints "No letter was submitted." To add one, open the child on the **All letters** tab, type it and click **Looks good · next**.
+A child who sent no letter and no drawing needs nothing: the badge says **No letter**, nothing blocks printing, and the packet prints "No letter this year." The **No letter (N)** tab lists these children. To add a letter, open the child there, type it and click **Looks good · next**.
 
 Every other letter counts as read and prints as imported. Under the "Needs a look" badge, the app says why: for example "Contains a phone number, email, or link", "Flagged by Robin" or "Upload failed".
 
@@ -90,6 +90,7 @@ The app records who reviewed each letter and when ("Last reviewed by …"). Set 
 |---|---|
 | N to look at | Letters the app flags (see above). |
 | Uploads to check | Children whose uploads aren't ready. |
+| No letter (N) | Children who sent no letter and no drawing. Nothing to do unless you find their letter. The tab shows only when there are any. |
 | Looked at | Letters someone marked **Looks good**, to re-read or change. |
 | Not printing | Letters marked **Don't print**. |
 | All letters | Everything, including letters that print as imported. To flag one, open it here and click **Flag**. |

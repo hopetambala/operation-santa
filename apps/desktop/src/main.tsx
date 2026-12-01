@@ -1,7 +1,7 @@
 import React,{lazy,Suspense,useState,useEffect,useRef,useMemo,useDeferredValue} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Mail,History,Settings,Plus,Upload,Search,Check,AlertTriangle,X,ArrowRight,FolderOpen,CheckCircle2,ShieldCheck,CloudDownload} from 'lucide-react';
-import {type Season,type Family,type Child,emptySeason,demoSeason,migrate,routeColor,address,routeStats,duration,clock,mins,printState,checkRoutes,audit,auditFamily,leaveRoute,blankFamily,blankChild,nextManualId,flagList,needsReason,routesOf,routeOf,features,needsLook,duplicates,outOfArea,eligible,uid,statuses,sentence,plural,onHold,routable,printCheck,flagLabel,geoLabel,fieldLabel} from './model';
+import {type Season,type Family,type Child,emptySeason,demoSeason,migrate,routeColor,address,routeStats,duration,clock,mins,printState,checkRoutes,audit,auditFamily,leaveRoute,routesNotPrinted,blankFamily,blankChild,nextManualId,flagList,needsReason,routesOf,routeOf,features,needsLook,duplicates,outOfArea,eligible,uid,statuses,sentence,plural,onHold,routable,printCheck,flagLabel,geoLabel,fieldLabel} from './model';
 import {geocodeAll,needsGeocode,queryOf,storeLookupResults} from './geocode';
 import {solve} from './solver';
 import {parseImport,mergeImport,importRoutes,airtableImport,type ImportPreview,relooks} from './importer';
@@ -139,7 +139,7 @@ if(['street','city','zip'].some(k=>changed.includes(k as keyof Family))){if(old.
  // Print's step count before the first route print: the blockers Print's check shows. Deferred, since it checks every route.
  const deferred=useDeferredValue(s);const routePrints=s.prints.filter(p=>p.route>0).length;
  const printBlockers=useMemo(()=>deferred.prints.some(p=>p.route>0)?0:printCheck(deferred.routes,deferred,{season:true}).errors.length,[deferred]);
- const unprinted=s.routes.filter(r=>r.ids.length&&!s.prints.some(p=>p.route===r.number)).length;const stepCounts={families:active.length,importWork,routes:s.routes.length,unrouted,children:kids,pendingLetters,printed:routePrints,stale:stale.length,printBlockers,unprinted};
+ const unprinted=routesNotPrinted(s);const stepCounts={families:active.length,importWork,routes:s.routes.length,unrouted,children:kids,pendingLetters,printed:routePrints,stale:stale.length,printBlockers,unprinted};
  const rows=useMemo(()=>s.families.filter(f=>`${f.id} ${f.name} ${address(f)} ${f.email}`.toLowerCase().includes(query.toLowerCase())&&(filter==='all'||f.mode===filter||f.status===filter||(filter==='missing'&&f.missing)||(filter==='proposals'&&f.proposals.length>0)||(filter==='unrouted'&&eligible(f)&&!assigned.has(f.id)))),[s.families,query,filter,s.routes]);
  // "Ready to print" checks every route. At 740 families that was 255ms, and any overview re-render (a toast) paid it again.
  const familyWin=useWindow(rows.length,`${filter}\0${query}`);
