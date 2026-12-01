@@ -191,11 +191,10 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
  it('looks at the letters the app flags',async()=>{step='6 Letters';
   await nav('Letter cleanup');await lookTab();const tab=await $('//button[@role="tab" and contains(.,"to look at")]').getText();facts.lettersToLook=tab;await snap('letters');
   start();let looked=0,held=0;while(!(await $('//*[contains(text(),"Nothing to look at")]').isExisting())){if(looked===0)messages.firstFlagged=(await pageText()).slice(0,600);const ok=await button('Looks good · next');await ok.waitForExist();
-   // An empty letter with no drawing can't be marked "Looks good" (the button stays greyed out) and blocks its route
-   // from printing. The guide's options are to write something or "Don't print"; unattended, the run holds it.
-   if(await ok.isEnabled())await ok.click();else{if(!held)await snap('empty-letter');held++;await click('Don’t print');}
-   if(++looked>2500)throw Error('the letters to look at did not drain');}stop('look at flagged letters');facts.lettersLooked=looked;facts.emptyLettersHeld=held;
-  if(held)note('problem',`${held} of ${looked} flagged letters are empty with no drawing: "Looks good · next" is greyed out for them, and each one blocks its route from printing until someone writes a letter or picks "Don't print" (which prints "Letter held by coordinator.")`);
+   // A child who sent no letter and no drawing is never in this list (Hope, Nov 30), so every letter here can be marked.
+   if(await ok.isEnabled())await ok.click();else{if(!held)await snap('stuck-letter');held++;await click('Don’t print');}
+   if(++looked>2500)throw Error('the letters to look at did not drain');}stop('look at flagged letters');facts.lettersLooked=looked;facts.stuckLettersHeld=held;
+  expect(!held,`${held} of ${looked} flagged letters can't be marked "Looks good": the button is greyed out`);
   if(looked===0)note('observation','The 740-family export flags no letters, so the "to look at" queue is never exercised at season size (open item 3)');
   await noError();
  });

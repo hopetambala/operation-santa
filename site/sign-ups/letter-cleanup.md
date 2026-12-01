@@ -48,9 +48,11 @@ A letter **needs a look** when:
 
 - it contains a phone number, email address or web link;
 - it's longer than the limit (1,500 characters);
-- it's empty and has no drawing;
+- someone emptied it in the app and there's no drawing;
 - its upload failed, or can't be shown (a Google Docs link, for example);
 - or someone clicked **Flag** on it.
+
+A child who sent no letter and no drawing needs nothing: the badge says **No letter**, nothing blocks printing, and the packet prints "No letter was submitted." To add one, open the child on the **All letters** tab, type it and click **Looks good · next**.
 
 Every other letter counts as read and prints as imported. Under the "Needs a look" badge, the app says why: for example "Contains a phone number, email, or link", "Flagged by Robin" or "Upload failed".
 
@@ -78,7 +80,7 @@ Keep the child's voice: spelling, grammar and the way they write are part of the
 - Remove phone numbers, email addresses and web links. The app warns: "This letter contains a phone number, email, or link."
 - Remove anything private that a volunteer shouldn't read.
 - Very long letters get a warning ("is over 1500 characters"). Shorten them only if they really won't fit.
-- An empty letter with no drawing gets "is empty". Check whether the child sent a drawing, or ask the coordinator.
+- A letter you empty gets "is empty". Put back what should print, or click **Don't print**.
 
 The app records who reviewed each letter and when ("Last reviewed by …"). Set your name in Settings ▸ "Your display name" first.
 

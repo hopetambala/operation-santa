@@ -52,7 +52,7 @@ Each route also has its own card saying "Ready to export", "Ready · 2 warnings"
 | #26014: on hold in Airtable (Issue, Investigating). Resolve it there, then re-import. | Airtable: sort the family out and set Status to Checked, then import a fresh export. The family stays on its route meanwhile. |
 | #26014: cancelled family is still routed. / pickup family is still routed. | Route planner: **Remove from route** |
 | #26014: child 2's letter needs a look. | Letter cleanup |
-| #26014: child 1's letter is empty and has no upload. | Letter cleanup, or Families ▸ Children & letters |
+| #26014: child 1's letter is empty and has no upload. (someone emptied a letter that came in; a child who sent nothing doesn't block) | Letter cleanup, or Families ▸ Children & letters |
 | #26014: child 1's upload is still downloading. / … failed to download | Letter cleanup: **Retry**, or **Skip upload (print placeholder)** |
 | #26014: building is split across routes. | Route planner: move the rest of the building onto one route |
 
@@ -60,6 +60,7 @@ Each route also has its own card saying "Ready to export", "Ready · 2 warnings"
 
 - The route runs over the target time, or has fewer than 6 stops (a candidate to merge).
 - A drive between two stops is over 3 miles (a likely misplaced pin).
+- No North Pole phone is set, so packets print without the number teams call (Settings).
 - A family isn't verified, or was missing from the latest import.
 - A family has more than 6 children (check the bag count).
 - A letter contains a phone number, email or link, or the family's letters will run past 3 pages.
