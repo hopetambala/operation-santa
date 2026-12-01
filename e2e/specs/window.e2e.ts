@@ -5,13 +5,14 @@ import {practiceSeason,nav,click,setInput,field,choose,pageText,installMocks,sho
 // the toolbar is one compact row, the work fills the window, and nothing is clipped. 1000×600 is the smallest window
 // (main.rs WORKSPACE_MIN); it fits a 13-inch Mac set to Larger Text.
 const SIZES:[number,number][]=[[1000,600],[1023,700],[1280,800],[1440,900],[1700,900]];
-// setWindowSize counts the window's frame, which Windows draws beside the page; the second call makes up the difference.
+// setWindowSize counts the window's title bar and frame, which are bigger on Windows. The sizes are a Mac's (28 points of
+// title bar), so the second call gives every system the same page: 1000×572 at the smallest (main.rs WORKSPACE_MIN).
 // False when this computer's screen is too narrow for the size (CI's Windows screen is 1024 wide), so the test is skipped.
-const inner=()=>browser.execute(()=>window.innerWidth);
+const inner=()=>browser.execute(()=>({w:window.innerWidth,h:window.innerHeight}));
 const size=async([w,h]:[number,number])=>{
  if(await browser.execute(()=>window.screen.availWidth)<w+16)return false;
- await browser.setWindowSize(w,h);await browser.pause(300);const got=await inner();if(got!==w)await browser.setWindowSize(w+(w-got),h);
- let last=0;await browser.waitUntil(async()=>(last=await inner())===w,{timeout:5000}).catch(async()=>{throw Error(`the window is ${last} wide instead of ${w}, on a ${await browser.execute(()=>`${window.screen.availWidth}×${window.screen.availHeight}`)} screen`);});
+ await browser.setWindowSize(w,h);await browser.pause(300);const got=await inner(),page=h-28;if(got.w!==w||got.h!==page)await browser.setWindowSize(w+(w-got.w),h+(page-got.h));
+ let last=0;await browser.waitUntil(async()=>(last=(await inner()).w)===w,{timeout:5000}).catch(async()=>{throw Error(`the window is ${last} wide instead of ${w}, on a ${await browser.execute(()=>`${window.screen.availWidth}×${window.screen.availHeight}`)} screen`);});
  await browser.pause(150);return true;
 };
 const fitting=async()=>{const out:[number,number][]=[];const wide=await browser.execute(()=>window.screen.availWidth);for(const s of SIZES)if(wide>=s[0]+16)out.push(s);return out;};
