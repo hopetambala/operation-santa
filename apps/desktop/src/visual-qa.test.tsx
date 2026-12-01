@@ -46,6 +46,7 @@ describe('Layers',()=>{
  });
  it('a dialog’s buttons stay in view while its form scrolls',()=>{expect(rule(ui,'.modal .form-footer')).toMatch(/position:\s*sticky/);});
  it('a toast stays off the title row’s buttons',()=>{const t=rule(ui,'.toast');expect(t).toMatch(/bottom:/);expect(t).not.toMatch(/\btop:/);});
+ it('a toast is no wider than the list side of a step, so it never reaches the pinned buttons',()=>{expect(rule(ui,'.toast')).toMatch(/max-width: min\(40vw - /);});
  it('a toast still up when a dialog opens moves off the dialog’s buttons, which are at its bottom',()=>{expect(rule(ui,'.app:has(.overlay) .toast')).toMatch(/bottom:\s*auto/);});
 });
 describe('Empty states',()=>{

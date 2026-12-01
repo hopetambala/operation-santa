@@ -459,7 +459,8 @@ tr:last-child td { border-bottom: 0; }
   display: flex;
   gap: var(--tk-dlite-semantic-spacing-300);
   align-items: center;
-  max-width: min(100% - var(--tk-dlite-semantic-spacing-800), var(--tk-dlite-semantic-sizing-modal-width-normal));
+  /* The list side of every step is at least 40% of the window. */
+  max-width: min(40vw - var(--tk-dlite-semantic-spacing-500), var(--tk-dlite-semantic-sizing-modal-width-normal));
   padding: var(--tk-dlite-semantic-spacing-200) var(--tk-dlite-semantic-spacing-400);
   border-radius: var(--tk-dlite-semantic-border-radius-lg);
   background: var(--tk-dlite-semantic-color-surface-base);
