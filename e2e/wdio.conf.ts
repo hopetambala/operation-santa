@@ -7,18 +7,21 @@ import {setTimeout as sleep} from 'node:timers/promises';
 const root=path.resolve(import.meta.dirname,'..');
 // OPSANTA_E2E_APP points at another build of the E2E app: npm run e2e:sandbox uses its sandboxed .app.
 const app=process.env.OPSANTA_E2E_APP??path.join(root,'target','debug',process.platform==='win32'?'opsanta.exe':'opsanta');
+// Evidence goes to e2e/.artifacts unless OPSANTA_E2E_ARTIFACTS names another folder: a local run that has to keep its
+// files out of the repo (e2e/simulation/README.md) sets it. Run folders, app data, logs and panics all follow it.
+const artifacts=process.env.OPSANTA_E2E_ARTIFACTS?path.resolve(process.env.OPSANTA_E2E_ARTIFACTS):path.join(root,'e2e','.artifacts');
 // The app inherits this and writes any panic there (main.rs `record_panics`); CI uploads e2e/.artifacts.
-process.env.OPSANTA_E2E_LOG=path.join(root,'e2e','.artifacts','app-panics.log');
+process.env.OPSANTA_E2E_LOG=path.join(artifacts,'app-panics.log');
 // A fresh app data folder per run (main.rs `app_data`, honored only in E2E builds), so season working copies and backups
 // from tests never pile up in a real install's Application Support. The sandbox proof is the exception: there the
 // container is what's under test, and the sandbox wouldn't allow a folder outside it anyway.
-if(!process.env.OPSANTA_SANDBOX_ID)process.env.OPSANTA_DATA_DIR??=path.join(root,'e2e','.artifacts',`appdata-${new Date().toISOString().replace(/[:.]/g,'-')}`);
+if(!process.env.OPSANTA_SANDBOX_ID)process.env.OPSANTA_DATA_DIR??=path.join(artifacts,`appdata-${new Date().toISOString().replace(/[:.]/g,'-')}`);
 export const config:WebdriverIO.Config={
  runner:'local',
  specs:['./specs/**/*.e2e.ts'],
  maxInstances:1,
  capabilities:[{browserName:'tauri','tauri:options':{application:app}} as WebdriverIO.Capabilities],
- services:[['tauri',{appBinaryPath:app,driverProvider:'embedded',captureFrontendLogs:true,captureBackendLogs:true,logDir:path.join(root,'e2e','.artifacts','logs')}]],
+ services:[['tauri',{appBinaryPath:app,driverProvider:'embedded',captureFrontendLogs:true,captureBackendLogs:true,logDir:path.join(artifacts,'logs')}]],
  framework:'mocha',
  mochaOpts:{ui:'bdd',timeout:10*60*1000,bail:true},
  reporters:['spec'],
