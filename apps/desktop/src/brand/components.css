@@ -144,6 +144,8 @@ svg { flex-shrink: 0; }
   background: var(--tk-dlite-semantic-color-feedback-danger);
   color: var(--tk-dlite-semantic-color-text-on-primary);
 }
+.btn.danger-quiet { border-color: var(--tk-dlite-semantic-color-feedback-danger); color: var(--tk-dlite-semantic-color-feedback-danger-fg); }
+.form-footer > .danger-quiet { margin-right: auto; }
 .btn:focus-visible:not(:disabled),
 .btn:active:not(:disabled),
 .cta:focus-visible,
@@ -571,6 +573,7 @@ button, a, .tabs button, .nav-pills button {
   .btn.primary:hover:not(:disabled),
   .cta:hover,
   .nav-pills button.active:hover { background: var(--tk-dlite-semantic-color-action-primary-hover); border-color: var(--tk-dlite-semantic-color-action-primary-hover); color: var(--tk-dlite-semantic-color-text-on-primary); }
+  .btn.danger-quiet:hover:not(:disabled) { background: var(--tk-dlite-semantic-color-feedback-danger-bg); color: var(--tk-dlite-semantic-color-feedback-danger-fg); }
   .btn.danger:hover:not(:disabled) { background: var(--tk-dlite-semantic-color-feedback-danger-active); border-color: var(--tk-dlite-semantic-color-feedback-danger-active); color: var(--tk-dlite-semantic-color-text-on-primary); }
   /* Only rows that open something. */
   tr.row-link:hover { background: var(--tk-dlite-semantic-color-surface-sunken); }

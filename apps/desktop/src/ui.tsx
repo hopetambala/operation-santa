@@ -13,7 +13,8 @@ export function BrandLockup({onClick}:{onClick?:()=>void}){
 }
 export const errText=(e:unknown)=>String(e instanceof Error?e.message:e);
 export function Badge({children,tone=''}:{children:React.ReactNode;tone?:string}){return <span className={`badge ${tone}`}>{children}</span>}
-export function Button({children,onClick,primary=false,disabled=false,title}:{children:React.ReactNode;onClick?:()=>void;primary?:boolean;disabled?:boolean;title?:string}){return <button type={onClick?'button':'submit'} title={title} disabled={disabled} className={primary?'btn primary':'btn'} onClick={onClick}>{children}</button>}
+// danger: can't be undone, or throws work away. quietDanger: the same, beside another action that is the usual one.
+export function Button({children,onClick,primary=false,danger=false,quietDanger=false,disabled=false,title}:{children:React.ReactNode;onClick?:()=>void;primary?:boolean;danger?:boolean;quietDanger?:boolean;disabled?:boolean;title?:string}){return <button type={onClick?'button':'submit'} title={title} disabled={disabled} className={primary?'btn primary':danger?'btn danger':quietDanger?'btn danger-quiet':'btn'} onClick={onClick}>{children}</button>}
 export function Field({label,children}:{label:string;children:React.ReactNode}){return <label className="field"><span>{label}</span>{children}</label>}
 export function Empty({title,detail}:{title:string;detail:string}){return <div className="empty"><TreePine size={32}/><h3>{title}</h3><p>{detail}</p></div>}
 export function onTabListKey(e:React.KeyboardEvent<HTMLElement>){const target=e.target as HTMLElement|null;activateTab({key:e.key,preventDefault:()=>e.preventDefault(),tabs:[...e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]:not([disabled])')],hit:target?.closest?.('[role="tab"]') as HTMLButtonElement|null});}

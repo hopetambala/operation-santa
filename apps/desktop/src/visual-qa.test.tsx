@@ -75,5 +75,9 @@ describe('Spacing',()=>{
 // Choices from the audit, each built as recommended.
 describe('Choices',()=>{
  const main=read('./main.tsx'),planner=read('./planner.tsx');
+ it('what can’t be undone, or throws work away, is red and never the green primary',()=>{
+  for(const [src,label] of [[main,'Purge now'],[main,'Discard changes'],[planner,"Remove {plural(missing.teams.length,'team')}"]] as const){const at=src.indexOf(label+'</Button>');expect(at,label).toBeGreaterThan(0);const open=src.lastIndexOf('<Button',at);expect(src.slice(open).startsWith('<Button danger '),label).toBe(true);}
+  const rm=planner.indexOf('Remove team</Button>');expect(planner.slice(planner.lastIndexOf('<Button',rm)).startsWith('<Button quietDanger ')).toBe(true);
+ });
  it('a pressed secondary button is darker than a hovered one',()=>{const css=read('./brand/generated/variables.css');const v=(n:string)=>css.match(new RegExp(`--tk-dlite-semantic-color-${n}: (#[0-9a-f]{6})`))?.[1];expect(v('action-secondary-active')).not.toBe(v('surface-sunken'));const hover=ui.indexOf('.btn:hover:not(:disabled)');expect(ui.indexOf('color-action-secondary-active',hover)).toBeGreaterThan(hover);});
 });
