@@ -39,10 +39,10 @@ Every route leaves the North Pole at the departure time (4:30 PM by default) and
 2. Choose how many teams to plan for, under "Fleet":
    - **Fixed count**: type the number of teams you have in "Teams".
    - **Fewest that fit**: the app works out the smallest number of teams that gets every family home within the hard maximum.
-3. Click **Plan routes** (once routes exist it says **Re-plan unlocked routes**). It shows "Planning…" for a few seconds. (Once the plan is frozen, this button is replaced by **Insert new families**; see [Late changes]({{ '/routing/late-changes/' | relative_url }}).)
+3. Click **Plan routes**, at the right of the title row (once routes exist it says **Re-plan unlocked routes**). It shows "Planning…" for a few seconds. (Once the plan is frozen, this button is replaced by **Insert new families**; see [Late changes]({{ '/routing/late-changes/' | relative_url }}).)
 4. Read the message: for example "38 routes planned. Longest 3h 12m, spread 41 min."
 
-The read-outs at the top show:
+The read-outs above the routes show:
 
 - "TARGET · LIMIT": your two time limits.
 - "LONGEST · SPREAD": the longest route, and the gap between the longest and shortest. Aim for a spread of 45 minutes or less.
@@ -82,7 +82,7 @@ Out-of-area families are never put on ordinary routes; they wait for a special r
 
 Click a route in the list on the left. Each card shows the route's number and name, duration (with a bar that turns amber over the target and red over the limit), families, children, miles, team and finish time.
 
-The right side shows the route on a map, then:
+The right side shows the route on a map, with one numbered marker per stop, then:
 
 - the title, like "Route 3 · 16 stops · 3h 5m · back 7:35 PM", and how many blocking checks it has;
 - **Team** and **Start** (to start one route earlier or later than everyone else);
@@ -120,7 +120,7 @@ A special route keeps its families through every re-plan. Use one for:
 
 To make one:
 
-1. Click **Special route**.
+1. Click **Special route**, at the right of the title row.
 2. Type a "Route name", for example "Maple Court Apts".
 3. Click **Create route**. The new, empty route opens.
 4. Add families from the unrouted table ("ADD TO ROUTE"), or move them from other routes with each stop's route menu.

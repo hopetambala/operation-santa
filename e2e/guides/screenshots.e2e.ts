@@ -13,6 +13,7 @@ import {demoSeason,type Family} from '../../apps/desktop/src/model';
 const OUT=path.resolve(import.meta.dirname,'..','..','site','assets','images');mkdirSync(OUT,{recursive:true});
 const failed:string[]=[];
 async function snap(name:string,steps:()=>Promise<void>,el?:string){try{await steps();await browser.pause(1500);// let the navigation's sliding highlight settle
+ await browser.execute(()=>{document.querySelector<HTMLButtonElement>('.toast button[aria-label="Dismiss"]')?.click()});await browser.pause(200);// a message from the step before covers the top bar
  const file=path.join(OUT,`${name}.png`);if(el)await $(el).saveScreenshot(file);else await browser.saveScreenshot(file);execFileSync('sips',['-Z','1600',file],{stdio:'ignore'});}catch(e){failed.push(`${name}: ${(e as Error).message.split('\n')[0]}`)}finally{await browser.keys('Escape').catch(()=>{});await browser.pause(200);}}
 // First page of the newest PDF in RUN_DIR, as a PNG (Quick Look renders it the way Preview would).
 function pdfPage(name:string){const pdf=newestPdf();execFileSync('qlmanage',['-t','-s','1600','-o',RUN_DIR,pdf],{stdio:'ignore'});const png=readdirSync(RUN_DIR).find(f=>f===`${path.basename(pdf)}.png`);if(!png)throw Error(`no preview for ${pdf}`);renameSync(path.join(RUN_DIR,png),path.join(OUT,`${name}.png`));}

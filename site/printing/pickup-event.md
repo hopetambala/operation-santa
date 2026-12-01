@@ -22,7 +22,7 @@ The committee is still deciding whether the pickup packet stays for 2026; it's p
 {: .why }
 In 2025, families who had relocated after the Eaton fire, or couldn't give a home address, came to a pickup event instead of a home visit: 44 families, plus 7 switched later. Their RSVPs lived in the free-text notes, and their letters and labels were a separate merge. The app keeps pickup families out of the routes and prints their packet from the same data.
 
-A family is on the pickup list when their "Delivery" is **pickup**. The import sets it from their own answer to "Pick-Up Event?" (Santa can't visit their home), and you can change it in [Families]({{ '/sign-ups/families/' | relative_url }}). Pickup families skip Address review and the routes; they only need their letters looked at and this packet. Track each family's "Pickup RSVP" (waiting, confirmed, confirmed no kids) on their card.
+A family is on the pickup list when their "Delivery" is **Pickup**. The import sets it from their own answer to "Pick-Up Event?" (Santa can't visit their home), and you can change it in [Families]({{ '/sign-ups/families/' | relative_url }}). Pickup families skip Address review and the routes; they only need their letters looked at and this packet. Track each family's "Pickup RSVP" (**Waiting**, **Confirmed** or **Confirmed no kids**) on their card.
 
 To print:
 
@@ -42,7 +42,7 @@ Print it again after changes; the version number goes up each time.
 
 ## Coordinator holds
 
-Some letters shouldn't go out with the Santa teams: a single letter marked **Don't print**, or a whole family flagged **do not share with volunteers**. The team packet only says "Letter held by coordinator. Ask the North Pole before delivering this family's gifts."
+Some letters shouldn't go out with the Santa teams: a single letter marked **Don't print**, or a whole family flagged **Do not share with volunteers**. The team packet only says "Letter held by coordinator. Ask the North Pole before delivering this family's gifts."
 
 The coordinator keeps the full letters in a separate PDF:
 
@@ -52,4 +52,4 @@ The coordinator keeps the full letters in a separate PDF:
 It has one letter page per held family, by Entry ID. Keep it with the coordinator at the North Pole.
 
 {: .note }
-For a family flagged **do not share with volunteers**, and for a single letter marked **Don't print**, this PDF has the full letter. A child who sent no letter isn't a hold, even if someone clicked **Don't print**.
+For a family flagged **Do not share with volunteers**, and for a single letter marked **Don't print**, this PDF has the full letter. A child who sent no letter isn't a hold, even if someone clicked **Don't print**.

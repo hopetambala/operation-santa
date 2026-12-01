@@ -20,13 +20,13 @@ description: "Words the app and the committee use."
 : Letters kept back from the Santa teams, printed separately for the coordinator.
 
 **Delivery**
-: How a family gets their gifts. **home**: a Santa team visits. **pickup**: they come to the pickup event. **special**: handled outside the routes.
+: How a family gets their gifts. **Home**: a Santa team visits. **Pickup**: they come to the pickup event. **Special**: handled outside the routes.
 
 **Entry ID**
 : The sign-up form's five-digit number for each family. Families added by hand start at 90001.
 
 **Flag**
-: A label on a family: spanish speaker, extra toys, adopt a family, do not share with volunteers, duplicate address ok, eaton impacted, paper letter, include out of area.
+: A label on a family: Spanish speaker, Extra toys, Adopt a family, Do not share with volunteers, Duplicate address ok, Eaton impacted, Paper letter, Include out of area.
 
 **Freeze**
 : Locking the whole plan before printing. No re-planning. Changes still work; they ask for a reason once their route is printed.
@@ -74,7 +74,7 @@ description: "Words the app and the committee use."
 : The difference between the longest and shortest route. The goal is 45 minutes or less.
 
 **Status**
-: Where a family is in the season: new, verified, routed or cancelled.
+: Where a family is in the season: New, Verified, Routed or Cancelled.
 
 **Target and hard maximum**
 : How long a route should take, and the longest it may take and still print.

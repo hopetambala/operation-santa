@@ -64,7 +64,7 @@ When the team has written an English translation of a Spanish letter in Airtable
 
 1. Open **3 Letters**. The first tab says how many letters need a look, for example "6 to look at", and shows them one at a time: "Ana's letter · Rivera A · Entry #26001 · 1 of 6".
 2. On the left: the **original letter**, the child's **gift wishes** (first and second choice, age), and any drawings.
-3. On the right, under "Clean letter", is the "Cleaned letter" box, with the warning that flagged it. Edit it if needed.
+3. On the right, under "Clean letter", is the "Cleaned letter" box. Edit it if needed. The buttons stay in view at the bottom, with any warning about the text right above them.
 4. Choose one:
    - **Looks good · next**: the text in the box is what prints. The next letter appears.
    - **Don't print**: this letter won't print. The packet says "Letter held by coordinator." in its place.
@@ -97,11 +97,11 @@ The app records who reviewed each letter and when ("Last reviewed by …"). Set 
 | Not printing | Letters marked **Don't print**. |
 | All letters | Everything, including letters that print as imported. To flag one, open it here and click **Flag**. |
 
-## Held letters and "do not share with volunteers"
+## Held letters and "Do not share with volunteers"
 
 Two ways to keep something away from the Santa teams:
 
 - **Don't print** on one child's letter.
-- The **do not share with volunteers** flag on the whole family (in [Families]({{ '/sign-ups/families/' | relative_url }})). The family's letter page in the team packet then says only "Letter held by coordinator. Ask the North Pole before delivering this family's gifts.", and their bag labels say "See coordinator".
+- The **Do not share with volunteers** flag on the whole family (in [Families]({{ '/sign-ups/families/' | relative_url }})). The family's letter page in the team packet then says only "Letter held by coordinator. Ask the North Pole before delivering this family's gifts.", and their bag labels say "See coordinator".
 
 The coordinator prints all of these in one PDF with Print center ▸ **Coordinator holds**. See [Pickup event packet and coordinator holds]({{ '/printing/pickup-event/' | relative_url }}).

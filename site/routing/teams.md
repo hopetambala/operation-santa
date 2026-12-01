@@ -19,7 +19,7 @@ A team lead's name and phone number go on the cover of their packet, and on the 
 
 ## Add a team
 
-1. Open **2 Routes**, choose **Teams** and click **Add team**.
+1. Open **2 Routes**, choose **Teams** and click **Add team**, at the right of the title row.
 2. Fill in the "Santa team" box:
    - "Team name" (required), for example "Team 7"
    - "Team lead"
@@ -46,7 +46,7 @@ If the volunteer sign-up sheet is a spreadsheet, save it as CSV or Excel with th
 - If the sheet leaves out teams the season already has (a 22-team sheet after a 45-team one, say), the app asks "Remove teams that aren't in this sheet?". **Remove** takes them off their routes, and the next plan gives those routes a team from the sheet. **Keep them** leaves everything as it was.
 - Other columns, such as seats in the car, are ignored.
 
-Click **Import CSV** and choose the file. The message says how many teams were imported.
+Click **Import CSV**, beside **Add team**, and choose the file. The message says how many teams were imported.
 
 ## Give each route a team
 
