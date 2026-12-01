@@ -383,6 +383,11 @@ fn write_export(path:String,data:String)->Result<(),String>{let p=PathBuf::from(
 fn record_panics(){let Ok(path)=std::env::var("OPSANTA_E2E_LOG") else {return};let previous=std::panic::take_hook();std::panic::set_hook(Box::new(move|info|{use std::io::Write;if let Ok(mut f)=OpenOptions::new().create(true).append(true).open(&path){let _=writeln!(f,"[{:?}] {info}\n{}",std::thread::current().name(),std::backtrace::Backtrace::force_capture());}previous(info)}));}
 #[cfg(all(debug_assertions,feature="e2e",target_os="macos"))]
 fn keep_drawing(app:&tauri::App)->tauri::Result<()>{use tauri::Manager;use objc2::{class,msg_send,sel,runtime::AnyObject};if let Some(w)=app.get_webview_window("main"){w.with_webview(|v|unsafe{let wk=v.inner() as *mut AnyObject;let known:bool=msg_send![wk,respondsToSelector:sel!(_setWindowOcclusionDetectionEnabled:)];let win:*mut AnyObject=msg_send![wk,window];if !known||win.is_null(){return}let _:()=msg_send![wk,_setWindowOcclusionDetectionEnabled:false];let center:*mut AnyObject=msg_send![class!(NSNotificationCenter),defaultCenter];let name:*mut AnyObject=msg_send![class!(NSString),stringWithUTF8String:c"NSWindowDidChangeOcclusionStateNotification".as_ptr()];let _:()=msg_send![center,postNotificationName:name,object:win];})?;}Ok(())}
+// E2E builds on a Mac are background-only, so a run never takes the keyboard from whoever is using the Mac: macOS can't
+// bring such an app to the front (an accessory app still came forward at launch), and it has no Dock icon. Its window opens
+// without focus and stays behind other apps' windows. wdio.conf.ts checks the frontmost app through the whole run.
+#[cfg(any(test,all(debug_assertions,feature="e2e",target_os="macos")))]
+fn stay_behind(w:&mut tauri::utils::config::WindowConfig){w.focus=false;w.always_on_bottom=true;}
 fn main(){#[cfg(feature="e2e")]record_panics();let builder=tauri::Builder::default();
  #[cfg(all(debug_assertions,feature="e2e"))]
  let builder=builder.plugin(tauri_plugin_wdio_webdriver::init()).plugin(tauri_plugin_wdio::init());
@@ -395,8 +400,16 @@ fn main(){#[cfg(feature="e2e")]record_panics();let builder=tauri::Builder::defau
  #[cfg(feature="updater")]
  let builder=builder.plugin(tauri_plugin_updater::Builder::new().build());
  let builder=builder.setup(|app|{identity_setup(app);#[cfg(target_os="macos")]{let menu=app_menu(app)?;app.set_menu(menu)?;app.on_menu_event(|app,e|{use tauri::Emitter;let _=app.emit_to("main","menu",e.id().0.clone());});}#[cfg(all(debug_assertions,feature="e2e",target_os="macos"))]keep_drawing(app)?;Ok(())});
- builder.plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_opener::init()).on_window_event(|w,e|{use tauri::Manager;if let tauri::WindowEvent::CloseRequested{..}=e{if *IN_WORKSPACE.lock().unwrap_or_else(|e|e.into_inner()){if let Some(w)=w.app_handle().get_webview_window(w.label()){save_frame(&w);}}}}).manage(Store::default()).invoke_handler(tauri::generate_handler![open_map,create_season,open_season,save_season,backup_season,close_season,fetch_attachment,airtable_get,secret_set,secret_get,secret_delete,geocode_census,geocode_nominatim,asset_put,asset_get,asset_prune,vacuum_season,purge_backups,restart_app,updater_built_in,app_identity,open_guide,window_mode,season_access,install_location,move_to_applications,export_packet,open_packet,write_export]).run(tauri::generate_context!()).expect("Unable to launch Operation Santa");}
+ #[cfg(not(all(debug_assertions,feature="e2e",target_os="macos")))]let context=tauri::generate_context!();
+ #[cfg(all(debug_assertions,feature="e2e",target_os="macos"))]let (builder,context)={let mut c=tauri::generate_context!();c.config_mut().app.windows.iter_mut().for_each(stay_behind);(builder.activate_ignoring_other_apps(false),c)};
+ let app=builder.plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_opener::init()).on_window_event(|w,e|{use tauri::Manager;if let tauri::WindowEvent::CloseRequested{..}=e{if *IN_WORKSPACE.lock().unwrap_or_else(|e|e.into_inner()){if let Some(w)=w.app_handle().get_webview_window(w.label()){save_frame(&w);}}}}).manage(Store::default()).invoke_handler(tauri::generate_handler![open_map,create_season,open_season,save_season,backup_season,close_season,fetch_attachment,airtable_get,secret_set,secret_get,secret_delete,geocode_census,geocode_nominatim,asset_put,asset_get,asset_prune,vacuum_season,purge_backups,restart_app,updater_built_in,app_identity,open_guide,window_mode,season_access,install_location,move_to_applications,export_packet,open_packet,write_export]).build(context).expect("Unable to launch Operation Santa");
+ #[cfg(all(debug_assertions,feature="e2e",target_os="macos"))]let app={let mut app=app;app.set_activation_policy(tauri::ActivationPolicy::Prohibited);app};
+ app.run(|_,_|{});}
 #[cfg(test)] mod tests {use super::*;
+#[test]fn an_e2e_window_never_asks_for_focus_or_covers_other_apps(){
+ let mut w=tauri::utils::config::WindowConfig::default();assert!(w.focus&&!w.always_on_bottom,"a window normally does");
+ stay_behind(&mut w);assert!(!w.focus,"opens without focus");assert!(w.always_on_bottom,"stays behind other windows");
+}
 #[test]fn a_window_always_fits_the_usable_screen(){
  let work=Frame{x:0.0,y:38.0,w:1512.0,h:870.0};
  assert_eq!(place_frame(Frame{x:20.0,y:60.0,w:1200.0,h:700.0},work),Frame{x:20.0,y:60.0,w:1200.0,h:700.0},"a frame that fits is kept");
