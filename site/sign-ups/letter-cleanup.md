@@ -42,6 +42,8 @@ The **Uploads to check** tab lists every child with an upload that isn't ready. 
 {: .note }
 Some iPhone photos (HEIC) can't be decoded on every computer: "HEIC photo could not be decoded here. Ask the family for a JPEG." If a link has expired, import a fresh CSV from Airtable and the drawing downloads again.
 
+If Print says a drawing is missing from this computer, open that child's letter on the **All letters** tab and click **Download again**.
+
 ## Look at the flagged letters
 
 A letter **needs a look** when:

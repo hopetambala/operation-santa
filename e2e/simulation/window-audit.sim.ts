@@ -3,7 +3,7 @@ import {writeFileSync} from 'node:fs';
 import path from 'node:path';
 import {RUN_DIR,practiceSeason,nav,shot} from '../support/app';
 // Measures every screen of the practice season at Mac window sizes. Records only; asserts nothing.
-const SIZES:[number,number][]=[[1000,700],[1023,768],[1100,760],[1280,800],[1440,940],[1728,1080],[2200,1200]];
+const SIZES:[number,number][]=[[1000,600],[1023,768],[1100,760],[1280,800],[1440,940],[1728,1080],[2200,1200]];
 const PAGES=['Address review','Families','Route planner','Teams','Letter cleanup','Print center','Settings','Change log'];
 const measure=()=>browser.execute(()=>{
  const vis=(e:Element)=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0;};

@@ -29,7 +29,16 @@ main { min-width: 0; padding-bottom: var(--tk-dlite-semantic-spacing-300); }
   background: var(--tk-dlite-semantic-color-background);
 }
 .topbar-right { display: flex; align-items: center; flex-wrap: wrap; gap: var(--tk-dlite-semantic-spacing-300); min-width: 0; }
-.nav-pills { order: 3; flex-basis: 100%; }
+.nav-pills { flex: 1 1 0; min-width: 0; }
+/* One toolbar row at every size the window allows (1000 wide and up): the brand is its icon, and the save state its shield,
+   until there's room for their words. "Saving…" always shows. */
+.topbar .brand-lockup { flex: none; }
+.topbar .step-bar button { padding-inline: var(--tk-dlite-semantic-spacing-300); }
+.topbar .step-bar small { white-space: nowrap; }
+@media (--tk-dlite-bp-md-up) { .topbar { flex-wrap: nowrap; } }
+@media (--tk-dlite-bp-md-up) and (--tk-dlite-bp-xl-down) {
+  .topbar .brand-lockup strong, .topbar .brand-lockup small, .save-state:not(.saving) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 .bell {
   position: relative;
   display: grid;
@@ -70,7 +79,15 @@ main { min-width: 0; padding-bottom: var(--tk-dlite-semantic-spacing-300); }
   font-weight: var(--tk-dlite-primitive-fontWeight-bold);
 }
 
-.hero { position: relative; margin-bottom: var(--tk-dlite-semantic-spacing-200); padding: var(--tk-dlite-semantic-spacing-600) 0 var(--tk-dlite-semantic-spacing-500); border-bottom: var(--tk-dlite-semantic-border-weight-thin) solid var(--tk-dlite-semantic-color-border-subtle); }
+/* The title, its tabs and the step's actions share one row, like a Mac toolbar. */
+.page-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tk-dlite-semantic-spacing-200) var(--tk-dlite-semantic-spacing-500); padding: var(--tk-dlite-semantic-spacing-200) 0 var(--tk-dlite-semantic-spacing-300); }
+.page-head h1 { font-size: var(--tk-dlite-semantic-typography-size-700); }
+.page-head .eyebrow { margin-bottom: 0; }
+.page-head .workspace-head { flex: 1 1 auto; margin-bottom: 0; }
+#page-actions { margin-left: auto; }
+#page-actions:empty { display: none; }
+#page-actions .planner-actions { margin: 0; flex-wrap: nowrap; }
+.hero { position: relative; }
 .hero p { max-width: var(--tk-dlite-semantic-sizing-modal-width-normal); margin-top: var(--tk-dlite-semantic-spacing-300); font-size: var(--tk-dlite-semantic-typography-size-400); }
 .eyebrow {
   margin-bottom: var(--tk-dlite-semantic-spacing-300);
@@ -293,6 +310,10 @@ td.flags .proposed { background: var(--tk-dlite-semantic-color-feedback-warning-
 .bulk-bar select { max-width: 100%; }
 .table-foot { padding: var(--tk-dlite-semantic-spacing-400); border-top: var(--tk-dlite-semantic-border-weight-thin) solid var(--tk-dlite-semantic-color-border-subtle); color: var(--tk-dlite-semantic-color-text-tertiary); font-size: var(--tk-dlite-semantic-typography-size-300); }
 .row-link { cursor: pointer; }
+/* The box is 24px; the click area around it is a full 44px target, and a near miss ticks it. */
+th.check-cell, td.check-cell { width: 1%; padding-block: 0; }
+@media (--tk-dlite-bp-md-down) { .review-head .tabs { min-width: 0; } }
+.row-check { display: grid; place-items: center; min-width: var(--tk-dlite-semantic-sizing-target-comfortable); min-height: var(--tk-dlite-semantic-sizing-target-comfortable); cursor: pointer; }
 
 /* The plot's viewBox is 800×500. The box keeps that ratio instead of a fixed height, so a narrow window does not letterbox or overflow. */
 .route-map { position: relative; display: flex; flex-direction: column; background: var(--tk-dlite-semantic-color-map-ground); min-width: 0; }
@@ -311,7 +332,17 @@ td.flags .proposed { background: var(--tk-dlite-semantic-color-feedback-warning-
 
 /* 1.3fr is the map beside the address queue. 2fr is the planner detail beside a route list that is already at least modal-width-narrow. The token scale has no column tracks. */
 .split-view, .planner-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--tk-dlite-semantic-spacing-500); }
-.planner-grid { grid-template-columns: minmax(var(--tk-dlite-semantic-sizing-modal-width-narrow), 1fr) minmax(0, 2fr); }
+/* Address review: the tabs and the two read-outs share a row. */
+.review-head { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--tk-dlite-semantic-spacing-300); margin-bottom: var(--tk-dlite-semantic-spacing-300); }
+.review-head .tabs { flex: 1 1 0; width: auto; min-width: max-content; margin-bottom: 0; }
+.review-head .planner-controls { flex-wrap: nowrap; margin: 0; align-items: center; padding: 0 var(--tk-dlite-semantic-spacing-400); column-gap: var(--tk-dlite-semantic-spacing-400); }
+.review-head .planner-controls small { margin-bottom: 0; white-space: nowrap; }
+/* The list column is a Mac sidebar: it stops growing, and a wide window goes to the map and the route. */
+.planner-grid { grid-template-columns: minmax(var(--tk-dlite-semantic-sizing-modal-width-narrow), 26rem) minmax(0, 1fr); }
+.cleanup-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+/* Each side keeps its place while the other scrolls. */
+.split-view > :last-child, .cleanup-grid > :last-child { position: sticky; top: calc(var(--topbar-height, 0px) + var(--tk-dlite-semantic-spacing-300)); align-self: start; max-height: calc(100dvh - var(--topbar-height, 0px) - var(--tk-dlite-semantic-spacing-600)); overflow: auto; }
+.letter-original p { max-width: 44rem; }
 .split-view > *, .planner-grid > * { min-width: 0; }
 .review-row {
   display: flex;
@@ -363,14 +394,15 @@ td.flags .proposed { background: var(--tk-dlite-semantic-color-feedback-warning-
   align-items: flex-end;
   flex-wrap: wrap;
   gap: var(--tk-dlite-semantic-spacing-400) var(--tk-dlite-semantic-spacing-600);
-  margin: var(--tk-dlite-semantic-spacing-500) 0 var(--tk-dlite-semantic-spacing-400);
-  padding: var(--tk-dlite-semantic-spacing-400) var(--tk-dlite-semantic-spacing-500);
+  margin: 0 0 var(--tk-dlite-semantic-spacing-300);
+  padding: var(--tk-dlite-semantic-spacing-200) var(--tk-dlite-semantic-spacing-500);
   border-radius: var(--tk-dlite-semantic-border-radius-lg);
   background: var(--tk-dlite-semantic-color-surface-base);
   box-shadow: var(--tk-dlite-semantic-elevation-low);
 }
 /* 12rem holds "Fixed count" / "Fewest that fit" and still shrinks with min(). */
 .planner-controls .field { margin: 0; min-width: min(100%, 12rem); }
+.planner-controls .field:has(input[type=number]) { min-width: 0; }
 .planner-controls input[type=number] {
   width: 100%;
   min-width: var(--tk-dlite-semantic-sizing-target-comfortable);
@@ -389,10 +421,10 @@ td.flags .proposed { background: var(--tk-dlite-semantic-color-feedback-warning-
 .planner-controls > div > strong.amber-text { color: var(--tk-dlite-semantic-color-feedback-warning-fg); }
 .planner-controls > .badge { margin-left: auto; align-self: center; }
 /* U3: the estimate note is plain text on its own line under the read-outs, so Freeze plan keeps its place on the first row. */
-.planner-controls > .planner-note { order: 99; flex-basis: 100%; margin: 0; }
+.planner-controls > .planner-note { order: 99; margin: 0 0 0 auto; align-self: center; }
 .planner-controls > .btn, .planner-controls > .checkbox { align-self: center; }
-/* Four comfortable targets is the sticky bar plus the page title, so the list scrolls inside the panel instead of under the chrome. */
-.route-list { align-self: start; max-height: calc(100dvh - var(--tk-dlite-semantic-sizing-target-comfortable) * 4); overflow: auto; }
+/* Pinned under the toolbar, as tall as the window leaves, scrolling on its own. */
+.route-list { position: sticky; top: calc(var(--topbar-height, 0px) + var(--tk-dlite-semantic-spacing-300)); align-self: start; max-height: calc(100dvh - var(--topbar-height, 0px) - var(--tk-dlite-semantic-spacing-600)); overflow: auto; }
 .route-card {
   display: block;
   width: 100%;
@@ -510,10 +542,9 @@ summary { cursor: pointer; display: flex; align-items: center; min-height: var(-
 /* Regular and compact: the two-column work surfaces become one column. */
 @media (--tk-dlite-bp-lg-down) {
   .app { padding-inline: var(--tk-dlite-semantic-spacing-600); }
-  .overview-grid, .split-view, .planner-grid { grid-template-columns: minmax(0, 1fr); }
+  .overview-grid { grid-template-columns: minmax(0, 1fr); }
   .schedule-card { grid-template-columns: auto minmax(0, 1fr); }
   .schedule-card > .badge { grid-column: 1 / -1; justify-self: start; }
-  .route-list, .stop-list { max-height: none; }
 }
 
 /* Regular only. Phone rules below override this where they disagree. */
@@ -526,6 +557,10 @@ summary { cursor: pointer; display: flex; align-items: center; min-height: var(-
   .app { padding: var(--tk-dlite-semantic-spacing-400); }
   /* The bar wraps to about 470px here (brand, actions, nine named tabs). Pinned, it would leave a third of a phone screen for the work. */
   .topbar { position: static; }
+  .nav-pills { flex-basis: 100%; }
+  .split-view, .planner-grid, .cleanup-grid { grid-template-columns: minmax(0, 1fr); }
+  .split-view > :last-child, .cleanup-grid > :last-child, .route-list, .stop-list { position: static; max-height: none; }
+  #page-actions .planner-actions { flex-wrap: wrap; }
   html { scroll-padding-top: 0; }
   .schedule-card { grid-template-columns: minmax(0, 1fr); }
   .time-block { flex-direction: row; flex-wrap: wrap; gap: var(--tk-dlite-semantic-spacing-200); border: 0; padding-right: 0; }
@@ -578,6 +613,7 @@ summary { cursor: pointer; display: flex; align-items: center; min-height: var(-
 
 /* ── Welcome window (welcome.tsx; main.rs window_mode shrinks the window to 760×520) ── */
 .topbar[hidden] { display: none; }
+.app.wide { max-width: none; }
 .app.welcome-mode { max-width: none; min-height: 100vh; padding: 0; display: flex; }
 .app.welcome-mode main { flex: 1; display: flex; padding: 0; }
 .welcome { flex: 1; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); min-height: 100vh; }
@@ -649,7 +685,15 @@ summary { cursor: pointer; display: flex; align-items: center; min-height: var(-
 /* Teams: one table instead of cards (RELEASE-UX-PLAN item 15). */
 .team-table th, .team-table td { padding-block: var(--tk-dlite-semantic-spacing-100); vertical-align: middle; }
 .team-table td:last-child { width: 1%; white-space: nowrap; }
-.team-table .icon-btn { min-width: var(--tk-dlite-semantic-sizing-target-min); min-height: var(--tk-dlite-semantic-sizing-target-min); padding: var(--tk-dlite-semantic-spacing-xxs); }
+.team-table .icon-btn { min-width: var(--tk-dlite-semantic-sizing-target-comfortable); min-height: var(--tk-dlite-semantic-sizing-target-comfortable); padding: var(--tk-dlite-semantic-spacing-xxs); }
 /* 45 teams (2025's count) scroll inside the table, under its own header, instead of down the page. */
-.team-table-wrap { max-height: calc(100vh - var(--topbar-height, 0px) - 16rem); min-height: 12rem; overflow-y: auto; }
+.team-table-wrap { max-height: calc(100vh - var(--topbar-height, 0px) - 10rem); min-height: 12rem; overflow-y: auto; }
 .team-table-wrap thead th { position: sticky; top: 0; z-index: 1; }
+/* At the smallest windows the season's name and the estimates note (the map's key says it too) give way, so nothing wraps. */
+@media (--tk-dlite-bp-md-up) and (--tk-dlite-bp-xl-down) {
+  .page-head { column-gap: var(--tk-dlite-semantic-spacing-300); }
+  .page-head .eyebrow { display: none; }
+  .planner-controls { column-gap: var(--tk-dlite-semantic-spacing-400); }
+  .planner-controls .field { min-width: 10.5rem; }
+  .planner-controls > .planner-note { display: none; }
+}

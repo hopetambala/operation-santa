@@ -73,7 +73,7 @@ describe('What the real-data run found (Nov 28)',()=>{
   await nav('Print center');assert.match(await pageText(),/No North Pole phone is set/);assert.match(await pageText(),/Coordinator holds \(0\)/);
  });
  it('with one route unprinted, the Print step says so instead of “All printed”',async()=>{
-  await printRoute('Route 01');const t=await printStep();assert.match(t,/1 not printed/);assert.ok(!t.includes('All printed'),t);
+  const pdf=await printRoute('Route 01');assert.match(pdf,/Schematic map · not to scale for driving/,'the map’s caption is text below it, where no stop can cover it');const t=await printStep();assert.match(t,/1 not printed/);assert.ok(!t.includes('All printed'),t);
  });
  it('the empty letter prints the neutral line, and nothing says the coordinator is holding it',async()=>{
   const first=(await readPdf(newestPdf())).map(p=>p.text).join(' ');const all=`${first} ${await printRoute('Route 02')}`.replace(/\s+/g,' ');

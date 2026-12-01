@@ -172,7 +172,8 @@ fn open_map(address:String,app:tauri::AppHandle)->Result<(),String>{use tauri_pl
 // (HIG: restore window state). The workspace frame is kept in app data as window.json.
 const WELCOME:(f64,f64)=(760.0,520.0);
 const WORKSPACE_DEFAULT:(f64,f64)=(1440.0,940.0);
-const WORKSPACE_MIN:(f64,f64)=(1000.0,700.0);
+// Small enough for a 13-inch Mac set to Larger Text (about 1024×640), where 700 was taller than the screen.
+const WORKSPACE_MIN:(f64,f64)=(1000.0,600.0);
 static IN_WORKSPACE:Mutex<bool>=Mutex::new(false);
 #[derive(Serialize,Deserialize,Clone,Copy,Debug,PartialEq)]
 struct Frame{x:f64,y:f64,w:f64,h:f64}
@@ -186,14 +187,19 @@ fn save_frame(w:&tauri::WebviewWindow){use tauri::Manager;
  if let Some(dir)=file.parent(){let _=fs::create_dir_all(dir);}
  let _=fs::write(file,serde_json::to_string(&Frame{x:p.x,y:p.y,w:sz.width,h:sz.height}).unwrap_or_default());
 }
-// A saved frame is used only if its top-left corner is on a screen that is still attached, and only up to that screen's size.
+// A window never opens under the menu bar or Dock, off the edge, or bigger than the usable screen (`work`).
+fn place_frame(f:Frame,work:Frame)->Frame{
+ let w=f.w.min(work.w).max(WORKSPACE_MIN.0.min(work.w));let h=f.h.min(work.h).max(WORKSPACE_MIN.1.min(work.h));
+ Frame{x:f.x.clamp(work.x,work.x+work.w-w),y:f.y.clamp(work.y,work.y+work.h-h),w,h}
+}
+fn usable_area(m:&tauri::Monitor)->Frame{let s=m.scale_factor();let a=m.work_area();let p=a.position.to_logical::<f64>(s);let z=a.size.to_logical::<f64>(s);Frame{x:p.x,y:p.y,w:z.width,h:z.height}}
+// A saved frame is used only if its top-left corner is on a screen that is still attached.
 fn fit(w:&tauri::WebviewWindow,f:Option<Frame>)->(Frame,bool){
  let monitors=w.available_monitors().unwrap_or_default();
  let on=|x:f64,y:f64|monitors.iter().find(|m|{let s=m.scale_factor();let p=m.position().to_logical::<f64>(s);let z=m.size().to_logical::<f64>(s);x>=p.x&&y>=p.y&&x<p.x+z.width-40.0&&y<p.y+z.height-40.0});
- if let Some(f)=f{if let Some(m)=on(f.x,f.y){let s=m.scale_factor();let z=m.size().to_logical::<f64>(s);return (Frame{w:f.w.min(z.width),h:f.h.min(z.height),..f},true)}}
- let screen=w.current_monitor().ok().flatten().map(|m|m.size().to_logical::<f64>(m.scale_factor()));
- let (sw,sh)=screen.map_or(WORKSPACE_DEFAULT,|z|(z.width*0.94,z.height*0.92));
- (Frame{x:0.0,y:0.0,w:WORKSPACE_DEFAULT.0.min(sw).max(WORKSPACE_MIN.0),h:WORKSPACE_DEFAULT.1.min(sh).max(WORKSPACE_MIN.1)},false)
+ if let Some(f)=f{if let Some(m)=on(f.x,f.y){return (place_frame(f,usable_area(m)),true)}}
+ let work=w.current_monitor().ok().flatten().map(|m|usable_area(&m)).unwrap_or(Frame{x:0.0,y:0.0,w:WORKSPACE_DEFAULT.0,h:WORKSPACE_DEFAULT.1});
+ (place_frame(Frame{x:work.x,y:work.y,w:WORKSPACE_DEFAULT.0.min(work.w*0.96),h:WORKSPACE_DEFAULT.1.min(work.h*0.96)},work),false)
 }
 fn apply_mode(w:&tauri::WebviewWindow,workspace:bool)->tauri::Result<()>{
  use tauri::{LogicalPosition,LogicalSize,Size,Position,Manager};
@@ -387,6 +393,15 @@ fn main(){#[cfg(feature="e2e")]record_panics();let builder=tauri::Builder::defau
  let builder=builder.setup(|app|{identity_setup(app);#[cfg(target_os="macos")]{let menu=app_menu(app)?;app.set_menu(menu)?;app.on_menu_event(|app,e|{use tauri::Emitter;let _=app.emit_to("main","menu",e.id().0.clone());});}#[cfg(all(debug_assertions,feature="e2e",target_os="macos"))]keep_drawing(app)?;Ok(())});
  builder.plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_opener::init()).on_window_event(|w,e|{use tauri::Manager;if let tauri::WindowEvent::CloseRequested{..}=e{if *IN_WORKSPACE.lock().unwrap_or_else(|e|e.into_inner()){if let Some(w)=w.app_handle().get_webview_window(w.label()){save_frame(&w);}}}}).manage(Store::default()).invoke_handler(tauri::generate_handler![open_map,create_season,open_season,save_season,backup_season,close_season,fetch_attachment,airtable_get,secret_set,secret_get,secret_delete,geocode_census,geocode_nominatim,asset_put,asset_get,asset_prune,vacuum_season,purge_backups,restart_app,updater_built_in,app_identity,open_guide,window_mode,season_access,install_location,move_to_applications,export_packet,open_packet,write_export]).run(tauri::generate_context!()).expect("Unable to launch Operation Santa");}
 #[cfg(test)] mod tests {use super::*;
+#[test]fn a_window_always_fits_the_usable_screen(){
+ let work=Frame{x:0.0,y:38.0,w:1512.0,h:870.0};
+ assert_eq!(place_frame(Frame{x:20.0,y:60.0,w:1200.0,h:700.0},work),Frame{x:20.0,y:60.0,w:1200.0,h:700.0},"a frame that fits is kept");
+ assert_eq!(place_frame(Frame{x:900.0,y:500.0,w:1200.0,h:700.0},work),Frame{x:312.0,y:208.0,w:1200.0,h:700.0},"one that hangs off is moved in");
+ assert_eq!(place_frame(Frame{x:0.0,y:0.0,w:2560.0,h:1400.0},work),Frame{x:0.0,y:38.0,w:1512.0,h:870.0},"one from a bigger screen shrinks to fit, below the menu bar");
+ let small=Frame{x:0.0,y:38.0,w:1024.0,h:602.0};
+ assert_eq!(place_frame(Frame{x:0.0,y:38.0,w:1440.0,h:940.0},small),Frame{x:0.0,y:38.0,w:1024.0,h:602.0},"Larger Text on a 13-inch Mac");
+ assert_eq!(place_frame(Frame{x:0.0,y:0.0,w:1440.0,h:940.0},Frame{x:0.0,y:0.0,w:900.0,h:500.0}),Frame{x:0.0,y:0.0,w:900.0,h:500.0},"even a screen smaller than the minimum");
+}
 #[test]fn move_to_applications_only_from_download_places(){
  let (apps,home)=(Path::new("/Applications"),Path::new("/Users/pat"));
  let at=|p:&str|misplaced(Path::new(p),apps,home);
