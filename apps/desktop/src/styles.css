@@ -83,11 +83,13 @@ main { min-width: 0; padding-bottom: var(--tk-dlite-semantic-spacing-300); }
 /* The title, its tabs and the step's actions share one row, like a Mac toolbar. */
 /* The height of a row with tabs, so the page below starts at the same place on every step. */
 .page-head { min-height: calc(var(--tk-dlite-semantic-sizing-target-comfortable) + 2 * var(--tk-dlite-semantic-spacing-100) + var(--tk-dlite-semantic-spacing-200) + var(--tk-dlite-semantic-spacing-300)); }
-.page-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tk-dlite-semantic-spacing-200) var(--tk-dlite-semantic-spacing-500); padding: var(--tk-dlite-semantic-spacing-200) 0 var(--tk-dlite-semantic-spacing-300); }
+.page-head { display: flex; flex-wrap: wrap; align-items: center; --page-head-gap: var(--tk-dlite-semantic-spacing-500); gap: var(--tk-dlite-semantic-spacing-200) var(--page-head-gap); padding: var(--tk-dlite-semantic-spacing-200) 0 var(--tk-dlite-semantic-spacing-300); }
 .page-head h1 { font-size: var(--tk-dlite-semantic-typography-size-700); }
 .page-head .eyebrow { margin-bottom: 0; }
 .page-head .workspace-head { flex: 1 1 auto; margin-bottom: 0; }
 #page-actions { margin-left: auto; }
+/* Two buttons of one row, though they come from two places. */
+.workspace-head + #page-actions:has(> .planner-actions) { margin-left: calc(var(--tk-dlite-semantic-spacing-200) - var(--page-head-gap)); }
 #page-actions:empty { display: none; }
 #page-actions .planner-actions { margin: 0; flex-wrap: nowrap; }
 .hero { position: relative; }
@@ -747,7 +749,7 @@ summary { cursor: pointer; display: flex; align-items: center; min-height: var(-
   /* Address review's three buttons share a row. */
   .split-view .pane-actions .btn { padding-inline: var(--tk-dlite-semantic-spacing-300); }
   .split-view .pane-actions .btn svg { display: none; }
-  .page-head { column-gap: var(--tk-dlite-semantic-spacing-300); }
+  .page-head { --page-head-gap: var(--tk-dlite-semantic-spacing-300); }
   .page-head .eyebrow { display: none; }
   .planner-controls { column-gap: var(--tk-dlite-semantic-spacing-400); }
   .planner-controls .field { min-width: 10.5rem; }

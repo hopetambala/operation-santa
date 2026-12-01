@@ -79,5 +79,6 @@ describe('Choices',()=>{
   for(const [src,label] of [[main,'Purge now'],[main,'Discard changes'],[planner,"Remove {plural(missing.teams.length,'team')}"]] as const){const at=src.indexOf(label+'</Button>');expect(at,label).toBeGreaterThan(0);const open=src.lastIndexOf('<Button',at);expect(src.slice(open).startsWith('<Button danger '),label).toBe(true);}
   const rm=planner.indexOf('Remove team</Button>');expect(planner.slice(planner.lastIndexOf('<Button',rm)).startsWith('<Button quietDanger ')).toBe(true);
  });
+ it('Import is the primary button on Families, and steps back on Address review, where Geocode is',()=>{expect(main).toContain("<Button primary={page==='Families'} disabled={busy||!saved}");});
  it('a pressed secondary button is darker than a hovered one',()=>{const css=read('./brand/generated/variables.css');const v=(n:string)=>css.match(new RegExp(`--tk-dlite-semantic-color-${n}: (#[0-9a-f]{6})`))?.[1];expect(v('action-secondary-active')).not.toBe(v('surface-sunken'));const hover=ui.indexOf('.btn:hover:not(:disabled)');expect(ui.indexOf('color-action-secondary-active',hover)).toBeGreaterThan(hover);});
 });
