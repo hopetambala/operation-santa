@@ -61,6 +61,19 @@ xl is not a fourth layout. The content max-width is the brand's own `--tk-dlite-
 - **color-scheme** is `light` on `:root`, and `variables.dark.css` is not imported. The brand guide says the app is light only this season. Declaring `light` stops the webview from painting dark form controls when the Mac is in Dark Mode. `theme-color` in `index.html` is `#1f4d38` (action-primary) because a meta tag cannot read a custom property.
 - **Motion** tokens time color changes and the busy spinner only. The brand guide forbids decorative motion, so buttons do not scale on hover.
 
+## Spacing roles
+
+The scale (`--tk-dlite-semantic-spacing-*`) says which sizes exist. Four aliases at the top of `components.css` say what each is for. Use a role where one fits, so screens line up; use a scale step inside a component. No literal lengths.
+
+| Role | Size | Where |
+|---|---|---|
+| `--inset-panel` | 24px (16px on a phone) | Left and right of everything in a panel: headings, table edges, rows, toolbars, the map key |
+| `--inset-bar` | 12px | Above and below a control bar's content |
+| `--gap-panels` | 20px | Between panels, across and down |
+| `--gap-bar` | 12px | From tabs or a control bar to what it controls |
+
+`visual-qa.test.tsx` checks both.
+
 ## Contrast
 
 `npm run tokens` does not fail the build on this brand (the dictionary's gate is Puente). The opsanta light pairs were checked with the dictionary's own `build/a11y/contrast.ts` and passed WCAG 2.2 AA (4.5:1 text, 3:1 UI). Gold `#9a7a2e` is focus only: it clears 3:1 and fails 4.5:1 as text, so it is not a text color.
