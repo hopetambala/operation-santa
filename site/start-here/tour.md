@@ -24,9 +24,9 @@ The four numbered steps are the app's task list. Each says how much work is left
 | **1 Import** | Import a sign-up export, search Families, and open Address review. | Addresses, duplicates, out-of-area families and proposed flags to check. While there are any, clicking the step opens Address review. |
 | **2 Routes** | Plan deliveries, assign Teams, and adjust Route settings. | Families you could put on a route now. Families still waiting on an address are counted in step 1. |
 | **3 Letters** | Review the letters the app flags. | Letters that need a look. |
-| **4 Print** | Check route packets, export PDFs, and reprint changed routes. | Before anything is printed: the problems that block printing. After that: the routes to reprint. |
+| **4 Print** | Check route packets, export PDFs, and reprint changed routes. | Before steps 1–3 are done: "After steps 1–3". Then the problems to fix, or "Ready to print". After printing: the routes to reprint, then the routes not printed yet. |
 
-The line above each page's title is the name of the season file that's open. The save indicator beside your initial shows when a change reaches the encrypted file. Click your initial for **Your season**. This menu holds **Settings**, **Change log**, and the commands to open, create or lock a season. It also holds the purge command and, on builds with automatic updates, **Check for updates**.
+The line above each page's title is the season's name. The save indicator beside your initial shows when a change reaches the encrypted file. Click your initial for **Your season**. This menu holds **Settings**, **Change log**, and the commands to open, create or lock a season. It also holds the purge command and, on builds with automatic updates, **Check for updates**.
 
 ## Messages
 

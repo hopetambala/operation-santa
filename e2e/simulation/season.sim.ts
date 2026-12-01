@@ -20,7 +20,7 @@ import {sheetStops,letterStarts,labels,badText,goldenOrder,letterText,pageRuns} 
 const REAL_CSV=process.env.OPSANTA_SIM_CSV;
 if(REAL_CSV&&(!process.env.OPSANTA_E2E_ARTIFACTS||path.resolve(process.env.OPSANTA_E2E_ARTIFACTS).startsWith(path.resolve(import.meta.dirname,'..','..'))))throw Error('A real export needs OPSANTA_E2E_ARTIFACTS set to a folder outside the repo.');
 const x=airtableExport(740);
-const csvText=REAL_CSV?readFileSync(REAL_CSV,'utf8'):x.csv({fresh:true});
+const csvText=REAL_CSV?readFileSync(REAL_CSV,'utf8'):x.csv({fresh:true,form:'2026'});
 // What the CSV itself says, read the way a coordinator reads the spreadsheet: the checks compare the app against this.
 type Fam={id:string;name:string;kids:number;away:boolean;zip:string;pickupAnswer:string;hardship:string};
 const rows=Papa.parse<Record<string,string>>(csvText.replace(/^\uFEFF/,''),{header:true,skipEmptyLines:true}).data;
@@ -191,11 +191,10 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
  it('looks at the letters the app flags',async()=>{step='6 Letters';
   await nav('Letter cleanup');await lookTab();const tab=await $('//button[@role="tab" and contains(.,"to look at")]').getText();facts.lettersToLook=tab;await snap('letters');
   start();let looked=0,held=0;while(!(await $('//*[contains(text(),"Nothing to look at")]').isExisting())){if(looked===0)messages.firstFlagged=(await pageText()).slice(0,600);const ok=await button('Looks good · next');await ok.waitForExist();
-   // An empty letter with no drawing can't be marked "Looks good" (the button stays greyed out) and blocks its route
-   // from printing. The guide's options are to write something or "Don't print"; unattended, the run holds it.
-   if(await ok.isEnabled())await ok.click();else{if(!held)await snap('empty-letter');held++;await click('Don’t print');}
-   if(++looked>2500)throw Error('the letters to look at did not drain');}stop('look at flagged letters');facts.lettersLooked=looked;facts.emptyLettersHeld=held;
-  if(held)note('problem',`${held} of ${looked} flagged letters are empty with no drawing: "Looks good · next" is greyed out for them, and each one blocks its route from printing until someone writes a letter or picks "Don't print" (which prints "Letter held by coordinator.")`);
+   // A child who sent no letter and no drawing is never in this list (Hope, Nov 30), so every letter here can be marked.
+   if(await ok.isEnabled())await ok.click();else{if(!held)await snap('stuck-letter');held++;await click('Don’t print');}
+   if(++looked>2500)throw Error('the letters to look at did not drain');}stop('look at flagged letters');facts.lettersLooked=looked;facts.stuckLettersHeld=held;
+  expect(!held,`${held} of ${looked} flagged letters can't be marked "Looks good": the button is greyed out`);
   if(looked===0)note('observation','The 740-family export flags no letters, so the "to look at" queue is never exercised at season size (open item 3)');
   await noError();
  });
@@ -288,6 +287,11 @@ async function checkOutputs(){
   const listed=ls.reduce((n,l)=>n+l.kidLines,0);if(listed!==kids&&!ls.some(l=>l.held)){kidGaps++;if(kidGaps<=5)note('problem',`#${s.id}: bag labels list ${listed} of ${kids} children`);}}
  out.familiesWithChildrenMissingFromLabels=kidGaps;
  const labelPages=[...new Set(lab.labels.map(l=>l.page))];out.labelPages=labelPages.length;out.labelPageRuns=pageRuns(labelPages).length;
+ // A child who sent no letter and no drawing prints the neutral line, once.
+ const kidsOf=(r:Record<string,string>)=>Array.from({length:13},(_,i)=>(f:string)=>(r[`Child #${i+1}: ${f}`]??'').trim()).filter(c=>c('Name')&&!c('Letter to Santa')&&!c('Upload Letter to Santa')&&!c('Letter to Santa (Spanish to English translation)')).length;
+ const printedIds=new Set(letters.filter(l=>!/Letter held by coordinator\. Ask the North Pole/.test(letterText(pages,l))).map(l=>l.id));const wantEmpty=rows.filter(r=>printedIds.has((r['Entry ID']??'').trim())).reduce((n,r)=>n+kidsOf(r),0);
+ const gotEmpty=pages.reduce((n,p)=>n+(p.text.match(/No letter this year\./g)||[]).length,0);out.emptyLetters={expected:wantEmpty,printed:gotEmpty};
+ expect(wantEmpty===gotEmpty,`${gotEmpty} "No letter this year." lines printed for ${wantEmpty} children with no letter`);
  // Nothing a volunteer shouldn't see.
  const bad=badText(pages);out.badText=bad.length;out.badTextByKind=Object.fromEntries([...new Set(bad.map(b=>b.kind))].map(k=>[k,bad.filter(b=>b.kind===k).length]));writeFileSync(path.join(RUN_DIR,'bad-text.json'),JSON.stringify(bad,null,2));bad.slice(0,5).forEach(b=>note('problem',`page ${b.page}: ${b.kind}${REAL_CSV?'':`: "${b.sample}"`}`));
  // Pickup families only in the pickup packet.

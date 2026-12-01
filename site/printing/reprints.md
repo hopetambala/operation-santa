@@ -57,4 +57,4 @@ Choose one:
 Replacement pages are stamped "replacement pages" and carry the new version number, so the team can see which pages are current. After printing, the card goes back to "Up to date".
 
 {: .tip }
-Tell the team lead to throw away the old route sheet, manifest and labels, and to keep the old letters for families who are still on the route.
+Tell the team lead to throw away the old route sheet, manifest and labels, and to keep the old letters for families whose stop number didn't change. The replacement pages have a new letter for everyone else.

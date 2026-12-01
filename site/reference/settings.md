@@ -25,7 +25,7 @@ Change any value under "Season settings", then click **Save** in the "Unsaved ch
 | Setting | Default | What it does |
 |---|---|---|
 | Your display name | Coordinator | Your name on every change you make, on letters you review, and on cleanup packets you send. Set it on each computer. |
-| Season year | 2026 | Shown at the top of every page and used for the purge reminder. |
+| Season year | 2026 | Used for the purge reminder. |
 
 ## North Pole and delivery window
 

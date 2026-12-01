@@ -52,4 +52,4 @@ The coordinator keeps the full letters in a separate PDF:
 It has one letter page per held family, by Entry ID. Keep it with the coordinator at the North Pole.
 
 {: .note }
-For a family flagged **do not share with volunteers**, this PDF has their full letters. A single letter marked **Don't print** still shows only "Letter held by coordinator." here too; read it on the **Not printing** tab in Letter cleanup.
+For a family flagged **do not share with volunteers**, and for a single letter marked **Don't print**, this PDF has the full letter. A child who sent no letter isn't a hold, even if someone clicked **Don't print**.

@@ -273,7 +273,14 @@ input[type=checkbox], input[type=radio] {
 .panel-padding { padding: var(--tk-dlite-semantic-spacing-100) var(--tk-dlite-semantic-spacing-600) var(--tk-dlite-semantic-spacing-600); }
 .panel-padding > p { margin-bottom: var(--tk-dlite-semantic-spacing-400); }
 
+/* Pinned under the top bar: a button far down the page can fail, and its error showed only at the top, out of sight (build review 2b).
+   Same layer as the toast, so it also shows over an open dialog. A long list of problems scrolls inside it. */
 .error-banner {
+  position: sticky;
+  top: var(--topbar-height, 0px);
+  z-index: var(--tk-dlite-semantic-z-index-modal);
+  max-height: 40vh;
+  overflow-y: auto;
   display: flex;
   align-items: flex-start;
   flex-wrap: wrap;
