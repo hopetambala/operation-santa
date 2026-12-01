@@ -31,7 +31,7 @@ The Airtable sign-ups table, downloaded with the view's **Download CSV**, or an 
 | Family | Family Name, Contact Phone Number, Contact Email, Created On |
 | Address | House Number, Ordinal, Street Name, Suffix, Apartment/Unit, City & State, Zip Code, Gate Code / Additional Address Info (or a single Full Address column) |
 | Map position (optional) | Latitude, Longitude |
-| Questions | Below the Poverty Level? (printed as Rudolph Route), the hardship question ending in "Eaton Fire / Hardship" (any year), Previous Participation, How did you hear about us?, Other Open Answer |
+| Questions | Below the Poverty Level? (printed as Rudolph Route), Pick-Up Event? and Eaton Fire Impact (2025: the hardship question ending in "Eaton Fire / Hardship", any year; Eaton Fire Impact prints as Eaton Status), Previous Participation, How did you hear about us?, Other Open Answer |
 | Notes | Jaycee Notes, Additional Information, Special Requests Notes |
 | Children | Number of Children (#), and for each child 1 to 13: Child #1: Name, Child #1: Age, Child #1: Age Grouping, Child #1: Gender, Child #1: First Choice, Child #1: Second Choice, Child #1: Letter to Santa, Child #1: Upload Letter to Santa |
 

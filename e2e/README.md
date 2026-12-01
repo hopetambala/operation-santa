@@ -54,6 +54,8 @@ Each spec file gets a fresh app: `wdio.conf.ts` stops the app after every spec f
 
 Shared setup lives in `support/season.ts` (`routedSeason()`), UI helpers in `support/app.ts`, and PDF reading in `support/pdf.ts`.
 
+`simulation/season.sim.ts` isn't one of these specs, and `npm run e2e` doesn't run it. It plays a first-time coordinator's whole season from the guides, from the CSV to replacement pages, and records every step's time, the app's messages, screenshots, and checks of every printed page. See `simulation/README.md`.
+
 The network (Census, Nominatim, Airtable) and native dialogs are mocked at the IPC layer in `support/app.ts`. All test data is synthetic (`support/fixture.ts`). Never replace it with real 2025 records.
 
 ## The App Sandbox proof (macOS only)
@@ -88,4 +90,5 @@ The direct-download build offers to move itself into Applications when it runs f
 
 - E2E builds are the Dev identity (`tauri.dev.conf.json`), never `org.pasadenajaycees.opsanta`. `e2e/build.mjs` refuses the production ID.
 - Each run gets a fresh app data folder, `e2e/.artifacts/appdata-<timestamp>` (`OPSANTA_DATA_DIR`, honored only in E2E builds). The sandbox proof is the exception: there the container is what's under test.
+- `OPSANTA_E2E_ARTIFACTS=<folder>` moves run folders, app data, logs and panics out of `e2e/.artifacts`. Only a local run that must keep its files out of the repo needs it (`simulation/README.md`).
 - Each spec file's app starts with empty webview storage (`apps/desktop/src/e2e.ts`). WebKit keeps localStorage per bundle ID across runs, and recent seasons or "four steps seen" would otherwise leak between runs.

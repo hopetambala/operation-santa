@@ -73,7 +73,7 @@ Because the app counts real stop times, it may need more teams than 2025's 45 fo
 - **special routes** and their families;
 - **pinned families** on the route they're pinned to;
 - **buildings together**: every family at one address stays on one route, one after another, with labels like 3a, 3b and 3c. Navigation uses one stop for the building.
-- **route numbers**, when a route keeps most of its families, so a team doesn't swap from Route 7 to Route 31 between drafts;
+- **route numbers**: until any route is printed, each plan numbers the routes 1, 2, 3… with no gaps (a 22-route plan made from a 45-route draft runs 1–22), and each team stays with its route. Once a route is printed, a route keeps its number when it keeps most of its families, because the packets say it;
 - each route's **team**, on the same terms.
 
 Out-of-area families are never put on ordinary routes; they wait for a special route or pickup.

@@ -34,13 +34,14 @@ export function syncedFolder(path:string):string|null{
 // ── The four steps ────────────────────────────────────────────────────────────────────────────────────────────────
 // A step is done when it has had work and none is left. "Nothing to check" in an empty season isn't done.
 // unrouted counts only families Routes can place (model.ts routable); printed counts route prints, not the pickup packet.
-export type StepCounts={families:number;importWork:number;routes:number;unrouted:number;children:number;pendingLetters:number;printed:number;stale:number;printBlockers:number};
+export type StepCounts={families:number;importWork:number;routes:number;unrouted:number;children:number;pendingLetters:number;printed:number;stale:number;printBlockers:number;unprinted:number};
 export function stepsDone(c:StepCounts){
   return {
     Import:c.families>0&&c.importWork===0,
     Routes:c.routes>0&&c.unrouted===0,
     Letters:c.children>0&&c.pendingLetters===0,
-    Print:c.printed>0&&c.stale===0,
+    // Every route printed and up to date. One route blocked by an Airtable hold used to leave "All printed" ✓ (Nov 28 run).
+    Print:c.printed>0&&c.stale===0&&c.unprinted===0,
   };
 }
 // What each step has left (RELEASE-UX-PLAN item 4). Before the first print, Print counts what blocks printing, the same
@@ -51,7 +52,7 @@ export function stepWork(c:StepCounts){
     Routes:`${c.unrouted} without a route`,
     Letters:`${c.pendingLetters} to look at`,
     // U3: before the first print, Print waits on steps 1–3 instead of re-counting their work as its own blockers.
-    Print:c.printed>0?(c.stale?`${c.stale} to reprint`:'All printed'):(c.importWork||c.unrouted||c.pendingLetters)?'After steps 1–3':c.printBlockers?`${c.printBlockers} to fix`:'Ready to print',
+    Print:c.printed>0?(c.stale?`${c.stale} to reprint`:c.unprinted?`${c.unprinted} not printed`:'All printed'):(!c.routes||c.importWork||c.unrouted||c.pendingLetters)?'After steps 1–3':c.printBlockers?`${c.printBlockers} to fix`:'Ready to print',
   };
 }
 // One line per step for "How the four steps work" (Help menu, and once above an empty Step 1).

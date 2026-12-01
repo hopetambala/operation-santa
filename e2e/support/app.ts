@@ -4,7 +4,8 @@ import {mkdirSync,readdirSync,statSync} from 'node:fs';
 import path from 'node:path';
 import {families,UPLOAD_URL,drawingPng} from './fixture';
 // Every run writes its season file, PDFs, screenshots and logs here, so a pass leaves evidence behind.
-export const RUN_DIR=path.resolve(import.meta.dirname,'..','.artifacts',new Date().toISOString().replace(/[:.]/g,'-'));
+// OPSANTA_E2E_ARTIFACTS moves it out of the repo (see wdio.conf.ts).
+export const RUN_DIR=path.join(process.env.OPSANTA_E2E_ARTIFACTS?path.resolve(process.env.OPSANTA_E2E_ARTIFACTS):path.resolve(import.meta.dirname,'..','.artifacts'),new Date().toISOString().replace(/[:.]/g,'-'));
 mkdirSync(RUN_DIR,{recursive:true});
 export const SEASON_PATH=path.join(RUN_DIR,'Operation Santa 2026.opsanta');
 export const PASSPHRASE='e2e synthetic passphrase';

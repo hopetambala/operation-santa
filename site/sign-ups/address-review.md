@@ -81,7 +81,9 @@ The [Operation Santa FAQ](https://pasadenajaycees.org/operation-santa/) lists th
 ## Proposed flags
 
 {: .why }
-In 2025 a family's situation lived in a free-text notes column, and nothing could act on it. The app reads the "Jaycee Notes" and the hardship answer for key phrases and **proposes** flags. Nothing changes until a person confirms.
+In 2025 a family's situation lived in a free-text notes column, and nothing could act on it. The app reads the "Jaycee Notes" and the "Eaton Fire Impact" answer (in a 2025 export, the hardship answer) and **proposes** flags. Nothing changes until a person confirms.
+
+Pickup isn't proposed. A family whose "Pick-Up Event?" answer says Santa can't visit their home comes in as **pickup**: they skip this page and the routes, and only need their letters and the [pickup packet]({{ '/printing/pickup-event/' | relative_url }}).
 
 The **Proposed flags** tab lists each family with their note and the proposals, such as:
 
@@ -92,11 +94,10 @@ The **Proposed flags** tab lists each family with their note and the proposals, 
 | adopt a family | "adopt a family" in the notes |
 | do not share with volunteers | "do not give … volunteer" in the notes |
 | duplicate address ok | "duplicate address is fine" in the notes |
-| Move to pickup | "pick up" in the notes, or a hardship answer saying they relocated or can't give a home address |
 | RSVP confirmed | "confirmed attendance" in the notes |
-| eaton impacted | a hardship answer mentioning the Eaton fire |
+| eaton impacted | "Yes" or "Sí" to "Eaton Fire Impact" (2025: a hardship answer mentioning the Eaton fire) |
 
 For each proposal, click **✓** to accept it or **×** to dismiss it. **Accept all** accepts every proposal on the tab.
 
-{: .warning }
-Read the list before you click **Accept all**. A single **Move to pickup** takes a family off the home-visit routes.
+{: .note }
+**Accept all** never moves a family off the routes: delivery comes from the family's own answer, not from a proposal.

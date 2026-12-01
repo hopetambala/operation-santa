@@ -64,7 +64,7 @@ Each bag shows the stop, Entry ID, family, "Bag 1 of 2", and the children in it 
 
 ## 4. The letters
 
-One family after another, in stop order. Each family's first page has a green band saying "Route 3 · Stop 5 of 16". It shows the family's name, address, gate code and phone, a table of every child with their age and first and second choices, any notes, and then each child's letter and drawings.
+One family after another, in stop order. Each family's first page has a green band saying "Route 3 · Stop 5". It shows the family's name, address, gate code and phone, a table of every child with their age and first and second choices, any notes, and then each child's letter and drawings.
 
 "Rudolph Route" near the top is the committee's quiet name for one of the sign-up form's questions. You don't need to do anything with it.
 

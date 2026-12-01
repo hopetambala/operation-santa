@@ -139,7 +139,7 @@ if(['street','city','zip'].some(k=>changed.includes(k as keyof Family))){if(old.
  // Print's step count before the first route print: the blockers Print's check shows. Deferred, since it checks every route.
  const deferred=useDeferredValue(s);const routePrints=s.prints.filter(p=>p.route>0).length;
  const printBlockers=useMemo(()=>deferred.prints.some(p=>p.route>0)?0:printCheck(deferred.routes,deferred,{season:true}).errors.length,[deferred]);
- const stepCounts={families:active.length,importWork,routes:s.routes.length,unrouted,children:kids,pendingLetters,printed:routePrints,stale:stale.length,printBlockers};
+ const unprinted=s.routes.filter(r=>r.ids.length&&!s.prints.some(p=>p.route===r.number)).length;const stepCounts={families:active.length,importWork,routes:s.routes.length,unrouted,children:kids,pendingLetters,printed:routePrints,stale:stale.length,printBlockers,unprinted};
  const rows=useMemo(()=>s.families.filter(f=>`${f.id} ${f.name} ${address(f)} ${f.email}`.toLowerCase().includes(query.toLowerCase())&&(filter==='all'||f.mode===filter||f.status===filter||(filter==='missing'&&f.missing)||(filter==='proposals'&&f.proposals.length>0)||(filter==='unrouted'&&eligible(f)&&!assigned.has(f.id)))),[s.families,query,filter,s.routes]);
  // "Ready to print" checks every route. At 740 families that was 255ms, and any overview re-render (a toast) paid it again.
  const familyWin=useWindow(rows.length,`${filter}\0${query}`);
