@@ -374,8 +374,11 @@ td.flags .proposed { background: var(--tk-dlite-semantic-color-feedback-warning-
 .split-view > :has(> .route-map) > .panel-padding { flex: none; padding-top: var(--tk-dlite-semantic-spacing-400); }
 /* 12 lines in a tall window, at least 6rem in a short one. 21rem is the pane's heading, label and buttons. */
 .cleanup-grid .panel-padding textarea { height: clamp(6rem, calc(100dvh - var(--pane-top, 0px) - 21rem), 19.5rem); }
+/* Room for a warning or a note as well. */
+.cleanup-grid .panel-padding:has(.inline-warning, p) textarea { height: clamp(6rem, calc(100dvh - var(--pane-top, 0px) - 25rem), 19.5rem); }
 .split-view .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .pane-actions { position: sticky; bottom: 0; z-index: 1; margin: var(--tk-dlite-semantic-spacing-400) 0 calc(-1 * var(--tk-dlite-semantic-spacing-600)); padding: var(--tk-dlite-semantic-spacing-200) 0 var(--tk-dlite-semantic-spacing-600); background: var(--tk-dlite-semantic-color-surface-base); }
+.pane-actions .inline-warning { flex-direction: row; align-items: center; }
 .letter-original p { max-width: 44rem; }
 .split-view > *, .planner-grid > * { min-width: 0; }
 .review-row {
