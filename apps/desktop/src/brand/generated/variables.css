@@ -261,7 +261,7 @@
   --tk-dlite-semantic-color-action-primary-hover: #173d2c; /** Forest pressed/hover. One step darker than the primary fill. */
   --tk-dlite-semantic-color-action-primary-active: #123024; /** Forest pressed. Darker than hover so the keyboard and coarse-pointer press is visible. */
   --tk-dlite-semantic-color-action-secondary: #ffffff;
-  --tk-dlite-semantic-color-action-secondary-active: #f4f1ea;
+  --tk-dlite-semantic-color-action-secondary-active: #ebe8e0;
   --tk-dlite-semantic-color-feedback-info: #1f4d38;
   --tk-dlite-semantic-color-feedback-success: #1f4d38;
   --tk-dlite-semantic-color-feedback-success-active: #173d2c;

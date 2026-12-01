@@ -49,6 +49,12 @@ describe('The workspace behaves like a Mac window',()=>{
  it('the work starts in the top half of the window, so opening a step shows the work',async()=>{
   for(const s of await fitting()){await size(s);for(const [page,sel] of [['Route planner','.planner-grid'],['Address review','.split-view'],['Letter cleanup','.cleanup-grid']] as const){await nav(page);await top();const b=(await box(sel))!,h=await browser.execute(()=>window.innerHeight);assert.ok((b.y-await ribbon())/h<=.5,`${s.join('×')} ${page}: the work starts ${Math.round(b.y)}px down a ${h}px window`);}}
  });
+ it('the button people press most is in view without scrolling',async()=>{
+  for(const s of await fitting()){await size(s);for(const [page,label] of [['Address review','Pin is right'],['Letter cleanup','Looks good · next']] as const){await nav(page);await top();await browser.pause(250);const r=await browser.execute((t:string)=>{const b=[...document.querySelectorAll('main button')].find(x=>x.textContent?.trim()===t);if(!b)return null;const q=b.getBoundingClientRect();return {bottom:Math.round(q.bottom),h:window.innerHeight,seen:b.contains(document.elementFromPoint(q.left+q.width/2,q.top+q.height/2))};},label);assert.ok(r&&r.bottom<=r.h&&r.seen,`${s.join('×')} ${label}: ${JSON.stringify(r)}`);}}
+ });
+ it('a warning about the letter is never under the pinned buttons',async()=>{
+  for(const z of await fitting()){await size(z);await nav('Letter cleanup');await top();await setInput($('.cleanup-grid textarea'),'Dear Santa, call my mom at (626) 555-0101.');await browser.pause(250);const r=await browser.execute(()=>{const w=document.querySelector('.cleanup-grid > :last-child .inline-warning');if(!w)return null;const q=w.getBoundingClientRect();return {bottom:Math.round(q.bottom),h:window.innerHeight,seen:w.contains(document.elementFromPoint(q.left+q.width/2,q.top+4))&&w.contains(document.elementFromPoint(q.left+q.width/2,q.bottom-4))};});assert.ok(r&&r.bottom<=r.h&&r.seen,`${z.join('×')}: ${JSON.stringify(r)}`);}
+ });
  it('Address review’s tabs and its read-outs share a row at the smallest window',async()=>{
   await size([1000,600]);await nav('Address review');await top();const t=(await box('.review-head .tabs'))!,r=(await box('.review-head .planner-controls'))!;assert.ok(Math.abs((t.y+t.h/2)-(r.y+r.h/2))<8,JSON.stringify({t,r}));
  });

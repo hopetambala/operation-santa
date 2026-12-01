@@ -3,6 +3,14 @@
    The old 650 weight is not on that scale (400 / 500 / 600 / 700). Controls are semibold, titles are bold.
    Nothing smaller than size-300 (14px): size-200 is 12px, under the brand's 13px floor. */
 
+/* Spacing roles. The scale says which sizes exist; these say what each is for, so screens line up (TOKENS.md).
+   A panel's sides, a bar's top and bottom, the gap between panels, and the gap from a bar or tabs to what it controls. */
+:root {
+  --inset-panel: var(--tk-dlite-semantic-spacing-600);
+  --inset-bar: var(--tk-dlite-semantic-spacing-300);
+  --gap-panels: var(--tk-dlite-semantic-spacing-500);
+  --gap-bar: var(--tk-dlite-semantic-spacing-300);
+}
 html {
   font-family: var(--tk-dlite-semantic-typography-font-body);
   font-size: 100%;
@@ -136,6 +144,8 @@ svg { flex-shrink: 0; }
   background: var(--tk-dlite-semantic-color-feedback-danger);
   color: var(--tk-dlite-semantic-color-text-on-primary);
 }
+.btn.danger-quiet { border-color: var(--tk-dlite-semantic-color-feedback-danger); color: var(--tk-dlite-semantic-color-feedback-danger-fg); }
+.form-footer > .danger-quiet { margin-right: auto; }
 .btn:focus-visible:not(:disabled),
 .btn:active:not(:disabled),
 .cta:focus-visible,
@@ -244,6 +254,7 @@ select {
 ::placeholder { color: var(--tk-dlite-semantic-color-text-tertiary); opacity: 1; }
 textarea { padding: var(--tk-dlite-semantic-spacing-300); line-height: var(--tk-dlite-semantic-typography-line-height-normal); resize: vertical; width: 100%; }
 input[type=checkbox], input[type=radio] {
+  margin: 0;
   width: var(--tk-dlite-semantic-sizing-target-min);
   height: var(--tk-dlite-semantic-sizing-target-min);
   min-height: var(--tk-dlite-semantic-sizing-target-min);
@@ -270,9 +281,9 @@ input[type=checkbox], input[type=radio] {
 }
 
 .panel { background: var(--tk-dlite-semantic-color-surface-base); border-radius: var(--tk-dlite-semantic-border-radius-lg); box-shadow: var(--tk-dlite-semantic-elevation-low); overflow: hidden; min-width: 0; }
-.panel-head { display: flex; align-items: center; justify-content: space-between; gap: var(--tk-dlite-semantic-spacing-400); flex-wrap: wrap; padding: var(--tk-dlite-semantic-spacing-500) var(--tk-dlite-semantic-spacing-600); }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: var(--tk-dlite-semantic-spacing-400); flex-wrap: wrap; padding: var(--tk-dlite-semantic-spacing-500) var(--inset-panel); }
 .panel-head p { margin-top: var(--tk-dlite-semantic-spacing-100); font-size: var(--tk-dlite-semantic-typography-size-350); }
-.panel-padding { padding: var(--tk-dlite-semantic-spacing-100) var(--tk-dlite-semantic-spacing-600) var(--tk-dlite-semantic-spacing-600); }
+.panel-padding { padding: var(--tk-dlite-semantic-spacing-100) var(--inset-panel) var(--tk-dlite-semantic-spacing-600); }
 .panel-padding > p { margin-bottom: var(--tk-dlite-semantic-spacing-400); }
 
 /* Pinned under the top bar: a button far down the page can fail, and its error showed only at the top, out of sight (build review 2b).
@@ -300,7 +311,7 @@ input[type=checkbox], input[type=radio] {
   display: flex;
   flex-direction: column;
   gap: var(--tk-dlite-semantic-spacing-200);
-  margin: var(--tk-dlite-semantic-spacing-300) var(--tk-dlite-semantic-spacing-500);
+  margin: var(--tk-dlite-semantic-spacing-300) var(--inset-panel);
   padding: var(--tk-dlite-semantic-spacing-300) var(--tk-dlite-semantic-spacing-400);
   border-radius: var(--tk-dlite-semantic-border-radius-md);
   background: var(--tk-dlite-semantic-color-feedback-warning-bg);
@@ -328,7 +339,7 @@ input[type=checkbox], input[type=radio] {
   gap: var(--tk-dlite-semantic-spacing-100);
   width: 100%;
   max-width: 100%;
-  margin-bottom: var(--tk-dlite-semantic-spacing-400);
+  margin-bottom: var(--gap-bar);
   padding: var(--tk-dlite-semantic-spacing-100);
   border-radius: var(--tk-dlite-semantic-border-radius-md);
   background: var(--tk-dlite-semantic-color-surface-base);
@@ -346,7 +357,7 @@ input[type=checkbox], input[type=radio] {
   white-space: normal;
 }
 .tabs button:focus-visible, .tabs button:active { background: var(--tk-dlite-semantic-color-surface-sunken); color: var(--tk-dlite-semantic-color-text-primary); }
-.tabs button.active { background: var(--tk-dlite-semantic-color-feedback-success-bg); color: var(--tk-dlite-semantic-color-action-primary); }
+.tabs button.active, .tabs button.active:hover { background: var(--tk-dlite-semantic-color-feedback-success-bg); color: var(--tk-dlite-semantic-color-action-primary); }
 
 .table-wrap { overflow-x: auto; max-width: 100%; }
 .table-wrap:focus-visible { outline-offset: 0; }
@@ -382,6 +393,7 @@ tr:last-child td { border-bottom: 0; }
   background: none;
   color: inherit;
   text-align: left;
+  border-radius: var(--tk-dlite-semantic-border-radius-sm);
 }
 
 .overlay {
@@ -389,7 +401,7 @@ tr:last-child td { border-bottom: 0; }
   inset: 0;
   z-index: var(--tk-dlite-semantic-z-index-overlay);
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
   padding: var(--tk-dlite-semantic-spacing-400);
   background: var(--tk-dlite-semantic-color-surface-scrim);
@@ -399,7 +411,8 @@ tr:last-child td { border-bottom: 0; }
   max-width: 100%;
   max-height: calc(100dvh - var(--tk-dlite-semantic-spacing-800));
   overflow: auto;
-  padding: var(--tk-dlite-semantic-spacing-600);
+  --modal-pad: var(--tk-dlite-semantic-spacing-600);
+  padding: var(--modal-pad);
   border-radius: var(--tk-dlite-semantic-border-radius-xl);
   background: var(--tk-dlite-semantic-color-surface-base);
   box-shadow: var(--tk-dlite-semantic-elevation-high);
@@ -420,17 +433,35 @@ tr:last-child td { border-bottom: 0; }
   border-top: var(--tk-dlite-semantic-border-weight-thin) solid var(--tk-dlite-semantic-color-border-subtle);
 }
 
+/* Cancel and Save stay in view while a long form scrolls under them. The negative margin takes back the dialog's own padding. */
+.modal .form-footer {
+  position: sticky;
+  bottom: calc(-1 * var(--modal-pad));
+  z-index: 1;
+  margin-bottom: calc(-1 * var(--modal-pad));
+  padding-bottom: var(--modal-pad);
+  background: var(--tk-dlite-semantic-color-surface-base);
+}
+.modal :focus-visible { scroll-margin-bottom: calc(var(--tk-dlite-semantic-sizing-target-comfortable) * 2); }
+/* A dialog with tabs keeps one height, so its tabs don't move from under the pointer. 52rem is the Details form on a tall screen. */
+.modal:has(> .tabs) { display: flex; flex-direction: column; height: min(100%, 52rem); }
+.modal:has(> .tabs) > * { flex: none; }
+.modal:has(> .tabs) > form { flex: 1 0 auto; display: flex; flex-direction: column; }
+.modal:has(> .tabs) > form > .form-footer { margin-top: auto; }
+
 /* Toast uses the modal layer, one step above the scrim, so a save confirmation stays visible while a dialog is open. */
 .toast {
   position: fixed;
-  top: calc(var(--tk-dlite-semantic-sizing-target-comfortable) * 2);
-  right: var(--tk-dlite-semantic-spacing-800);
+  /* Bottom left: the top right is where each step keeps its buttons, and the bottom right is where Letters decides. */
+  bottom: var(--tk-dlite-semantic-spacing-600);
+  left: var(--tk-dlite-semantic-spacing-800);
   z-index: var(--tk-dlite-semantic-z-index-modal);
   display: flex;
   gap: var(--tk-dlite-semantic-spacing-300);
-  align-items: flex-start;
-  max-width: min(100% - var(--tk-dlite-semantic-spacing-800), var(--tk-dlite-semantic-sizing-modal-width-normal));
-  padding: var(--tk-dlite-semantic-spacing-400);
+  align-items: center;
+  /* The list side of every step is at least 40% of the window. */
+  max-width: min(40vw - var(--tk-dlite-semantic-spacing-500), var(--tk-dlite-semantic-sizing-modal-width-normal));
+  padding: var(--tk-dlite-semantic-spacing-200) var(--tk-dlite-semantic-spacing-400);
   border-radius: var(--tk-dlite-semantic-border-radius-lg);
   background: var(--tk-dlite-semantic-color-surface-base);
   color: var(--tk-dlite-semantic-color-text-secondary);
@@ -438,7 +469,13 @@ tr:last-child td { border-bottom: 0; }
   font-size: var(--tk-dlite-semantic-typography-size-350);
   line-height: var(--tk-dlite-semantic-typography-line-height-snug);
 }
-.toast > svg:first-child { margin-top: var(--tk-dlite-semantic-spacing-xxs); color: var(--tk-dlite-semantic-color-text-link); }
+/* A dialog keeps its buttons at its bottom, so over a dialog the toast goes to the top left, where the dialog has only its title. */
+.app:has(.overlay) .toast {
+  top: var(--tk-dlite-semantic-spacing-400);
+  bottom: auto;
+  left: var(--tk-dlite-semantic-spacing-400);
+}
+.toast > svg:first-child { color: var(--tk-dlite-semantic-color-text-link); }
 
 .empty { max-width: var(--tk-dlite-semantic-sizing-modal-width-normal); margin: auto; padding: var(--tk-dlite-semantic-spacing-1000) var(--tk-dlite-semantic-spacing-600); text-align: center; }
 .empty > svg { width: var(--tk-dlite-semantic-sizing-icon-lg); height: var(--tk-dlite-semantic-sizing-icon-lg); margin-bottom: var(--tk-dlite-semantic-spacing-300); color: var(--tk-dlite-semantic-color-feedback-warning-fg); }
@@ -532,14 +569,20 @@ button, a, .tabs button, .nav-pills button {
 @media (hover: hover) and (pointer: fine) {
   .btn:hover:not(:disabled),
   .icon-btn:hover:not(:disabled),
-  .tabs button:hover,
+  .tabs button:not(.active):hover,
   .nav-pills button:hover { background: var(--tk-dlite-semantic-color-surface-sunken); color: var(--tk-dlite-semantic-color-text-primary); }
   .btn.primary:hover:not(:disabled),
   .cta:hover,
   .nav-pills button.active:hover { background: var(--tk-dlite-semantic-color-action-primary-hover); border-color: var(--tk-dlite-semantic-color-action-primary-hover); color: var(--tk-dlite-semantic-color-text-on-primary); }
+  .btn.danger-quiet:hover:not(:disabled) { background: var(--tk-dlite-semantic-color-feedback-danger-bg); color: var(--tk-dlite-semantic-color-feedback-danger-fg); }
   .btn.danger:hover:not(:disabled) { background: var(--tk-dlite-semantic-color-feedback-danger-active); border-color: var(--tk-dlite-semantic-color-feedback-danger-active); color: var(--tk-dlite-semantic-color-text-on-primary); }
-  tbody tr:hover { background: var(--tk-dlite-semantic-color-surface-sunken); }
+  /* Only rows that open something. */
+  tr.row-link:hover { background: var(--tk-dlite-semantic-color-surface-sunken); }
+  .text-button:hover, .stop-family:hover strong { text-decoration: underline; text-underline-offset: var(--tk-dlite-semantic-spacing-xxs); }
 }
+/* After the hover rules, which have the same weight: a pressed button is also hovered, and hover used to win. */
+.btn:active:not(:disabled):not(.primary):not(.danger), .icon-btn:active:not(:disabled), .tabs button:not(.active):active, .nav-pills button:not(.active):active { background: var(--tk-dlite-semantic-color-action-secondary-active); }
+.btn.primary:active:not(:disabled), .cta:active, .nav-pills button.active:active { background: var(--tk-dlite-semantic-color-action-primary-active); border-color: var(--tk-dlite-semantic-color-action-primary-active); color: var(--tk-dlite-semantic-color-text-on-primary); }
 /* !important wins over the color transition and the spinner set above. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
