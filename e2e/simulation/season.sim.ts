@@ -111,9 +111,9 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
  it('works through Address review: lookup, duplicates, out of area, flags, and the addresses it could not place',async()=>{step='3 Address review';
   await nav('Address review');start();
   // Lookup runs by itself after the import; it's done when the Geocode button has nothing left to send.
-  // "WAITING FOR GEOCODING n addresses" counts misses too, so it reaches 0 only when every address was found. Lookup is
+  // "TO GEOCODE n addresses" counts misses too, so it reaches 0 only when every address was found. Lookup is
   // done when that count stops changing.
-  const waiting=async()=>(await $('//div[small[normalize-space()="WAITING FOR GEOCODING"]]/strong').getText()).trim();let last='',same=0;
+  const waiting=async()=>(await $('//div[small[normalize-space()="TO GEOCODE"]]/strong').getText()).trim();let last='',same=0;
   await browser.waitUntil(async()=>{const w=await waiting();same=w===last?same+1:0;last=w;return same>=5;},{timeout:1800000,interval:2000}).catch(async()=>note('problem',`Geocoding was still changing after 30 minutes; Addresses (${await count('Addresses')})`));stop(`geocode ${N}`);facts.waitingForGeocoding=last;
   if(!REAL_CSV){const misses=x.families.filter(f=>!f.geo).length;expect(await count('Addresses')===misses,`Addresses (${await count('Addresses')}) after lookup; the mocked geocoder missed ${misses}`);}
   facts.tabs={addresses:await count('Addresses'),duplicates:await count('Duplicates'),outOfArea:await count('Out of area'),flags:await count('Proposed flags')};await snap('address-review');

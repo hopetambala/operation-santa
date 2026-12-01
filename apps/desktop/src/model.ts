@@ -182,6 +182,10 @@ export function settingsRoutes(s:Season,next:Settings){const after={...s,setting
 export function leaveRoute(s:Season,f:Family,reason:string){const r=s.routes.find(r=>r.ids.includes(f.id));if(!r)return;if(f.status!=='cancelled'&&(f.mode==='home'||(f.mode==='special'&&r.kind==='special')))return;r.ids=r.ids.filter(id=>id!==f.id);r.pinned=r.pinned.filter(id=>id!==f.id);audit(s,f.id,'route',r.label,'Unrouted',reason);}
 // Routes with families that have never printed. The pickup packet is route 0, so it never counts.
 export const routesNotPrinted=(s:Season)=>s.routes.filter(r=>r.ids.length&&!s.prints.some(p=>p.route===r.number)).length;
+// A setting changed as it is typed (the planner's team count): one change-log line from the first value to the last, however many keystrokes.
+export function auditSetting<K extends keyof Settings>(s:Season,key:K,value:Settings[K]){const last=s.changes[0];const text=(v:unknown)=>typeof v==='string'?v:JSON.stringify(v);if(last&&last.entity==='Settings'&&last.field===key&&last.actor===s.settings.actor&&!last.reason&&Date.now()-Date.parse(last.at)<300000){last.after=text(value);last.at=new Date().toISOString();if(last.after===last.before)s.changes.shift();}else if(text(s.settings[key])!==text(value))audit(s,'Settings',key,s.settings[key],value);s.settings[key]=value;}
+// A converted drawing whose copy is missing from this computer: queue its link again and forget the copy.
+export function downloadAgain(s:Season,familyId:string,childId:string,fileId:string){const a=s.families.find(f=>f.id===familyId)?.children.find(c=>c.id===childId)?.files.find(a=>a.id===fileId);if(!a)return false;a.state='pending';a.renders=[];a.hash='';a.error='';return true;}
 export const reasonRequired='This route has been printed, so a reason is required.';
 export function serviceZipCodes(st:Settings) {
   return st.serviceZips.trim().split(/[,\s]+/).filter(Boolean);

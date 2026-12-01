@@ -1,4 +1,4 @@
-import {spawnSync} from 'node:child_process';
+import {spawnSync,execFile} from 'node:child_process';
 import path from 'node:path';
 import {setTimeout as sleep} from 'node:timers/promises';
 // Real-app E2E: drives the debug Tauri binary through WebdriverIO's embedded WebDriver server.
@@ -39,9 +39,15 @@ export const config:WebdriverIO.Config={
  specFileRetries:process.platform==='win32'?1:0,
  // The Tauri service starts the app once and only replaces it if it dies, so spec files would share one app and its
  // state. Stop it after each spec file; the service sees the port closed and starts a fresh app for the next one.
+ onPrepare(){if(process.platform==='darwin')frontWatch=setInterval(lookAtFront,500);},
+ onComplete(){clearInterval(frontWatch);if(process.platform!=='darwin')return;console.log(`The app was frontmost in ${front} of ${looked} checks.`);if(front||!looked)throw Error(looked?'The E2E app took focus from the person using this Mac.':'The frontmost app could not be read.');},
  async onWorkerEnd(){stopApp();for(let i=0;i<60&&await appListening();i++)await sleep(250);},
  waitforTimeout:15000,
 };
 // Only this build of the app, matched by its full path, so an installed copy of Operation Santa keeps running.
+// A run on a Mac someone is using must never take the keyboard from them (main.rs stay_behind), launch included, so the
+// frontmost app is checked twice a second and the run fails if it was ever this one.
+let frontWatch:NodeJS.Timeout|undefined,front=0,looked=0;
+const lookAtFront=()=>execFile('/bin/sh',['-c','ps -ww -o comm= -p "$(lsappinfo info -only pid "$(lsappinfo front)" | tr -dc 0-9)"'],(e,out)=>{if(e)return;looked++;if(out.trim()===app)front++;});
 function stopApp(){if(process.platform==='win32')spawnSync('powershell',['-NoProfile','-Command',`Get-Process opsanta -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq '${app.replace(/'/g,"''")}' } | Stop-Process -Force`]);else spawnSync('pkill',['-f',`^${app.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}$`]);}
 async function appListening(){try{return (await fetch('http://127.0.0.1:4445/status',{signal:AbortSignal.timeout(1000)})).ok}catch{return false}}

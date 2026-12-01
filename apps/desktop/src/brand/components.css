@@ -240,6 +240,8 @@ select {
   background-size: 5px 5px;
   background-repeat: no-repeat;
 }
+/* WebKit's own placeholder grey is 2.35:1 on white. */
+::placeholder { color: var(--tk-dlite-semantic-color-text-tertiary); opacity: 1; }
 textarea { padding: var(--tk-dlite-semantic-spacing-300); line-height: var(--tk-dlite-semantic-typography-line-height-normal); resize: vertical; width: 100%; }
 input[type=checkbox], input[type=radio] {
   width: var(--tk-dlite-semantic-sizing-target-min);
