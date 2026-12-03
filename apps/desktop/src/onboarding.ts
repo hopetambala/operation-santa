@@ -1,4 +1,5 @@
 // First-run and returning-user helpers (ONBOARDING-AND-ENVIRONMENTS-PLAN.md §4). Pure, so they're unit tested.
+import {type Season,reviewCounts,unrouted as unroutedOf,plural} from './model';
 
 // ── Recent seasons ────────────────────────────────────────────────────────────────────────────────────────────────
 // The welcome window lists the seasons opened on this computer, newest first, like Xcode's and Obsidian's. Only the
@@ -33,8 +34,9 @@ export function syncedFolder(path:string):string|null{
 
 // ── The four steps ────────────────────────────────────────────────────────────────────────────────────────────────
 // A step is done when it has had work and none is left. "Nothing to check" in an empty season isn't done.
-// unrouted counts only families Routes can place (model.ts routable); printed counts route prints, not the pickup packet.
-export type StepCounts={families:number;importWork:number;routes:number;unrouted:number;children:number;pendingLetters:number;printed:number;stale:number;printBlockers:number;unprinted:number};
+// unrouted counts every home delivery on no route, and waiting the ones among them still waiting on an address (S01 C10:
+// the step said "0 without a route" while 4 home deliveries waited). printed counts route prints, not the pickup packet.
+export type StepCounts={families:number;importWork:number;addresses?:number;routes:number;unrouted:number;waiting?:number;children:number;pendingLetters:number;printed:number;stale:number;printBlockers:number;unprinted:number};
 export function stepsDone(c:StepCounts){
   return {
     Import:c.families>0&&c.importWork===0,
@@ -48,9 +50,11 @@ export function stepsDone(c:StepCounts){
 // number as Print's check; after it, the routes to reprint.
 export function stepWork(c:StepCounts){
   return {
-    Import:`${c.importWork} to check`,
-    Routes:`${c.unrouted} without a route`,
-    Letters:`${c.pendingLetters} to look at`,
+    // When addresses are all that's left, say so in the same words as Families and Routes ("5 addresses to confirm").
+    Import:c.importWork&&c.importWork===c.addresses?`${c.importWork} ${c.importWork===1?'address':'addresses'} to confirm`:`${c.importWork} ${c.importWork===1?'family':'families'} to check`,
+    // Families only waiting on Import are Import's work: don't count them twice. No check mark until they're routed (stepsDone).
+    Routes:c.unrouted&&c.unrouted===(c.waiting??0)?(c.routes?`${c.routes} ${c.routes===1?'route':'routes'}`:'Plan routes'):`${c.unrouted} without a route`,
+    Letters:`${c.pendingLetters} ${c.pendingLetters===1?'letter':'letters'} to look at`,
     // U3: before the first print, Print waits on steps 1–3 instead of re-counting their work as its own blockers.
     Print:c.printed>0?(c.stale?`${c.stale} to reprint`:c.unprinted?`${c.unprinted} not printed`:'All printed'):(!c.routes||c.importWork||c.unrouted||c.pendingLetters)?'After steps 1–3':c.printBlockers?`${c.printBlockers} to fix`:'Ready to print',
   };
@@ -65,3 +69,10 @@ export const STEP_GUIDE=[
 export const TOUR_KEY='opsanta.fourStepsSeen';
 export function tourSeen(){try{return localStorage.getItem(TOUR_KEY)==='1';}catch{return false;}}
 export function markTourSeen(seen:boolean){try{if(seen)localStorage.setItem(TOUR_KEY,'1');else localStorage.removeItem(TOUR_KEY);}catch{/* convenience only */}}
+// S01 B5: what each step's number is made of, for the step's tooltip. A family can be on more than one of Import's lists.
+export function stepHints(s:Season){const c=reviewCounts(s);const u=unroutedOf(s);return {
+  Import:[c.addresses&&`${plural(c.addresses,'address','addresses')} to confirm`,c.dupGroups&&`${plural(c.dupGroups,'possible duplicate group')} (${plural(c.dupFamilies,'family','families')})`,c.outOfArea&&`${plural(c.outOfArea,'family','families')} out of area`,c.proposals&&`${plural(c.proposals,'family','families')} with proposed flags`].filter(Boolean).join(' · ')||'Nothing left to check.',
+  Routes:u.all.length?`${plural(u.all.length,'home delivery isn’t','home deliveries aren’t')} on a route: ${[u.needsAddress.length&&`${plural(u.needsAddress.length,'address','addresses')} to confirm in Import, then plan again`,u.outOfArea.length&&`${u.outOfArea.length} out of area`,u.noRoom.length&&`${u.noRoom.length} didn’t fit within the time limit`,].filter(Boolean).join(' · ')}.`:'Every home delivery is on a route.',
+  Letters:'Letters with a warning, an upload problem or a flag.',
+  Print:'Each team’s packet, after steps 1–3.',
+};}

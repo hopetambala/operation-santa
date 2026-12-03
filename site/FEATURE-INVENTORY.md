@@ -29,8 +29,8 @@ Features cut on 2026-10-30 aren't listed and aren't documented anywhere on the s
 
 | Feature | Where in the app | Code | Who | Evidence | Guide |
 |---|---|---|---|---|---|
-| **New season…**: name, passphrase twice (10+ characters), **Choose save location**, synced-folder warning, `.opsanta` file | welcome window, File ▸ New Season…, avatar ▸ "Your season" | `main.tsx` `create`, `main.rs` `create_season` | C | `journey.e2e.ts` | `start-here/season-file.md` |
-| **Open season…**, recent seasons, "Unlock your season", **Open season** | welcome window, File ▸ Open Season…, avatar menu | `main.tsx` `openSeason`/`unlock`, `main.rs` `open_season` | C | `journey.e2e.ts`, `season-security.e2e.ts` | `start-here/season-file.md` |
+| **New season…**: name, passphrase twice (10+ characters), **Choose where to save it**, shared-passphrase explanation, show/hide eye on passphrase fields, synced-folder warning, `.opsanta` file | welcome window, File ▸ New Season…, avatar ▸ "Your season" | `main.tsx` `create`, `main.rs` `create_season` | C | `journey.e2e.ts` | `start-here/season-file.md` |
+| **Open season…**, Recent seasons, the season menu's app name and "Version x.y.z", "Unlock your season", **Open season** | welcome window, File ▸ Open Season…, avatar menu | `main.tsx` `openSeason`/`unlock`, `main.rs` `open_season` | C | `journey.e2e.ts`, `season-security.e2e.ts` | `start-here/season-file.md` |
 | "Remember on this computer (system keychain)" | create and unlock dialogs | `main.tsx`, `native.ts` `secretSet`, `main.rs` `secret_*` | C | `season-security.e2e.ts` | `start-here/season-file.md` |
 | Wrong remembered passphrase falls back to asking | open | `main.tsx` | C | `season-security.e2e.ts` | `start-here/season-file.md` |
 | Automatic save after every change ("Saving…" / "Encrypted · saved on this device") | top bar | `main.tsx` `update`, `main.rs` `save_season` | everyone | `journey.e2e.ts` | `start-here/season-file.md` |
@@ -46,7 +46,7 @@ Features cut on 2026-10-30 aren't listed and aren't documented anywhere on the s
 |---|---|---|---|---|---|
 | **Import families** (Airtable "Download CSV" `.csv`, or `.xlsx`) | Import ▸ Families | `main.tsx` `handleImport`, `importer.ts` `parseImport` | C | `journey.e2e.ts`, `airtable-export.e2e.ts`, unit | `sign-ups/import-csv.md` |
 | 2025 form profile: Entry ID, address parts, up to 13 children, hardship (any year), poverty → "Rudolph Route", Spanish detection | import | `importer.ts` `parseRows` | C | unit, `airtable-export.e2e.ts` | `sign-ups/import-csv.md`, `reference/files.md` |
-| "Review your import": new / changed / missing / uploads / proposed-flag counts, field-by-field diff, warnings (missing columns, unknown hardship answers, child-count mismatch), **Cancel import** / **Accept import** | modal | `main.tsx` | C | `journey.e2e.ts`, `airtable-export.e2e.ts` | `sign-ups/import-csv.md` |
+| "Review your import": badges (new families, changed, missing from this export, child’s uploads to download, families with proposed flags, pickup families), zero badges left out, "What happens next?" fold, flag checkbox columns set flags directly, field-by-field diff, warnings (missing columns, unknown hardship answers, child-count mismatch), **Cancel import** / **Accept import** | modal | `main.tsx` | C | `journey.e2e.ts`, `airtable-export.e2e.ts` | `sign-ups/import-csv.md` |
 | Re-import is safe: in-app edits win, missing families flagged not deleted, changed addresses re-geocoded | Accept import | `importer.ts` `mergeImport` | C | `airtable-sync.e2e.ts`, unit | `sign-ups/import-csv.md` |
 | Uploads (drawings, PDFs, Word files) download right after import; Google Docs links marked "by hand" | automatic | `attachments.ts`, `main.rs` `fetch_attachment` | C | `airtable-export.e2e.ts` | `sign-ups/import-csv.md`, `sign-ups/letter-cleanup.md` |
 | Expired upload links (HTTP 410): message says to download a fresh CSV and import again | Letter cleanup | `attachments.ts` | C | `airtable-export.e2e.ts` | `sign-ups/import-csv.md`, `reference/troubleshooting.md` |
@@ -61,7 +61,7 @@ Features cut on 2026-10-30 aren't listed and aren't documented anywhere on the s
 |---|---|---|---|---|---|
 | Search (name, address, email, Entry ID) | Families | `main.tsx` | C, RP | none | `sign-ups/families.md` |
 | Filters: All families, Home delivery, Pickup, Special delivery, New, Verified, Not on a route, Proposed flags, Missing from latest import, Cancelled | Families | `main.tsx` | C, RP | none | `sign-ups/families.md` |
-| Table columns; flags as words (Spanish, Extra toys, Adopt, Held, Airtable hold, "?" proposed); Pin OK / Check pin | Families | `main.tsx` | C, RP | none | `sign-ups/families.md` |
+| Table columns; flags as words (Spanish, Extra toys, Adopt, Held, Airtable hold, "?" proposed); STATUS shows the map problem in place of the status (Map wasn't sure; No match found; Not looked up yet; Needs a ZIP code), footer "· N pickup", sticky header, "Import status" strip with one job button (**Confirm N addresses** / **Review N families**, then **Go to Routes**) | Families | `main.tsx` | C, RP | none | `sign-ups/families.md` |
 | Bulk edit: **Set status…**, **Set delivery…**, **Add flag…**, **Remove flag…**, **Clear** | Families, after ticking rows | `main.tsx` `bulk` | C | none | `sign-ups/families.md` |
 | **Add family** (manual Entry IDs from 90001; never flagged missing) | Families | `main.tsx`, `model.ts` `nextManualId` | C | `scope.e2e.ts` (button present) | `sign-ups/families.md` |
 | Family editor, Details tab: contact and address, Delivery, Status, Pickup RSVP, Rudolph Route, Hardship, Answer language, flags, printed notes, coordinator notes, Route | click a row | `main.tsx` `FamilyModal` | C, RP | `journey.e2e.ts` (Save family) | `sign-ups/families.md` |
@@ -74,31 +74,31 @@ Features cut on 2026-10-30 aren't listed and aren't documented anywhere on the s
 
 | Feature | Where in the app | Code | Who | Evidence | Guide |
 |---|---|---|---|---|---|
-| **Geocode N**: cache, then US Census batch, then OpenStreetMap; only street, city, state and ZIP are sent | Address review title row | `review.tsx`, `geocode.ts`, `main.rs` `geocode_census`/`geocode_nominatim` | RP | `journey.e2e.ts`, `airtable-export.e2e.ts` | `sign-ups/address-review.md` |
-| Addresses tab: queue, map, **Accept suggestion**, Latitude/Longitude, click map to drop a pin, **Edit address**, **Pin is right** | Address review | `review.tsx` | RP | `journey.e2e.ts`, `airtable-export.e2e.ts` | `sign-ups/address-review.md` |
+| **Look up N addresses** (shown only while some are left): cache, then US Census batch, then OpenStreetMap; only street, city, state and ZIP are sent; tabs carry units ("Addresses (N to confirm)") | Address review title row | `review.tsx`, `geocode.ts`, `main.rs` `geocode_census`/`geocode_nominatim` | RP | `journey.e2e.ts`, `airtable-export.e2e.ts` | `sign-ups/address-review.md` |
+| Addresses tab: queue, map, **Accept suggestion**, click map to drop a pin, Latitude/Longitude under **Type the coordinates**, **Edit address**, **Pin is right** | Address review | `review.tsx` | RP | `journey.e2e.ts`, `airtable-export.e2e.ts` | `sign-ups/address-review.md` |
 | Duplicates tab: **Merge into #…**, **Cancel this one**, **Keep both (different families)** | Address review | `review.tsx`, `workflow.ts` `mergeFamilies` | C, RP | unit | `sign-ups/address-review.md` |
 | Out of area tab: **Move to pickup**, **Special delivery**, **Include anyway** | Address review | `review.tsx`, `model.ts` `inArea` | C, RP | `journey.e2e.ts` (Move to pickup), unit | `sign-ups/address-review.md` |
-| Proposed flags tab: from Jaycee Notes and the hardship answer; accept or dismiss each, **Accept all** | Address review | `review.tsx`, `importer.ts` `proposals` | C | `journey.e2e.ts`, unit | `sign-ups/address-review.md` |
+| Proposed flags tab: from Jaycee Notes and the hardship answer; accept or dismiss each, **Accept all…** ("Add these flags?" dialog), dismissed flags stay dismissed | Address review | `review.tsx`, `importer.ts` `proposals` | C | `journey.e2e.ts`, unit | `sign-ups/address-review.md` |
 | Service area (cities + buffer miles) | Settings ▸ "Service area" | `more.tsx`, `model.ts` | C | unit | `sign-ups/address-review.md`, `reference/settings.md` |
 
 ## 6. Teams
 
 | Feature | Where in the app | Code | Who | Evidence | Guide |
 |---|---|---|---|---|---|
-| **Add team**; "Santa team" editor: Team name, Team lead, Lead phone, Notes, "Spanish-speaking team member", **Save team**, **Remove team** | Teams | `planner.tsx` `Teams` | C | `journey.e2e.ts` | `routing/teams.md` |
-| **Import CSV** (Team, Lead, Phone, Spanish, Notes; `.csv` or `.xlsx`; updates teams with the same name) | Teams | `planner.tsx` `importTeams` | C | none | `routing/teams.md`, `reference/files.md` |
+| **Add team**; "Santa team" editor: Team name, Team lead, Lead phone, Notes, "Must be back by" (BACK BY column), "Spanish-speaking team member", **Save team**, **Remove team** | Teams | `planner.tsx` `Teams` | C | `journey.e2e.ts` | `routing/teams.md` |
+| **Import teams (.csv)** (Team, Lead, Phone, Spanish, Back by, Notes; `.csv` or `.xlsx`; updates teams with the same name) | Teams | `planner.tsx` `importTeams` | C | none | `routing/teams.md`, `reference/files.md` |
 | Assign a team to a route (shows "(also Route N)" and "ES") | Route planner ▸ route detail ▸ Team | `planner.tsx` | C, RP | `journey.e2e.ts` | `routing/teams.md`, `routing/route-planner.md` |
 
 ## 7. Route planner
 
 | Feature | Where in the app | Code | Who | Evidence | Guide |
 |---|---|---|---|---|---|
-| Teams count and Fleet: **Fixed count** / **Fewest that fit** | planner controls | `planner.tsx`, `solver.ts` | RP | `airtable-export.e2e.ts`, unit | `routing/route-planner.md` |
-| Read-outs: TARGET · LIMIT, LONGEST · SPREAD, UNROUTED (or WAITING ON ADDRESS), "Drive times are estimates" | planner controls | `planner.tsx` | RP | `airtable-export.e2e.ts` | `routing/route-planner.md` |
+| "How many routes": **One per team** / **As few as fit**, "Teams going out", **Plan for N** when the Teams list differs, "This draft needs N teams." in As few as fit | planner controls | `planner.tsx`, `solver.ts` | RP | `airtable-export.e2e.ts`, unit | `routing/route-planner.md` |
+| Read-outs: TARGET · LIMIT (**Change timing**), LONGEST ROUTE; coverage note ("N addresses to confirm…" + **Confirm addresses**, or the reasons + **Show them**); unrouted table holds only families you can add; main button by state (**Confirm N addresses**, **Assign teams (N)**, **Go to Letters**, **Insert new families** when frozen); empty Routes lists four steps ending in **Plan N routes** | planner controls | `planner.tsx` | RP | `airtable-export.e2e.ts` | `routing/route-planner.md` |
 | **Plan routes** / **Re-plan unlocked routes**, shown only before the freeze (keeps locked and special routes, pinned families, route numbers and teams) | planner | `planner.tsx` `rebalance`, `solver.ts`, `solver.worker.ts` | RP | `journey.e2e.ts`, `planning-and-pickup.e2e.ts`, unit | `routing/route-planner.md` |
-| "Families don't fit" note and spread warning | planner | `planner.tsx`, `model.ts` `seasonWarnings` | RP | `airtable-export.e2e.ts` | `routing/route-planner.md` |
+| "Families don't fit" note | planner | `planner.tsx`, `model.ts` `seasonWarnings` | RP | `airtable-export.e2e.ts` | `routing/route-planner.md` |
 | Route list cards (stops, children, miles, duration bar, team, finish) | planner | `planner.tsx` | RP | none | `routing/route-planner.md` |
-| Route detail: map, stop list with ETAs, Start time | planner | `planner.tsx` | RP | `journey.e2e.ts` | `routing/route-planner.md` |
+| Route detail: blocking checks, **Assign a team**, zoomable map (Zoom in / Zoom out / Fit route), stop list with ETAs, Start time, back-by check | planner | `planner.tsx` | RP | `journey.e2e.ts` | `routing/route-planner.md` |
 | Move a stop earlier/later (whole building moves together) | stop arrows | `planner.tsx`, `model.ts` `shiftStop` | RP | unit | `routing/route-planner.md` |
 | Move a stop to another route / **Remove from route** | stop's route menu | `planner.tsx`, `model.ts` `moveGroup`/`removeStop` | RP | unit | `routing/route-planner.md` |
 | Pin a family to its route | stop pin icon | `planner.tsx` | RP | unit | `routing/route-planner.md` |
@@ -109,7 +109,7 @@ Features cut on 2026-10-30 aren't listed and aren't documented anywhere on the s
 | Unrouted table: **Add to route** ("Choose…"), out-of-area guard | planner, below the routes | `planner.tsx` | RP | none | `routing/route-planner.md`, `routing/late-changes.md` |
 | **Insert new families**, shown only after the freeze (cheapest fit into unlocked routes; suggests adding a team) | planner | `planner.tsx`, `solver.ts` `insertNew` | RP | unit | `routing/late-changes.md` |
 | **Freeze plan** / **Unfreeze plan** | planner controls | `planner.tsx` | C | `planning-and-pickup.e2e.ts` | `routing/late-changes.md` |
-| **Route settings**: the 9 stop and travel times (base, per extra child, apartment, gate, extra toys, same-building discount, speed, road multiplier, parking), **Save route settings** | planner, at the bottom | `planner.tsx`, `more.tsx` `SettingsForm` | C, RP | `scope.e2e.ts`, unit | `routing/route-planner.md` |
+| **Route timing** (folded, above the routes): when teams go out (leave time, window end, target, hard limit), time at each stop (minutes at the door, parking), and folded Advanced timing (per extra child, apartment, gate, extra toys, same-building discount, speed, road multiplier), **Save route timing** | planner, above the routes | `planner.tsx`, `more.tsx` `SettingsForm` | C, RP | `scope.e2e.ts`, unit | `routing/route-planner.md` |
 
 ## 8. Letter cleanup and cleanup packets
 
@@ -151,8 +151,8 @@ Features cut on 2026-10-30 aren't listed and aren't documented anywhere on the s
 |---|---|---|---|---|---|
 | Change log: search, newest 500, before/after, reason ("Before printing" when none) | Change log | `more.tsx` `ChangeLog`, `model.ts` `audit` | C | none | `reference/change-log.md` |
 | Change log **Export change log (.csv)**; Change column shows before → after, search reads the values | Change log | `more.tsx` | C | none | `reference/change-log.md` |
-| Settings: Season, North Pole and delivery window, Service area, Printing (children per bag), Advanced, Airtable; **Save settings** with validation | Settings | `more.tsx` | C | `airtable-sync.e2e.ts`, `cleanup-packets.e2e.ts` | `reference/settings.md` |
-| Settings ▸ Advanced switches, off by default: **Airtable Sync**, **Send letters to helpers**. With a switch off, its buttons aren't rendered | Settings | `model.ts` `features`, `more.tsx` | C | `scope.e2e.ts`, `airtable-sync.e2e.ts`, `cleanup-packets.e2e.ts`, unit | `reference/settings.md` |
+| Settings: Season (with Airtable view), North Pole, Service area, Printing (children per bag), Advanced, Airtable; **Save settings** with validation | Settings | `more.tsx` | C | `airtable-sync.e2e.ts`, `cleanup-packets.e2e.ts` | `reference/settings.md` |
+| Settings ▸ Advanced switches, off by default: **Airtable Sync**, **Send letters to helpers**, **Assignment sheet** (CSV download from the Route planner). With a switch off, its buttons aren't rendered | Settings | `model.ts` `features`, `more.tsx` | C | `scope.e2e.ts`, `airtable-sync.e2e.ts`, `cleanup-packets.e2e.ts`, unit | `reference/settings.md` |
 | **Purge sensitive records**: type PURGE CHILD DATA, **Purge now**; deletes backups; Jan 31 reminder | Settings ▸ "After the season" | `main.tsx`, `workflow.ts` `purge`, `main.rs` `vacuum_season`/`purge_backups` | C | `season-security.e2e.ts`, unit | `after-the-season/purge.md` |
 
 ## 11. In the code but with no guide

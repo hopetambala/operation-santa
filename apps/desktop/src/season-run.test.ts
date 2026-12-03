@@ -37,7 +37,7 @@ describe('Routes are numbered 1 to N until something prints',()=>{
 });
 
 describe('Re-importing a smaller team sheet offers to remove the teams that aren’t in it',()=>{
- it('finds the teams missing from the sheet, and removing them takes them off their routes',()=>{const s=demo();const extra={id:'t-extra',name:'Team 99',lead:'',phone:'',spanish:false,notes:''};s.teams.push(extra);s.routes[0].team=extra.id;
+ it('finds the teams missing from the sheet, and removing them takes them off their routes',()=>{const s=demo();const extra={id:'t-extra',name:'Team 99',lead:'',phone:'',spanish:false,notes:'',backBy:''};s.teams.push(extra);s.routes[0].team=extra.id;
   const missing=teamsNotIn(s,s.teams.filter(t=>t.id!==extra.id).map(t=>({name:t.name.toUpperCase(),lead:'',phone:'',spanish:false,notes:''})));expect(missing.map(t=>t.id)).toEqual([extra.id]);
   removeTeams(s,missing.map(t=>t.id),'');expect(s.teams.some(t=>t.id===extra.id)).toBe(false);expect(s.routes[0].team).toBe('');expect(s.changes.some(c=>/removed/.test(`${c.field} ${c.after}`))).toBe(true);});
 });
@@ -50,5 +50,5 @@ describe('Step bar: Print is done only when every route is',()=>{
 
 describe('Small things from the run',()=>{
  it('a good pin on an address with no ZIP reads "Needs a ZIP code", not "Pin OK"',()=>{expect(reviewReason({geo:'manual',geoConfidence:1,zip:''})).toBe('Needs a ZIP code');expect(reviewReason({geo:'manual',geoConfidence:1,zip:'91101'})).toBe('Pin OK');});
- it('the first plan says how many families it routed, not how many "changed route"',()=>{expect(planMessage({routes:22,longest:216,spread:17,unserved:0,outOfArea:0,moved:250,first:true})).toBe('22 routes planned. Longest 3h 36m, spread 17 min. 250 families routed.');expect(planMessage({routes:22,longest:216,spread:17,unserved:0,outOfArea:0,moved:99,first:false})).toMatch(/99 families changed route\.$/);});
+ it('the first plan says how many families it routed, not how many "changed route"',()=>{expect(planMessage({routes:22,longest:216,spread:17,unserved:0,outOfArea:0,moved:250,first:true})).toBe('22 routes planned. Longest 3h 36m, shortest 3h 19m. 250 families routed.');expect(planMessage({routes:22,longest:216,spread:17,unserved:0,outOfArea:0,moved:99,first:false})).toMatch(/99 families changed route\.$/);});
 });

@@ -26,7 +26,7 @@ The season holds children's names, letters and drawings, and families' addresses
 
 | To | What | When |
 |---|---|---|
-| US Census geocoder | Street, city, state and ZIP. No names, units, phones or letters. | After **Accept import** and when retrying **Geocode** in Address review |
+| US Census geocoder | Street, city, state and ZIP. No names, units, phones or letters. | After **Accept import** and when you click **Look up N addresses** in Address review. Pickup families aren't sent at all |
 | OpenStreetMap (Nominatim) | Street, city, state and ZIP of addresses the Census couldn't find | During address lookup for unmatched addresses |
 | Airtable | Requests to read the sign-ups table, with the read-only token | **Sync Airtable**, and refreshing expired drawing links. Both only with Settings ▸ Advanced ▸ "Airtable Sync" on |
 | Airtable's file links | Requests to download each upload | After each import |

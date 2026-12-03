@@ -25,12 +25,17 @@ A team lead's name and phone number go on the cover of their packet, and on the 
    - "Team lead"
    - "Lead phone"
    - "Notes"
+   - "Must be back by (only if earlier than everyone)", for a team that has to be home early, for example 6:30 PM. Leave it empty for no limit.
    - tick "Spanish-speaking team member" if someone on the team speaks Spanish
 3. Click **Save team**.
 
-Teams are one table: team, lead, phone, Spanish speaker and route. To change a team, click the **⋯** button at the end of its row. **Remove team** is at the bottom of that box; it also takes the team off its route. With many teams the table scrolls on its own, under its headings.
+Teams are one table: team, lead, phone, Spanish speaker, BACK BY (a time only for a team that must be back earlier than everyone else) and route. To change a team, click the **⋯** button at the end of its row. **Remove team** is at the bottom of that box; it also takes the team off its route. With many teams the table scrolls on its own, under its headings.
 
 ![The Teams table on the demo season with eight teams]({{ '/assets/images/teams.png' | relative_url }})
+
+If a route gets back later than its team's back-by time, that's a blocking check on the route: "<Team> must be back by 4:45 PM, but this route gets back at …". Choose another team for the route, or shorten it.
+
+An empty Teams page says the team count is enough to plan a draft; add each team's lead and phone when you're ready to assign routes. Hover over **Import teams (.csv)** to see the columns it reads.
 
 ## Import teams from a spreadsheet
 
@@ -44,14 +49,15 @@ If the volunteer sign-up sheet is a spreadsheet, save it as CSV or Excel with th
 - "Spanish" counts as yes for `yes`, `y`, `sí`, `si`, `true` or `1`.
 - A row whose team name matches an existing team updates that team. New names add new teams.
 - If the sheet leaves out teams the season already has (a 22-team sheet after a 45-team one, say), the app asks "Remove teams that aren't in this sheet?". **Remove** takes them off their routes, and the next plan gives those routes a team from the sheet. **Keep them** leaves everything as it was.
+- An optional **Back by** column (also read from "Must be back by" or "Return by") sets a time that team must be back, such as `6:30 PM`, when it's earlier than everyone else. Leave it empty for teams that stay out with everyone.
 - Other columns, such as seats in the car, are ignored.
 
-Click **Import CSV**, beside **Add team**, and choose the file. The message says how many teams were imported.
+Click **Import teams (.csv)**, beside **Add team**, and choose the file. The message says how many teams were imported.
 
 ## Give each route a team
 
 1. Open **2 Routes** and click a route in the list.
-2. Under the map, choose from **Team**. Each choice shows the lead's name, "ES" if the team has a Spanish speaker, and "(also Route 5)" if the team already has a route.
+2. Under **Assign a team**, choose a team. Each choice shows the lead's name, "ES" if the team has a Spanish speaker, and "(also Route 5)" if the team already has a route.
 3. If the route has been printed, the app asks for a reason, and the route will need a reprint, because the team is on the cover.
 
 A team can run two short routes: give both routes the same team. A route without a team can't print: Print's check says "Assign a team."

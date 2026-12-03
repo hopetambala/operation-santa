@@ -1,7 +1,7 @@
 import {describe,expect,it} from 'vitest';
 import {stepWork,stepsDone} from './onboarding';
 import {stepTarget} from './workspace';
-import {demoSeason,routable,unrouted,flagLabel,flagList,geoLabel,printCheck} from './model';
+import {demoSeason,routable,unrouted,flagLabel,flagList,geoLabel,printCheck,type Family} from './model';
 import {solve} from './solver';
 // RELEASE-UX-PLAN items 4 (the step bar's counts) and 7 (step 1 opens the work).
 const none={families:0,importWork:0,routes:0,unrouted:0,children:0,pendingLetters:0,printed:0,stale:0,printBlockers:0,unprinted:0};
@@ -14,5 +14,5 @@ describe('Step bar counts',()=>{
 });
 describe('Step 1 opens the work',()=>{
  it('opens Address review when Import has work, Families otherwise',()=>{expect(stepTarget('Import',5)).toBe('Address review');expect(stepTarget('Import',0)).toBe('Families');expect(stepTarget('Routes',5)).toBe('Route planner');});
- it('flags and pins read as short words, not abbreviations or a second "Verified"',()=>{expect(flagLabel('spanish_speaker')).toBe('Spanish');expect(flagLabel('extra_toys')).toBe('Extra toys');expect(flagLabel('adopt_a_family')).toBe('Adopt');expect(flagLabel('do_not_share_with_volunteers')).toBe('Held');for(const f of flagList)expect(flagLabel(f)).not.toMatch(/^[A-Z]{2,}$|_/);expect(geoLabel('ok')).toBe('Pin OK');expect(geoLabel('manual')).toBe('Pin OK');for(const g of ['pending','review','failed'] as const)expect(geoLabel(g)).toBe('Check pin');});
+ it('flags and pins read as short words, not abbreviations or a second "Verified"',()=>{expect(flagLabel('spanish_speaker')).toBe('Spanish');expect(flagLabel('extra_toys')).toBe('Extra toys');expect(flagLabel('adopt_a_family')).toBe('Adopt');expect(flagLabel('do_not_share_with_volunteers')).toBe('Held');for(const f of flagList)expect(flagLabel(f)).not.toMatch(/^[A-Z]{2,}$|_/);const g=(geo:Family['geo'])=>geoLabel({geo,geoConfidence:0.4,mode:'home',zip:'91101'});expect(g('ok')).toBe('On the map');expect(g('manual')).toBe('On the map');expect(g('pending')).toBe('Not looked up yet');expect(g('failed')).toBe('No match found');expect(g('review')).toBe("Map wasn't sure (40%)");});
 });
