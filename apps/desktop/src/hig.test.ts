@@ -12,5 +12,5 @@ describe('menu bar',()=>{
  it('has Full Screen and Bring All to Front',()=>{expect(rust).toMatch(/\.fullscreen\(\)/);expect(rust).toMatch(/\.bring_all_to_front\(\)/);});
 });
 describe('appearance',()=>{
- it('keeps the dark palette built but off until the brand guide allows it',()=>{const dark=readFileSync(new URL('./brand/generated/variables.dark.css',import.meta.url),'utf8');expect(dark).toMatch(/--tk-dlite-semantic-color-surface-base: #24221f/);expect(readFileSync(new URL("./brand/tokens.css",import.meta.url),"utf8")).not.toMatch(/@import[^;]*variables\.dark\.css/);});
+ it('follows macOS light and dark appearance, with print always light',()=>{const dark=readFileSync(new URL('./brand/generated/variables.dark.css',import.meta.url),'utf8');expect(dark).toMatch(/--tk-dlite-semantic-color-surface-base: #24221f/);const tokens=readFileSync(new URL('./brand/tokens.css',import.meta.url),'utf8');expect(tokens).toMatch(/@import "\.\/generated\/variables\.dark\.css" screen and \(prefers-color-scheme: dark\);/);expect(tokens).toMatch(/color-scheme: light dark;/);expect(tokens).toMatch(/@media print \{ :root \{ color-scheme: light; \} \}/);expect(readFileSync(new URL('../index.html',import.meta.url),'utf8')).toMatch(/name="color-scheme" content="light dark"/);});
 });

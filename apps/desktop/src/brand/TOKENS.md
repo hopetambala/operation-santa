@@ -15,7 +15,7 @@ That fetches style-dictionary-dlite at the commit pinned in `scripts/build-token
 | File | What it is |
 |---|---|
 | `variables.css` | Light custom properties. Imported by `tokens.css`. This is what the app paints. |
-| `variables.dark.css` | Built, not imported. The brand's dark mode block holds a draft dark palette (warm near-black surfaces, a lighter green for actions; the map and letter preview stay light). Importing it under `prefers-color-scheme: dark` turns dark mode on. |
+| `variables.dark.css` | Dark custom properties, imported by `tokens.css` for `screen and (prefers-color-scheme: dark)`. Warm near-black surfaces, a mid green for actions (white text 5.2:1); the map and letter preview keep their light colors. Print stays light. |
 | `custom-media.css` | `@custom-media --tk-dlite-bp-*` from `semantic.breakpoint`. Reference only. |
 | `breakpoints.json` | The same breakpoints as numbers. `apps/desktop/dlite-breakpoints.ts` reads this during Vite so `@media (--tk-dlite-bp-md-down)` works. Vite processes each CSS file alone, so the `@custom-media` sheet is not in scope otherwise. `-down` stays `breakpoint - 0.02px`, matching the dictionary. |
 
@@ -58,7 +58,7 @@ xl is not a fourth layout. The content max-width is the brand's own `--tk-dlite-
 - **Focus ring width** is 3px. The shared token is 2px. The brand guide asks for 3px so the gold ring stays obvious on warm paper.
 - **Sizes** follow the brand book, not dLite's shared scale: `typography.size-600/700/800/900` are 19/22/32/34px (letter, title, stat, page-title), `border.radius-sm/md/lg` are 8/12/16px and a brand `radius-xl` (24px) rounds dialogs, `elevation.low/high` are the brand's ink-tinted shadow-card and shadow-overlay, and `sizing.content-width` is 1440px. The scale stays in increasing order. `model.test.ts` checks the generated values.
 - **Unrouted map pin** is `#5f5c55` and **danger** is crimson-800 `#8b1c22`, darker than the brand book's `#77756e` and crimson-700. Both read better (the pin is 5.8:1 on the map ground instead of 4.0:1); the brand book is to be updated to match.
-- **color-scheme** is `light` on `:root`, and `variables.dark.css` is not imported. The brand guide says the app is light only this season. Declaring `light` stops the webview from painting dark form controls when the Mac is in Dark Mode. `theme-color` in `index.html` is `#1f4d38` (action-primary) because a meta tag cannot read a custom property.
+- **color-scheme** is `light dark` on `:root` (light for print), so the webview's own form controls follow the Mac's appearance. Until 2026-12-03 the brand guide had the app light only; Hope asked for both appearances. `theme-color` in `index.html` is `#1f4d38` (action-primary) because a meta tag cannot read a custom property.
 - **Motion** tokens time color changes and the busy spinner only. The brand guide forbids decorative motion, so buttons do not scale on hover.
 
 ## Spacing roles
