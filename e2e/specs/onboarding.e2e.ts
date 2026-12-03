@@ -15,7 +15,7 @@ describe('Onboarding: welcome window, first run and recent seasons',()=>{
   await setE2e({dir:synced});
   await seasonAction('New season…');await dialogText('Start a new season');
   assert.equal(await $('//label[contains(@class,"field")][.//span[normalize-space()="Season name"]]//input').getValue(),'Operation Santa 2026');
-  await newPassphrase(PASSPHRASE);await click('Choose save location');
+  await newPassphrase(PASSPHRASE);await click('Choose where to save it');
   const warning=await dialogText('That folder syncs to the cloud');assert.match(warning,/Dropbox/);
   await setE2e({dir:RUN_DIR});await click('Choose another folder');
   await toast(/Encrypted season created/);

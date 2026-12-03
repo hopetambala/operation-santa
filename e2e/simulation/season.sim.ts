@@ -11,7 +11,7 @@ import {writeFileSync,readFileSync,existsSync,statSync,copyFileSync,appendFileSy
 import path from 'node:path';
 import Papa from 'papaparse';
 import {airtableExport} from '../support/airtable-export';
-import {RUN_DIR,PASSPHRASE,shot,click,fill,field,nav,noError,dialogText,pageText,importCsv,installMocks,setE2e,setInput,newestPdf,choose,lookTab,plan,button,welcomeAction,toast,reasonIfAsked,newPassphrase} from '../support/app';
+import {RUN_DIR,PASSPHRASE,shot,click,fill,field,nav,noError,dialogText,pageText,importCsv,installMocks,setE2e,setInput,newestPdf,choose,lookTab,plan,button,welcomeAction,toast,reasonIfAsked,newPassphrase,openTab,acceptAllFlags,unroutedCount} from '../support/app';
 import {readPdf,type Page} from '../support/pdf';
 import {inArea,defaults} from '../../apps/desktop/src/model';
 import {hardshipKind} from '../../apps/desktop/src/importer';
@@ -45,7 +45,7 @@ const note=(kind:Note['kind'],text:string,evidence?:string)=>{const file=kind===
  if(FINDINGS&&file)appendFileSync(FINDINGS,`- ${new Date().toISOString().slice(11,19)} · ${REAL_CSV?'real':'synthetic'} run · ${step} · ${kind}: ${text.replace(/\s+/g,' ')} · screenshot ${file}.png in ${RUN_DIR}\n`);};
 const expect=(ok:boolean,text:string,evidence?:string)=>{if(!ok)note('problem',text,evidence);return ok;};
 const snap=async(name:string)=>{await shot(name);return `${name}.png`;};
-const count=async(label:string)=>Number((await $(`//button[contains(.,"(")][starts-with(normalize-space(.),"${label}")]`).getText()).match(/\((\d+)\)/)?.[1]??NaN);
+const count=async(label:string)=>Number((await $(`//button[contains(.,"(")][starts-with(normalize-space(.),"${label}")]`).getText()).match(/\((\d+)/)?.[1]??NaN);
 const stepBar=async()=>(await $('nav.step-bar').getText()).replace(/\s+/g,' ');
 const toastText=async()=>{const t=await $('.toast');return await t.isExisting()?(await t.getText()).replace(/\s+/g,' '):'';};
 // Waits for the newest PDF in the run folder to be a new file whose size has stopped changing.
@@ -58,7 +58,7 @@ async function dismissToast(){const close=await $('.toast button[aria-label="Dis
 // Planning ends with "45 routes planned. …" or, when families are left over, "154 families could not fit within the hard limit. …".
 // Each poll also times how long the window takes to answer, since a busy main thread freezes the app for the coordinator.
 let slowest=0;
-async function planAndWait(expectRoutes?:number){await dismissToast();slowest=0;await plan();await browser.waitUntil(async()=>{const q=Date.now();const t=await toastText();slowest=Math.max(slowest,Date.now()-q);return /routes? planned|could not fit/.test(t)||(await $('.error-banner').isExisting());},{timeout:900000,interval:1000,timeoutMsg:'planning did not finish'});const msg=await toastText();const frozen=slowest;await noError();if(expectRoutes)await browser.waitUntil(async()=>(await $$('.route-card')).length===expectRoutes,{timeout:30000});const t=await pageText();return {msg,routes:Number((await $$('.route-card')).length),unrouted:Number(t.match(/UNROUTED\s*(\d+)/)?.[1]??(/WAITING ON ADDRESS/.test(t)?0:NaN)),waitingOnAddress:Number(t.match(/WAITING ON ADDRESS\s*(\d+)/)?.[1]??0),longest:t.match(/LONGEST · SPREAD\s*([^A-Z]+?)\s*LATEST/)?.[1]?.trim(),latest:t.match(/LATEST BACK\s*(\S+ \S+)/)?.[1],warning:await $('.inline-warning').isExisting()?(await $('.inline-warning').getText()).replace(/\s+/g,' '):'',slowestResponseMs:frozen};}
+async function planAndWait(expectRoutes?:number){await dismissToast();slowest=0;await plan();await browser.waitUntil(async()=>{const q=Date.now();const t=await toastText();slowest=Math.max(slowest,Date.now()-q);return /routes? planned|could not fit/.test(t)||(await $('.error-banner').isExisting());},{timeout:900000,interval:1000,timeoutMsg:'planning did not finish'});const msg=await toastText();const frozen=slowest;await noError();if(expectRoutes)await browser.waitUntil(async()=>(await $$('.route-card')).length===expectRoutes,{timeout:30000});const t=await pageText();return {msg,routes:Number((await $$('.route-card')).length),unrouted:await unroutedCount(),waitingOnAddress:Number(t.match(/(\d+) addresses? to confirm/)?.[1]??0),longest:t.match(/LONGEST ROUTE\s*([^A-Z]+?)\s*LATEST/)?.[1]?.trim(),latest:t.match(/LATEST BACK\s*(\S+ \S+)/)?.[1],warning:await $('.inline-warning').isExisting()?(await $('.inline-warning').getText()).replace(/\s+/g,' '):'',slowestResponseMs:frozen};}
 // The native Open and Save panels answer with paths in the run folder, as support/app.ts installMocks does, and nothing else is mocked.
 async function installDialogMocks(){await browser.execute((d:object)=>{(window as unknown as {__e2e:object}).__e2e=d},{dir:RUN_DIR,sep:path.sep,openQueue:[] as string[]});
  type E={dir:string;sep:string;openQueue:string[]};
@@ -66,7 +66,9 @@ async function installDialogMocks(){await browser.execute((d:object)=>{(window a
  const open=await browser.tauri.mock('plugin:dialog|open');await open.mockImplementation((a:{options:{directory?:boolean}})=>{const e=(window as unknown as {__e2e:E}).__e2e;return a.options.directory?e.dir:(e.openQueue.shift()??null)});}
 // Every printed route packet, as one run of pages numbered in order (one PDF, or one per route when printed card by card).
 async function packetPages(){const out:Page[]=[];for(const f of (facts.routePdfs as string[]|undefined)??[])for(const p of await readPdf(path.join(RUN_DIR,f)))out.push({...p,n:out.length+1});return out;}
-async function saveSettings(values:Record<string,string>){await nav('Settings');for(const [k,v] of Object.entries(values))await fill(k,v);await click('Save settings');await toast(/Settings saved/);}
+// The window, limits and stop times live in Route planner ▸ Route timing (S01 C6), folded until opened.
+async function openTiming(){await nav('Route planner');const d=await $('details.route-timing');if(!(await d.getAttribute('open')))await (await d.$('summary')).click();await field('Teams leave at').waitForDisplayed();}
+async function saveTiming(values:Record<string,string>){await openTiming();for(const [k,v] of Object.entries(values))await fill(k,v);await click('Save route timing');await toast(/Route timing saved/);}
 
 describe('A coordinator runs the 2026 season from zero to printed packets',function(){this.timeout(90*60_000);
  const csvName='Op Santa Sign-ups-Grid view.csv';
@@ -84,7 +86,7 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
   await snap('welcome');
   await welcomeAction('New season…').click();const d=await dialogText('Start a new season');messages.newSeasonDialog=d;
   const name=await field('Season name').getValue().catch(()=>'');expect(name==='Operation Santa 2026',`Suggested season name is "${name}", guide says "Operation Santa 2026"`);
-  await snap('new-season-dialog');await newPassphrase(PASSPHRASE);await click('Choose save location');messages.created=await toast(/Encrypted season created/);stop('create season');
+  await snap('new-season-dialog');await newPassphrase(PASSPHRASE);await click('Choose where to save it');messages.created=await toast(/Encrypted season created/);stop('create season');
   const state=(await $('.save-state').getText()).replace(/\s+/g,' ');messages.saveState=state;expect(/Encrypted · saved on this device/.test(state),`Save state reads "${state}"`);
   messages.afterCreate=await stepBar();await snap('season-created');await noError();
  });
@@ -92,7 +94,7 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
  it('imports the Airtable CSV and lets the drawings download',async()=>{step='2 Import';
   await nav('Families');expect(await button('Import Airtable export (.csv)').isExisting(),'No "Import Airtable export (.csv)" button on Import (guide: sign-ups/import-csv step 2)');
   start();await importCsv(readFileSync(path.join(RUN_DIR,csvName),'utf8'),csvName);const review=await dialogText('Review your import');stop('import preview');messages.importReview=review.replace(/\s+/g,' ');
-  for(const k of [`${N} new`,'0 changed','0 missing',`${uploadCount} uploads to download`])expect(review.includes(k),`Review your import lacks "${k}"`,review.slice(0,500));
+  for(const k of [`${N} new`,`${uploadCount} uploads to download`])expect(review.includes(k),`Review your import lacks "${k}"`,review.slice(0,500));
   if(/doesn’t recognize|no column for|says \d+ children but/.test(review))note('observation','Import review shows warnings',review.replace(/\s+/g,' ').slice(0,800));
   await snap('import-review');
   start();await click('Accept import');await $(`//div[@class="table-foot" and starts-with(normalize-space(),"${N} families")]`).waitForExist({timeout:120000});stop('accept import');
@@ -111,14 +113,14 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
  it('works through Address review: lookup, duplicates, out of area, flags, and the addresses it could not place',async()=>{step='3 Address review';
   await nav('Address review');start();
   // Lookup runs by itself after the import; it's done when the Geocode button has nothing left to send.
-  // "TO GEOCODE n addresses" counts misses too, so it reaches 0 only when every address was found. Lookup is
-  // done when that count stops changing.
-  const waiting=async()=>(await $('//div[small[normalize-space()="TO GEOCODE"]]/strong').getText()).trim();let last='',same=0;
+  // "Look up n addresses" counts misses too, so it reaches 0 (and the button goes) only when every address was found.
+  // Lookup is done when that count stops changing.
+  const waiting=async()=>{const b=await $('//button[starts-with(normalize-space(.),"Look up ")]');return await b.isExisting()?(await b.getText()).trim():'0';};let last='',same=0;
   await browser.waitUntil(async()=>{const w=await waiting();same=w===last?same+1:0;last=w;return same>=5;},{timeout:1800000,interval:2000}).catch(async()=>note('problem',`Geocoding was still changing after 30 minutes; Addresses (${await count('Addresses')})`));stop(`geocode ${N}`);facts.waitingForGeocoding=last;
   if(!REAL_CSV){const misses=x.families.filter(f=>!f.geo).length;expect(await count('Addresses')===misses,`Addresses (${await count('Addresses')}) after lookup; the mocked geocoder missed ${misses}`);}
   facts.tabs={addresses:await count('Addresses'),duplicates:await count('Duplicates'),outOfArea:await count('Out of area'),flags:await count('Proposed flags')};await snap('address-review');
   // Duplicates: same address and unit. A coordinator compares the names: the same family twice is merged, different households kept.
-  start();let dupGroups=0,merged=0,kept=0;await click(`Duplicates (${await count('Duplicates')})`);
+  start();let dupGroups=0,merged=0,kept=0;await openTab('Duplicates');
   for(let guard=0;guard<60&&await count('Duplicates')>0;guard++){const g=await $('.dup-group');const names:string[]=[];for(const e of await g.$$('.dup-row .stop-family strong'))names.push(await e.getText());dupGroups++;
    const same=new Set(names.map(n=>n.replace(/^#\d+ · /,''))).size===1;if(guard===0)await snap('duplicates');
    const before=await count('Duplicates');if(same){await (await g.$('.//button[starts-with(normalize-space(.),"Merge into #")]')).click();merged++;}else{await (await g.$('.//button[normalize-space(.)="Keep both (different families)"]')).click();kept++;}
@@ -127,18 +129,18 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
   if(!dupGroups&&!REAL_CSV)note('observation','The synthetic export has no duplicate sign-ups, although its generator comment says "a few sign up twice"; the Duplicates tab was not exercised');
   // Out of area: families outside Settings → ZIP codes served become special deliveries (committee, Nov 14).
   const area=await count('Out of area');expect(area===outOfArea.length,`Out of area shows ${area}; the published ZIP list puts ${outOfArea.length} families outside`);
-  if(area){await click(`Out of area (${area})`);await snap('out-of-area');start();for(let i=0;i<area;i++)await click('Special delivery');await $('//button[contains(.,"Out of area (0)")]').waitForExist();stop('out of area → special delivery');}
+  if(area){await openTab('Out of area');await snap('out-of-area');start();for(let i=0;i<area;i++)await click('Special delivery');await browser.waitUntil(async()=>await count('Out of area')===0);stop('out of area → special delivery');}
   // Proposed flags: the guide warns to read the list before Accept all, because one "Move to pickup" takes a family off the routes.
-  const flags=await count('Proposed flags');await click(`Proposed flags (${flags})`);const list=await pageText();
+  const flags=await count('Proposed flags');await openTab('Proposed flags');const list=await pageText();
   const pickups=(list.match(/Move to pickup/g)||[]).length;facts.flags={families:flags,pickupProposals:pickups};
   // Pickup comes from the family's own answer at import, never from a proposal (Hope, Nov 30); Families ▸ pickup is checked below.
   expect(pickups===0,`${pickups} "Move to pickup" proposals are still offered; pickup should come only from the form answer`);
-  await snap('proposed-flags');start();await click('Accept all');await $('//button[contains(.,"Proposed flags (0)")]').waitForExist({timeout:60000});stop('accept proposed flags');
+  await snap('proposed-flags');start();await acceptAllFlags();stop('accept proposed flags');
   // Addresses the map couldn't place: the guide's way is Google Maps → coordinates → "Pin is right".
-  await click(`Addresses (${await count('Addresses')})`);let left=await count('Addresses');facts.pinned=left;const reasons=new Set<string>();start();
+  await openTab('Addresses');let left=await count('Addresses');facts.pinned=left;const reasons=new Set<string>();start();
   if(left)await snap('address-to-pin');
   let suggested=0,testPins=0;const pinnedIds:string[]=[];
-  while(left>0){const head=await $('.panel-padding h3').getText();const id=head.match(/#(\d+)/)![1];pinnedIds.push(id);reasons.add((await $('.panel-padding').getText()).match(/Map wasn.t sure( \(\d+%\))?|No match found|New since last import|valid ZIP/)?.[0]??'?');
+  while(left>0){const head=await $('.panel-padding h3').getText();const id=head.match(/#(\d+)/)![1];pinnedIds.push(id);reasons.add((await $('.panel-padding').getText()).match(/Map wasn.t sure( \(\d+%\))?|No match found|New since last import|valid ZIP|Needs a ZIP code|delivery area/)?.[0]??'?');
    if(await button('Accept suggestion').isExisting()){await click('Accept suggestion');suggested++;}
    else{// A person would find the door in Google Maps. Unattended, a synthetic family gets a pin in its town, and a real one a test pin
     // near the North Pole, so the run can go on; the report counts these, since their stop times aren't real.
@@ -154,11 +156,11 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
  });
 
  it('checks the committee’s route settings',async()=>{step='4 Settings';
-  await nav('Settings');const s:Record<string,string>={};for(const k of ['Departure time','Delivery window ends','Target route (minutes)','Hard maximum (minutes)','ZIP codes served','Children per bag'])s[k]=await field(k).getValue();facts.settings=s;
-  expect(s['Departure time']==='16:30'&&s['Delivery window ends']==='20:30'&&s['Hard maximum (minutes)']==='225',`Window/limit are ${s['Departure time']}–${s['Delivery window ends']}, max ${s['Hard maximum (minutes)']} (committee: 4:30–8:30, 3h 45m)`);
-  await snap('settings');
-  await nav('Route planner');const r:Record<string,string>={};for(const k of ['Base stop time','Parking per stop (min)','Per extra child','Apartment','Same-building discount'])r[k]=await field(k).getValue();facts.routeSettings=r;
-  expect(r['Base stop time']==='12'&&r['Parking per stop (min)']==='4',`Route settings are ${r['Base stop time']} min + ${r['Parking per stop (min)']} parking (committee: 12 + 4)`);
+  await nav('Settings');const s:Record<string,string>={};for(const k of ['ZIP codes served','Children per bag'])s[k]=await field(k).getValue();await snap('settings');
+  await openTiming();for(const k of ['Teams leave at','Delivery window ends','Target route (minutes)','Hard limit (minutes)'])s[k]=await field(k).getValue();facts.settings=s;
+  expect(s['Teams leave at']==='16:30'&&s['Delivery window ends']==='20:30'&&s['Hard limit (minutes)']==='225',`Window/limit are ${s['Teams leave at']}–${s['Delivery window ends']}, max ${s['Hard limit (minutes)']} (committee: 4:30–8:30, 3h 45m)`);
+  const r:Record<string,string>={};for(const k of ['Minutes at the door','Parking per stop (min)','Per extra child','Apartment','Same-building discount'])r[k]=await field(k).getValue();facts.routeSettings=r;
+  expect(r['Minutes at the door']==='12'&&r['Parking per stop (min)']==='4',`Route timing is ${r['Minutes at the door']} min + ${r['Parking per stop (min)']} parking (committee: 12 + 4)`);
  });
 
  it('adds 45 teams, plans, and handles families that don’t fit the committee’s way',async()=>{step='5 Routes';
@@ -166,18 +168,18 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
   await nav('Route planner');await setInput($('input[aria-label="Team count"]'),'45');start();const p45=await planAndWait(45);stop('plan 45 routes');facts.plan45=p45;await snap('routes-45');
   if(p45.unrouted>0)note('observation',`45 teams leave ${p45.unrouted} home deliveries unrouted. Planner note: ${p45.warning}`);
   // The committee: more teams first. Fewest that fit says how many to recruit.
-  await choose(field('Fleet'),'auto');start();const auto=await planAndWait();stop('plan fewest that fit');facts.fewestThatFit=auto;const needed=Number(auto.routes);await snap('routes-fewest');
+  await choose(field('How many routes'),'auto');start();const auto=await planAndWait();stop('plan fewest that fit');facts.fewestThatFit=auto;const needed=Number(auto.routes);await snap('routes-fewest');
   expect(auto.unrouted===0,`Fewest that fit still leaves ${auto.unrouted} unrouted`);
   // What the later window would buy if recruiting falls short: 8:45 PM and a 4h limit, then back.
-  await saveSettings({'Delivery window ends':'20:45','Hard maximum (minutes)':'240'});await nav('Route planner');start();const late=await planAndWait();stop('plan fewest that fit, 8:45 window');facts.fewestThatFit845=late;
-  await saveSettings({'Delivery window ends':'20:30','Hard maximum (minutes)':'225'});
+  await saveTiming({'Delivery window ends':'20:45','Hard limit (minutes)':'240'});start();const late=await planAndWait();stop('plan fewest that fit, 8:45 window');facts.fewestThatFit845=late;
+  await saveTiming({'Delivery window ends':'20:30','Hard limit (minutes)':'225'});
   // Recruit to that number: the volunteer sheet grows to `needed` teams, imported again (existing names update).
   await nav('Teams');writeFileSync(path.join(RUN_DIR,`teams-${needed}.csv`),teamSheet(needed));await importCsv(teamSheet(needed),`teams-${needed}.csv`,'.planner-actions input[type=file]');await $(`//*[contains(text(),"Team ${needed}")]`).waitForExist();messages.teamsReimported=await toastText();
   // A smaller sheet than the first one (22 after 45) asks whether to drop the teams it leaves out; the coordinator just
   // recruited to this number, so they go.
   const drop=$('//*[@role="dialog"]//button[starts-with(normalize-space(.),"Remove ")]');if(await drop.isExisting()){messages.teamRemoval=(await $('[role="dialog"]').getText()).replace(/\s+/g,' ').slice(0,300);await snap('remove-teams');await drop.click();await $('[role="dialog"]').waitForExist({reverse:true});}
-  await nav('Route planner');await choose(field('Fleet'),'fixed');await setInput($('input[aria-label="Team count"]'),String(needed));start();let fin=await planAndWait(needed);stop(`plan ${needed} routes`);facts.planFinal=fin;
-  if(fin.unrouted>0){note('problem',`Fewest that fit said ${needed} teams, but planning ${needed} fixed teams leaves ${fin.unrouted} unrouted`,fin.warning);await choose(field('Fleet'),'auto');fin=await planAndWait();facts.planFinalAuto=fin;}
+  await nav('Route planner');await choose(field('How many routes'),'fixed');await setInput($('input[aria-label="Team count"]'),String(needed));start();let fin=await planAndWait(needed);stop(`plan ${needed} routes`);facts.planFinal=fin;
+  if(fin.unrouted>0){note('problem',`Fewest that fit said ${needed} teams, but planning ${needed} fixed teams leaves ${fin.unrouted} unrouted`,fin.warning);await choose(field('How many routes'),'auto');fin=await planAndWait();facts.planFinalAuto=fin;}
   const t=await pageText();expect(!/No team assigned/.test(t),'A route has no team after recruiting to the number Fewest that fit gave');
   await snap('routes-final');
   const planner=await readPlanner();facts.planner=planner;writeFileSync(path.join(RUN_DIR,'planner.json'),JSON.stringify(planner,null,2));

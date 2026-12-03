@@ -26,7 +26,7 @@ Each spec file gets a fresh app: `wdio.conf.ts` stops the app after every spec f
 - **`specs/journey.e2e.ts`**
   1. **Sign-ups → routes:**
      - Create an encrypted season and import a synthetic export shaped like 2025.
-     - Geocode with mocked services. Fix the miss, move the out-of-area family to pickup, and accept the proposed flags.
+     - Look up addresses with mocked services. Fix the miss, move the out-of-area family to pickup, and accept the proposed flags.
      - Add teams, look at the one flagged letter, rebalance into 2 routes.
      - Lock and reopen the file, and check the routes come back.
   2. **Sign-ups + routes → letters and labels:**

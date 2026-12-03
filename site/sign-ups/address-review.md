@@ -14,35 +14,40 @@ description: "Check the automatic address lookup, fix the ones the map can't fin
 1. TOC
 {:toc}
 
-The page has four tabs: **Addresses**, **Duplicates**, **Out of area** and **Proposed flags**. Each shows how many are waiting.
+The page has four tabs. Each carries its count and unit: **Addresses (N to confirm)**, **Duplicates (N groups)**, **Out of area (N)** and **Proposed flags (N families)**.
 
-## Geocoding: putting every family on the map
+{: .note }
+What you decide here stays in this season file. It doesn't go back to Airtable. For a fix everyone should see, change it in Airtable and import again.
+
+On **Families**, an "Import status" strip says how many home deliveries are on the map, with one button for the job left, such as **Confirm 5 addresses**. When step 1 is done it says "Step 1 is done", and **Go to Routes** becomes the main button.
+
+## Looking up addresses: putting every family on the map
 
 {: .why }
 Routes can only be planned for families the app can place on a map. In 2025 MyRouteOnline did this inside three separate accounts, and blank address parts printed as "None" in about 212 addresses. The app looks addresses up itself, accepts the confident matches, and puts only the doubtful ones in front of a person.
 
 Address lookup starts when you accept the import. The app checks its cache, asks the US Census geocoder for the remaining addresses, then tries OpenStreetMap for any the Census missed.
 
-Open **Import** and choose **Address review** to see the results. If you correct an address or a provider is unavailable, click **Geocode**, at the right of the title row, to retry the remaining addresses. The button carries how many that is; so does "TO GEOCODE", beside the tabs, with the number of ZIP codes in your "SERVICE AREA".
+Open **Import** and choose **Address review** to see the results. If you correct an address or a provider is unavailable, click **Look up N addresses**, at the right of the title row, to try the remaining ones: addresses never tried, plus ones that failed and will be retried. The button shows only while there's something to look up. Each tab carries its count, such as "Addresses (2 to confirm)" and "Out of area (1 family)".
 
 Confident matches with a valid ZIP are accepted automatically. Low-confidence matches, misses and missing ZIPs stay on the **Addresses** tab.
 
 {: .note }
-Only the street, city, state and ZIP leave the computer, never names, unit numbers, phone numbers or letters. The badge "Only street, city and ZIP are sent", above the list on the **Addresses** tab, is a reminder.
+Only the street, city, state and ZIP leave the computer, never names, unit numbers, phone numbers or letters. Hover over **Look up N addresses** for a reminder.
 
 ## Fix the addresses that need a person
 
-The **Addresses** tab lists misses, low-confidence matches and addresses that need a valid ZIP code. Each row says why it's there: "Map wasn't sure (72%)", "No match found", "New since last import" or "Needs a ZIP code". A family with no ZIP code stays on the tab even after **Pin is right**: click **Edit family address** and add the ZIP.
+The **Addresses** tab lists misses, low-confidence matches and addresses that need a valid ZIP code. Each row says why it's there: "Map wasn't sure (40%)" (the percentage shows when the map was less than 70% sure), "No match found", "New since last import" or "Needs a ZIP code". A family with no ZIP code stays on the tab even after **Pin is right**: click **Fix the address** and add the ZIP.
 
-1. Click a family on the left. The map on the right shows only that family's pin and the North Pole. To see the street, click **Open in Google Maps**: it searches the family's street, city and ZIP in your web browser.
-2. If there's a yellow "Geocoder suggestion" and it's the right place, click **Accept suggestion**.
-3. If the address itself is wrong (a typo, the unit in the street field), click **Edit address**, fix it, and click **Save family**. The family is looked up again next time you geocode.
+1. Click a family on the left. The detail says what's wrong with the address, such as "The address has no house number." or "…a ZIP code that isn’t 5 digits". Without a ZIP, it adds that the app can't tell whether the family is in your delivery area. The map on the right has no streets, only a grid, with that family's pin and the North Pole. To see the street, click **Open in Google Maps**: it searches the family's address in your web browser. When the map found a different place, **See the suggestion in Google Maps** opens that place instead.
+2. Compare "You have" with "Map found (72% sure)". If the map found the right place, click **Accept suggestion**.
+3. If the address itself is wrong (a typo, the unit in the street field), click **Fix the address**, fix it, and click **Save family**. The family is looked up again next time you look up addresses.
 4. If the address is right but the pin is wrong, put the pin where the front door is:
    - click that spot on the map, or
-   - type or paste the coordinates into "Latitude" and "Longitude".
+   - open **Type the coordinates** and type or paste them into "Latitude" and "Longitude".
 5. Click **Pin is right**. The button stays in view at the bottom while the rest scrolls.
 
-**Pin is right** marks the address as checked by a person. Later imports never move that pin, and a "new" family becomes "verified".
+**Pin is right** marks the address as checked by a person. Later imports never move that pin, and a "new" family becomes "verified". When nothing is left, the tab says "Every address confirmed".
 
 ![The Addresses tab with one demo family selected, the map, and the Pin is right button]({{ '/assets/images/address-review.png' | relative_url }})
 
@@ -54,7 +59,7 @@ To get coordinates from Google Maps: right-click the house, then click the two n
 {: .why }
 In 2025 at least one family signed up twice, and the notes column had to say "duplicate address is fine" for different families who share a house. Without a check, a family can get two visits, or one of two households gets missed.
 
-The **Duplicates** tab groups sign-ups that share the same address and unit. For each group, decide:
+The **Duplicates** tab is headed "Possible duplicates". It groups sign-ups that share the same address and unit. Two households can share an address: keep both. The same family can also sign up twice: merge them. For each group, decide:
 
 - **Merge into #…**: it's the same family twice. The second sign-up's children who aren't already on the first are added to the first, and the second is cancelled.
 - **Cancel this one**: cancel this sign-up without moving anything.
@@ -85,7 +90,7 @@ In 2025 a family's situation lived in a free-text notes column, and nothing coul
 
 Pickup isn't proposed. A family whose "Pick-Up Event?" answer says Santa can't visit their home comes in as **Pickup**: they skip this page and the routes, and only need their letters and the [pickup packet]({{ '/printing/pickup-event/' | relative_url }}).
 
-The **Proposed flags** tab lists each family with their note and the proposals, such as:
+The **Proposed flags** tab lists each family with their proposals. Each one shows where it came from (a quote from the Jaycee Notes, "answered the form in Spanish", or "Eaton Fire answer: “Yes”") and what it does. For example, Spanish puts "ES" on the route sheet; Held means only the coordinator sees the family's details; Eaton impacted isn't printed. The proposals are:
 
 | Proposal | Comes from |
 |---|---|
@@ -97,7 +102,11 @@ The **Proposed flags** tab lists each family with their note and the proposals, 
 | RSVP confirmed | "confirmed attendance" in the notes |
 | eaton impacted | "Yes" or "Sí" to "Eaton Fire Impact" (2025: a hardship answer mentioning the Eaton fire) |
 
-For each proposal, click **✓** to accept it or **×** to dismiss it. **Accept all** accepts every proposal on the tab.
+For each proposal, click **✓** to accept it or **×** to dismiss it. A flag you dismiss stays dismissed on later imports.
+
+**Accept all…** opens "Add these flags?", which lists how many families get each flag and what's still open. Click **Add flags to N families** to confirm.
 
 {: .note }
-**Accept all** never moves a family off the routes: delivery comes from the family's own answer, not from a proposal.
+Accepting flags never moves a family off the routes: delivery comes from the family's own answer, not from a proposal.
+
+An Airtable checkbox column named like a flag ("Spanish Speaker", "Adopt a family", "Extra toys", "Eaton impacted") isn't proposed. It sets that flag directly on import. See [Import the Airtable CSV]({{ '/sign-ups/import-csv/' | relative_url }}).

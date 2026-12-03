@@ -238,55 +238,55 @@
   --tk-dlite-primitive-shadow-200: 0px 2px 4px -1px #0000001a;
   --tk-dlite-primitive-shadow-300: 0px 4px 8px -2px #00000026;
   --tk-dlite-primitive-shadow-400: 0px 8px 24px -4px #00000033;
-  --tk-dlite-semantic-color-primary: #1f4d38;
-  --tk-dlite-semantic-color-secondary: #7a5d1d;
-  --tk-dlite-semantic-color-brand: #c4a15a; /** Star gold. The North Star in the mark. Never text. */
-  --tk-dlite-semantic-color-background: #f7f6f2; /** Paper. The page behind every screen. */
-  --tk-dlite-semantic-color-foreground: #1c1917;
-  --tk-dlite-semantic-color-muted: #5f5c55; /** Same role as text-tertiary. Kept because dLite utilities read color.muted. */
-  --tk-dlite-semantic-color-border: #ebe8e0; /** Decorative divider. Not a control boundary; border-control is the 3:1 edge. */
-  --tk-dlite-semantic-color-success: #1f4d38;
-  --tk-dlite-semantic-color-warning: #7a5d1d;
-  --tk-dlite-semantic-color-error: #8b1c22;
-  --tk-dlite-semantic-color-surface-base: #ffffff; /** Surface. Panels, inputs and cards. */
-  --tk-dlite-semantic-color-surface-sunken: #f4f1ea; /** Sunken. Hover and neutral fills. Not a second card. */
-  --tk-dlite-semantic-color-surface-raised: #ffffff;
+  --tk-dlite-semantic-color-primary: #2f7a5a;
+  --tk-dlite-semantic-color-secondary: #d4b26a;
+  --tk-dlite-semantic-color-brand: #c4a15a;
+  --tk-dlite-semantic-color-background: #1a1917;
+  --tk-dlite-semantic-color-foreground: #f2efe8;
+  --tk-dlite-semantic-color-muted: #b3ada0;
+  --tk-dlite-semantic-color-border: #3a3732;
+  --tk-dlite-semantic-color-success: #7fc4a2;
+  --tk-dlite-semantic-color-warning: #e0bf73;
+  --tk-dlite-semantic-color-error: #f08a8f;
+  --tk-dlite-semantic-color-surface-base: #24221f;
+  --tk-dlite-semantic-color-surface-sunken: #1f1d1a;
+  --tk-dlite-semantic-color-surface-raised: #2b2925;
   --tk-dlite-semantic-color-surface-overlay: #000000;
-  --tk-dlite-semantic-color-text-primary: #1c1917; /** Ink. Names and headings. */
-  --tk-dlite-semantic-color-text-secondary: #2b2a27; /** Body text. */
-  --tk-dlite-semantic-color-text-tertiary: #5f5c55; /** Muted secondary lines. Never lighter than this on paper. */
+  --tk-dlite-semantic-color-text-primary: #f2efe8;
+  --tk-dlite-semantic-color-text-secondary: #ddd8cd;
+  --tk-dlite-semantic-color-text-tertiary: #b3ada0;
   --tk-dlite-semantic-color-text-on-brand: #1c1917;
   --tk-dlite-semantic-color-text-on-primary: #ffffff;
-  --tk-dlite-semantic-color-action-primary: #1f4d38; /** Forest. One primary button per screen. */
-  --tk-dlite-semantic-color-action-primary-hover: #173d2c; /** Forest pressed/hover. One step darker than the primary fill. */
-  --tk-dlite-semantic-color-action-primary-active: #123024; /** Forest pressed. Darker than hover so the keyboard and coarse-pointer press is visible. */
-  --tk-dlite-semantic-color-action-secondary: #ffffff;
-  --tk-dlite-semantic-color-action-secondary-active: #ebe8e0;
-  --tk-dlite-semantic-color-feedback-info: #1f4d38;
-  --tk-dlite-semantic-color-feedback-success: #1f4d38;
-  --tk-dlite-semantic-color-feedback-success-active: #173d2c;
-  --tk-dlite-semantic-color-feedback-warning: #7a5d1d; /** Gold dark. Needs a look, does not block. */
-  --tk-dlite-semantic-color-feedback-danger: #8b1c22; /** Crimson. Things that stop work. */
-  --tk-dlite-semantic-color-feedback-danger-active: #6e151b;
+  --tk-dlite-semantic-color-action-primary: #2f7a5a;
+  --tk-dlite-semantic-color-action-primary-hover: #296b4f;
+  --tk-dlite-semantic-color-action-primary-active: #235c44;
+  --tk-dlite-semantic-color-action-secondary: #2b2925;
+  --tk-dlite-semantic-color-action-secondary-active: #3a3732;
+  --tk-dlite-semantic-color-feedback-info: #7fc4a2;
+  --tk-dlite-semantic-color-feedback-success: #7fc4a2;
+  --tk-dlite-semantic-color-feedback-success-active: #93d1b2;
+  --tk-dlite-semantic-color-feedback-warning: #e0bf73;
+  --tk-dlite-semantic-color-feedback-danger: #f08a8f;
+  --tk-dlite-semantic-color-feedback-danger-active: #f5a5a9;
   --tk-dlite-semantic-color-text-on-dark: #ffffffeb;
   --tk-dlite-semantic-color-text-on-dark-muted: #ffffff99;
   --tk-dlite-semantic-color-text-on-dark-subtle: #ffffff66;
   --tk-dlite-semantic-color-border-on-dark: #ffffff26;
   --tk-dlite-semantic-color-surface-on-dark: #ffffff14;
-  --tk-dlite-semantic-color-surface-scrim: #1c191752; /** Modal scrim. Ink at 32% (0x52), the product's overlay, not the shared 50% black. */
-  --tk-dlite-semantic-color-feedback-success-bg: #e7f0ea;
-  --tk-dlite-semantic-color-feedback-success-fg: #173d2c;
-  --tk-dlite-semantic-color-feedback-danger-bg: #fbe9ea;
-  --tk-dlite-semantic-color-feedback-danger-fg: #8b1c22;
-  --tk-dlite-semantic-color-feedback-warning-bg: #f8f0dc;
-  --tk-dlite-semantic-color-feedback-warning-fg: #7a5d1d;
-  --tk-dlite-semantic-color-feedback-info-bg: #e7f0ea;
-  --tk-dlite-semantic-color-feedback-info-fg: #173d2c;
-  --tk-dlite-semantic-color-border-subtle: #ebe8e0;
-  --tk-dlite-semantic-color-border-emphasis: #8f8a7d;
-  --tk-dlite-semantic-color-border-control: #8f8a7d; /** Input, checkbox and radio boundary. 3:1 on paper and white. */
-  --tk-dlite-semantic-color-text-link: #2c6a4f; /** Forest light. Links and ready states. Passes 4.5:1 on paper. */
-  --tk-dlite-semantic-color-focus-ring: #9a7a2e; /** Gold. Focus only. 3:1 on paper and white; not used for text (it is under 4.5:1). */
+  --tk-dlite-semantic-color-surface-scrim: #00000099; /** Modal scrim in dark mode: black at 60%, since ink over a dark page would not dim it. */
+  --tk-dlite-semantic-color-feedback-success-bg: #1e3329;
+  --tk-dlite-semantic-color-feedback-success-fg: #a9dcc2;
+  --tk-dlite-semantic-color-feedback-danger-bg: #3d1e20;
+  --tk-dlite-semantic-color-feedback-danger-fg: #f5b3b6;
+  --tk-dlite-semantic-color-feedback-warning-bg: #3a301a;
+  --tk-dlite-semantic-color-feedback-warning-fg: #ecd08f;
+  --tk-dlite-semantic-color-feedback-info-bg: #1e3329;
+  --tk-dlite-semantic-color-feedback-info-fg: #a9dcc2;
+  --tk-dlite-semantic-color-border-subtle: #3a3732;
+  --tk-dlite-semantic-color-border-emphasis: #7d776b;
+  --tk-dlite-semantic-color-border-control: #8f897c;
+  --tk-dlite-semantic-color-text-link: #7fc4a2;
+  --tk-dlite-semantic-color-focus-ring: #d4b26a;
   --tk-dlite-semantic-color-map-ground: #edf0e9; /** Offline map field. Not a page surface. */
   --tk-dlite-semantic-color-map-street: #dce2d8; /** Offline map hatch. */
   --tk-dlite-semantic-color-map-pin: #5f5c55; /** Unrouted pin. Same ink as muted text so it stays 4.5:1 on the map field. */

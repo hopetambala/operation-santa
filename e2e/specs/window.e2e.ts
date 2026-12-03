@@ -55,8 +55,8 @@ describe('The workspace behaves like a Mac window',()=>{
  it('a warning about the letter is never under the pinned buttons',async()=>{
   for(const z of await fitting()){await size(z);await nav('Letter cleanup');await top();await setInput($('.cleanup-grid textarea'),'Dear Santa, call my mom at (626) 555-0101.');await browser.pause(250);const r=await browser.execute(()=>{const w=document.querySelector('.cleanup-grid > :last-child .inline-warning');if(!w)return null;const q=w.getBoundingClientRect();return {bottom:Math.round(q.bottom),h:window.innerHeight,seen:w.contains(document.elementFromPoint(q.left+q.width/2,q.top+4))&&w.contains(document.elementFromPoint(q.left+q.width/2,q.bottom-4))};});assert.ok(r&&r.bottom<=r.h&&r.seen,`${z.join('×')}: ${JSON.stringify(r)}`);}
  });
- it('Address review’s tabs and its read-outs share a row at the smallest window',async()=>{
-  await size([1000,600]);await nav('Address review');await top();const t=(await box('.review-head .tabs'))!,r=(await box('.review-head .planner-controls'))!;assert.ok(Math.abs((t.y+t.h/2)-(r.y+r.h/2))<8,JSON.stringify({t,r}));
+ it('Address review’s tabs sit above the work at the smallest window',async()=>{
+  await size([1000,600]);await nav('Address review');await top();const t=(await box('.review-head .tabs'))!,w=(await box('.split-view'))!;assert.ok(t.y+t.h<=w.y,JSON.stringify({t,w}));
  });
  it('the page title and its tabs share a row',async function(){if(!await size([1280,800]))return this.skip();for(const p of ['Route planner','Address review']){await nav(p);await top();const h=(await box('h1'))!,t=(await box('.workspace-sections'))!;assert.ok(Math.abs((h.y+h.h/2)-(t.y+t.h/2))<16,JSON.stringify({h,t}));}});
  it('work screens use a wide window; forms stay readable',async function(){
@@ -90,7 +90,7 @@ describe('Readable and clickable at every size',()=>{
   const [r,g,b]=c.color.match(/[\d.]+/g)!.map(Number);const lin=(v:number)=>{const x=v/255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4;};const ratio=1.05/(.2126*lin(r)+.7152*lin(g)+.0722*lin(b)+.05);assert.ok(ratio>=4.5&&c.opacity==='1',`${ratio.toFixed(2)}:1, opacity ${c.opacity}`);
  });
  it('changing the team count and Fleet is one change-log line each, not one per keystroke',async()=>{
-  await nav('Route planner');await setInput($('input[aria-label="Team count"]'),'1');await setInput($('input[aria-label="Team count"]'),'12');await choose(field('Fleet'),'auto');
+  await nav('Route planner');await setInput($('input[aria-label="Team count"]'),'1');await setInput($('input[aria-label="Team count"]'),'12');await choose(field('How many routes'),'auto');
   await nav('Change log');const t=await pageText();assert.equal((t.match(/fleet: /g)||[]).length,1,t.slice(0,600));assert.match(t,/fleet: 8 → 12/);assert.match(t,/fleetMode/);await shot('change-log');
  });
 });

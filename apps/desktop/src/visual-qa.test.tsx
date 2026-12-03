@@ -80,8 +80,8 @@ describe('Choices',()=>{
   for(const [src,label] of [[main,'Purge now'],[main,'Discard changes'],[planner,"Remove {plural(missing.teams.length,'team')}"]] as const){const at=src.indexOf(label+'</Button>');expect(at,label).toBeGreaterThan(0);const open=src.lastIndexOf('<Button',at);expect(src.slice(open).startsWith('<Button danger '),label).toBe(true);}
   const rm=planner.indexOf('Remove team</Button>');expect(planner.slice(planner.lastIndexOf('<Button',rm)).startsWith('<Button quietDanger ')).toBe(true);
  });
- it('Import is the primary button on Families, and steps back on Address review, where Geocode is',()=>{expect(main).toContain("<Button primary={page==='Families'} disabled={busy||!saved}");});
- it('an error leaves with its page, unless it is about saving',()=>{expect(main).toMatch(/const go=\(name:string\)=>\{[^\n]*if\(!saveFailed\)setError\(''\)/);});
+ it('Import is the primary button on Families, and steps back on Address review, where Geocode is',()=>{expect(main).toContain("<Button primary={page==='Families'&&active.length===0} disabled={busy||!saved}");});
+ it('an error leaves with its page, unless it is about saving',()=>{expect(main).toMatch(/const go=\(name:string[^)]*\)=>\{[^\n]*if\(!saveFailed\)setError\(''\)/);});
  it('Draft and Frozen don’t look the same',()=>{expect(planner).toContain("<Badge tone={s.frozen?'green':''}>");});
  it('choices read as they do in the table: Pickup, not pickup',()=>{expect(main).not.toMatch(/<option key=\{x\}>\{x\}<\/option>/);expect(main).not.toMatch(/<option key=\{x\} value=\{x\}>\{x\.replaceAll/);expect(main).toContain('<option key={x} value={x}>{sentence(x)}</option>');});
  it('a pressed secondary button is darker than a hovered one',()=>{const css=read('./brand/generated/variables.css');const v=(n:string)=>css.match(new RegExp(`--tk-dlite-semantic-color-${n}: (#[0-9a-f]{6})`))?.[1];expect(v('action-secondary-active')).not.toBe(v('surface-sunken'));const hover=ui.indexOf('.btn:hover:not(:disabled)');expect(ui.indexOf('color-action-secondary-active',hover)).toBeGreaterThan(hover);});

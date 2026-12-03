@@ -1,12 +1,12 @@
-import {$,$$} from '@wdio/globals';
+import {browser,$,$$} from '@wdio/globals';
 import {csv} from './fixture';
-import {PASSPHRASE,SEASON_PATH,seasonAction,click,fill,nav,toast,noError,dialogText,importCsv,installMocks,queueOpen,setInput,newPassphrase,plan} from './app';
+import {PASSPHRASE,SEASON_PATH,seasonAction,click,fill,nav,toast,noError,dialogText,importCsv,installMocks,queueOpen,setInput,newPassphrase,plan,acceptAllFlags,lookupDone,openTab,tabCount} from './app';
 // The committee's setup steps, shared by specs that start from a season with routes.
 // journey.e2e.ts walks the same steps with assertions at each one; these only wait for each step to land.
 export const TEAMS=[{name:'Team Rudolph',lead:'Robin Lead',phone:'(626) 555-0101',spanish:false},{name:'Team Comet',lead:'Casey Lead',phone:'(626) 555-0102',spanish:true}];
-export async function createSeason(){await seasonAction('New season…');await dialogText('Start a new season');await newPassphrase(PASSPHRASE);await click('Choose save location');await toast(/Encrypted season created/);}
-export async function importFixture(){await importCsv(csv());await dialogText('Review your import');await click('Accept import');await toast(/Uploads: 1 converted/,60000);await noError();}
-export async function resolveAddresses(){await nav('Address review');await $('//button[normalize-space(.)="Geocode 0"]').waitForExist();await click('Out of area (1)');await click('Special delivery');await $('//button[contains(.,"Out of area (0)")]').waitForExist();await click('Addresses (1)');await click('Accept suggestion');await $('//*[contains(text(),"Every address reviewed")]').waitForExist();await click('Proposed flags (3)');await click('Accept all');await $('//button[contains(.,"Proposed flags (0)")]').waitForExist();}
+export async function createSeason(){await seasonAction('New season…');await dialogText('Start a new season');await newPassphrase(PASSPHRASE);await click('Choose where to save it');await toast(/Encrypted season created/);}
+export async function importFixture(){await importCsv(csv());await dialogText('Review your import');await click('Accept import');await toast(/Children’s uploads \(letters and drawings\): 1 converted/,60000);await noError();}
+export async function resolveAddresses(){await nav('Address review');await lookupDone();await openTab('Out of area');await click('Special delivery');await browser.waitUntil(async()=>await tabCount('Out of area')===0);await openTab('Addresses');await click('Accept suggestion');await $('//*[contains(text(),"Every address confirmed")]').waitForExist();await openTab('Proposed flags');await acceptAllFlags();}
 export async function addTeams(){await nav('Teams');for(const t of TEAMS){await click('Add team');await dialogText('Santa team');await fill('Team name',t.name);await fill('Team lead',t.lead);await fill('Lead phone',t.phone);if(t.spanish)await $('//label[contains(.,"Spanish-speaking team member")]/input').click();await click('Save team');await $('[role="dialog"]').waitForExist({reverse:true});}}
 // Phase 3: only letters with a warning, a problem upload or a flag need a look; the rest print as imported.
 export async function lookAtFlagged(){await nav('Letter cleanup');let n=0;while(!(await $('//*[contains(text(),"Nothing to look at")]').isExisting())){await click('Looks good · next');if(++n>40)throw Error('the letters to look at did not drain');}return n;}

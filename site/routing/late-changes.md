@@ -22,7 +22,7 @@ In 2025, after the route sheets were printed, 12 stops were dropped, 2 added and
 A story: on December 21, after the plan is frozen, the Park family calls the hotline. They missed the form, and the committee agrees to visit them.
 
 1. Add them: **Families** ▸ **Add family** for a phone call, or import or sync again for late form sign-ups.
-2. After the automatic lookup, open **Import** → **Address review** and fix the pin if needed. For a family added by hand, click **Geocode** there.
+2. After the automatic lookup, open **Import** → **Address review** and fix the pin if needed. For a family added by hand, click **Look up N addresses** there.
 3. Open **2 Routes** and click **Insert new families**. (It's there once the plan is frozen. Before the freeze, use **Re-plan unlocked routes** instead.)
 4. If a route has been printed, choose a reason, such as **Added late**, and click **Record & continue**.
 5. Read the message, for example "1 family inserted."

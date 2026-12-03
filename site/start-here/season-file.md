@@ -24,7 +24,9 @@ The season holds children's names, letters and drawings, and families' addresses
 3. Keep the suggested "Season name" (for example `Operation Santa 2026`) or change it.
 4. In "Season passphrase", type a passphrase of at least 10 characters, then type it again in "Type it again". A short sentence is easiest to type and hard to guess.
 5. Optional: tick "Remember on this computer (system keychain)". Do this only on the coordinator's own computer.
-6. Click **Choose save location**, pick a folder on this computer and keep the suggested name, then click **Save**. If the folder syncs to iCloud Drive, Dropbox, OneDrive or Google Drive, the app asks first: a synced copy of a live season file can come back out of date. Choose a folder that stays on this Mac.
+6. Click **Choose where to save it**, pick a folder on this computer and keep the suggested name, then click **Save**. If the folder syncs to iCloud Drive, Dropbox, OneDrive or Google Drive, the app asks first: a synced copy of a live season file can come back out of date. Choose a folder that stays on this Mac.
+
+The box says that everyone who opens the season uses the same passphrase (no separate logins), and to keep it in the club's password manager because it can't be recovered. Each passphrase field has an eye button to show or hide what you typed.
 
 The window grows into the workspace and opens on step 1, **Import**. The top right says "Encrypted · saved on this device", and a message says "Encrypted season created. Changes save automatically."
 
@@ -64,7 +66,7 @@ Lock the season whenever you step away from a shared computer.
 The app keeps encrypted backup copies of the season in its own data folder:
 
 - every 15 minutes while the season is open,
-- and just before each import, geocoding run, re-plan, returned cleanup packet and purge.
+- and just before each import, address lookup, re-plan, returned cleanup packet and purge.
 
 It keeps the latest 20. Backups use the same passphrase as the season.
 

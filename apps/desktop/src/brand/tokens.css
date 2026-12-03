@@ -1,7 +1,9 @@
 @import "./generated/variables.css";
+/* The app follows macOS: dark when the Mac is in Dark Mode (Hope, 2026-12-03). Printing always uses the light colors. */
+@import "./generated/variables.dark.css" screen and (prefers-color-scheme: dark);
 
-/* Light only this season (see brand/TOKENS.md). variables.dark.css is built and not imported. */
-:root { color-scheme: light; }
+:root { color-scheme: light dark; }
+@media print { :root { color-scheme: light; } }
 
 /* The variable font's design axis is 200–800. Weights in the UI use the dLite weight tokens, not this range. */
 @font-face {

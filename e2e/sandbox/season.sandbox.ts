@@ -41,7 +41,7 @@ describe('Season files in the App Sandbox (Mac App Store build)',()=>{
   await seasonAction('New season…');await dialogText('Start a new season');
   await newPassphrase(PASS);
   await $('//label[contains(.,"Remember on this computer")]/input').click();
-  await click('Choose save location');
+  await click('Choose where to save it');
   await toast(/Encrypted season created/);await noError();await shot('sandbox-created');
   assert.deepEqual(listing(CHOSEN),[NAME]);
   // Written during this run, so a container left by an earlier run can't pass for this one. The 2 s slack covers

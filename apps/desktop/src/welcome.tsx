@@ -44,13 +44,18 @@ export function FourSteps({onDone}:{onDone:()=>void}){
 }
 
 // Step 1 before anything is imported: one obvious action. Drop the Airtable export here or choose it.
-export function ImportStart({onChoose,onFile,disabled}:{onChoose:()=>void;onFile:(f:File)=>void;disabled:boolean}){
+// S01 A3: the participant needed help finding the right Airtable view and the Download CSV menu. The view is a season setting.
+export function ImportStart({onChoose,onFile,disabled,view}:{onChoose:()=>void;onFile:(f:File)=>void;disabled:boolean;view:string}){
   const [over,setOver]=useState(false);
   const drop=(e:React.DragEvent)=>{e.preventDefault();setOver(false);const f=e.dataTransfer.files?.[0];if(f&&!disabled)onFile(f);};
   return <section className={`import-start${over?' over':''}`} onDragOver={e=>{e.preventDefault();if(!disabled)setOver(true)}} onDragLeave={()=>setOver(false)} onDrop={drop} aria-labelledby="import-start-title">
     <Upload size={32}/>
     <h2 id="import-start-title">Bring in this year’s sign-ups</h2>
-    <p>In Airtable, open the Letters table and download it as CSV. Drop the file here, or choose it.</p>
+    <ol className="import-how">
+      <li>In Airtable, open the <strong>Letters</strong> table and switch to the <strong>{view||'view that shows every field'}</strong> view. Other views hide fields the app reads.</li>
+      <li>Click the view’s name (or its ⋯ menu) and choose <strong>Download CSV</strong>.</li>
+      <li>Drop the file here, or choose it. Import it soon: its links to children’s drawings stop working after a few hours.</li>
+    </ol>
     <Button primary disabled={disabled} onClick={onChoose}><Upload size={16}/>Choose the Airtable export…</Button>
     <small>CSV or Excel. Importing the same export again updates families instead of adding them twice.</small>
   </section>;
@@ -59,4 +64,17 @@ export function ImportStart({onChoose,onFile,disabled}:{onChoose:()=>void;onFile
 // The next step can't start until an earlier one has something in it.
 export function StepFirst({title,detail,action,onAction}:{title:string;detail:string;action:string;onAction:()=>void}){
   return <section className="step-first"><div><h2>{title}</h2><p>{detail}</p></div><Button primary onClick={onAction}>{action}<ArrowRight size={16}/></Button></section>;
+}
+
+// S01 B9: the participant looked for a "done" state for step 1 and found none. This says what can be planned now and what
+// still needs a person before every home delivery can be routed.
+export function ImportStatus({people,addresses,homes,ready,planned=false,onRoutes,onReview}:{people:number;addresses:number;homes:number;ready:number;waiting?:number;planned?:boolean;onRoutes:()=>void;onReview:()=>void}){
+  if(!homes&&!people)return null;
+  // One line for the state, and one primary button named for the next job (docs/ui-principles.md rule 2).
+  const job=people===addresses?`Confirm ${addresses===1?'1 address':`${addresses} addresses`}`:`Review ${people===1?'1 family':`${people} families`}`;
+  return <div className={`import-status${people?'':' done'}`} role="status">
+    {people?<span>{ready} of {homes} home deliveries are on the map.{ready>0&&!planned?' You can plan routes now.':''}</span>
+      :<span><strong>Step 1 is done.</strong> Every home delivery is on the map.</span>}
+    <span className="button-row">{people>0&&<Button primary onClick={onReview}>{job}</Button>}<Button primary={!people} onClick={onRoutes}>Go to Routes<ArrowRight size={16}/></Button></span>
+  </div>;
 }

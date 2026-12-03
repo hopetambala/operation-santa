@@ -21,12 +21,12 @@ The four numbered steps are the app's task list. Each says how much work is left
 
 | Step | What you can do | What its count means |
 |---|---|---|
-| **1 Import** | Import a sign-up export, search Families, and open Address review. | Addresses, duplicates, out-of-area families and proposed flags to check. While there are any, clicking the step opens Address review. |
-| **2 Routes** | Plan deliveries, assign Teams, and adjust Route settings. | Families you could put on a route now. Families still waiting on an address are counted in step 1. |
+| **1 Import** | Import a sign-up export, search Families, and open Address review. | "N families to check". Point at it to see the breakdown: addresses to confirm, duplicate groups, out of area, and families with proposed flags. A family can be on more than one list. While there are any, clicking the step opens Address review. |
+| **2 Routes** | Plan deliveries, assign Teams, and adjust Route timing. | "N routes" when every family without a route is only waiting on an address (step 1's work, so not counted twice; the step isn't checked off until they're routed). Otherwise "N without a route". |
 | **3 Letters** | Review the letters the app flags. | Letters that need a look. |
 | **4 Print** | Check route packets, export PDFs, and reprint changed routes. | Before steps 1–3 are done: "After steps 1–3". Then the problems to fix, or "Ready to print". After printing: the routes to reprint, then the routes not printed yet. |
 
-The steps, the save indicator and your initial share one row. Under it, each page's title is on one row with its tabs and its main buttons; the line above the title is the season's name. In a narrow window the season's name is hidden, and the save indicator is only a shield until it has something to say: point at it to read the rest. The indicator shows when a change reaches the encrypted file. Click your initial for **Your season**. This menu holds **Settings**, **Change log**, and the commands to open, create or lock a season. It also holds the purge command and, on builds with automatic updates, **Check for updates**.
+The steps, the save indicator and your initial share one row. Under it, each page's title is on one row with its tabs and its main buttons; the line above the title is the season's name. In a narrow window the season's name is hidden, and the save indicator is only a shield until it has something to say: point at it to read the rest. The indicator shows when a change reaches the encrypted file. Click your initial for **Your season**. The menu shows the app's name and "Version x.y.z". It holds **Settings**, **Change log**, and the commands to open, create or lock a season. It also holds the purge command and, on builds with automatic updates, **Check for updates**.
 
 ## Messages
 
@@ -45,3 +45,18 @@ The reason goes into the [Change log]({{ '/reference/change-log/' | relative_url
 
 {: .why }
 In 2025, twelve stops were dropped, two added and one moved after the route sheets were printed, and none of the reasons were written down. On Christmas Eve, nobody could tell a team lead why a family was missing from their sheet.
+
+## Menus and shortcuts
+
+Every main job is also in the menu bar:
+
+| Menu | Commands |
+|---|---|
+| **File** | New Season… (⌘N), Open Season… (⌘O), Import Airtable Export… (⌘I), Print Center (⌘P), Lock Season (⌘L) |
+| **Edit** | Find Families… (⌘F) opens Families with the search box ready |
+| **View** | the four steps (⌘1–⌘4), Families, Address Review, Route Planner, Teams, Change Log, Enter Full Screen |
+| **Season** | Look Up Addresses, Plan Routes (⌘R) |
+| **Window** | Minimize, Zoom, Bring All to Front |
+| **Help** | Operation Santa Guide (⌘?), How the Four Steps Work |
+
+Settings is under the app menu (⌘,).

@@ -2,7 +2,7 @@ import {browser,$,$$} from '@wdio/globals';
 import assert from 'node:assert/strict';
 import Papa from 'papaparse';
 import {csv,families} from '../support/fixture';
-import {click,nav,toast,noError,dialogText,clickIn,pageText,newestPdf,setInput,importCsv,installMocks,fill,choose,reasonIfAsked,plan,button,shot,setE2e} from '../support/app';
+import {click,nav,toast,noError,dialogText,clickIn,pageText,newestPdf,setInput,importCsv,installMocks,fill,choose,reasonIfAsked,plan,button,shot,setE2e,reviewTab,acceptAllFlags} from '../support/app';
 import {createSeason,lookAtFlagged,readRoutes} from '../support/season';
 import {readPdf} from '../support/pdf';
 // The bugs the Nov 28 real-data run found, as a coordinator meets them. Synthetic sign-ups shaped like the 2026 form:
@@ -41,11 +41,11 @@ describe('What the real-data run found (Nov 28)',()=>{
   await $('h1').waitForDisplayed({timeout:60000});mocks=await installMocks();
   // The second sign-up has the first one's address, so the map finds it too.
   const census=Object.fromEntries(families.filter(f=>f.geo.census).map(f=>[f.id,f.geo.census!]));await setE2e({census:{...census,'26011':census['26002']}});await createSeason();
-  await importCsv(signUps());await dialogText('Review your import');await click('Accept import');await toast(/Uploads: 1 converted/,60000);await noError();
+  await importCsv(signUps());await dialogText('Review your import');await click('Accept import');await toast(/Children’s uploads \(letters and drawings\): 1 converted/,60000);await noError();
  });
  it('a family with no ZIP: Pin is right says what is still missing, and there is one edit button',async()=>{
   await nav('Address review');await reviewRow('26010').waitForExist({timeout:30000});await reviewRow('26010').click();
-  assert.equal((await $$('//button[normalize-space()="Edit address" or normalize-space()="Edit family address"]')).length,1);
+  assert.equal((await $$('//button[normalize-space()="Fix the address" or normalize-space()="Edit address" or normalize-space()="Edit family address"]')).length,1);
   await fill('Latitude','34.19');await fill('Longitude','-118.12');await click('Pin is right');await toast(/still needs a ZIP code/,8000);
   assert.match(await reviewRow('26010').getText(),/Needs a ZIP code/);
  });
@@ -61,8 +61,8 @@ describe('What the real-data run found (Nov 28)',()=>{
   assert.equal(await $('//*[contains(text(),"Team 3")]').isExisting(),false);
  });
  it('the first plan says how many families were routed, not how many changed route',async()=>{
-  await nav('Address review');const flags=(await $('//button[starts-with(normalize-space(.),"Proposed flags (")]').getText()).match(/\((\d+)\)/)![1];
-  if(flags!=='0'){await click(`Proposed flags (${flags})`);await click('Accept all');await $('//button[contains(.,"Proposed flags (0)")]').waitForExist();}
+  await nav('Address review');const flagTab=await reviewTab('Proposed flags');const flags=(await flagTab.getText()).match(/\((\d+)/)![1];
+  if(flags!=='0'){await flagTab.click();await acceptAllFlags();}
   await nav('Route planner');await setInput($('input[aria-label="Team count"]'),'2');await plan();await toast(/2 routes planned\..* \d+ families routed\./);await noError();
  });
  it('a child with no letter isn’t in the list to look at, and has a tab',async()=>{
@@ -82,9 +82,9 @@ describe('What the real-data run found (Nov 28)',()=>{
  });
  it('cancelling a printed family from Duplicates takes them off the route and asks for a reprint',async()=>{
   await nav('Route planner');assert.equal(Object.values(await readRoutes()).flat().filter(n=>n==='Birch Test').length,2,'both sign-ups are on a route');
-  await nav('Address review');await click('Duplicates (1)');
+  await nav('Address review');await click('Duplicates (1 group)');
   await (await $('//div[contains(@class,"dup-row")][contains(.,"#26011")]//button[normalize-space(.)="Cancel this one"]')).click();
-  await reasonIfAsked('duplicate');await $('//button[contains(.,"Duplicates (0)")]').waitForExist();
+  await reasonIfAsked('duplicate');await $('//button[contains(.,"Duplicates (0 groups)")]').waitForExist();
   assert.match(await printStep(),/1 to reprint/);
   await nav('Print center');const t=await pageText();assert.match(t,/Call these teams/);assert.match(t,/Removed: #26011/);
  });

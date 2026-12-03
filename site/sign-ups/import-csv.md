@@ -19,9 +19,14 @@ In 2025 the export needed a custom cleanup script before anything could use it (
 
 ## 1. Download the CSV from Airtable
 
-1. In Airtable, open the Operation Santa sign-ups table.
-2. Open the view's menu (the small arrow next to the view's name) and choose **Download CSV**.
-3. Import it into the app **within a few hours**. The links to children's drawings in the file stop working after a few hours.
+The empty Import page lists these steps:
+
+1. In Airtable, open the Letters table of the Operation Santa base.
+2. Pick the view. The default is "Mail Merge Dev". To use another, set "Airtable view" in Settings ▸ Season.
+3. Open the view's menu (the small arrow next to the view's name) and choose **Download CSV**.
+4. Choose the file here.
+
+Import it into the app **within a few hours**. The links to children's drawings in the file stop working after a few hours.
 
 {: .tip }
 Use a view that shows **every** field. If the view hides a column, the app imports that field blank and warns you about it.
@@ -41,12 +46,21 @@ The app also reads two things the team adds in Airtable:
 
 The "Review your import" box shows what will change before anything does:
 
-- **new**: Entry IDs the season hasn't seen.
+Each count is a badge, such as "2 new families", "0 changed" and "0 missing from this export".
+
+Badges with a count of 0 are left out, except new families.
+
+- **new families**: Entry IDs the season hasn't seen.
 - **changed**: families whose sign-up changed since the last import. Click one to see each field as old → new. "2 in-app edits kept" means you'd fixed two things by hand; those stay as you left them. Everything else follows Airtable, including children added there after a letter was looked at.
-- **missing**: families in the season that aren't in this file (for example, someone deleted a duplicate in Airtable). They're marked, never deleted.
-- **uploads to download**: drawings and uploaded letters.
+- **missing from this export**: families in the season that aren't in this file (for example, someone deleted a duplicate in Airtable). They're marked, never deleted.
+- **child’s upload to download**: drawings and uploaded letters, such as "1 child’s upload to download".
 - **letters changed in Airtable after you looked at them**: shown only when there are some. Those letters go back to "to look at" in step 3, with the new text.
-- **with proposed flags**: families whose notes suggest a flag, such as Spanish speaker or extra toys. Nothing is applied until you confirm it in [Address review]({{ '/sign-ups/address-review/' | relative_url }}). Families whose "Pick-Up Event?" answer says Santa can't visit come in as pickup straight away.
+- **family with proposed flags**: families whose notes suggest a flag, such as Spanish speaker or extra toys. Nothing is applied until you confirm it in [Address review]({{ '/sign-ups/address-review/' | relative_url }}). A flag you dismiss stays dismissed on later imports.
+- **pickup family**: families whose "Pick-Up Event?" answer says Santa can't visit come in as pickup straight away.
+
+Under the badges: "Nothing is deleted, and fields you edited in this app keep your edit." **What happens next?** opens the rest, for example that pickup families get letters and the pickup packet but are never routed, and that addresses are looked up with the Census geocoder.
+
+An Airtable checkbox column named like a flag ("Spanish Speaker", "Adopt a family", "Extra toys", "Eaton impacted") sets that flag directly on import, instead of becoming a proposal. If you uncheck it in Airtable and import again, the flag is removed, unless you changed it in the app.
 
 Read the yellow warnings, if any. They name the problem and what to do. For example:
 
@@ -55,18 +69,18 @@ Read the yellow warnings, if any. They name the problem and what to do. For exam
 - "This export has no column for the pickup question …": the view is hiding "Pick-Up Event?". Without it no family comes in as pickup, and families who can't take a home visit wait in Address review with no address. Download again from a view that shows it.
 - "#26014: form says 3 children but 2 were filled in": open the family and check.
 
-Click **Accept import** to bring in the sign-ups. Address lookup and drawing downloads start automatically. Open **Import** → **Address review** for addresses that need a decision.
+Click **Accept import** to bring in the sign-ups. Address lookup and drawing downloads start automatically. Open **Import** → **Address review** for addresses that need a decision. On **Families**, the "Import status" strip names the job left, such as **Confirm 5 addresses**, and says "Step 1 is done" when nothing is.
 
-!["Review your import" with its five counts and one changed demo family expanded]({{ '/assets/images/import-review.png' | relative_url }})
+!["Review your import" with its counts and one changed demo family expanded]({{ '/assets/images/import-review.png' | relative_url }})
 
 ## 4. Let the uploads download
 
-Right after you accept, the app downloads every drawing and uploaded letter and turns it into a print-ready picture. A message says "Imported 12 new and 3 updated families. 0 missing from this export were flagged. Downloading uploads…" and later reports how many converted.
+Right after you accept, the app downloads every drawing and uploaded letter and turns it into a print-ready picture. A message says "Imported 12 new and 3 updated families. 0 missing from this export were flagged. Downloading uploads…" and later starts "Children’s uploads (letters and drawings): …" with how many converted.
 
 You can keep working while this happens. Progress shows at the top of [Letter cleanup]({{ '/sign-ups/letter-cleanup/' | relative_url }}).
 
 {: .note }
-If uploads say "Link expired. Download a fresh CSV from Airtable and import it again; drawings download right after.", that's what to do. The fresh import replaces the dead links and the drawings download.
+If an upload says "Link expired. Download a fresh CSV from Airtable and import it again; drawings download right after.", that's what to do. The fresh import replaces the dead links and the drawings download.
 
 ## What a re-import does
 
@@ -76,7 +90,7 @@ A story: the Bennett family (Entry ID 26014) signs up on November 3. You import 
 - The gate code is updated, because you never edited it in the app.
 - The street name stays as **you** fixed it, because in-app edits win.
 - If a child's letter changed, the new text replaces the old one and is checked again: it goes into Letter cleanup's "to look at" list only if the app flags it.
-- If the address changed (and you hadn't pinned it by hand), the family goes back into the geocoding queue.
+- If the address changed (and you hadn't pinned it by hand), the family goes back into the address lookup.
 
 Families you added by hand with **Add family** (Entry IDs from 90001) are never marked missing.
 

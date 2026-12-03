@@ -21,6 +21,16 @@ export const enabledButton=async(text:string)=>{const b=await button(text);await
 // WebDriver's elementClick scrolls the target into view itself; an explicit scrollIntoView runs as an async script,
 // which WebKit never completes while the Mac's screen is locked.
 export async function click(text:string){const b=await enabledButton(text);await b.click();}
+// Address review tabs carry a unit ("Addresses (2 to confirm)", "Duplicates (1 group)", "Proposed flags (3 families)"), so find a tab by its name.
+export const reviewTab=(name:string)=>$(`//button[@role="tab"][starts-with(normalize-space(.),"${name} (")]`);
+export const tabCount=async(name:string)=>Number((await reviewTab(name).getText()).match(/\((\d+)/)?.[1]??NaN);
+export async function openTab(name:string){await (await reviewTab(name)).click();}
+// Address review shows "Look up N addresses" only while there is something to send; lookup is done when it's gone.
+export async function lookupDone(timeout=60000){await browser.waitUntil(async()=>!(await $('//button[starts-with(normalize-space(.),"Look up ")]').isExisting()),{timeout,timeoutMsg:'address lookup did not finish'});}
+// Route planner: home deliveries without a route, from the coverage note (absent when every one is routed).
+export async function unroutedCount(){const c=await $('.coverage');return await c.isExisting()?Number(await c.getAttribute('data-unrouted')):0;}
+// Accept all… shows what it will do before it does it.
+export async function acceptAllFlags(){await click('Accept all…');const add=await $('//*[@role="dialog"]//button[starts-with(normalize-space(.),"Add flags to")]');await add.waitForEnabled({timeout:15000});await add.click();await $('//button[@role="tab"][starts-with(normalize-space(.),"Proposed flags (0 ")]').waitForExist({timeout:60000});}
 // A dialog is named by its visible heading (aria-labelledby), so find it by that heading, as a screen reader names it.
 export const dialog=(title:string)=>$(`//*[@role="dialog"][@aria-labelledby=//h2[normalize-space(.)="${title}"]/@id]`);
 export async function practiceSeason(){
@@ -38,7 +48,8 @@ export async function seasonAction(action:string){
 }
 // A button inside a named dialog, for labels that also appear on the page behind it ("Save scenario").
 export async function clickIn(title:string,text:string){const b=await dialog(title).$(`.//button[normalize-space(.)="${text}"]`);await b.waitForEnabled();await b.click();}
-export async function fill(label:string,value:string){const f=await field(label);await f.waitForDisplayed();await setInput(f,value);}
+// A field inside a closed fold (Address review's "Type the coordinates") opens its fold first, as a person would.
+export async function fill(label:string,value:string){const f=await field(label);if(await f.isExisting()&&!(await f.isDisplayed())){const d=await f.$('./ancestor::details[1]');if(await d.isExisting()&&(await d.getAttribute('open'))===null)await (await d.$('./summary')).click();}await f.waitForDisplayed();await setInput(f,value);}
 export async function nav(page:string){
  const steps:Record<string,string>={'Families':'Import','Address review':'Import','Route planner':'Routes','Teams':'Routes','Letter cleanup':'Letters','Print center':'Print'};
  if(steps[page]){
