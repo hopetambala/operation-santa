@@ -42,6 +42,13 @@ export function poleLabel([x,y]:number[],stops:number[][],k:number):[number,numb
 // A list beside its detail: how far down the page they start, so the detail can end at the bottom of the window (--pane-top).
 export function usePaneTop(){const ref=useRef<HTMLDivElement>(null);useEffect(()=>{const measure=()=>{const el=ref.current;if(el)el.style.setProperty('--pane-top',`${el.getBoundingClientRect().top+window.scrollY}px`)};measure();window.addEventListener('resize',measure);const ro=typeof ResizeObserver==='undefined'?null:new ResizeObserver(measure);ro?.observe(document.body);return()=>{window.removeEventListener('resize',measure);ro?.disconnect()}});return ref}
 // A step's actions sit at the far end of the title row, as in a Mac toolbar, instead of on a row of their own.
+// Menu-bar commands a page carries out (Season ▸ Plan Routes). The menu queues the command and opens the page; the page runs it
+// when it mounts, or at once if it's already open.
+const queuedCommands=new Set<string>();
+export function runCommand(id:string){queuedCommands.add(id);window.dispatchEvent(new CustomEvent('opsanta:command',{detail:id}));}
+export function useCommand(id:string,fn:()=>void){const ref=useRef(fn);ref.current=fn;useEffect(()=>{const go=()=>{if(queuedCommands.delete(id))ref.current();};go();const on=(e:Event)=>{if((e as CustomEvent).detail===id)go();};window.addEventListener('opsanta:command',on);return ()=>window.removeEventListener('opsanta:command',on);},[id]);}
+// Focus an element that the next render puts on screen (Edit ▸ Find Families… opens Families first).
+export function focusSoon(selector:string,tries=20){const el=document.querySelector<HTMLElement>(selector);if(el){el.focus();if(el instanceof HTMLInputElement)el.select();}else if(tries>0)requestAnimationFrame(()=>focusSoon(selector,tries-1));}
 export function PageActions({children,className=''}:{children:React.ReactNode;className?:string}){const [slot,setSlot]=useState<Element|null>(null);useEffect(()=>setSlot(document.getElementById('page-actions')),[]);return slot?createPortal(<div className={`button-row planner-actions ${className}`}>{children}</div>,slot):null;}
 // S01 C6: the overview fitted every family, so one far-off point squeezed a route into a few pixels. The map now fits the
 // selected route and can zoom and pan. Boxes are in the drawing's 800×500 units and keep its 8:5 shape.

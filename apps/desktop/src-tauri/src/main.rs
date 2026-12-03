@@ -224,7 +224,7 @@ fn apply_mode(w:&tauri::WebviewWindow,workspace:bool)->tauri::Result<()>{
 }
 #[tauri::command]
 fn window_mode(workspace:bool,window:tauri::WebviewWindow)->Result<(),String>{apply_mode(&window,workspace).map_err(|e|e.to_string())}
-// macOS menu bar (Apple's standard App, File, Edit, View, Window, Help menus). Items the app handles go to the webview as a
+// macOS menu bar (Apple's standard App, File, Edit, View, Window, Help menus, plus Season for the app's own jobs). Items the app handles go to the webview as a
 // "menu" event with the item's id; the predefined ones (Edit, Window, About, Quit) are the system's own.
 #[cfg(target_os="macos")]
 fn app_menu(app:&tauri::App)->tauri::Result<tauri::menu::Menu<tauri::Wry>>{
@@ -235,11 +235,13 @@ fn app_menu(app:&tauri::App)->tauri::Result<tauri::menu::Menu<tauri::Wry>>{
  let about=AboutMetadataBuilder::new().name(Some(p.name.clone())).version(Some(p.version.to_string())).short_version(None::<String>).copyright(Some("© 2026 Pasadena Jaycees")).credits(Some(format!("Season and Christmas Eve delivery planning.\n{channel}"))).build();
  let app_menu=SubmenuBuilder::new(app,&p.name).about(Some(about)).separator().item(&item("settings","Settings…",Some("CmdOrCtrl+,"))?).separator().services().separator().hide().hide_others().show_all().separator().quit().build()?;
  let file=SubmenuBuilder::new(app,"File").item(&item("new_season","New Season…",Some("CmdOrCtrl+N"))?).item(&item("open_season","Open Season…",Some("CmdOrCtrl+O"))?).separator().item(&item("import","Import Airtable Export…",Some("CmdOrCtrl+I"))?).item(&item("print","Print Center",Some("CmdOrCtrl+P"))?).separator().item(&item("lock","Lock Season",Some("CmdOrCtrl+L"))?).separator().close_window().build()?;
- let edit=SubmenuBuilder::new(app,"Edit").undo().redo().separator().cut().copy().paste().select_all().build()?;
- let view=SubmenuBuilder::new(app,"View").item(&item("step_1","1  Import",Some("CmdOrCtrl+1"))?).item(&item("step_2","2  Routes",Some("CmdOrCtrl+2"))?).item(&item("step_3","3  Letters",Some("CmdOrCtrl+3"))?).item(&item("step_4","4  Print",Some("CmdOrCtrl+4"))?).separator().item(&item("change_log","Change Log",None)?).separator().fullscreen().build()?;
- let window=SubmenuBuilder::new(app,"Window").minimize().maximize().build()?;
+ let edit=SubmenuBuilder::new(app,"Edit").undo().redo().separator().cut().copy().paste().select_all().separator().item(&item("find","Find Families…",Some("CmdOrCtrl+F"))?).build()?;
+ let view=SubmenuBuilder::new(app,"View").item(&item("step_1","1  Import",Some("CmdOrCtrl+1"))?).item(&item("step_2","2  Routes",Some("CmdOrCtrl+2"))?).item(&item("step_3","3  Letters",Some("CmdOrCtrl+3"))?).item(&item("step_4","4  Print",Some("CmdOrCtrl+4"))?).separator().item(&item("families","Families",None)?).item(&item("address_review","Address Review",None)?).item(&item("route_planner","Route Planner",None)?).item(&item("teams","Teams",None)?).separator().item(&item("change_log","Change Log",None)?).separator().fullscreen().build()?;
+ // HIG: every command the app offers is in the menu bar. The season's two big jobs live here.
+ let season=SubmenuBuilder::new(app,"Season").item(&item("look_up","Look Up Addresses",None)?).item(&item("plan_routes","Plan Routes",Some("CmdOrCtrl+R"))?).build()?;
+ let window=SubmenuBuilder::new(app,"Window").minimize().maximize().separator().bring_all_to_front().build()?;
  let help=SubmenuBuilder::new(app,"Help").item(&item("guide","Operation Santa Guide",Some("CmdOrCtrl+?"))?).item(&item("four_steps","How the Four Steps Work",None)?).build()?;
- let menu=MenuBuilder::new(app).items(&[&app_menu,&file,&edit,&view,&window,&help]).build()?;
+ let menu=MenuBuilder::new(app).items(&[&app_menu,&file,&edit,&view,&season,&window,&help]).build()?;
  let _=window.set_as_windows_menu_for_nsapp();let _=help.set_as_help_menu_for_nsapp();
  Ok(menu)
 }

@@ -15,7 +15,7 @@ That fetches style-dictionary-dlite at the commit pinned in `scripts/build-token
 | File | What it is |
 |---|---|
 | `variables.css` | Light custom properties. Imported by `tokens.css`. This is what the app paints. |
-| `variables.dark.css` | Built, not imported. The dark mode block in the brand is empty, so this file repeats the light values. |
+| `variables.dark.css` | Built, not imported. The brand's dark mode block holds a draft dark palette (warm near-black surfaces, a lighter green for actions; the map and letter preview stay light). Importing it under `prefers-color-scheme: dark` turns dark mode on. |
 | `custom-media.css` | `@custom-media --tk-dlite-bp-*` from `semantic.breakpoint`. Reference only. |
 | `breakpoints.json` | The same breakpoints as numbers. `apps/desktop/dlite-breakpoints.ts` reads this during Vite so `@media (--tk-dlite-bp-md-down)` works. Vite processes each CSS file alone, so the `@custom-media` sheet is not in scope otherwise. `-down` stays `breakpoint - 0.02px`, matching the dictionary. |
 

@@ -10,7 +10,7 @@ import {Channel} from '@tauri-apps/api/core';
 import {checkForUpdate,installUpdate,updateWindowOpen,selfUpdating,type Update} from './updates';
 import {autosave} from './saving';
 import {purge,packetSeason} from './workflow';
-import {type Ctx,Badge,Button,Field,Modal,Empty,AssetImage,BrandLockup,PassphraseField,errText,onTabListKey} from './ui';
+import {type Ctx,Badge,Button,Field,Modal,Empty,AssetImage,BrandLockup,PassphraseField,errText,onTabListKey,runCommand,focusSoon} from './ui';
 import {Planner,Teams} from './planner';
 import {Review,reviewQueue,proposalLabel,proposalSource,proposalEffect,applyProposal,type ReviewTab} from './review';
 import {Cleanup,readPacket,downloadAttachments,attachmentCounts,letterStatus} from './cleanup';
@@ -166,6 +166,13 @@ if(['street','city','zip'].some(k=>changed.includes(k as keyof Family))){if(old.
    else if(id==='print')navigate('Print center');
    else if(id==='import'){if(saved&&!s.packet){navigate('Families');input.current?.click()}else setError('Create or open an encrypted season before importing family records.')}
    else if(id==='lock'&&saved)lock('Season locked.');
+   else if(id==='find'){navigate('Families');focusSoon('input[aria-label="Search families"]');}
+   else if(id==='families')navigate('Families');
+   else if(id==='address_review')navigate('Address review');
+   else if(id==='route_planner')navigate('Route planner');
+   else if(id==='teams')navigate('Teams');
+   else if(id==='look_up'){navigate('Address review');if(saved&&!s.packet)lookupAddresses(false);}
+   else if(id==='plan_routes'){runCommand('plan_routes');navigate('Route planner');}
  };
  useEffect(()=>{if(!native)return;let off:(()=>void)|undefined;let gone=false;listen<string>('menu',e=>onMenu.current(e.payload)).then(f=>{if(gone)f();else off=f}).catch(()=>{});return ()=>{gone=true;off?.()}},[]);
  const newSeason=()=>{setPass('');setConfirmPass('');setSeasonName(emptySeason().name);setRemember(false);setModal('new')};

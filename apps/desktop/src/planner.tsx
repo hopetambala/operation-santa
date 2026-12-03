@@ -4,12 +4,13 @@ import {Lock,Unlock,RefreshCw,Plus,ArrowUp,ArrowDown,Pin,Shuffle,MoreHorizontal,
 import {type Team,routeColor,routeStats,duration,clock,mins,audit,auditSetting,moveGroup,shiftStop,removeStop,addressReady,outOfArea,address,uid,needsReason,seasonWarnings,checks,unrouted as unroutedOf,averageStop,sentence,plural,eligible,features,geoLabel,addressProblems,routeFacts,timingSummary} from './model';
 import {resequence,insertNew,metrics,applySolve,planMessage} from './solver';
 import {solveInWorker} from './solver-client';
-import {type Ctx,Badge,Button,Field,Modal,Empty,MapView,PageActions,errText} from './ui';
+import {type Ctx,Badge,Button,Field,Modal,Empty,MapView,PageActions,errText,useCommand} from './ui';
 import {readTable,teamRows,teamsNotIn,removeTeams,assignmentRows} from './workflow';
 import {SettingsForm,routeTimingGroups} from './more';
 import {saveFile} from './native';
 export function Planner({ctx}:{ctx:Ctx}){const {s,update,withReason,setError,setToast,busy,setBusy}=ctx;const [modal,setModal]=useState('');const [name,setName]=useState('');const [timingOpen,setTimingOpen]=useState(false);const timing=useRef<HTMLDetailsElement>(null);const active=s.routes.find(r=>r.number===ctx.selectedRoute)||s.routes[0];const u=unroutedOf(s);const unrouted=u.all;const away=u.outOfArea;const addable=unrouted.filter(f=>!u.needsAddress.includes(f));
  const run=(routes:number[],fn:(d:typeof s,reason:string)=>void)=>withReason(reason=>update(d=>fn(d,reason)),needsReason(s,routes));
+ useCommand('plan_routes',()=>{if(!busy)rebalance();});
  async function rebalance(){if(s.frozen){setError('Unfreeze the plan before rebalancing.');return}withReason(async reason=>{setBusy(true);try{await ctx.backup();const result=await solveInWorker(s);const first=!s.routes.some(r=>r.ids.length);let moved=0;update(d=>{const c=applySolve(d,result,reason);moved=c.added.length+c.removed.length+c.moved.length});setToast(planMessage({routes:result.routes.length,longest:result.metrics.longest,shortest:result.metrics.shortest,spread:result.metrics.spread,unserved:result.unserved.length,outOfArea:result.outOfArea.length,moved,first,waiting:u.needsAddress.length}));ctx.selectRoute(undefined);}catch(e){setError(errText(e))}finally{setBusy(false)}},needsReason(s,s.routes.filter(r=>!r.locked).map(r=>r.number)))}
  const m=metrics(s.routes,s);const st=active?routeStats(active,s):null;const warn=seasonWarnings(s);const planned=s.routes.some(r=>r.ids.length);const fixed=s.settings.fleetMode==='fixed';const limit=duration(s.settings.max);
  // S01 C4: "Change timing" opens Route timing where the limits are shown, instead of a panel found last, below the routes.

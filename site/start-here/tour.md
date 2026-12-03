@@ -45,3 +45,18 @@ The reason goes into the [Change log]({{ '/reference/change-log/' | relative_url
 
 {: .why }
 In 2025, twelve stops were dropped, two added and one moved after the route sheets were printed, and none of the reasons were written down. On Christmas Eve, nobody could tell a team lead why a family was missing from their sheet.
+
+## Menus and shortcuts
+
+Every main job is also in the menu bar:
+
+| Menu | Commands |
+|---|---|
+| **File** | New Season… (⌘N), Open Season… (⌘O), Import Airtable Export… (⌘I), Print Center (⌘P), Lock Season (⌘L) |
+| **Edit** | Find Families… (⌘F) opens Families with the search box ready |
+| **View** | the four steps (⌘1–⌘4), Families, Address Review, Route Planner, Teams, Change Log, Enter Full Screen |
+| **Season** | Look Up Addresses, Plan Routes (⌘R) |
+| **Window** | Minimize, Zoom, Bring All to Front |
+| **Help** | Operation Santa Guide (⌘?), How the Four Steps Work |
+
+Settings is under the app menu (⌘,).

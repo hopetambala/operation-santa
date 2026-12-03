@@ -855,3 +855,8 @@ details[open] > summary::before { transform: rotate(90deg); }
 
 .pin-coords, .more-flags { margin-top: var(--tk-dlite-semantic-spacing-200); }
 .pin-coords > summary, .more-flags > summary { min-height: var(--tk-dlite-semantic-sizing-target-min); color: var(--tk-dlite-semantic-color-text-secondary); }
+
+/* HIG (touch input, Oct 2026): on a touch display, controls grow to a comfortable target; with a mouse or trackpad they keep their size and density. */
+@media (any-pointer: coarse) {
+  .btn, .text-button, summary, .tabs button, .workspace-sections button, select, input:not([type="checkbox"]):not([type="radio"]) { min-height: var(--tk-dlite-semantic-sizing-target-comfortable); }
+}
