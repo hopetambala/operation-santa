@@ -12,6 +12,9 @@ Re-record either with `npm run walkthrough:record -- --variant old|new`
 
 
 
+The table below is the full **planned** tour. The spec films a subset today: it
+skips the late-change reason (cue 15) and never opens the purge (cue 16); both
+are covered by `journey.e2e.ts` and `season-security.e2e.ts`.
 Times are **planned** (pacing: ~1.2 s pause per step, slow typing, smooth scroll).
 The recorder writes the *actual* times to `cues.json` next to each MP4
 (`e2e/support/app.ts` RUN_DIR pattern); regenerate this table from that file
@@ -49,16 +52,12 @@ consequences, "Check pin"-style terse states, planner "Fleet"-era labels and
 no in-dialog proposal actions. Any cue whose control was renamed is driven by
 the old spec's own helpers when built from that worktree.
 
-## Old build — decision needed before recording A
+## Old build
 
-| Option | What you get | Risk / cost |
-|---|---|---|
-| **A1 (recommended)** `git worktree` at `e868839` → `npm run e2e:build` there → same walkthrough spec, Dev identity | Pixel-comparable, synthetic, isolated, reproducible; labelled "0.4.3 (TestFlight code, Dev build)" | Not the literal TestFlight binary; needs a second ~5 min Rust build |
-| A2 Real `/Applications/Operation Santa.app` by full path + Computer Use | The literal uploaded app, native dialogs/menus real | Touches production app data/recents/keychain on camera (real season names could appear); no mocks — creating a season writes real backups; fragile, slow, cannot be re-run cleanly; AGENTS.md synthetic-data rule is at risk |
-| A3 Both | A1 for the tour + 60 s A2 cold-launch/welcome/About cold open | Extra setup |
-
-New video B is unaffected by this choice: Dev E2E identity only (AGENTS.md —
-production ID is built only by `release:*`, never with `--features e2e`).
+Option A1 (chosen 2026-12-03): the 0.4.3 code at `e868839`, rebuilt in a detached
+worktree as the Dev E2E app and driven by the same spec. The real
+`/Applications/Operation Santa.app` is never launched, so no real season,
+recents or keychain entry can appear on camera.
 
 ## Permissions / tools verified 2026-12-03
 

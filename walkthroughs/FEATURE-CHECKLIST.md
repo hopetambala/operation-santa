@@ -14,7 +14,7 @@ Two videos are required:
 
 | Video | Build | Identity | How driven |
 |---|---|---|---|
-| A — old | `/Applications/Operation Santa.app`, v0.4.3, installed 2026-12-01 (TestFlight), code = `main` @ `e868839` | `org.pasadenajaycees.opsanta` (production) | **Decision needed — see CUE-SHEET.md §Old build.** No WebDriver in a TestFlight build; either (a) rebuild `main` as the Dev E2E app in a git worktree and drive it with the same spec, or (b) drive the real `/Applications` binary by full path with Computer Use/keyboard. Never `open -a "Operation Santa"`. |
+| A — old | The TestFlight 0.4.3 code (`main` @ `e868839`) rebuilt as the Dev E2E app in a detached git worktree (option A1, chosen 2026-12-03) | `org.pasadenajaycees.opsanta.dev` (Dev) | `npm run walkthrough:record -- --variant old`. The real `/Applications` app is never launched. |
 | B — new | `npm run e2e:build` from `85904a9` ("Fix every S01 usability finding…") | `org.pasadenajaycees.opsanta.dev` (Dev, slate/hazard icon) | `npm run walkthrough:record -- --variant new` |
 
 Both use synthetic data only (`e2e/support/fixture.ts`, 10 invented families
@@ -105,7 +105,7 @@ Airtable/keychain/dialogs, and no real season file, keychain entry, or network c
 - [ ] **Change log**: search, newest 500, before → after, reason, **Export change log (.csv)**
 - [ ] **Settings** groups: Season (display name, year, Airtable view), North Pole (address, phone), Service area (ZIPs), Printing (children per bag), Advanced (North Pole lat/lon, Maps link size, letter-length flag, switches: **Airtable Sync / Send letters to helpers / Assignment sheet**), Airtable (read-only) base+table, **Airtable connection** token Save/Remove (keychain; mocked in E2E), **Save settings** with validation, **Leave without saving?** guard (Keep editing / Discard changes)
 - [ ] **Check for updates** (Settings / season menu) — *no updater in E2E/MAS builds; narration cue*
-- [ ] **Purge sensitive records** modal: type `PURGE CHILD DATA`, **Purge now** — **opened and cancelled only in the recording; never completed** (deletes backups, Jan 31 reminder)
+- [ ] **Purge sensitive records** modal: type `PURGE CHILD DATA`, **Purge now** — *not in the recording (it deletes backups; Jan 31 reminder); covered by `e2e/specs/season-security.e2e.ts`*
 
 ## 11. Keyboard shortcuts & native macOS menus (`main.rs` app_menu)
 

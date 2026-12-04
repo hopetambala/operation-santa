@@ -14,6 +14,7 @@ import {spawn,spawnSync} from 'node:child_process';
 import {existsSync,mkdirSync,readdirSync,readFileSync,writeFileSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {PRODUCTION_ID} from './release-common.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const args=process.argv.slice(2);
@@ -58,6 +59,9 @@ const desktop=path.join(process.env.HOME??'', 'Desktop');
 const video=path.join(desktop,`${variant==='old'?'old-testflight-0.4.3':'new-s01-fixes'}.mp4`);
 if(variant==='old'&&!existsSync(path.join(worktree,'node_modules'))){console.log('Installing old-tree dependencies (npm ci)…');const i=spawnSync('npm',['ci'],{cwd:worktree,stdio:'inherit'});if(i.status!==0)fail('npm ci failed in the old worktree.');}
 if(!args.includes('--skip-build')){ // e2e:build plus the walkthrough window capability (see e2e/walkthrough/tauri.walkthrough.conf.json)
+  // e2e/build.mjs's guard, for the tree being built (the old worktree has its own tauri.dev.conf.json).
+  const dev=JSON.parse(readFileSync(path.join(cwd,'apps','desktop','src-tauri','tauri.dev.conf.json'),'utf8'));
+  if(!dev.identifier||dev.identifier===PRODUCTION_ID)fail(`tauri.dev.conf.json must give the walkthrough app its own identifier, not ${PRODUCTION_ID}.`);
   console.log('Building the Dev E2E app with the walkthrough window capability…');
   const b=spawnSync('npx',['tauri','build','--debug','--no-bundle','--features','e2e','--config','src-tauri/tauri.dev.conf.json','--config','src-tauri/tauri.e2e.conf.json','--config','../../e2e/walkthrough/tauri.walkthrough.conf.json'],{cwd:path.join(cwd,'apps','desktop'),stdio:'inherit',env:{...process.env,VITE_E2E:'1'}});
   if(b.status!==0)fail('walkthrough build failed.');}
