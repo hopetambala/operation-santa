@@ -17,3 +17,6 @@ logs/
 
 # Internal engineering notes stay private (kept locally, never pushed).
 docs/
+
+# Walkthrough videos stay on the Desktop, not in git
+walkthroughs/*.mp4
