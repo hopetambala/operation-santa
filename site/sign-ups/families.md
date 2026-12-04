@@ -14,9 +14,6 @@ description: "Find, filter and edit families, add a family by hand, and change m
 1. TOC
 {:toc}
 
-{: .why }
-In 2025 everything about a family's situation lived in one free-text notes column: "confirmed attendance at the pickup event", "duplicate address is fine", "Spanish speaker", "do not give to volunteers". Nothing could filter or route on it. In the app, delivery type, status, RSVP and flags are proper fields, and every edit is recorded with who made it and, after printing, why.
-
 ## Find a family
 
 - **Search**: type any part of a name, address, email or Entry ID in "Search name, address, email or Entry ID…".
@@ -96,7 +93,7 @@ For a mailed paper letter, open **More flags**, tick **Paper letter**, and type 
    - **Remove flag…**
 3. The change applies straight away. Click **Clear** to untick everyone.
 
-A story: the committee decides that every family in a named apartment complex gets extra toys. Search for the complex's street address, tick the box in the header, and choose **Add flag…** ▸ **Extra toys**.
+To flag families at the same apartment complex, search for its street address, select the matching rows, and choose **Add flag…** ▸ **Extra toys**.
 
 ## Other buttons
 

@@ -14,8 +14,7 @@ description: "If the app's routes can't be used, export the addresses for MyRout
 1. TOC
 {:toc}
 
-{: .why }
-MyRouteOnline is how the committee routed in 2025, and it stays the backup plan for 2026. If the app's routes can't be used, you can still use everything else the app did (imported sign-ups, checked addresses, cleaned letters) and hand MyRouteOnline a clean address list instead of the raw export.
+If you need to plan routes in MyRouteOnline, start with the checked addresses from Operation Santa.
 
 ## Export the address list
 

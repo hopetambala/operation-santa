@@ -14,9 +14,6 @@ description: "For the coordinator: what to have ready at the North Pole on Decem
 1. TOC
 {:toc}
 
-{: .why }
-Santa visits each family at one time on one evening. There's no second visit to plan and no live tracking from the field, so the app doesn't try to run the evening. Everything a team needs is on paper, and everything the coordinator needs fits on one table.
-
 ## The day before
 
 - Make sure every route in the Print center says "Up to date". If any say "Needs reprint", print [replacement pages]({{ '/printing/reprints/' | relative_url }}) and call those leads.
@@ -24,7 +21,7 @@ Santa visits each family at one time on one evening. There's no second visit to 
 - Check that the North Pole phone number on the packets (Settings ▸ "North Pole phone (printed on packets)") will be answered all evening. It prints on each cover and at the bottom of every route page.
 
 {: .note }
-The app never offers an update from December 20 to December 26, so the copy you printed with is the copy you have on the day.
+Keep the version you used to print until deliveries are finished. In-app updates pause December 20–26.
 
 ## Have these at the North Pole
 

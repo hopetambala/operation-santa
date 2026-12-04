@@ -114,7 +114,8 @@ A child's own Letter to Santa is set in **Georgia** on warm paper, so it reads a
 - An icon always sits next to a word, except the four listed under [Easy to read](#easy-to-read).
 - Holiday icons (tree, gift, star) appear only on empty screens and in the logo, never as markers in lists.
 
-## What the brand doesn't cover yet
+## Appearance and printing
 
-- **Printed packets** (route sheets, letters, stickers) keep their 2025 formats. Only the route lines on a packet's cover map use the route colors.
-- **Dark mode:** the app is light only this season.
+The app follows the Mac’s Light or Dark setting. Maps, letter previews, and printouts stay light.
+
+Route colors appear on the packet’s cover map. Route sheets, letters, and labels use their own print layout.

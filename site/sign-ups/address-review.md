@@ -14,17 +14,14 @@ description: "Check the automatic address lookup, fix the ones the map can't fin
 1. TOC
 {:toc}
 
-The page has four tabs. Each carries its count and unit: **Addresses (N to confirm)**, **Duplicates (N groups)**, **Out of area (N)** and **Proposed flags (N families)**.
+After an import, open **1 Import** ▸ **Address review**. Work through **Addresses**, **Duplicates**, **Out of area**, and **Proposed flags**.
 
 {: .note }
 What you decide here stays in this season file. It doesn't go back to Airtable. For a fix everyone should see, change it in Airtable and import again.
 
 On **Families**, an "Import status" strip says how many home deliveries are on the map, with one button for the job left, such as **Confirm 5 addresses**. When step 1 is done it says "Step 1 is done", and **Go to Routes** becomes the main button.
 
-## Looking up addresses: putting every family on the map
-
-{: .why }
-Routes can only be planned for families the app can place on a map. In 2025 MyRouteOnline did this inside three separate accounts, and blank address parts printed as "None" in about 212 addresses. The app looks addresses up itself, accepts the confident matches, and puts only the doubtful ones in front of a person.
+## Look up addresses
 
 Address lookup starts when you accept the import. The app checks its cache, asks the US Census geocoder for the remaining addresses, then tries OpenStreetMap for any the Census missed.
 
@@ -35,7 +32,7 @@ Confident matches with a valid ZIP are accepted automatically. Low-confidence ma
 {: .note }
 Only the street, city, state and ZIP leave the computer, never names, unit numbers, phone numbers or letters. Hover over **Look up N addresses** for a reminder.
 
-## Fix the addresses that need a person
+## Confirm or correct an address
 
 The **Addresses** tab lists misses, low-confidence matches and addresses that need a valid ZIP code. Each row says why it's there: "Map wasn't sure (40%)" (the percentage shows when the map was less than 70% sure), "No match found", "New since last import" or "Needs a ZIP code". A family with no ZIP code stays on the tab even after **Pin is right**: click **Fix the address** and add the ZIP.
 
@@ -56,9 +53,6 @@ To get coordinates from Google Maps: right-click the house, then click the two n
 
 ## Duplicates
 
-{: .why }
-In 2025 at least one family signed up twice, and the notes column had to say "duplicate address is fine" for different families who share a house. Without a check, a family can get two visits, or one of two households gets missed.
-
 The **Duplicates** tab is headed "Possible duplicates". It groups sign-ups that share the same address and unit. Two households can share an address: keep both. The same family can also sign up twice: merge them. For each group, decide:
 
 - **Merge into #…**: it's the same family twice. The second sign-up's children who aren't already on the first are added to the first, and the second is cancelled.
@@ -67,14 +61,9 @@ The **Duplicates** tab is headed "Possible duplicates". It groups sign-ups that 
 
 Nothing on this tab asks for a reason until the family's route has been printed. Every merge, cancellation and Keep both still goes into the change log and the family's History.
 
-A story: the Santos family signs up on November 4 with two children, then again on November 18 with three, because they forgot their youngest. Click **Merge into #26031** on the second sign-up. The third child moves onto the first sign-up, and the second sign-up is cancelled.
-
 ## Out of area
 
-{: .why }
-In 2025, a few routes drove a long way for just one or two families outside Pasadena. Those routes cost a team a whole evening for very few visits.
-
-The **Out of area** tab lists home deliveries outside the ZIP codes under **Settings → ZIP codes served**. For each family, choose:
+The **Out of area** tab lists home deliveries outside the ZIP codes under **Settings** ▸ **Service area**. For each family, choose:
 - **Special delivery**: they'll be handled outside the routes. They won't appear on any route or on the pickup packet.
 - **Include anyway**: treat them as in the area. Rebalancing may put them on any route.
 
@@ -85,8 +74,7 @@ The [Operation Santa FAQ](https://pasadenajaycees.org/operation-santa/) lists th
 
 ## Proposed flags
 
-{: .why }
-In 2025 a family's situation lived in a free-text notes column, and nothing could act on it. The app reads the "Jaycee Notes" and the "Eaton Fire Impact" answer (in a 2025 export, the hardship answer) and **proposes** flags. Nothing changes until a person confirms.
+The app suggests flags based on Jaycee Notes and answers about the Eaton fire. Review each suggestion before it can affect routing or printing.
 
 Pickup isn't proposed. A family whose "Pick-Up Event?" answer says Santa can't visit their home comes in as **Pickup**: they skip this page and the routes, and only need their letters and the [pickup packet]({{ '/printing/pickup-event/' | relative_url }}).
 
