@@ -20,3 +20,8 @@ The sandbox proof (`npm run e2e:sandbox`) uses its own `org.pasadenajaycees.opsa
 - E2E runs get a fresh app data folder each time (`OPSANTA_DATA_DIR`, set by `e2e/wdio.conf.ts`, honored only in E2E builds). Don't point it at real app data.
 - The E2E WebDriver server listens on `127.0.0.1:4445`, so only one E2E app can run at a time on a machine.
 - Uploading to TestFlight (`release:mas -- --upload`), notarizing (`release:mac -- --notarize`) and publishing a GitHub Release send things to Apple or the public. Do them only when Hope has said to.
+
+## UI changes
+
+- Follow `apps/desktop/UI-PRINCIPLES.md`: subtract before adding, one primary action per screen chosen by state, every count names its unit, and the macOS Human Interface Guidelines.
+- Before merging a UI change, run the `macos-ux-reviewer` agent (`.claude/agents/macos-ux-reviewer.md`) on the Dev app with synthetic data and fix what it flags. Never review with real family data.
