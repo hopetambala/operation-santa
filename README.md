@@ -27,7 +27,7 @@ Screen color, type, space, and breakpoints come from the [style-dictionary-dlite
 npm run tokens
 ```
 
-The contract, including why dark mode is built and not applied, is in `apps/desktop/src/brand/TOKENS.md`.
+The contract, including how the app follows the Mac’s Light or Dark appearance (print stays light), is in `apps/desktop/src/brand/TOKENS.md`.
 
 ## Build
 
