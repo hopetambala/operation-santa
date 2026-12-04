@@ -53,7 +53,7 @@ description: "Words the app and the committee use."
 : Keeping one family on its route through re-plans.
 
 **Proposed flag**
-: A flag the app suggests from the sign-up notes. Nothing changes until a person accepts it.
+: A flag the app suggests from the sign-up notes, off by default (Settings ▸ Advanced). Nothing changes until a person accepts it.
 
 **Re-plan unlocked routes**
 : Planning every unlocked ordinary route again at once. Before any route exists the button says **Plan routes**.

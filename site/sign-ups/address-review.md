@@ -2,19 +2,19 @@
 title: Address review
 parent: "1. Import"
 nav_order: 4
-description: "Check the automatic address lookup, fix the ones the map can't find, and sort out duplicates, out-of-area families and proposed flags."
+description: "Check the automatic address lookup, fix the ones the map can't find, and sort out duplicates and out-of-area families."
 ---
 
 # Address review
 {: .no_toc }
 
-**Who:** route planner for addresses and pins; coordinator for duplicates, out of area and proposed flags.
+**Who:** route planner for addresses and pins; coordinator for duplicates and out of area.
 **When:** after each import.
 
 1. TOC
 {:toc}
 
-After an import, open **1 Import** ▸ **Address review**. Work through **Addresses**, **Duplicates**, **Out of area**, and **Proposed flags**.
+After an import, open **1 Import** ▸ **Address review**. Work through **Addresses**, **Duplicates** and **Out of area**.
 
 {: .note }
 What you decide here stays in this season file. It doesn't go back to Airtable. For a fix everyone should see, change it in Airtable and import again.
@@ -44,12 +44,20 @@ The **Addresses** tab lists misses, low-confidence matches and addresses that ne
    - open **Type the coordinates** and type or paste them into "Latitude" and "Longitude".
 5. Click **Pin is right**. The button stays in view at the bottom while the rest scrolls.
 
+When the map found nothing ("No match found"), there's no pin to confirm, so **Pin is right** doesn't show. Click **Fix the address**, or type the coordinates from Google Maps; **Pin is right** appears once there are coordinates.
+
+A row that also says "possible duplicate: check Duplicates first" is one of a pair at the same address. Sort out [Duplicates](#duplicates) first: merging removes one of them from this list.
+
 **Pin is right** marks the address as checked by a person. Later imports never move that pin, and a "new" family becomes "verified". When nothing is left, the tab says "Every address confirmed".
 
 ![The Addresses tab with one demo family selected, the map, and the Pin is right button]({{ '/assets/images/address-review.png' | relative_url }})
 
 {: .tip }
 To get coordinates from Google Maps: right-click the house, then click the two numbers at the top of the menu to copy them. Paste the first number into "Latitude" and the second into "Longitude".
+
+### Can't fix an address?
+
+Click **Leave off routes** for one family, or **Leave N families off routes…** above the list for all of them. They leave this tab and stop counting on Import, but they aren't dropped: Routes and the print check still list them as "left off routes". To bring one back, click **Put back in Address review** in Routes' list of home deliveries without a route, or select it in Families and choose **Remove flag… ▸ Off routes**.
 
 ## Duplicates
 
@@ -72,9 +80,9 @@ A family you leave on this tab can still be delivered: create a [special route](
 {: .note }
 The [Operation Santa FAQ](https://pasadenajaycees.org/operation-santa/) lists the ZIP codes served, including parts of San Gabriel and Arcadia. If a family's ZIP code is wrong, open the family and correct the address.
 
-## Proposed flags
+## Proposed flags (off by default)
 
-The app suggests flags based on Jaycee Notes and answers about the Eaton fire. Review each suggestion before it can affect routing or printing.
+Flags come from Airtable, so this tab is off. To have the app guess flags from Jaycee Notes and the Eaton fire answer for you to confirm, turn on **Settings ▸ Advanced ▸ Proposed flags from Jaycee Notes**. With it off, nothing below appears and guessed flags never count toward step 1.
 
 Pickup isn't proposed. A family whose "Pick-Up Event?" answer says Santa can't visit their home comes in as **Pickup**: they skip this page and the routes, and only need their letters and the [pickup packet]({{ '/printing/pickup-event/' | relative_url }}).
 

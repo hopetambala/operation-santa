@@ -238,10 +238,13 @@ main { min-width: 0; padding-bottom: var(--tk-dlite-semantic-spacing-300); }
 .task:focus-visible, .task:active { background: var(--tk-dlite-semantic-color-surface-sunken); }
 
 .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--tk-dlite-semantic-sizing-modal-width-narrow)), 1fr)); gap: 0 var(--tk-dlite-semantic-spacing-400); }
-/* 8rem fits a short child field ("Age") without a fifth fixed track. 14rem fits a flag label. Both shrink to the container via min(). */
-.form-grid.five { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
-.flag-grid, .conflict-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--tk-dlite-semantic-spacing-300); }
-.flag-grid { margin: var(--tk-dlite-semantic-spacing-300) 0; }
+/* S01 recording: five fields in one row cut off "Male (Masculino o…" and "Games or Puzz…". Name, age and gender on one
+   row with gender the widest, then the two gift choices side by side, each half the card. */
+.child-fields { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 var(--tk-dlite-semantic-spacing-400); }
+.child-fields > :nth-child(1) { grid-column: span 2; }
+.child-fields > :nth-child(3), .child-fields > :nth-child(4), .child-fields > :nth-child(5) { grid-column: span 3; }
+@media (--tk-dlite-bp-md-down) { .child-fields > * { grid-column: 1 / -1 !important; } }
+.conflict-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--tk-dlite-semantic-spacing-300); }
 .planner-actions { margin-bottom: var(--gap-bar); }
 .stack-buttons { display: flex; flex-direction: column; gap: var(--tk-dlite-semantic-spacing-200); }
 .stack-buttons .btn { justify-content: flex-start; }
@@ -285,9 +288,7 @@ main { min-width: 0; padding-bottom: var(--tk-dlite-semantic-spacing-300); }
 .inline-warning .button-row { justify-content: flex-start; }
 .update-offer > div { flex: 1; display: flex; flex-direction: column; gap: var(--tk-dlite-semantic-spacing-xxs); min-width: min(100%, var(--tk-dlite-semantic-sizing-modal-width-narrow)); }
 .update-offer span, .update-offer small { color: var(--tk-dlite-semantic-color-text-tertiary); font-size: var(--tk-dlite-semantic-typography-size-350); }
-.modal .tabs { box-shadow: none; background: var(--tk-dlite-semantic-color-surface-sunken); }
-/* The pale green selection is 1.03:1 on the sunken bar; white with the bar's shadow reads as the raised tab. */
-.modal .tabs button.active, .modal .tabs button.active:hover { background: var(--tk-dlite-semantic-color-surface-base); box-shadow: var(--tk-dlite-semantic-elevation-low); }
+
 
 /* A table lines up with the heading above it. */
 .panel :is(th, td):first-child { padding-left: var(--inset-panel); }
@@ -569,7 +570,6 @@ td.flags .proposed { background: var(--tk-dlite-semantic-color-feedback-warning-
 .danger-panel h2 { color: var(--tk-dlite-semantic-color-feedback-danger); }
 .bcc-chunk { margin-bottom: var(--tk-dlite-semantic-spacing-300); overflow-wrap: anywhere; }
 
-.flag-grid .checkbox { margin: var(--tk-dlite-semantic-spacing-200) 0; }
 .children-edit { display: flex; flex-direction: column; gap: var(--tk-dlite-semantic-spacing-300); }
 .child-card { padding: var(--tk-dlite-semantic-spacing-400) var(--tk-dlite-semantic-spacing-400) var(--tk-dlite-semantic-spacing-100); border-radius: var(--tk-dlite-semantic-border-radius-md); background: var(--tk-dlite-semantic-color-background); }
 .child-foot { display: flex; align-items: center; flex-wrap: wrap; gap: var(--tk-dlite-semantic-spacing-300); margin-bottom: var(--tk-dlite-semantic-spacing-300); font-size: var(--tk-dlite-semantic-typography-size-300); }
@@ -711,15 +711,24 @@ details[open] > summary::before { transform: rotate(90deg); }
 }
 
 /* ── The four steps: tour card, Step 1 start, prerequisites, check marks ── */
-.four-steps, .import-start, .step-first { margin-bottom: var(--tk-dlite-semantic-spacing-400); padding: var(--tk-dlite-semantic-spacing-400) var(--tk-dlite-semantic-spacing-500);
+.import-start, .step-first { margin-bottom: var(--tk-dlite-semantic-spacing-400); padding: var(--tk-dlite-semantic-spacing-400) var(--tk-dlite-semantic-spacing-500);
   border: var(--tk-dlite-semantic-border-weight-thin) solid var(--tk-dlite-semantic-color-border-subtle); border-radius: var(--tk-dlite-semantic-border-radius-lg);
   background: var(--tk-dlite-semantic-color-surface-base); }
 .four-steps-head { display: flex; align-items: center; justify-content: space-between; gap: var(--tk-dlite-semantic-spacing-300); margin-bottom: var(--tk-dlite-semantic-spacing-300); }
-.four-steps ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--tk-dlite-semantic-spacing-400); }
+/* S01 recording: the tour floats bottom right like a popover instead of pushing the page down. Toasts and lookup progress use the bottom left. */
+.four-steps { position: fixed; right: var(--tk-dlite-semantic-spacing-600); bottom: var(--tk-dlite-semantic-spacing-600); z-index: 45;
+  width: min(22rem, calc(100vw - 2 * var(--tk-dlite-semantic-spacing-600))); padding: var(--tk-dlite-semantic-spacing-400);
+  border: var(--tk-dlite-semantic-border-weight-thin) solid var(--tk-dlite-semantic-color-border-subtle); border-radius: var(--tk-dlite-semantic-border-radius-lg);
+  background: var(--tk-dlite-semantic-color-surface-base); box-shadow: var(--tk-dlite-semantic-elevation-high); }
+.four-steps h2 { margin: 0; font-size: var(--tk-dlite-semantic-typography-size-400); }
+.four-steps ol { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--tk-dlite-semantic-spacing-300); }
+.four-steps-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--tk-dlite-semantic-spacing-300); }
 .four-steps li { display: flex; gap: var(--tk-dlite-semantic-spacing-200); align-items: flex-start; }
 .four-steps li .step-number { flex: none; color: var(--tk-dlite-semantic-color-action-primary); }
-.four-steps small, .four-steps-foot { display: block; color: var(--tk-dlite-semantic-color-text-secondary); font-size: var(--tk-dlite-semantic-typography-size-300); line-height: var(--tk-dlite-semantic-typography-line-height-snug); }
-.four-steps-foot { margin-top: var(--tk-dlite-semantic-spacing-300); color: var(--tk-dlite-semantic-color-text-tertiary); }
+.four-steps small { display: block; color: var(--tk-dlite-semantic-color-text-secondary); font-size: var(--tk-dlite-semantic-typography-size-300); line-height: var(--tk-dlite-semantic-typography-line-height-snug); }
+.four-steps-foot { margin-top: var(--tk-dlite-semantic-spacing-400); }
+.four-steps-foot small { color: var(--tk-dlite-semantic-color-text-tertiary); }
+.four-steps-foot .btn { flex: none; }
 .import-start { display: flex; flex-direction: column; align-items: center; gap: var(--tk-dlite-semantic-spacing-200); text-align: center;
   padding: var(--tk-dlite-semantic-spacing-600) var(--tk-dlite-semantic-spacing-500); border-style: dashed; border-width: 2px; border-color: var(--tk-dlite-semantic-color-border-control); }
 .import-start > svg { color: var(--tk-dlite-semantic-color-action-primary); }
@@ -733,7 +742,6 @@ details[open] > summary::before { transform: rotate(90deg); }
 .step-bar button.active.done .step-number { border-color: var(--tk-dlite-semantic-color-surface-base); background: var(--tk-dlite-semantic-color-surface-base); color: var(--tk-dlite-semantic-color-action-primary); }
 .field-error { color: var(--tk-dlite-semantic-color-feedback-danger-fg); font-size: var(--tk-dlite-semantic-typography-size-300); margin: calc(-1 * var(--tk-dlite-semantic-spacing-200)) 0 var(--tk-dlite-semantic-spacing-200); }
 @media (--tk-dlite-bp-md-down) {
-  .four-steps ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .step-first { flex-direction: column; align-items: flex-start; }
 }
 
@@ -771,6 +779,11 @@ details[open] > summary::before { transform: rotate(90deg); }
 /* ── S01 usability fixes (docs: op-santa-app-ux-research/2026_12_03) ── */
 /* A6: the families table's column names stay in view. clip, not auto: auto would make the wrap the sticky container and the header would never stick to the page. */
 .family-table-wrap { overflow-x: clip; }
+/* The panel's overflow: hidden made it the header's scroll container, so the header sat a topbar's height down the
+   panel, over the first row, and never stuck (S01 recording). clip trims the corners without being a scroll container. */
+.panel:has(> .family-table-wrap) { overflow: clip; }
+/* One line per cell lines up with the family's name and city, not the top of the row. */
+.family-table-wrap td { vertical-align: middle; }
 .family-table-wrap thead th { position: sticky; top: var(--topbar-height, 0px); z-index: 2; background: var(--tk-dlite-semantic-color-surface-base); box-shadow: inset 0 -1px 0 var(--tk-dlite-semantic-color-border-subtle); }
 /* A5: address lookup progress floats, so the page doesn't jump while it runs. */
 .lookup-status { position: fixed; left: var(--tk-dlite-semantic-spacing-400); bottom: var(--tk-dlite-semantic-spacing-400); z-index: 40; max-width: min(28rem, calc(100vw - 2 * var(--tk-dlite-semantic-spacing-400))); margin: 0; padding: var(--tk-dlite-semantic-spacing-200) var(--tk-dlite-semantic-spacing-300); background: var(--tk-dlite-semantic-color-surface-base); color: var(--tk-dlite-semantic-color-text-primary); border: 1px solid var(--tk-dlite-semantic-color-border-subtle); border-radius: var(--tk-dlite-semantic-border-radius-md); box-shadow: var(--tk-dlite-semantic-elevation-low); font-size: var(--tk-dlite-semantic-typography-size-300); }
@@ -850,11 +863,13 @@ details[open] > summary::before { transform: rotate(90deg); }
 .import-how { margin: var(--tk-dlite-semantic-spacing-300) 0; padding-inline-start: var(--tk-dlite-semantic-spacing-500); display: grid; gap: var(--tk-dlite-semantic-spacing-200); text-align: start; }
 .import-status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tk-dlite-semantic-spacing-200) var(--tk-dlite-semantic-spacing-300); margin: 0 0 var(--tk-dlite-semantic-spacing-300); padding: var(--tk-dlite-semantic-spacing-300) var(--tk-dlite-semantic-spacing-400); background: var(--tk-dlite-semantic-color-surface-sunken); border-radius: var(--tk-dlite-semantic-border-radius-md); }
 .import-status.done { background: var(--tk-dlite-semantic-color-feedback-success-bg); }
-.import-status p { margin: 0; flex: 1 1 18rem; }
+.import-status > span:first-child { flex: 1 1 18rem; }
 .import-what { margin: var(--tk-dlite-semantic-spacing-200) 0; padding-inline-start: var(--tk-dlite-semantic-spacing-500); }
 
-.pin-coords, .more-flags { margin-top: var(--tk-dlite-semantic-spacing-200); }
-.pin-coords > summary, .more-flags > summary { min-height: var(--tk-dlite-semantic-sizing-target-min); color: var(--tk-dlite-semantic-color-text-secondary); }
+.pin-coords { margin-top: var(--tk-dlite-semantic-spacing-200); }
+.family-answers { margin-top: var(--tk-dlite-semantic-spacing-300); }
+.family-answers[open] > summary { margin-bottom: var(--tk-dlite-semantic-spacing-200); }
+.pin-coords > summary, .family-answers > summary { min-height: var(--tk-dlite-semantic-sizing-target-min); color: var(--tk-dlite-semantic-color-text-secondary); }
 
 /* HIG (touch input, Oct 2026): on a touch display, controls grow to a comfortable target; with a mouse or trackpad they keep their size and density. */
 @media (any-pointer: coarse) {

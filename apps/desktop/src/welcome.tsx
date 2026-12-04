@@ -1,7 +1,8 @@
-import React,{useState} from 'react';
+import React,{useState,useRef,useEffect} from 'react';
 import {Plus,FolderOpen,BookOpen,X,Upload,ArrowRight,Clock} from 'lucide-react';
 import {Button,BrandMark} from './ui';
 import {type Recent,STEP_GUIDE,fileName,folderOf} from './onboarding';
+import {plural} from './model';
 
 // The welcome window (ONBOARDING-AND-ENVIRONMENTS-PLAN.md §4): what Xcode and Obsidian show when nothing is open. Left,
 // the app and its three actions; right, the seasons opened on this computer. The window itself shrinks to fit (main.rs
@@ -33,13 +34,14 @@ export function Welcome({version,recents,onNew,onOpen,onOpenRecent,onForget,onGu
   </section>;
 }
 
-// "How the four steps work": once above an empty Step 1, and again from Help ▸ How the Four Steps Work. The step bar
-// and each step's empty state carry the rest, as Apple's onboarding guidance prefers to a slideshow.
+// "How the four steps work": once on a first visit to Step 1, and again from Help ▸ How the Four Steps Work. It floats in
+// the bottom right like a popover (S01 recording: built into the page, it didn't read as something to put away).
 export function FourSteps({onDone}:{onDone:()=>void}){
-  return <section className="four-steps" aria-labelledby="four-steps-title">
-    <div className="four-steps-head"><h2 id="four-steps-title">How the four steps work</h2><Button onClick={onDone}>Got it</Button></div>
+  const done=useRef<HTMLButtonElement>(null);useEffect(()=>{done.current?.focus()},[]);
+  return <section className="four-steps" role="dialog" aria-modal="false" aria-labelledby="four-steps-title" onKeyDown={e=>{if(e.key==='Escape')onDone()}}>
+    <div className="four-steps-head"><h2 id="four-steps-title">How the four steps work</h2></div>
     <ol>{STEP_GUIDE.map((s,i)=><li key={s.label}><span className="step-number">{i+1}</span><span><strong>{s.label}</strong><small>{s.line}</small></span></li>)}</ol>
-    <p className="four-steps-foot">The bar at the top shows what’s left in each step, with a check mark when a step is done. Find this again under Help.</p>
+    <div className="four-steps-foot"><small>The bar at the top shows what’s left in each step. Find this again under Help.</small><button ref={done} type="button" className="btn" onClick={onDone}>Got it</button></div>
   </section>;
 }
 
@@ -68,13 +70,21 @@ export function StepFirst({title,detail,action,onAction}:{title:string;detail:st
 
 // S01 B9: the participant looked for a "done" state for step 1 and found none. This says what can be planned now and what
 // still needs a person before every home delivery can be routed.
-export function ImportStatus({people,addresses,homes,ready,planned=false,onRoutes,onReview}:{people:number;addresses:number;homes:number;ready:number;waiting?:number;planned?:boolean;onRoutes:()=>void;onReview:()=>void}){
-  if(!homes&&!people)return null;
-  // One line for the state, and one primary button named for the next job (docs/ui-principles.md rule 2).
-  const job=people===addresses?`Confirm ${addresses===1?'1 address':`${addresses} addresses`}`:`Review ${people===1?'1 family':`${people} families`}`;
-  return <div className={`import-status${people?'':' done'}`} role="status">
-    {people?<span>{ready} of {homes} home deliveries are on the map.{ready>0&&!planned?' You can plan routes now.':''}</span>
+// S01 recording (Dec 3): "Review 240 families" was unclear and was the wrong main action. Going on to Routes is the main
+// action once anything can be planned; the check is secondary and named for its first job, with a count and its unit.
+export function importJob({addresses,dupGroups,outOfArea}:{addresses:number;dupGroups:number;outOfArea:number}){
+  const parts=[addresses&&plural(addresses,'address','addresses'),dupGroups&&plural(dupGroups,'possible duplicate'),outOfArea&&`${plural(outOfArea,'family','families')} out of area`].filter((x):x is string=>!!x);
+  const button=addresses?`Confirm ${plural(addresses,'address','addresses')}`:dupGroups?`Check ${plural(dupGroups,'possible duplicate')}`:outOfArea?`Check ${plural(outOfArea,'out-of-area family','out-of-area families')}`:'';
+  return {left:parts.length>1?`Still to check: ${parts.join(', ')}.`:'',button};
+}
+export function ImportStatus({work,homes,ready,planned=false,onRoutes,onReview}:{work:{addresses:number;dupGroups:number;outOfArea:number};homes:number;ready:number;planned?:boolean;onRoutes:()=>void;onReview:()=>void}){
+  const job=importJob(work);
+  if(!homes&&!job.button)return null;
+  // Before any route is planned, Go to Routes leads (Hope). After, what's left on Import blocks those families, so the check leads.
+  const routesFirst=!job.button||(ready>0&&!planned);
+  return <div className={`import-status${job.button?'':' done'}`} role="status">
+    {job.button?<span>{ready} of {homes} home deliveries are on the map.{ready>0&&!planned?' You can plan routes now.':''} {job.left}</span>
       :<span><strong>Step 1 is done.</strong> Every home delivery is on the map.</span>}
-    <span className="button-row">{people>0&&<Button primary onClick={onReview}>{job}</Button>}<Button primary={!people} onClick={onRoutes}>Go to Routes<ArrowRight size={16}/></Button></span>
+    <span className="button-row">{job.button&&<Button primary={!routesFirst} onClick={onReview}>{job.button}</Button>}<Button primary={routesFirst} onClick={onRoutes}>Go to Routes<ArrowRight size={16}/></Button></span>
   </div>;
 }

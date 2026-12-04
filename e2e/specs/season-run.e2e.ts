@@ -2,7 +2,7 @@ import {browser,$,$$} from '@wdio/globals';
 import assert from 'node:assert/strict';
 import Papa from 'papaparse';
 import {csv,families} from '../support/fixture';
-import {click,nav,toast,noError,dialogText,clickIn,pageText,newestPdf,setInput,importCsv,installMocks,fill,choose,reasonIfAsked,plan,button,shot,setE2e,reviewTab,acceptAllFlags} from '../support/app';
+import {click,nav,toast,noError,dialogText,clickIn,pageText,newestPdf,setInput,importCsv,installMocks,fill,choose,reasonIfAsked,plan,button,shot,setE2e} from '../support/app';
 import {createSeason,lookAtFlagged,readRoutes} from '../support/season';
 import {readPdf} from '../support/pdf';
 // The bugs the Nov 28 real-data run found, as a coordinator meets them. Synthetic sign-ups shaped like the 2026 form:
@@ -61,8 +61,6 @@ describe('What the real-data run found (Nov 28)',()=>{
   assert.equal(await $('//*[contains(text(),"Team 3")]').isExisting(),false);
  });
  it('the first plan says how many families were routed, not how many changed route',async()=>{
-  await nav('Address review');const flagTab=await reviewTab('Proposed flags');const flags=(await flagTab.getText()).match(/\((\d+)/)![1];
-  if(flags!=='0'){await flagTab.click();await acceptAllFlags();}
   await nav('Route planner');await setInput($('input[aria-label="Team count"]'),'2');await plan();await toast(/2 routes planned\..* \d+ families routed\./);await noError();
  });
  it('a child with no letter isn’t in the list to look at, and has a tab',async()=>{
