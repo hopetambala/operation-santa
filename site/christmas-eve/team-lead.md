@@ -14,8 +14,7 @@ description: "For Santa team leads: how to load the car, find each house, and wh
 1. TOC
 {:toc}
 
-{: .why }
-In 2025 teams followed a route sheet from one tool and letters from another. Gate codes and apartment numbers were only on the letters, and letters had to be matched to stops by hand. Your packet now has everything in the order you'll drive it, and every bag says which stop it's for.
+Before you leave the North Pole, check that the packet has your team name and that the bags match the stop numbers.
 
 Your packet has five parts, in this order.
 

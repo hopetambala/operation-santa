@@ -43,7 +43,7 @@ Red banners at the top of the page explain what went wrong. A banner closes when
 
 | Message | What to do |
 |---|---|
-| Link expired. Download a fresh CSV from Airtable and import it again; drawings download right after. | Do exactly that. |
+| Link expired. Download a fresh CSV from Airtable and import it again; drawings download right after. | Export a new CSV and import it. Check the upload again in **3 Letters**. |
 | HEIC photo could not be decoded here. Ask the family for a JPEG. | Ask the family, or **Skip upload (print placeholder)**. |
 | Letter submitted online. Paste the text into the cleaned letter. | Open the link in the original letter, copy the text, and paste it into "Cleaned letter". |
 | Attachment is larger than 30 MB. | Ask the family for a smaller file, or skip it. |

@@ -7,9 +7,7 @@ description: "Bring sign-ups in from Airtable, check addresses, and resolve sign
 
 # 1. Import
 
-The sign-up form opens around November 1 and home-visit sign-ups close in early December. You don't have to wait for the form to close: import as often as you like, and each import only adds and updates.
-
-A good weekly rhythm for the coordinator:
+Import new sign-ups while the form is open. After each import, review the families the app flagged.
 
 1. [Import the Airtable CSV]({{ '/sign-ups/import-csv/' | relative_url }}) or [sync from Airtable]({{ '/sign-ups/airtable-sync/' | relative_url }}).
 2. Work through [Address review]({{ '/sign-ups/address-review/' | relative_url }}): look up addresses, then duplicates, out of area and proposed flags.

@@ -14,8 +14,7 @@ description: "Download the sign-ups from Airtable and import them, as often as y
 1. TOC
 {:toc}
 
-{: .why }
-In 2025 the export needed a custom cleanup script before anything could use it (curly quotes, line breaks inside letters, rows with the wrong number of columns), and the list was only exported once, near the end. The app reads the export exactly as Airtable gives it, and you can import it again and again: new families are added, changed ones updated, and nothing you fixed by hand is lost.
+You can import again as sign-ups come in. The app matches families by Entry ID and keeps edits you made in the app.
 
 ## 1. Download the CSV from Airtable
 
@@ -38,17 +37,13 @@ The app also reads two things the team adds in Airtable:
 
 ## 2. Import it
 
-1. Open your encrypted season.
-2. Open **Import** and click **Import Airtable export (.csv)**.
-3. Choose the CSV file you downloaded. Excel files (`.xlsx`) work too.
+1. Open your season and select **1 Import**.
+2. For the first import, drag in the file or click **Choose the Airtable export…**. For a later import, click **Import Airtable export (.csv)**.
+3. Choose your CSV or Excel (`.xlsx`) file.
 
 ## 3. Review the import {#review-the-import}
 
-The "Review your import" box shows what will change before anything does:
-
-Each count is a badge, such as "2 new families", "0 changed" and "0 missing from this export".
-
-Badges with a count of 0 are left out, except new families.
+In **Review your import**, check the counts and open any changed family to compare the old and new values. Read the yellow warnings before you accept.
 
 - **new families**: Entry IDs the season hasn't seen.
 - **changed**: families whose sign-up changed since the last import. Click one to see each field as old → new. "2 in-app edits kept" means you'd fixed two things by hand; those stay as you left them. Everything else follows Airtable, including children added there after a letter was looked at.
@@ -57,8 +52,6 @@ Badges with a count of 0 are left out, except new families.
 - **letters changed in Airtable after you looked at them**: shown only when there are some. Those letters go back to "to look at" in step 3, with the new text.
 - **family with proposed flags**: families whose notes suggest a flag, such as Spanish speaker or extra toys. Nothing is applied until you confirm it in [Address review]({{ '/sign-ups/address-review/' | relative_url }}). A flag you dismiss stays dismissed on later imports.
 - **pickup family**: families whose "Pick-Up Event?" answer says Santa can't visit come in as pickup straight away.
-
-Under the badges: "Nothing is deleted, and fields you edited in this app keep your edit." **What happens next?** opens the rest, for example that pickup families get letters and the pickup packet but are never routed, and that addresses are looked up with the Census geocoder.
 
 An Airtable checkbox column named like a flag ("Spanish Speaker", "Adopt a family", "Extra toys", "Eaton impacted") sets that flag directly on import, instead of becoming a proposal. If you uncheck it in Airtable and import again, the flag is removed, unless you changed it in the app.
 
@@ -71,7 +64,7 @@ Read the yellow warnings, if any. They name the problem and what to do. For exam
 
 Click **Accept import** to bring in the sign-ups. Address lookup and drawing downloads start automatically. Open **Import** → **Address review** for addresses that need a decision. On **Families**, the "Import status" strip names the job left, such as **Confirm 5 addresses**, and says "Step 1 is done" when nothing is.
 
-!["Review your import" with its counts and one changed demo family expanded]({{ '/assets/images/import-review.png' | relative_url }})
+![Import preview with one new family, one changed family, and the What happens next panel open]({{ '/assets/images/import-review.png' | relative_url }})
 
 ## 4. Let the uploads download
 
@@ -84,13 +77,9 @@ If an upload says "Link expired. Download a fresh CSV from Airtable and import i
 
 ## What a re-import does
 
-A story: the Bennett family (Entry ID 26014) signs up on November 3. You import them, and in Address review you fix their street name, which was misspelled. On November 20 they edit their sign-up in Airtable to add a gate code. At your next import:
-
-- They show under **changed**, with the new gate code.
-- The gate code is updated, because you never edited it in the app.
-- The street name stays as **you** fixed it, because in-app edits win.
-- If a child's letter changed, the new text replaces the old one and is checked again: it goes into Letter cleanup's "to look at" list only if the app flags it.
-- If the address changed (and you hadn't pinned it by hand), the family goes back into the address lookup.
+- Edits in the app take precedence. If you corrected a street name in the app and Airtable later adds a gate code, the new gate code comes in and your street correction stays.
+- If Airtable changes a letter you already reviewed, review it again in **3 Letters**.
+- A new address goes back into lookup unless you pinned it by hand.
 
 Families you added by hand with **Add family** (Entry IDs from 90001) are never marked missing.
 

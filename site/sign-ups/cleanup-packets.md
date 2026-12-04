@@ -14,8 +14,7 @@ description: "Share batches of letters with volunteer cleaners as small encrypte
 1. TOC
 {:toc}
 
-{: .why }
-In 2025 several people cleaned letters at once by splitting a Word file by Entry ID range, then the pieces had to be put back together by hand. A **cleanup packet** is a small encrypted file holding only the letters, gift wishes and drawings for the families you choose. Cleaners never need the season file or its passphrase, and their edits merge back field by field.
+Use a cleanup packet to send selected letters to a helper. The packet has its own passphrase.
 
 A packet contains each family's name, route and children's letters, wishes and drawings. It doesn't contain addresses, phone numbers or emails.
 

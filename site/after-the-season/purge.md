@@ -14,8 +14,7 @@ description: "Permanently delete children's and families' personal details from 
 1. TOC
 {:toc}
 
-{: .why }
-The season holds children's names, letters and drawings, and families' addresses, phone numbers and emails. None of it is needed once the gifts are delivered, and keeping it only creates risk. In 2025 those details stayed in exports, merged Word files and spreadsheets on several laptops with no plan to delete them. The purge removes them from the season file and its backups in one step, leaving only counts.
+Purge the season after deliveries to remove family records and the season’s encrypted backups. Delete exported copies separately.
 
 ## What the purge deletes, and what it keeps
 

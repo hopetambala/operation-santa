@@ -14,8 +14,7 @@ description: "Choose the Avery label sheet and line it up with a test page."
 1. TOC
 {:toc}
 
-{: .why }
-In 2025 the labels came from a separate Word merge and carried only the Entry ID and family name, with no route or stop. Matching bags to letters and routes was done by hand. Now each team packet ends with its own labels, one per bag, each saying which route and stop it belongs to.
+Each team packet includes one label per bag, in stop order. Run the alignment test before printing on label sheets.
 
 ## What a label says
 

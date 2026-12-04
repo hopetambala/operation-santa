@@ -14,8 +14,7 @@ description: "Add Santa teams one by one or from a spreadsheet, and give each ro
 1. TOC
 {:toc}
 
-{: .why }
-A team lead's name and phone number go on the cover of their packet, and on the call list if their route changes after printing. The app also warns when a Spanish-speaking family is on a route whose team has no Spanish speaker. In 2025 team assignments lived in a spreadsheet next to the routes.
+Enter a phone number the coordinator can reach on Christmas Eve. It goes on the packet cover and the call list for route changes.
 
 ## Add a team
 

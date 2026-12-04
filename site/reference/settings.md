@@ -13,9 +13,6 @@ description: "Every setting in the Settings page, its default, and what it chang
 1. TOC
 {:toc}
 
-{: .why }
-In 2025 the routing settings lived in each MyRouteOnline account and the print layout lived in a Word template on one laptop. Here they're stored in the season file itself, so everyone working on the season uses the same ones.
-
 Change any value under "Season settings", then click **Save** in the "Unsaved changes" bar (or **Save settings** at the bottom). Settings is the one page that doesn't save by itself, because these values change every route. **Discard** puts the saved values back, and opening another page with unsaved changes asks first. If the change alters a printed packet (North Pole address, children per bag, street address on labels), the app asks for a reason, and every changed setting is recorded in the [Change log]({{ '/reference/change-log/' | relative_url }}).
 
 ![The Settings page on the demo season]({{ '/assets/images/settings.png' | relative_url }})

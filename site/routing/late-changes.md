@@ -14,12 +14,9 @@ description: "Fit late sign-ups into the plan without starting over, freeze it b
 1. TOC
 {:toc}
 
-{: .why }
-In 2025, after the route sheets were printed, 12 stops were dropped, 2 added and 1 moved. Those changes lived only in a spreadsheet: the printed packets and the phone-app links were already out of date, teams had to be told separately, and nobody recorded why. In the app, late families slot into the existing plan without reshuffling everyone, a frozen plan can't be rebalanced by accident, every change after the freeze or printing carries a reason, and the Print center shows which packets changed.
+Freeze the plan before printing. If a family is added later, fit them into the existing routes and tell any team whose printed packet changed.
 
 ## Add late families without starting over
-
-A story: on December 21, after the plan is frozen, the Park family calls the hotline. They missed the form, and the committee agrees to visit them.
 
 1. Add them: **Families** ▸ **Add family** for a phone call, or import or sync again for late form sign-ups.
 2. After the automatic lookup, open **Import** → **Address review** and fix the pin if needed. For a family added by hand, click **Look up N addresses** there.
@@ -27,9 +24,9 @@ A story: on December 21, after the plan is frozen, the Park family calls the hot
 4. If a route has been printed, choose a reason, such as **Added late**, and click **Record & continue**.
 5. Read the message, for example "1 family inserted."
 
-**Insert new families** puts each waiting family into the unlocked ordinary route where it adds the least time, as long as that route stays within the hard maximum. Every other route stays as it is. A family whose building is already on a route joins that route.
+**Insert new families** puts each waiting family into the unlocked ordinary route where it adds the least time, as long as that route stays within the hard limit. Every other route stays as it is. A family whose building is already on a route joins that route.
 
-If a family doesn't fit anywhere, the message says so and suggests what to do: "No route has room; the closest, Route 12, already runs 3h 40m. Add a team and rebalance." You can also put them on a route by hand from the unrouted table, or on a special route.
+If a family doesn't fit anywhere, the message says so and suggests what to do: "No route has room; the closest, Route 12, already runs 3h 40m. Add a team and rebalance." Use the unassigned home deliveries table to add a family to a route by hand.
 
 ## Take a family off
 

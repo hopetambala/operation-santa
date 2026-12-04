@@ -14,10 +14,7 @@ description: "Look at the letters the app flags, and make sure every drawing wil
 1. TOC
 {:toc}
 
-{: .why }
-In 2025 the letters were merged into big Word files, split three ways by Entry ID, and cleaned by hand in parallel. About 160 drawings printed as raw web links, and cleaners pasted about 120 pictures in one by one. The app downloads and converts every drawing as soon as it's imported, and shows each letter next to its drawings.
-
-For 2026 the letters are cleaned outside the app, in Airtable and with a hand check of the printed pages. So the app trusts the imported text: a letter prints as it was imported unless the app flags it.
+Open **3 Letters** to review flagged letters and failed uploads. Letters without warnings can print as imported.
 
 ## Uploads: drawings and uploaded letters
 
@@ -58,10 +55,6 @@ A child who sent no letter and no drawing needs nothing: the badge says **No let
 
 Every other letter counts as read and prints as imported. Under the "Needs a look" badge, the app says why: for example "Contains a phone number, email, or link", "Flagged by Robin" or "Upload failed".
 
-### Spanish letters and their translations
-
-When the team has written an English translation of a Spanish letter in Airtable (children 1 to 6 have a translation field), the app imports it. Letters shows it under the original letter, and the printed letter has it under the original, headed "English translation". A phone number, email or link in the translation makes the letter need a look too. Translations are only edited in Airtable: change one there and import again.
-
 1. Open **3 Letters**. The first tab says how many letters need a look, for example "6 to look at", and shows them one at a time: "Ana's letter · Rivera A · Entry #26001 · 1 of 6".
 2. On the left: the **original letter**, the child's **gift wishes** (first and second choice, age), and any drawings.
 3. On the right, under "Clean letter", is the "Cleaned letter" box. Edit it if needed. The buttons stay in view at the bottom, with any warning about the text right above them.
@@ -75,7 +68,11 @@ When the list is empty, the page says "Nothing to look at".
 
 ![A demo letter: the original on the left, the cleaned letter on the right]({{ '/assets/images/letter-cleanup.png' | relative_url }})
 
-### What to change, and what to leave
+### Edit a translation
+
+If Airtable has an English translation, the app shows and prints it below the original. Edit the translation in Airtable and import again. A phone number, email address, or link in the translation flags the letter for review.
+
+### What to edit
 
 Keep the child's voice: spelling, grammar and the way they write are part of the letter. Correct only what needs care:
 

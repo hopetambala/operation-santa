@@ -11,9 +11,6 @@ description: "Where family data lives, what the app sends over the internet, and
 1. TOC
 {:toc}
 
-{: .why }
-The season holds children's names, letters and drawings, and families' addresses and phone numbers. In 2025 that data sat in exports, Word files and spreadsheets on several laptops, and the routing logins were in plain text in an email. The app keeps it in one encrypted file, sends out only what a service needs, and deletes it after the season.
-
 ## Where the data lives
 
 - **The season file** (`.opsanta`) is encrypted with the season passphrase. Without it, the file is unreadable.

@@ -6,7 +6,7 @@ description: "Which guides each Operation Santa volunteer needs."
 
 # Guides by role
 
-A role is a job, not a login. One person can hold several, and the app doesn't ask who you are beyond a display name. Only the coordinator needs the season file and its passphrase.
+Start with the section for the work you’re doing.
 
 ## Coordinator
 
@@ -58,6 +58,6 @@ Checks the plan, prints the team packets and labels, and prints replacement page
 
 ## Santa team lead
 
-Never runs the app. Gets a printed packet and a text with the route's map links.
+Pick up your printed packet at the North Pole on Christmas Eve. The cover has the phone navigation links.
 
 1. [Your team packet]({{ '/christmas-eve/team-lead/' | relative_url }})
