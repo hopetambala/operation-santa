@@ -38,7 +38,8 @@ main { min-width: 0; padding-bottom: var(--tk-dlite-semantic-spacing-300); }
 .topbar .step-bar small { white-space: nowrap; }
 @media (--tk-dlite-bp-md-up) { .topbar { flex-wrap: nowrap; } }
 @media (--tk-dlite-bp-md-up) and (--tk-dlite-bp-xl-down) {
-  .topbar .brand-lockup strong, .topbar .brand-lockup small, .save-state:not(.saving) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .topbar .brand-lockup strong, .topbar .brand-lockup small, .save-labels > span:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* Only "Saving…" takes room here, and it keeps that room while hidden, so nothing beside it moves. */
 }
 .bell {
   position: relative;
@@ -69,6 +70,16 @@ main { min-width: 0; padding-bottom: var(--tk-dlite-semantic-spacing-300); }
   color: var(--tk-dlite-semantic-color-text-tertiary);
   font-size: var(--tk-dlite-semantic-typography-size-300);
 }
+/* Hope's Routes recording: every change saves, and "Saving…" is narrower than "Encrypted · saved on this device", so the step bar
+   beside it jumped on each keystroke. Both words share one cell; the one not showing keeps the room. */
+.save-labels {
+  display: grid;
+}
+.save-labels > span {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+.save-labels > [aria-hidden="true"] { visibility: hidden; }
 .avatar {
   width: var(--tk-dlite-semantic-sizing-target-comfortable);
   height: var(--tk-dlite-semantic-sizing-target-comfortable);
@@ -492,7 +503,19 @@ td.flags .proposed { background: var(--tk-dlite-semantic-color-feedback-warning-
 .route-team label { display: flex; flex-direction: column; gap: var(--tk-dlite-semantic-spacing-200); flex: 1 1 var(--tk-dlite-semantic-sizing-modal-width-narrow); min-width: 0; max-width: 100%; color: var(--tk-dlite-semantic-color-text-primary); font-size: var(--tk-dlite-semantic-typography-size-300); font-weight: var(--tk-dlite-primitive-fontWeight-semibold); line-height: var(--tk-dlite-semantic-typography-line-height-snug); }
 .route-team select, .route-team input { font-weight: var(--tk-dlite-primitive-fontWeight-regular); width: 100%; max-width: 100%; margin-left: 0; }
 /* The stop list scrolls inside the route. 70dvh (and 60/50/40 below) tracks the window instead of a fixed pixel cap that clipped short screens. */
-.stop-list { max-height: 70dvh; overflow: auto; }
+/* Hope's Routes recording: the map ran below the window and the stops were a page further down. The route pane reaches from where
+   it starts to the bottom of the window (like Address review), the map takes what the route's controls leave, and the stops scroll
+   under it in their own share, so the map and the first stops show together. */
+.planner-grid { --pane-height: max(30rem, calc(100dvh - var(--pane-top, 0px) - var(--tk-dlite-semantic-spacing-300))); }
+.planner-detail { position: sticky; top: calc(var(--topbar-height, 0px) + var(--tk-dlite-semantic-spacing-300)); align-self: start; display: flex; flex-direction: column; height: var(--pane-height); }
+.planner-detail > .route-map { flex: 1 1 14rem; min-height: 11rem; }
+.planner-detail > .route-map > svg { flex: 1 1 0; height: 0; min-height: 0; aspect-ratio: auto; }
+.planner-detail > :not(.route-map):not(.stop-list) { flex: none; }
+/* Team and Start sit beside their labels, one row, so the map gets the height. */
+.planner-detail .route-team label { flex-direction: row; align-items: center; }
+.planner-detail .route-team select, .planner-detail .route-team input { width: auto; flex: 1 1 0; min-width: 0; }
+/* At least two stops show under the map in the shortest window. */
+.stop-list { flex: 0 1 auto; min-height: 7.5rem; max-height: 25%; overflow: auto; }
 .stop { display: flex; align-items: center; flex-wrap: wrap; gap: var(--tk-dlite-semantic-spacing-300); padding: var(--tk-dlite-semantic-spacing-300) var(--inset-panel); border-top: var(--tk-dlite-semantic-border-weight-thin) solid var(--tk-dlite-semantic-color-border-subtle); }
 .stop-family { flex: 1 1 auto; min-width: 0; min-height: var(--tk-dlite-semantic-sizing-target-comfortable); padding: 0; border: 0; border-radius: var(--tk-dlite-semantic-border-radius-sm); background: none; text-align: left; color: inherit; }
 /* By width, not by how long an address is, so every stop in a window has the same shape: one row at 1280, buttons below at 1000. */
@@ -615,6 +638,8 @@ details[open] > summary::before { transform: rotate(90deg); }
   .nav-pills { flex-basis: 100%; }
   .split-view, .planner-grid, .cleanup-grid { grid-template-columns: minmax(0, 1fr); }
   .split-view > :last-child, .cleanup-grid > :last-child, .route-list, .stop-list { position: static; max-height: none; }
+  .planner-detail { position: static; height: auto; }
+  .planner-detail > .route-map > svg { height: auto; aspect-ratio: 8 / 5; flex: none; }
   .split-view > :has(> .route-map) { height: auto; }
   .split-view .route-map svg { height: auto; aspect-ratio: 8 / 5; flex: none; }
   .split-view .route-map { flex: none; }
@@ -814,7 +839,11 @@ details[open] > summary::before { transform: rotate(90deg); }
 /* H3, C8: route cards and the selected route. */
 .route-card-head { display: flex; justify-content: space-between; gap: var(--tk-dlite-semantic-spacing-200); align-items: baseline; }
 .route-facts { display: flex; flex-wrap: wrap; gap: var(--tk-dlite-semantic-spacing-100) var(--tk-dlite-semantic-spacing-300); margin-top: var(--tk-dlite-semantic-spacing-100); color: var(--tk-dlite-semantic-color-text-secondary); font-size: var(--tk-dlite-semantic-typography-size-300); }
-.route-steps { margin: var(--tk-dlite-semantic-spacing-300) 0; padding-inline-start: var(--tk-dlite-semantic-spacing-500); display: grid; gap: var(--tk-dlite-semantic-spacing-300); text-align: start; }
+.route-steps { list-style: none; margin: var(--tk-dlite-semantic-spacing-300) 0; padding: 0 var(--inset-panel); display: grid; gap: var(--tk-dlite-semantic-spacing-300); text-align: start; }
+/* Hope's Routes recording: the list's own "1." sat beside a badge stretched the width of the list ("1.1"). One badge, beside its step. */
+.route-steps li { display: flex; gap: var(--tk-dlite-semantic-spacing-300); align-items: flex-start; }
+.route-steps .step-number { flex: none; color: var(--tk-dlite-semantic-color-action-primary); }
+.route-steps li > span:last-child { display: flex; flex-direction: column; align-items: flex-start; gap: var(--tk-dlite-semantic-spacing-xxs); }
 .route-steps small { display: block; color: var(--tk-dlite-semantic-color-text-secondary); }
 .route-checks { list-style: none; margin: 0 0 var(--tk-dlite-semantic-spacing-300); padding: 0; display: grid; gap: var(--tk-dlite-semantic-spacing-200); }
 .route-checks li { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; text-align: start; gap: var(--tk-dlite-semantic-spacing-200); padding: var(--tk-dlite-semantic-spacing-200) var(--tk-dlite-semantic-spacing-300); background: var(--tk-dlite-semantic-color-feedback-warning-bg); color: var(--tk-dlite-semantic-color-feedback-warning-fg); border-radius: var(--tk-dlite-semantic-border-radius-md); }
@@ -829,6 +858,12 @@ details[open] > summary::before { transform: rotate(90deg); }
 /* C7: zoom controls over the map. */
 .map-zoom { position: absolute; top: var(--tk-dlite-semantic-spacing-200); right: var(--tk-dlite-semantic-spacing-200); z-index: 1; display: flex; flex-direction: column; gap: var(--tk-dlite-semantic-spacing-xxs); padding: var(--tk-dlite-semantic-spacing-xxs); background: var(--tk-dlite-semantic-color-surface-base); border-radius: var(--tk-dlite-semantic-border-radius-md); box-shadow: var(--tk-dlite-semantic-elevation-low); }
 .route-map > svg { touch-action: none; cursor: grab; }
+/* OpenStreetMap asks for its credit on the map. Bottom left, clear of the zoom buttons. */
+.map-credit { position: absolute; left: var(--tk-dlite-semantic-spacing-200); bottom: calc(var(--tk-dlite-semantic-spacing-200) + var(--map-key-height, 0px)); z-index: 1; margin: 0; padding: 0 var(--tk-dlite-semantic-spacing-100); background: var(--tk-dlite-semantic-color-surface-base); color: var(--tk-dlite-semantic-color-text-secondary); border-radius: var(--tk-dlite-semantic-border-radius-sm); font-size: var(--tk-dlite-semantic-typography-size-200); pointer-events: none; }
+.route-map:has(> .map-key) { --map-key-height: 2.25rem; }
+/* The tiles are drawn light; in Dark Mode they turn dark with the window instead of a bright block in it. */
+/* An SVG filter (defined in MapView): the Mac's WebKit ignores CSS filter functions on SVG elements. Same as invert, hue-rotate 180°, brightness 0.85, contrast 0.9. */
+@media (prefers-color-scheme: dark) { .map-tiles { filter: url(#map-dark); } }
 .route-map svg:active { cursor: grabbing; }
 /* B1, B6–B8: Address review says where its work goes, why an address is here, and where a proposal came from. */
 .review-local { margin: 0 0 var(--tk-dlite-semantic-spacing-300); color: var(--tk-dlite-semantic-color-text-secondary); font-size: var(--tk-dlite-semantic-typography-size-300); }
