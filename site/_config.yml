@@ -36,12 +36,9 @@ footer_content: >-
   made-up families only. Never post real family details, screenshots of a real
   season, or a season passphrase anywhere public.
 
-# Callouts used in the guides: {: .why }, {: .note }, {: .tip }, {: .warning }
+# Callouts used in the guides: {: .note }, {: .tip }, {: .warning }
 callouts_level: quiet
 callouts:
-  why:
-    title: Why this step exists
-    color: green
   note:
     title: Note
     color: grey-lt

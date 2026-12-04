@@ -21,7 +21,7 @@ site/
   PUBLISHING.md          this file
 ```
 
-Screenshot spots are HTML comments: `<!-- screenshot: … -->`. Take them from the **demo season** only (fictional families), never from a real season. Put them in `site/assets/images/` and replace each comment with `![alt text]({{ '/assets/images/name.png' | relative_url }})`. Drafting notes are also comments (`<!-- draft: … -->`) or callouts that start with "**Draft:**"; resolve them all before publishing.
+Screenshot spots are HTML comments: `<!-- screenshot: … -->`. Take them from the **demo season** only (fictional families), never from a real season. Put them in `site/assets/images/` and replace each comment with `![alt text]({{ '/assets/images/name.png' | relative_url }})`. Check each screenshot against the current app. Crop dialogs to the controls the guide describes, and keep version numbers out of screenshots unless the version is the point. Resolve draft notes before publishing.
 
 ## Theme: Just the Docs
 
@@ -29,7 +29,7 @@ Screenshot spots are HTML comments: `<!-- screenshot: … -->`. Take them from t
 
 - a left-hand navigation that mirrors the season's order (`nav_order`, `parent`, `has_children` in each page's front matter);
 - built-in search, so a volunteer can type "labels" or "passphrase";
-- callouts, used for **Why this step exists** (`{: .why }`), notes, tips and warnings;
+- callouts for notes, tips and warnings;
 - a clean, high-contrast default that reads well for older volunteers.
 
 It works with GitHub's own Pages build (`jekyll-remote-theme` is on GitHub's plugin allowlist).

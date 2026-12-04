@@ -27,18 +27,16 @@ describe('Guide screenshots (demo season)',()=>{
  before(async()=>{await $('h1').waitForDisplayed({timeout:60000});await installMocks();await browser.execute(()=>{document.documentElement.dataset.guides='1'});// no Dev ribbon in the volunteers' pictures
  await browser.execute(()=>{const st=document.createElement('style');st.textContent='*,*::before,*::after{transition:none!important;animation:none!important}';document.head.append(st)});await browser.pause(1500);});
  it('takes every screenshot it can',async function(){this.timeout(15*60_000);
-  await snap('create-or-open',async()=>{});
   await practiceSeason();
-  // The tour's picture of the whole window (Overview, which it used to show, is gone: RELEASE-UX-PLAN item 12).
-  await snap('workspace',async()=>{await nav('Families')});
-  await snap('families-filter',async()=>{await nav('Families');await $('select[aria-label="Filter families"]').click()});
+  await snap('workspace',async()=>{await nav('Families')},'.topbar');
+  await snap('families-filter',async()=>{await nav('Families');await $('select[aria-label="Filter families"]').waitForDisplayed()});
   await snap('address-review',async()=>{await nav('Address review');const t=await $('//button[starts-with(normalize-space(.),"Addresses (")]');if(await t.isExisting())await t.click();await $('//button[normalize-space(.)="Pin is right"]').scrollIntoView({block:'end'})});
   await snap('letter-cleanup',async()=>{await nav('Letter cleanup')});
   await snap('teams',async()=>{await nav('Teams')});
   await snap('route-planner',async()=>{await nav('Route planner');await (await $('.route-card')).click();await browser.execute(()=>window.scrollTo(0,0))});
   await snap('settings',async()=>{await nav('Settings')});
   await snap('airtable-token-saved',async()=>{await turnOn('Airtable Sync');await setE2e({secrets:{airtable_token:'patDEMO.not-a-real-token'}});await nav('Families');await nav('Settings');await $('//*[contains(text(),"Token saved")]').waitForExist({timeout:5000});await $('//*[contains(text(),"Token saved")]').scrollIntoView({block:'center'})});
-  await snap('new-season-dialog',async()=>{await seasonAction('New season…');await dialogText('Start a new season')});
+  await snap('new-season-dialog',async()=>{await seasonAction('New season…');await dialogText('Start a new season')},'[role="dialog"]');
   // PDFs: a route that passes Check (its cover has the QR codes), and the label alignment test page.
   const pdfNamed=async(prefix:string)=>browser.waitUntil(async()=>readdirSync(RUN_DIR).some(f=>f.startsWith(prefix)&&f.endsWith('.pdf')),{timeout:60000,timeoutMsg:`no ${prefix} PDF`});
   try{await nav('Print center');await (await $('//button[normalize-space(.)="Export PDF" and not(@disabled)]')).click();await reasonIfAsked('other:Guide screenshots from the demo season');await pdfNamed('Route');pdfPage('route-packet-cover');}catch(e){failed.push(`route-packet-cover: ${(e as Error).message.split('\n')[0]}`)}
@@ -46,7 +44,7 @@ describe('Guide screenshots (demo season)',()=>{
   // Importing and packets need an encrypted season: a new one, with the demo families imported, then an update.
   try{await createSeason();await importCsv(demoCsv(),'Op Santa Sign-ups-Grid view.csv');await dialogText('Review your import');await click('Accept import');await $('[role="dialog"]').waitForExist({reverse:true});await browser.pause(1500);}catch(e){failed.push(`encrypted season with demo families: ${(e as Error).message.split('\n')[0]}`)}
   await snap('purge-dialog',async()=>{await seasonAction('Purge sensitive records');await dialogText('Purge sensitive records')});
-  await snap('import-review',async()=>{await nav('Families');await importCsv(demoCsv(true),'Op Santa Sign-ups-Grid view (1).csv');await dialogText('Review your import');const more=await $('//*[@role="dialog"]//summary');if(await more.isExisting())await more.click()});
+  await snap('import-review',async()=>{await nav('Families');await importCsv(demoCsv(true),'Op Santa Sign-ups-Grid view (1).csv');await dialogText('Review your import');await $('//summary[normalize-space(.)="What happens next?"]').click()},'[role="dialog"]');
   // Packet mode: export a packet for a few demo families, then open it the way a volunteer would.
   await snap('packet-mode',async()=>{await turnOn('Send letters to helpers');await nav('Letter cleanup');await click('Cleanup packet');await setInput($('[role="dialog"] input[placeholder="first"]'),'26001');await setInput($('[role="dialog"] input[placeholder="last"]'),'26003');await setInput($('[role="dialog"] input[type=password]'),PASSPHRASE);await click('Choose where to save');await toast(/Packet with \d+ families saved/);const packet=readdirSync(RUN_DIR).find(f=>f.endsWith('.opsanta-packet'))!;await queueOpen(path.join(RUN_DIR,packet));await $('button.avatar').click();await click('Open a cleanup packet');await setInput($('[role="dialog"] input[type=password]'),PASSPHRASE);await click('Choose packet file');await toast(/families opened/)});
   if(failed.length)throw Error(failed.join('\n'));

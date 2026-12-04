@@ -8,14 +8,10 @@ description: "Install Operation Santa on a Mac or Windows computer, and keep it 
 # Install and update
 {: .no_toc }
 
-**Who:** coordinator, route planners, letter cleaners, print lead. Santa team leads don't need the app.
-**When:** before November 1, and again whenever a new version is offered (never December 20–26).
+If you’re driving a route on Christmas Eve, use the [team packet]({{ '/christmas-eve/team-lead/' | relative_url }}). Install the app if you work on sign-ups, routes, letters, or printing.
 
 1. TOC
 {:toc}
-
-{: .why }
-In 2025 the routing tool was a website with paid accounts whose logins were passed around in emails and a PDF. The letters depended on a Word template and a spreadsheet saved on one person's laptop. Operation Santa is a normal desktop app instead: anyone on the committee can install it, it needs no shared logins, and the season's data stays in one encrypted file on the coordinator's computer.
 
 ## Mac
 
@@ -25,7 +21,7 @@ Install from **TestFlight** if you can. If TestFlight doesn't work for you, use 
 
 1. Install **TestFlight** from the Mac App Store.
 2. Open the invitation email or link the coordinator sent, and click **Accept** or **View in TestFlight**.
-3. In TestFlight, click **Install** next to Operation Santa.
+3. In TestFlight, click **Install** next to **Operation Santa Mail & Routing**.
 
 TestFlight updates the app for you. TestFlight builds expire after 90 days, so the coordinator sends a fresh build before the season if needed.
 
@@ -37,8 +33,6 @@ TestFlight updates the app for you. TestFlight builds expire after 90 days, so t
 4. Drag **Operation Santa** onto **Applications**.
 5. Open **Applications** and double-click **Operation Santa**. If the Mac asks whether you're sure you want to open an app downloaded from the internet, click **Open**.
 
-<!-- screenshot: the DMG window with the app icon and the Applications folder -->
-
 ## Windows
 
 1. Open the [latest release](https://github.com/hopetambala/operation-santa/releases/latest) page.
@@ -46,8 +40,6 @@ TestFlight updates the app for you. TestFlight builds expire after 90 days, so t
 3. Open the downloaded file.
 4. Windows shows a blue box saying it "protected your PC". This is expected: the 2026 Windows installer isn't signed. Click **More info**, then **Run anyway**.
 5. Follow the installer. It installs for your Windows account only, so it doesn't ask for an administrator password.
-
-<!-- screenshot: the Windows SmartScreen box with "More info" and "Run anyway" -->
 
 ## The first time you open it
 
@@ -66,6 +58,4 @@ Downloaded copies (the DMG and Windows) check for a new version each time they o
 To check by hand: your initial ▸ **Check for updates**. If there's nothing new, the app says "You have the latest version."
 
 {: .warning }
-**No updates during delivery week.** From December 20 to December 26 the app never offers an update, and **Check for updates** says "Updates are paused until December 27 so nothing changes during delivery week." The version you print with is the version you deliver with.
-
-TestFlight and App Store copies receive updates through Apple.
+**In-app updates pause December 20–26.** TestFlight and App Store updates are managed by Apple. Keep the version you used to print until deliveries are finished.

@@ -8,14 +8,10 @@ description: "Create, open, lock and back up the encrypted season file."
 # Season files and passphrases
 {: .no_toc }
 
-**Who:** coordinator.
-**When:** once before sign-ups open, then every time you open the app.
-
 1. TOC
 {:toc}
 
-{: .why }
-The season holds children's names, letters and drawings, and families' addresses, phone numbers and gate codes. In 2025 that data was spread across CSV exports, Word files and spreadsheets on several laptops, and the routing logins sat in plain text in an email. Now everything lives in **one encrypted file** (it ends in `.opsanta`). Without the passphrase, the file is unreadable.
+The coordinator’s encrypted season file holds the sign-ups, letters and routes. Keep its passphrase in the club’s password manager.
 
 ## Create the season
 
@@ -26,9 +22,7 @@ The season holds children's names, letters and drawings, and families' addresses
 5. Optional: tick "Remember on this computer (system keychain)". Do this only on the coordinator's own computer.
 6. Click **Choose where to save it**, pick a folder on this computer and keep the suggested name, then click **Save**. If the folder syncs to iCloud Drive, Dropbox, OneDrive or Google Drive, the app asks first: a synced copy of a live season file can come back out of date. Choose a folder that stays on this Mac.
 
-The box says that everyone who opens the season uses the same passphrase (no separate logins), and to keep it in the club's password manager because it can't be recovered. Each passphrase field has an eye button to show or hide what you typed.
-
-The window grows into the workspace and opens on step 1, **Import**. The top right says "Encrypted · saved on this device", and a message says "Encrypted season created. Changes save automatically."
+When the file is ready, the app opens **1 Import**.
 
 ![The "Start a new season" box with the passphrase field and the keychain checkbox]({{ '/assets/images/new-season-dialog.png' | relative_url }})
 
@@ -37,7 +31,7 @@ The window grows into the workspace and opens on step 1, **Import**. The top rig
 
 ## Open the season
 
-1. In the welcome window, click the season under **Recent seasons**, or click **Open season…** (also **File ▸ Open Season…**, ⌘O, or the menu under your initial).
+1. In the welcome window, select a file under **Recent seasons** or choose **Open season…**. On macOS you can also press ⌘O.
 2. If you clicked **Open season…**, choose the `.opsanta` file. In the TestFlight version, a recent season opens the file picker in its folder the first time after the app restarts: choose the file again.
 3. If the passphrase is remembered on this computer, the season opens straight away. Otherwise the "Unlock your season" box asks for it: type it and click **Open season**.
 
@@ -76,7 +70,8 @@ There's no restore button yet. To go back to a backup:
 
 1. Close the app.
 2. Find the backups folder:
-   - **Mac:** in Finder, choose **Go ▸ Go to Folder…** and paste `~/Library/Application Support/org.pasadenajaycees.opsanta/seasons/backups/`
+   - **Mac, TestFlight or App Store:** in Finder, choose **Go ▸ Go to Folder…** and paste `~/Library/Containers/org.pasadenajaycees.opsanta/Data/Library/Application Support/org.pasadenajaycees.opsanta/seasons/backups/`.
+   - **Mac, DMG download:** paste `~/Library/Application Support/org.pasadenajaycees.opsanta/seasons/backups/`.
    - **Windows:** paste `%APPDATA%\org.pasadenajaycees.opsanta\seasons\backups\` into the File Explorer address bar.
 3. Each season has its own folder there, named with a code rather than a date. Open each folder until you find one whose newest file matches when you last worked. The backup files are named by time, newest last.
 4. Copy the backup you want to a safe place, such as next to the season file, and give it a clear name like `Operation Santa 2026 restored.opsanta`.

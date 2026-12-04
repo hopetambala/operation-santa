@@ -14,10 +14,7 @@ description: "Pull sign-ups straight from Airtable with a read-only token, inste
 1. TOC
 {:toc}
 
-{: .why }
-About 160 children's drawings printed as raw web links in 2025, and cleaners pasted about 120 pictures in by hand. Airtable's links to uploaded files expire within hours, so a CSV downloaded on Monday can't fetch drawings on Tuesday. With a sync, the app reads Airtable directly, and when a drawing's link has expired it asks Airtable for a fresh one by itself.
-
-Syncing gives exactly the same "Review your import" preview and the same safe merge as a CSV import. It only ever **reads** from Airtable.
+Airtable sync is read-only. It uses the same review screen as a CSV import and can refresh expired drawing links.
 
 {: .note }
 Sync is off by default: importing the CSV is the normal way in, and a fresh CSV also fixes expired drawing links. To use Sync, go to **Settings** ▸ **Advanced**, tick **Airtable Sync**, and click **Save settings**. Until then, the **Sync Airtable** button and the "Airtable connection" panel don't appear.

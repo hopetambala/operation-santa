@@ -14,8 +14,7 @@ description: "See exactly what changed on a printed route, reprint only those pa
 1. TOC
 {:toc}
 
-{: .why }
-In 2025 none of the changes made after printing (12 stops dropped, 2 added, 1 moved) reached the printed packets or the phone-app links. Teams had to be told separately, from a spreadsheet. Now the app knows what each packet looked like when it was printed, flags the packets that are out of date, says exactly what changed, and prints only the pages that need replacing.
+Open **4 Print** after changing a printed route. It lists the teams to call and the pages to replace.
 
 ## How a packet goes out of date
 

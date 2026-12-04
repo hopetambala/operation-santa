@@ -14,9 +14,6 @@ description: "Fix what blocks printing, then print one complete packet per Santa
 1. TOC
 {:toc}
 
-{: .why }
-In 2025 a team needed two documents that didn't match: a route sheet from MyRouteOnline without gate codes or unit numbers, and letters from a Word merge that printed "None" in about 212 addresses and raw web links instead of about 160 drawings. The letters were then hand-sorted into routes. Each packet the app prints is complete and already in stop order, and the app refuses to print a route with a problem a team would hit at the door.
-
 ## What's in a team packet
 
 Each route's packet runs in this order. Every page carries the route, its version and print time, the page number, and "Confidential family information. Shred after December 26."

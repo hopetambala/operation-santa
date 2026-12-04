@@ -10,9 +10,6 @@ description: "Every change to the season: who, when, what and why."
 
 **Who:** coordinator.
 
-{: .why }
-In 2025, changes made after printing were tracked in a spreadsheet with no reasons, so nobody could later say why a family had been dropped or moved. The app records every change as it happens.
-
 Click your initial and choose **Change log**. The page lists every recorded change, newest first.
 
 | Column | Shows |

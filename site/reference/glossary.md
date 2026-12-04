@@ -76,7 +76,7 @@ description: "Words the app and the committee use."
 **Status**
 : Where a family is in the season: New, Verified, Routed or Cancelled.
 
-**Target and hard maximum**
+**Target and hard limit**
 : How long a route should take, and the longest it may take and still print.
 
 **Team packet**
