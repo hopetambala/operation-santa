@@ -33,11 +33,11 @@ export function Welcome({version,recents,onNew,onOpen,onOpenRecent,onForget,onGu
   </section>;
 }
 
-// "How the four steps work": once above an empty Step 1, and again from Help ▸ How the Four Steps Work. The step bar
+// "How the three steps work": once above an empty Step 1, and again from Help ▸ How the Three Steps Work. The step bar
 // and each step's empty state carry the rest, as Apple's onboarding guidance prefers to a slideshow.
 export function FourSteps({onDone}:{onDone:()=>void}){
   return <section className="four-steps" aria-labelledby="four-steps-title">
-    <div className="four-steps-head"><h2 id="four-steps-title">How the four steps work</h2><Button onClick={onDone}>Got it</Button></div>
+    <div className="four-steps-head"><h2 id="four-steps-title">How the three steps work</h2><Button onClick={onDone}>Got it</Button></div>
     <ol>{STEP_GUIDE.map((s,i)=><li key={s.label}><span className="step-number">{i+1}</span><span><strong>{s.label}</strong><small>{s.line}</small></span></li>)}</ol>
     <p className="four-steps-foot">The bar at the top shows what’s left in each step, with a check mark when a step is done. Find this again under Help.</p>
   </section>;

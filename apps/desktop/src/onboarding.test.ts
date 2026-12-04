@@ -41,6 +41,9 @@ describe('step check marks',()=>{
   it('an empty season has no step done',()=>{expect(Object.values(stepsDone(none)).some(Boolean)).toBe(false);});
   it('a step is done when it had work and none is left',()=>{
     expect(stepsDone({...none,families:40,importWork:0,routes:3,unrouted:2,children:90,pendingLetters:0,printed:3,stale:1}))
-      .toEqual({Import:true,Routes:false,Letters:true,Print:false});
+      .toEqual({Import:true,Routes:false,'Mail merge':false});
+    // Mail merge is done once every letter is looked at and every route is printed and current.
+    expect(stepsDone({...none,families:40,routes:3,children:90,printed:3})['Mail merge']).toBe(true);
+    expect(stepsDone({...none,families:40,routes:3,children:90,pendingLetters:1,printed:3})['Mail merge']).toBe(false);
   });
 });

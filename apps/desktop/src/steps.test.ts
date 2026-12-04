@@ -6,11 +6,11 @@ import {solve} from './solver';
 // RELEASE-UX-PLAN items 4 (the step bar's counts) and 7 (step 1 opens the work).
 const none={families:0,importWork:0,routes:0,unrouted:0,children:0,pendingLetters:0,printed:0,stale:0,printBlockers:0,unprinted:0};
 describe('Step bar counts',()=>{
- it('before anything is printed, Print counts the problems that block printing',()=>{expect(stepWork({...none,routes:8,printBlockers:30}).Print).toBe('30 to fix');expect(stepWork({...none,routes:8,printBlockers:1}).Print).toBe('1 to fix');});
- it('after the first print, Print counts stale routes, and ignores blockers',()=>{const c={...none,routes:8,printed:8,stale:2,printBlockers:30};expect(stepWork(c).Print).toBe('2 to reprint');expect(stepsDone(c).Print).toBe(false);const ok={...c,stale:0};expect(stepWork(ok).Print).toBe('All printed');expect(stepsDone(ok).Print).toBe(true);});
- it('ready but never printed says so, without a check mark',()=>{const c={...none,routes:8,printBlockers:0,unprinted:0};expect(stepWork(c).Print).toBe('Ready to print');expect(stepsDone(c).Print).toBe(false);});
+ it('before anything is printed, Mail merge counts the problems that block printing',()=>{expect(stepWork({...none,routes:8,printBlockers:30})['Mail merge']).toBe('30 to fix');expect(stepWork({...none,routes:8,printBlockers:1})['Mail merge']).toBe('1 to fix');});
+ it('after the first print, Mail merge counts stale routes, and ignores blockers',()=>{const c={...none,routes:8,children:20,printed:8,stale:2,printBlockers:30};expect(stepWork(c)['Mail merge']).toBe('2 to reprint');expect(stepsDone(c)['Mail merge']).toBe(false);const ok={...c,stale:0};expect(stepWork(ok)['Mail merge']).toBe('All printed');expect(stepsDone(ok)['Mail merge']).toBe(true);});
+ it('ready but never printed says so, without a check mark',()=>{const c={...none,routes:8,printBlockers:0,unprinted:0};expect(stepWork(c)['Mail merge']).toBe('Ready to print');expect(stepsDone(c)['Mail merge']).toBe(false);});
  it('Routes leaves out families still waiting on an address; Import counts them',()=>{const s=demoSeason();s.routes=solve(s).routes;const u=unrouted(s);expect(u.needsAddress.length).toBeGreaterThan(0);expect(routable(s)).toBe(u.all.length-u.needsAddress.length);expect(stepWork({...none,unrouted:routable(s)}).Routes).toBe(`${routable(s)} without a route`);});
- it('Print’s count is the same one Print’s check shows',()=>{const s=demoSeason();s.routes=solve(s).routes;expect(printCheck(s.routes,s,{season:true}).errors.length).toBeGreaterThan(0);});
+ it('Mail merge’s count is the same one its check shows',()=>{const s=demoSeason();s.routes=solve(s).routes;expect(printCheck(s.routes,s,{season:true}).errors.length).toBeGreaterThan(0);});
 });
 describe('Step 1 opens the work',()=>{
  it('opens Address review when Import has work, Families otherwise',()=>{expect(stepTarget('Import',5)).toBe('Address review');expect(stepTarget('Import',0)).toBe('Families');expect(stepTarget('Routes',5)).toBe('Route planner');});

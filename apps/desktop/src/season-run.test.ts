@@ -42,10 +42,10 @@ describe('Re-importing a smaller team sheet offers to remove the teams that aren
   removeTeams(s,missing.map(t=>t.id),'');expect(s.teams.some(t=>t.id===extra.id)).toBe(false);expect(s.routes[0].team).toBe('');expect(s.changes.some(c=>/removed/.test(`${c.field} ${c.after}`))).toBe(true);});
 });
 
-describe('Step bar: Print is done only when every route is',()=>{
+describe('Step bar: Mail merge is done only when every route is',()=>{
  const none={families:0,importWork:0,routes:0,unrouted:0,children:0,pendingLetters:0,printed:0,stale:0,printBlockers:0,unprinted:0};
- it('one route never printed is not "All printed"',()=>{const c={...none,families:265,routes:22,children:723,printed:21,unprinted:1};expect(stepWork(c).Print).toBe('1 not printed');expect(stepsDone(c).Print).toBe(false);expect(stepWork({...c,unprinted:0}).Print).toBe('All printed');expect(stepsDone({...c,unprinted:0}).Print).toBe(true);});
- it('an empty season waits on steps 1–3 instead of saying "Ready to print"',()=>{expect(stepWork(none).Print).toBe('After steps 1–3');});
+ it('one route never printed is not "All printed"',()=>{const c={...none,families:265,routes:22,children:723,printed:21,unprinted:1};expect(stepWork(c)['Mail merge']).toBe('1 not printed');expect(stepsDone(c)['Mail merge']).toBe(false);expect(stepWork({...c,unprinted:0})['Mail merge']).toBe('All printed');expect(stepsDone({...c,unprinted:0})['Mail merge']).toBe(true);});
+ it('an empty season waits on steps 1–2 instead of saying "Ready to print"',()=>{expect(stepWork(none)['Mail merge']).toBe('After steps 1–2');});
 });
 
 describe('Small things from the run',()=>{
