@@ -23,7 +23,10 @@
     "release:manifest": "node scripts/release-manifest.mjs",
     "release:notes": "node scripts/release-notes.mjs",
     "guides:screenshots": "wdio run e2e/wdio.guides.conf.ts",
-    "desktop:dev-app": "cd apps/desktop && tauri build --debug --bundles app --config src-tauri/tauri.dev.conf.json"
+    "desktop:dev-app": "cd apps/desktop && tauri build --debug --bundles app --config src-tauri/tauri.dev.conf.json",
+    "walkthrough:record": "node scripts/record-walkthrough.mjs",
+    "walkthrough:new": "node scripts/record-walkthrough.mjs --variant new",
+    "walkthrough:old": "node scripts/record-walkthrough.mjs --variant old"
   },
   "dependencies": {
     "@tauri-apps/api": "2.12.4",
