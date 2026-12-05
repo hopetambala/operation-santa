@@ -5,7 +5,7 @@ import path from 'node:path';
 import {RUN_DIR,PASSPHRASE,SEASON_PATH,seasonAction,click,toast,dialogText,installMocks,setE2e,newPassphrase} from '../support/app';
 import {lockSeason} from '../support/season';
 // First run and coming back (ONBOARDING-AND-ENVIRONMENTS-PLAN.md §4): the welcome window, the synced-folder warning,
-// Step 1's start, the one-time "How the four steps work" card, and recent seasons. Synthetic season, no families.
+// Step 1's start, the one-time "How the three steps work" card, and recent seasons. Synthetic season, no families.
 const heading=(text:string)=>$(`//h2[normalize-space()="${text}"]`);
 const recent=(name:string)=>$(`//button[contains(@class,"recent")][.//strong[normalize-space()="${name}"]]`);
 describe('Onboarding: welcome window, first run and recent seasons',()=>{
@@ -20,12 +20,12 @@ describe('Onboarding: welcome window, first run and recent seasons',()=>{
   await setE2e({dir:RUN_DIR});await click('Choose another folder');
   await toast(/Encrypted season created/);
  });
- it('opens the new season on Step 1 with one obvious action and the four steps explained once',async()=>{
+ it('opens the new season on Step 1 with one obvious action and the three steps explained once',async()=>{
   await browser.waitUntil(async()=>(await browser.execute(()=>window.innerWidth))>=1000,{timeoutMsg:'the window did not grow into the workspace'});
   assert.equal(await $('h1').getText(),'Import');
   assert.ok(await heading('Bring in this year’s sign-ups').isExisting(),'an empty Import offers the Airtable export');
-  assert.ok(await heading('How the four steps work').isExisting(),'the four steps are explained on first run');
-  await click('Got it');await heading('How the four steps work').waitForExist({reverse:true});
+  assert.ok(await heading('How the three steps work').isExisting(),'the three steps are explained on first run');
+  await click('Got it');await heading('How the three steps work').waitForExist({reverse:true});
  });
  it('lists the season under Recent seasons after locking, and opens it from there',async()=>{
   await lockSeason();
@@ -33,7 +33,7 @@ describe('Onboarding: welcome window, first run and recent seasons',()=>{
   await recent('Operation Santa 2026').click();
   await dialogText('Unlock your season');await $('[role="dialog"] input[type=password]').setValue(PASSPHRASE);await click('Open season');
   await toast(/Encrypted season open/);
-  assert.equal(await heading('How the four steps work').isExisting(),false,'the four-steps card does not come back by itself');
+  assert.equal(await heading('How the three steps work').isExisting(),false,'the three-steps card does not come back by itself');
  });
  // What the Mac App Store build does after a relaunch: the sandbox says "denied" (sandbox.ts proves it), so the Open panel
  // opens on that season's file, and the coordinator only has to confirm it.
