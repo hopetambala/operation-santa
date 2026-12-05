@@ -1,0 +1,85 @@
+import React from 'react';
+import {readFileSync} from 'node:fs';
+import {describe,expect,it} from 'vitest';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {unrouted,uid,addressReady,type Season} from './model';
+import {demo,solve,applySolve} from './solver';
+import {Planner,nextAfterPlan} from './planner';
+import {MapView,mapProjection,mapTiles} from './ui';
+import type {Ctx} from './ui';
+// Hope's Routes recording (Dec 3): what the screen got wrong, pinned so undoing a fix fails here.
+const read=(f:string)=>readFileSync(new URL(f,import.meta.url),'utf8');
+const layout=read('./styles.css');
+const rule=(css:string,sel:string)=>{const at=css.indexOf(`\n${sel} {`);return at<0?'':css.slice(at,css.indexOf('}',at));};
+const nothing=()=>{};
+const planner=(s:Season,extra:Partial<Ctx>={})=>renderToStaticMarkup(React.createElement(Planner,{ctx:{s,update:nothing,withReason:nothing,setError:nothing,setToast:nothing,busy:false,setBusy:nothing,openFamily:nothing,navigate:nothing,openReview:nothing,saved:true,backup:async()=>{},selectRoute:nothing,setLeaveGuard:nothing,...extra} as unknown as Ctx}));
+const buttons=(page:string)=>[...page.matchAll(/<button[^>]*>(?:(?!<\/button>).)*<\/button>/gs)].map(m=>m[0]);
+const label=(b:string)=>b.replace(/<[^>]+>/g,'').trim();
+// Every home delivery has an address the map found, so nothing waits on Import.
+const placed=()=>{const s=demo();for(const f of s.families)if(!addressReady(f)){f.mode='pickup';}s.routes=[];return s;};
+
+describe('Planning',()=>{
+ it('“As few as fit” leaves the team count the coordinator typed (it said 28 after planning 44)',()=>{
+  const s=placed();s.settings.fleetMode='auto';s.settings.fleet=44;const result=solve(s);applySolve(s,result,'');
+  expect(s.settings.fleet).toBe(44);expect(s.routes.length).toBeGreaterThan(0);
+ });
+ it('the Plan button in the steps says it’s planning, so a click is never met with nothing',()=>{
+  // The header's buttons render into the toolbar, outside this page; the steps' own button has to say it too.
+  const page=planner(placed(),{busy:true});const step=buttons(page).find(b=>label(b)==='Planning…');
+  expect(page).toContain('route-steps');expect(step).toBeDefined();expect(step).toContain('disabled');
+ });
+ it('“Go to Letters” isn’t the main button while families don’t fit on a route',()=>{
+  const s=placed();s.routes=solve(s).routes;s.teams=s.routes.map((r,i)=>({id:uid(),name:`Team ${i+1}`,lead:'',phone:'',spanish:false,notes:'',backBy:''}));s.routes.forEach((r,i)=>{r.team=s.teams[i].id});
+  expect(nextAfterPlan(s)).toBe('letters');
+  const r=s.routes.find(r=>r.ids.length>1)!;r.ids=r.ids.slice(1);expect(unrouted(s).noRoom.length).toBe(1);
+  expect(nextAfterPlan(s)).toBe('fit');
+ });
+});
+
+describe('The steps before the first plan',()=>{
+ it('number each step once, in a badge beside it, not “1.” plus a bar the width of the list',()=>{
+  expect(rule(layout,'.route-steps')).toMatch(/list-style: none/);
+  expect(rule(layout,'.route-steps li')).toMatch(/display: flex/);
+  expect(rule(layout,'.route-steps .step-number')).toMatch(/flex: none/);
+ });
+});
+
+describe('The step bar',()=>{
+ it('doesn’t move when the season saves: the save status keeps one width for “Saving…” and “saved”',()=>{
+  const main=read('./main.tsx');expect(main).toContain('save-labels');
+  expect(rule(layout,'.save-labels')).toMatch(/display: grid/);
+  expect(rule(layout,'.save-labels > span')).toMatch(/grid-area: 1 \/ 1/);
+ });
+});
+
+describe('The map',()=>{
+ it('shows OpenStreetMap streets under the routes, with the credit OpenStreetMap asks for',()=>{
+  const s=placed();s.routes=solve(s).routes;const html=renderToStaticMarkup(React.createElement(MapView,{s,selected:s.routes[0].number,large:true}));
+  expect(html).toMatch(/<image[^>]+href="https:\/\/tile\.openstreetmap\.org\/\d+\/\d+\/\d+\.png"/);
+  expect(html).toContain('© OpenStreetMap contributors');
+ });
+ it('dims the streets in Dark Mode with an SVG filter, since the Mac’s WebKit ignores CSS filter functions on SVG',()=>{
+  const s=placed();s.routes=solve(s).routes;const html=renderToStaticMarkup(React.createElement(MapView,{s,selected:s.routes[0].number,large:true}));
+  expect(html).toMatch(/<filter id="map-dark"/);
+  const dark=layout.slice(layout.indexOf('.map-tiles {',layout.indexOf('prefers-color-scheme: dark) { .map-tiles')));
+  expect(dark.slice(0,80)).toMatch(/filter: url\(#map-dark\)/);
+ });
+ it('places a pin where it was clicked: the drawing turns back into the same latitude and longitude',()=>{
+  const s=placed();const p=mapProjection(s,s.families.filter(f=>f.lat!==null).map(f=>({lat:f.lat!,lon:f.lon!})));
+  for(const f of s.families.slice(0,20)){if(f.lat===null||f.lon===null)continue;const [x,y]=p.xy(f.lat,f.lon);const back=p.latLon(x,y);expect(back.lat).toBeCloseTo(f.lat,5);expect(back.lon).toBeCloseTo(f.lon,5);}
+ });
+ it('fits the stops, not a margin around the North Pole: the families fill the drawing',()=>{
+  const s=placed();const pts=s.families.filter(f=>f.lat!==null).map(f=>({lat:f.lat!,lon:f.lon!}));const p=mapProjection(s,pts);
+  const xs=pts.map(f=>p.xy(f.lat,f.lon)[0]),ys=pts.map(f=>p.xy(f.lat,f.lon)[1]);
+  expect(Math.max(Math.max(...xs)-Math.min(...xs),(Math.max(...ys)-Math.min(...ys))*1.75)).toBeGreaterThan(600);
+ });
+ it('asks for only the tiles in view, at a zoom that keeps them near their own size',()=>{
+  const s=placed();const p=mapProjection(s,s.families.filter(f=>f.lat!==null).map(f=>({lat:f.lat!,lon:f.lon!})));
+  const all=mapTiles(p,{x:0,y:0,w:800,h:500},800);const close=mapTiles(p,{x:300,y:200,w:100,h:62.5},800);
+  expect(all.length).toBeGreaterThan(0);expect(all.length).toBeLessThan(40);expect(close.length).toBeLessThan(40);
+  expect(close[0].z).toBe(all[0].z+3);
+  // A tile's width on screen: its drawing width times screen pixels per drawing unit.
+  for(const t of all){expect(t.size*800/800).toBeGreaterThan(128);expect(t.size*800/800).toBeLessThan(512);}
+  for(const t of close){expect(t.size*800/100).toBeGreaterThan(128);expect(t.size*800/100).toBeLessThan(512);}
+ });
+});
