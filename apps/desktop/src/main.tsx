@@ -182,7 +182,7 @@ if(['street','city','zip'].some(k=>changed.includes(k as keyof Family))){if(old.
  <header ref={topbar} className="topbar" hidden={!workspaceOpen}>
    <BrandLockup/>
    {workspaceOpen&&<><StepBar page={page} navigate={navigate} target={label=>stepTarget(label,importWork)} done={stepsDone(stepCounts)} work={stepWork(stepCounts)} hints={stepHints(s)}/><div className="topbar-right">
-     <span className={`save-state ${dirty?'saving':''}`} title={s.packet?'Cleanup packet · not a season file':saved?(dirty?'Saving…':'Encrypted · saved on this device'):'Demo · synthetic data'}><ShieldCheck size={15}/><span>{s.packet?'Cleanup packet · not a season file':saved?(dirty?'Saving…':'Encrypted · saved on this device'):'Demo · synthetic data'}</span></span>
+     {(()=>{const rest=s.packet?'Cleanup packet · not a season file':saved?'Encrypted · saved on this device':'Demo · synthetic data';const saving=saved&&dirty&&!s.packet;return <span className={`save-state ${dirty?'saving':''}`} title={saving?'Saving…':rest}><ShieldCheck size={15}/><span className="save-labels"><span aria-hidden={saving?'true':undefined}>{rest}</span><span aria-hidden={saving?undefined:'true'}>Saving…</span></span></span>})()}
      <button className="avatar" aria-label={`${s.settings.actor}, season menu`} title="Season menu" onClick={()=>setModal('season')}>{s.settings.actor.slice(0,1).toUpperCase()}</button>
    </div>
    </>}
