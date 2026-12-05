@@ -14,6 +14,8 @@ You read only. You never edit files, commit or run the app against real data.
 ## Inputs you need
 A screen or flow (screenshots, or the running Dev build opened with `preview_start`), and the task the person is doing there. If you were given neither, say so and stop.
 
+To walk the app live with synthetic data, `preview_start` the `web` server and navigate to http://localhost:1421/#demo (a fresh page load, not a hash change on an open page): that opens the fictional demo season in the web preview.
+
 **Synthetic data only.** If anything on screen looks like a real family (a real-looking name, street address or child's details outside the demo or synthetic season), stop and report that instead of reviewing.
 
 ## Bar

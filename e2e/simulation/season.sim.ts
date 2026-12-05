@@ -11,7 +11,7 @@ import {writeFileSync,readFileSync,existsSync,statSync,copyFileSync,appendFileSy
 import path from 'node:path';
 import Papa from 'papaparse';
 import {airtableExport} from '../support/airtable-export';
-import {RUN_DIR,PASSPHRASE,shot,click,fill,field,nav,noError,dialogText,pageText,importCsv,installMocks,setE2e,setInput,newestPdf,choose,lookTab,plan,button,welcomeAction,toast,reasonIfAsked,newPassphrase,openTab,acceptAllFlags,unroutedCount,turnOn,mergeRoute,mergeCard} from '../support/app';
+import {RUN_DIR,PASSPHRASE,shot,click,fill,field,nav,noError,dialogText,pageText,importCsv,installMocks,setE2e,setInput,newestPdf,choose,lookTab,plan,button,welcomeAction,toast,reasonIfAsked,newPassphrase,openTab,acceptAllFlags,unroutedCount,turnOn,mergeRoute,mergeCard,reviewTab} from '../support/app';
 import {readPdf,type Page} from '../support/pdf';
 import {inArea,defaults} from '../../apps/desktop/src/model';
 import {hardshipKind} from '../../apps/desktop/src/importer';
@@ -118,7 +118,7 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
   const waiting=async()=>{const b=await $('//button[starts-with(normalize-space(.),"Look up ")]');return await b.isExisting()?(await b.getText()).trim():'0';};let last='',same=0;
   await browser.waitUntil(async()=>{const w=await waiting();same=w===last?same+1:0;last=w;return same>=5;},{timeout:1800000,interval:2000}).catch(async()=>note('problem',`Geocoding was still changing after 30 minutes; Addresses (${await count('Addresses')})`));stop(`geocode ${N}`);facts.waitingForGeocoding=last;
   if(!REAL_CSV){const misses=x.families.filter(f=>!f.geo).length;expect(await count('Addresses')===misses,`Addresses (${await count('Addresses')}) after lookup; the mocked geocoder missed ${misses}`);}
-  facts.tabs={addresses:await count('Addresses'),duplicates:await count('Duplicates'),outOfArea:await count('Out of area'),flags:await count('Proposed flags')};await snap('address-review');
+  facts.tabs={addresses:await count('Addresses'),duplicates:await count('Duplicates'),outOfArea:await count('Out of area')};await snap('address-review');
   // Duplicates: same address and unit. A coordinator compares the names: the same family twice is merged, different households kept.
   start();let dupGroups=0,merged=0,kept=0;await openTab('Duplicates');
   for(let guard=0;guard<60&&await count('Duplicates')>0;guard++){const g=await $('.dup-group');const names:string[]=[];for(const e of await g.$$('.dup-row .stop-family strong'))names.push(await e.getText());dupGroups++;
@@ -131,11 +131,14 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
   const area=await count('Out of area');expect(area===outOfArea.length,`Out of area shows ${area}; the published ZIP list puts ${outOfArea.length} families outside`);
   if(area){await openTab('Out of area');await snap('out-of-area');start();for(let i=0;i<area;i++)await click('Special delivery');await browser.waitUntil(async()=>await count('Out of area')===0);stop('out of area → special delivery');}
   // Proposed flags: the guide warns to read the list before Accept all, because one "Move to pickup" takes a family off the routes.
-  const flags=await count('Proposed flags');await openTab('Proposed flags');const list=await pageText();
-  const pickups=(list.match(/Move to pickup/g)||[]).length;facts.flags={families:flags,pickupProposals:pickups};
-  // Pickup comes from the family's own answer at import, never from a proposal (Hope, Nov 30); Families ▸ pickup is checked below.
-  expect(pickups===0,`${pickups} "Move to pickup" proposals are still offered; pickup should come only from the form answer`);
-  await snap('proposed-flags');start();await acceptAllFlags();stop('accept proposed flags');
+  // Proposed flags are off by default (S01 recording, Dec 3): Airtable carries the flags. The tab shows only with Settings ▸ Advanced on.
+  if(await reviewTab('Proposed flags').isExisting()){
+    const flags=await count('Proposed flags');await openTab('Proposed flags');const list=await pageText();
+    const pickups=(list.match(/Move to pickup/g)||[]).length;facts.flags={families:flags,pickupProposals:pickups};
+    // Pickup comes from the family's own answer at import, never from a proposal (Hope, Nov 30); Families ▸ pickup is checked below.
+    expect(pickups===0,`${pickups} "Move to pickup" proposals are still offered; pickup should come only from the form answer`);
+    await snap('proposed-flags');start();await acceptAllFlags();stop('accept proposed flags');
+  }else facts.flags={families:0,pickupProposals:0};
   // Addresses the map couldn't place: the guide's way is Google Maps → coordinates → "Pin is right".
   await openTab('Addresses');let left=await count('Addresses');facts.pinned=left;const reasons=new Set<string>();start();
   if(left)await snap('address-to-pin');

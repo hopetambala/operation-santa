@@ -17,7 +17,7 @@ Owns the season file and its passphrase, imports sign-ups, decides on late chang
 3. [A tour of the app]({{ '/start-here/tour/' | relative_url }})
 4. [Import the Airtable CSV]({{ '/sign-ups/import-csv/' | relative_url }}) or [Sync from Airtable]({{ '/sign-ups/airtable-sync/' | relative_url }})
 5. [Families]({{ '/sign-ups/families/' | relative_url }})
-6. [Address review]({{ '/sign-ups/address-review/' | relative_url }}): duplicates, out of area, proposed flags
+6. [Address review]({{ '/sign-ups/address-review/' | relative_url }}): duplicates, out of area
 7. [Cleanup packets]({{ '/sign-ups/cleanup-packets/' | relative_url }}): sending letters out to cleaners and merging them back
 8. [Santa teams]({{ '/routing/teams/' | relative_url }})
 9. [Late changes and the freeze]({{ '/routing/late-changes/' | relative_url }})

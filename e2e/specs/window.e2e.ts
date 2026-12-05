@@ -65,8 +65,10 @@ describe('The workspace behaves like a Mac window',()=>{
   await nav('Letter review');await click('All letters');const p=(await box('.letter-original p'))!;assert.ok(p.w<=760,`the letter's lines are ${Math.round(p.w)}px wide`);
  });
  it('the route list stays in view while the route beside it scrolls',async function(){
-  if(!await size([1280,800]))return this.skip();await nav('Route planner');await (await $$('.route-card'))[0].click();await browser.pause(400);const scrolled=await browser.execute(()=>{const g=document.querySelector('.planner-grid')!.getBoundingClientRect();window.scrollTo(0,window.scrollY+g.top+900);return window.scrollY;});await browser.pause(200);assert.ok(scrolled>700,`scrolled ${scrolled}`);
-  const list=(await box('.route-list'))!,bar=(await box('.topbar'))!,h=await browser.execute(()=>window.innerHeight);const visible=Math.min(list.bottom,h)-Math.max(list.y,bar.bottom);assert.ok(visible>=200,`only ${Math.round(visible)}px of the route list is visible`);
+  // Since the Routes recording (PR 34) the route pane fits the window and its stops scroll inside it, so the page only scrolls as
+  // far as the panels below the planner go. Scroll all the way down: the list and the route beside it must both still be in view.
+  if(!await size([1280,800]))return this.skip();await nav('Route planner');await (await $$('.route-card'))[0].click();await browser.pause(400);const scrolled=await browser.execute(()=>{window.scrollTo(0,document.documentElement.scrollHeight);return window.scrollY;});await browser.pause(200);assert.ok(scrolled>0,'the page scrolls past the planner');
+  const bar=(await box('.topbar'))!,h=await browser.execute(()=>window.innerHeight);for(const [sel,what] of [['.route-list','route list'],['.planner-detail','route beside it']] as const){const b=(await box(sel))!;const visible=Math.min(b.bottom,h)-Math.max(b.y,bar.bottom);assert.ok(visible>=200,`scrolled ${scrolled}: only ${Math.round(visible)}px of the ${what} is visible`);}
  });
  it('the address map stays in view while the queue beside it scrolls',async function(){
   if(!await size([1280,800]))return this.skip();await nav('Address review');await browser.pause(400);const scrolled=await browser.execute(()=>{(document.querySelector('.split-view') as HTMLElement).style.minHeight='3000px';window.scrollTo(0,1200);return window.scrollY;});await browser.pause(200);assert.ok(scrolled>1000,`scrolled ${scrolled}`);
@@ -86,8 +88,9 @@ describe('Readable and clickable at every size',()=>{
  });
  it('a team’s edit button is a 44px target',async()=>{await nav('Teams');if(!(await $('.team-table .icon-btn').isExisting())){await click('Add team');await $('[role="dialog"]').waitForExist();await click('Save team');await $('[role="dialog"]').waitForExist({reverse:true});}const b=(await box('.team-table .icon-btn'))!;assert.ok(b.w>=44&&b.h>=44,JSON.stringify(b));});
  it('placeholder text passes 4.5:1',async()=>{
-  await nav('Families');const c=await browser.execute(()=>{const i=document.querySelector('.search input')!;const p=getComputedStyle(i,'::placeholder');return {color:p.color,opacity:p.opacity};});
-  const [r,g,b]=c.color.match(/[\d.]+/g)!.map(Number);const lin=(v:number)=>{const x=v/255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4;};const ratio=1.05/(.2126*lin(r)+.7152*lin(g)+.0722*lin(b)+.05);assert.ok(ratio>=4.5&&c.opacity==='1',`${ratio.toFixed(2)}:1, opacity ${c.opacity}`);
+  // Against the field's own background, not white: in Dark appearance the placeholder is light grey on a dark field.
+  await nav('Families');const c=await browser.execute(()=>{const i=document.querySelector('.search input')!;const p=getComputedStyle(i,'::placeholder');let e:Element|null=i,bg='rgb(255, 255, 255)';while(e){const v=getComputedStyle(e).backgroundColor;if(!/rgba\(.*,\s*0\)$|transparent/.test(v)){bg=v;break;}e=e.parentElement;}return {color:p.color,opacity:p.opacity,bg};});
+  const lum=(css:string)=>{const [r,g,b]=css.match(/[\d.]+/g)!.map(Number);const lin=(v:number)=>{const x=v/255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4;};return .2126*lin(r)+.7152*lin(g)+.0722*lin(b);};const [a,z]=[lum(c.color),lum(c.bg)].sort((x,y)=>y-x);const ratio=(a+.05)/(z+.05);assert.ok(ratio>=4.5&&c.opacity==='1',`${ratio.toFixed(2)}:1 (${c.color} on ${c.bg}), opacity ${c.opacity}`);
  });
  it('changing the team count and Fleet is one change-log line each, not one per keystroke',async()=>{
   await nav('Route planner');await setInput($('input[aria-label="Team count"]'),'1');await setInput($('input[aria-label="Team count"]'),'12');await choose(field('How many routes'),'auto');

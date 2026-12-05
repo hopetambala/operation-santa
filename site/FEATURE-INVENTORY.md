@@ -60,11 +60,11 @@ Features cut on 2026-10-30 aren't listed and aren't documented anywhere on the s
 | Feature | Where in the app | Code | Who | Evidence | Guide |
 |---|---|---|---|---|---|
 | Search (name, address, email, Entry ID) | Families | `main.tsx` | C, RP | none | `sign-ups/families.md` |
-| Filters: All families, Home delivery, Pickup, Special delivery, New, Verified, Not on a route, Proposed flags, Missing from latest import, Cancelled | Families | `main.tsx` | C, RP | none | `sign-ups/families.md` |
+| Filters: All families, Home delivery, Pickup, Special delivery, New, Verified, Not on a route, Proposed flags (Advanced switch on), Missing from latest import, Cancelled | Families | `main.tsx` | C, RP | none | `sign-ups/families.md` |
 | Table columns; flags as words (Spanish, Extra toys, Adopt, Held, Airtable hold, "?" proposed); STATUS shows the map problem in place of the status (Map wasn't sure; No match found; Not looked up yet; Needs a ZIP code), footer "· N pickup", sticky header, "Import status" strip with one job button (**Confirm N addresses** / **Review N families**, then **Go to Routes**) | Families | `main.tsx` | C, RP | none | `sign-ups/families.md` |
 | Bulk edit: **Set status…**, **Set delivery…**, **Add flag…**, **Remove flag…**, **Clear** | Families, after ticking rows | `main.tsx` `bulk` | C | none | `sign-ups/families.md` |
 | **Add family** (manual Entry IDs from 90001; never flagged missing) | Families | `main.tsx`, `model.ts` `nextManualId` | C | `scope.e2e.ts` (button present) | `sign-ups/families.md` |
-| Family editor, Details tab: contact and address, Delivery, Status, Pickup RSVP, Rudolph Route, Hardship, Answer language, flags, printed notes, coordinator notes, Route | click a row | `main.tsx` `FamilyModal` | C, RP | `journey.e2e.ts` (Save family) | `sign-ups/families.md` |
+| Family editor, Details tab: contact and address, Delivery, Status, Pickup RSVP, printed notes, coordinator notes, folded "Family’s sign-up answers" (Rudolph Route, Hardship, Answer language, Jaycee Notes); no flag boxes (flags come from Airtable) | click a row | `main.tsx` `FamilyModal` | C, RP | `journey.e2e.ts` (Save family) | `sign-ups/families.md` |
 | Children & letters tab: child fields, Letter to Santa, **Add child**, **Remove child**, drawings | family editor | `main.tsx` | C, LC | none | `sign-ups/families.md` |
 | History tab | family editor | `main.tsx` | C | none | `sign-ups/families.md`, `reference/change-log.md` |
 | Edits become overrides that later imports keep | Save family | `main.tsx` `saveFamily` | C | `airtable-sync.e2e.ts`, unit | `sign-ups/families.md` |
@@ -78,7 +78,7 @@ Features cut on 2026-10-30 aren't listed and aren't documented anywhere on the s
 | Addresses tab: queue, map, **Accept suggestion**, click map to drop a pin, Latitude/Longitude under **Type the coordinates**, **Edit address**, **Pin is right** | Address review | `review.tsx` | RP | `journey.e2e.ts`, `airtable-export.e2e.ts` | `sign-ups/address-review.md` |
 | Duplicates tab: **Merge into #…**, **Cancel this one**, **Keep both (different families)** | Address review | `review.tsx`, `workflow.ts` `mergeFamilies` | C, RP | unit | `sign-ups/address-review.md` |
 | Out of area tab: **Move to pickup**, **Special delivery**, **Include anyway** | Address review | `review.tsx`, `model.ts` `inArea` | C, RP | `journey.e2e.ts` (Move to pickup), unit | `sign-ups/address-review.md` |
-| Proposed flags tab: from Jaycee Notes and the hardship answer; accept or dismiss each, **Accept all…** ("Add these flags?" dialog), dismissed flags stay dismissed | Address review | `review.tsx`, `importer.ts` `proposals` | C | `journey.e2e.ts`, unit | `sign-ups/address-review.md` |
+| Proposed flags tab (off by default: Settings ▸ Advanced ▸ Proposed flags from Jaycee Notes): from Jaycee Notes and the hardship answer; accept or dismiss each, **Accept all…** ("Add these flags?" dialog), dismissed flags stay dismissed | Address review | `review.tsx`, `importer.ts` `proposals` | C | `journey.e2e.ts`, unit | `sign-ups/address-review.md` |
 | Service area (cities + buffer miles) | Settings ▸ "Service area" | `more.tsx`, `model.ts` | C | unit | `sign-ups/address-review.md`, `reference/settings.md` |
 
 ## 6. Teams

@@ -19,7 +19,7 @@ Use the four steps at the top of the window to switch tasks. Each step shows wha
 
 | Step | What you can do | What its count means |
 |---|---|---|
-| **1 Import** | Import sign-ups, find families, and review addresses. | “N addresses to confirm” when only addresses remain. “N families to check” includes duplicates, out-of-area families, and proposed flags. Click the step to open Address review while any are left. |
+| **1 Import** | Import sign-ups, find families, and review addresses. | “N addresses to confirm” when only addresses remain. “N families to check” includes duplicates and out-of-area families. Click the step to open Address review while any are left. |
 | **2 Routes** | Plan deliveries, assign teams, and adjust timing. | “N without a route” counts unrouted home deliveries. If those families are all waiting on an address, the bar shows “N routes” or “Plan routes” and leaves the step unchecked. |
 | **3 Letters** | Review the letters the app flags. | Letters that need a look. |
 | **4 Print** | Check route packets, export PDFs, and reprint changed routes. | Before steps 1–3 are done: "After steps 1–3". Then the problems to fix, or "Ready to print". After printing: the routes to reprint, then the routes not printed yet. |

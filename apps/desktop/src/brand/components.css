@@ -342,8 +342,9 @@ input[type=checkbox], input[type=radio] {
   margin-bottom: var(--gap-bar);
   padding: var(--tk-dlite-semantic-spacing-100);
   border-radius: var(--tk-dlite-semantic-border-radius-md);
-  background: var(--tk-dlite-semantic-color-surface-base);
-  box-shadow: var(--tk-dlite-semantic-elevation-low);
+  /* A macOS segmented control: a sunken track, the selected segment raised. Pale green text on a dark green fill was
+     too faint in Dark appearance (S01 recording). */
+  background: var(--tk-dlite-semantic-color-surface-sunken);
 }
 .tabs button {
   min-height: var(--tk-dlite-semantic-sizing-target-comfortable);
@@ -357,7 +358,9 @@ input[type=checkbox], input[type=radio] {
   white-space: normal;
 }
 .tabs button:focus-visible, .tabs button:active { background: var(--tk-dlite-semantic-color-surface-sunken); color: var(--tk-dlite-semantic-color-text-primary); }
-.tabs button.active, .tabs button.active:hover { background: var(--tk-dlite-semantic-color-feedback-success-bg); color: var(--tk-dlite-semantic-color-action-primary); }
+.tabs button.active, .tabs button.active:hover { background: var(--tk-dlite-semantic-color-surface-base); color: var(--tk-dlite-semantic-color-text-primary); box-shadow: var(--tk-dlite-semantic-elevation-low); }
+/* In Dark the base surface is a shade off the track and shadows don't show, so the selected segment takes the lighter control fill. */
+@media (prefers-color-scheme: dark) { .tabs button.active, .tabs button.active:hover { background: var(--tk-dlite-semantic-color-action-secondary-active); } }
 
 .table-wrap { overflow-x: auto; max-width: 100%; }
 .table-wrap:focus-visible { outline-offset: 0; }
