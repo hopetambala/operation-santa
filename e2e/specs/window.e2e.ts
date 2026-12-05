@@ -41,9 +41,11 @@ describe('The workspace behaves like a Mac window',()=>{
    }
   });
  }
- it('the toolbar is one row: the brand, the three steps and the season menu',async()=>{
-  for(const s of await fitting()){await size(s);await nav('Route planner');const bar=(await box('.topbar'))!,step=(await box('nav.step-bar'))!,avatar=(await box('button.avatar'))!;
-   assert.ok(bar.h-await ribbon()<=80,`${s.join('×')}: the toolbar is ${bar.h}px`);assert.ok(Math.abs((step.y+step.h/2)-(avatar.y+avatar.h/2))<8,`${s.join('×')}: the steps share the avatar's row: ${JSON.stringify({step,avatar})}`);
+ // The kit's shell (brand/kit.css): the season, its three steps and the season menu down the side; the work's toolbar is one row.
+ it('the sidebar holds the steps and the season menu, and the toolbar is one row',async()=>{
+  for(const s of await fitting()){await size(s);await nav('Route planner');const bar=(await box('.topbar'))!,side=(await box('.sidebar'))!,step=(await box('.sidebar nav.step-bar'))!,avatar=(await box('.sidebar button.avatar'))!;
+   assert.ok(bar.h<=80,`${s.join('×')}: the toolbar is ${bar.h}px`);assert.ok(bar.x>=side.x+side.w-1,`${s.join('×')}: the toolbar sits beside the sidebar: ${JSON.stringify({bar,side})}`);
+   assert.ok(avatar.y>step.y+step.h,`${s.join('×')}: the season menu is below the steps`);
    const wraps=await browser.execute(()=>[...document.querySelectorAll('nav.step-bar button')].filter(b=>{const r=b.getBoundingClientRect();return b.scrollWidth>b.clientWidth+1||r.height>72;}).map(b=>b.textContent));assert.deepEqual(wraps,[],`${s.join('×')}: a step is cut off`);}
  });
  it('the work starts in the top half of the window, so opening a step shows the work',async()=>{

@@ -92,7 +92,7 @@ describe('C1–C3 · planning inputs say what they do',()=>{
  it('says when the Teams list and the team count disagree',()=>{const d=demo();d.settings.fleet=3;const m=text(html(<Planner ctx={ctxOf(d)}/>));expect(m).toMatch(/Teams list has 8 teams/);expect(m).toMatch(/Plan for 8/);});
 });
 describe('C2, row 11 · with no routes, Routes shows the order of work',()=>{
- it('numbers the steps and links Teams and timing',()=>{const s=demo();s.routes=[];s.teams=[];const t=text(html(<Planner ctx={ctxOf(s)}/>));expect(t).toMatch(/1 Addresses/);expect(t).toMatch(/2 Teams going out/);expect(t).toMatch(/3 Timing/);expect(t).toMatch(/4 Plan routes/);expect(t).toMatch(/Open Teams/);expect(t).toMatch(/can wait/);});
+ it('numbers the steps and links Teams and timing',()=>{const s=demo();s.routes=[];s.teams=[];const t=text(html(<Planner ctx={ctxOf(s)}/>));expect(t).toMatch(/1 Addresses/);expect(t).toMatch(/2 Teams going out/);expect(t).toMatch(/3 When teams leave and get back/);expect(t).toMatch(/Draft \d+ routes/);expect(t).toMatch(/Open Teams/);expect(t).toMatch(/can wait/);});
  it('the empty Teams list says the count is enough for a draft',()=>{const s=demo();s.teams=[];const t=text(html(<Teams ctx={ctxOf(s)}/>));expect(t).toMatch(/team count is enough/);expect(t).toMatch(/assign/);});
 });
 describe('C4, C5, U4 · timing comes before the routes, everyday numbers first, and edits are guarded',()=>{

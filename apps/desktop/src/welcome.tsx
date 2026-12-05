@@ -1,6 +1,7 @@
 import React,{useState,useRef,useEffect} from 'react';
 import {Plus,FolderOpen,BookOpen,X,Upload,ArrowRight,Clock} from 'lucide-react';
 import {Button,BrandMark} from './ui';
+import {Setup,PacketPages} from './kit';
 import {type Recent,STEP_GUIDE,fileName,folderOf} from './onboarding';
 import {plural} from './model';
 
@@ -41,7 +42,7 @@ export function FourSteps({onDone}:{onDone:()=>void}){
   return <aside className="four-steps" aria-labelledby="four-steps-title" onKeyDown={e=>{if(e.key==='Escape')onDone()}}>
     <div className="four-steps-head"><h2 id="four-steps-title">How the three steps work</h2></div>
     <ol>{STEP_GUIDE.map((s,i)=><li key={s.label}><span className="step-number">{i+1}</span><span><strong>{s.label}</strong><small>{s.line}</small></span></li>)}</ol>
-    <div className="four-steps-foot"><small>The bar at the top shows what’s left in each step. Find this again under Help.</small><button ref={done} type="button" className="btn" onClick={onDone}>Got it</button></div>
+    <div className="four-steps-foot"><small>The sidebar shows what’s left in each step. Find this again under Help.</small><button ref={done} type="button" className="btn" onClick={onDone}>Got it</button></div>
   </aside>;
 }
 
@@ -50,17 +51,30 @@ export function FourSteps({onDone}:{onDone:()=>void}){
 export function ImportStart({onChoose,onFile,disabled,view}:{onChoose:()=>void;onFile:(f:File)=>void;disabled:boolean;view:string}){
   const [over,setOver]=useState(false);
   const drop=(e:React.DragEvent)=>{e.preventDefault();setOver(false);const f=e.dataTransfer.files?.[0];if(f&&!disabled)onFile(f);};
-  return <section className={`import-start${over?' over':''}`} onDragOver={e=>{e.preventDefault();if(!disabled)setOver(true)}} onDragLeave={()=>setOver(false)} onDrop={drop} aria-labelledby="import-start-title">
-    <Upload size={32}/>
-    <h2 id="import-start-title">Bring in this year’s sign-ups</h2>
-    <ol className="import-how">
-      <li>In Airtable, open the <strong>Letters</strong> table and switch to the <strong>{view||'view that shows every field'}</strong> view. Other views hide fields the app reads.</li>
-      <li>Click the view’s name (or its ⋯ menu) and choose <strong>Download CSV</strong>.</li>
-      <li>Drop the file here, or choose it. Import it soon: its links to children’s drawings stop working after a few hours.</li>
-    </ol>
-    <Button primary disabled={disabled} onClick={onChoose}><Upload size={16}/>Choose the Airtable export…</Button>
-    <small>CSV or Excel. Importing the same export again updates families instead of adding them twice.</small>
-  </section>;
+  return <Setup id="import-start-title" className={`import-setup${over?' over':''}`} onDragOver={e=>{e.preventDefault();if(!disabled)setOver(true)}} onDragLeave={()=>setOver(false)} onDrop={drop}
+    title="Bring in this year’s sign-ups" lead="Families come from the Airtable sign-up form. Import the export, then confirm any address the map can’t find."
+    steps={[
+      {title:'Export from Airtable',detail:<>Open the <strong>Letters</strong> table, switch to the <strong>{view||'view that shows every field'}</strong> view, then choose <strong>Download CSV</strong> from the view’s menu. Other views hide fields the app reads.</>},
+      {title:'Import the file',detail:'Drop it here or choose it. Import it soon: its links to children’s drawings stop working after a few hours.'},
+      {title:'Confirm addresses',detail:'The app looks up every address. You check the few the map isn’t sure about.'},
+    ]}
+    actions={<Button primary disabled={disabled} onClick={onChoose}><Upload size={16}/>Choose the Airtable export…</Button>}
+    picture={<div className="drop-zone" aria-hidden="true"><Upload size={28}/><strong>Drop the Airtable export here</strong><small>CSV or Excel</small></div>}
+    tip="Importing the same export again updates families instead of adding them twice."/>;
+}
+
+// First-time Mail merge (kit Setup): before there are routes there are no pages to lay out, so it says what the step does
+// and sends you to the step that comes first.
+export function MailMergeSetup({families,onImport,onRoutes}:{families:number;onImport:()=>void;onRoutes:()=>void}){
+  return <Setup id="merge-setup-title" title="Print a packet for each team" lead="The mail merge lays out every family’s page in its route’s stop order, the way the 2025 Word merge did."
+    steps={[
+      {title:'Look at flagged letters',detail:'Letter review lists the letters the app flagged. Everything else prints as written.'},
+      {title:'Check each route’s pages',detail:'Page through a route as it will print, and fix what the check finds.'},
+      {title:'Print the packets',detail:'Each team gets a map, a route sheet, a packing list, the letters in stop order and bag labels.'},
+    ]}
+    actions={families?<Button primary onClick={onRoutes}>Go to Routes<ArrowRight size={16}/></Button>:<Button primary onClick={onImport}>Go to Import<ArrowRight size={16}/></Button>}
+    picture={<PacketPages/>}
+    tip={families?'Plan routes first: pages print in each route’s stop order.':'Start with the sign-ups: pages are built from the families you import in step 1.'}/>;
 }
 
 // The next step can't start until an earlier one has something in it.

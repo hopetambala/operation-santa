@@ -1,11 +1,12 @@
 import React from 'react';
-import {Check} from 'lucide-react';
+import {Check,Upload,Route,Mail} from 'lucide-react';
 import {workspaceSteps,stepForPage} from '../workspace';
 
 type StepLabel = typeof workspaceSteps[number]['label'];
+const ICONS:Record<StepLabel,typeof Upload>={Import:Upload,Routes:Route,'Mail merge':Mail};
 
-// The four steps are the tour: each shows what's left, and a check mark once it had work and none is left
-// (onboarding.ts stepsDone).
+// The three steps are the sidebar (kit.css): each shows what's left, and a check mark once it had work and none is left
+// (onboarding.ts stepsDone). The icon says which step it is; its number stays in the name for screen readers.
 export function StepBar({page,work,done,navigate,target,hints}:{
   page:string;
   work:Record<StepLabel,string>;
@@ -18,12 +19,13 @@ export function StepBar({page,work,done,navigate,target,hints}:{
 }) {
   const current=stepForPage(page);
   return <nav className="nav-pills step-bar" aria-label="Season workflow">
-    {workspaceSteps.map((step,index)=>
-      <button type="button" key={step.label} className={[current===step?'active':'',done?.[step.label]?'done':''].filter(Boolean).join(' ')}
+    {workspaceSteps.map((step,index)=>{
+      const Icon=ICONS[step.label];const isDone=!!done?.[step.label];
+      return <button type="button" key={step.label} className={[current===step?'active':'',isDone?'done':''].filter(Boolean).join(' ')}
         aria-current={current===step?'step':undefined} title={hints?.[step.label]||undefined} onClick={()=>navigate(target?target(step.label):step.pages[0])}>
-        <span className="step-number" aria-label={done?.[step.label]?`Step ${index+1}, done`:undefined}>{done?.[step.label]?<Check size={14} aria-hidden="true"/>:index+1}</span>
+        <span className="step-number" role="img" aria-label={isDone?`Step ${index+1}, done`:`Step ${index+1}`}>{isDone?<Check size={14} strokeWidth={2.5} aria-hidden="true"/>:<Icon size={17} aria-hidden="true"/>}</span>
         <span><strong>{step.label}</strong><small>{work[step.label]}</small></span>
-      </button>
-    )}
+      </button>;
+    })}
   </nav>;
 }

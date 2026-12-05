@@ -1,0 +1,300 @@
+/* The Operation Santa kit: one set of controls every screen shares, drawn like a native Mac app (Mail, Contacts, Numbers).
+   Loaded after components.css and styles.css, so it re-skins the shared classes (.btn, .tabs, .field, .modal, table, .badge,
+   .toast) instead of each screen styling its own. Mockup and decisions: memory native-mac-redesign (Hope, 2026-12-04).
+
+   Three layers:
+   1. Kit roles: separators, fills and shadows mixed from dLite tokens, so they follow Light and Dark with no literal colour.
+   2. The shell (every platform): a sidebar with the three steps, and a toolbar row on top of the work.
+   3. The Mac skin (html.mac, set in main.tsx from the platform): the system font at 13px, native control sizes and shapes.
+      Windows keeps the brand's sizes; its shell is the same. */
+
+/* ── 1. Kit roles ─────────────────────────────────────────────────────────────────────────────────────────────── */
+:root {
+  --kit-sidebar-width: 232px;
+  --kit-separator: color-mix(in srgb, var(--tk-dlite-semantic-color-foreground) 11%, transparent);
+  --kit-separator-strong: color-mix(in srgb, var(--tk-dlite-semantic-color-foreground) 18%, transparent);
+  --kit-fill: color-mix(in srgb, var(--tk-dlite-semantic-color-foreground) 6%, transparent);
+  --kit-fill-strong: color-mix(in srgb, var(--tk-dlite-semantic-color-foreground) 11%, transparent);
+  --kit-row-alt: color-mix(in srgb, var(--tk-dlite-semantic-color-foreground) 3.5%, transparent);
+  --kit-sidebar: color-mix(in srgb, var(--tk-dlite-semantic-color-foreground) 5%, var(--tk-dlite-semantic-color-surface-base));
+  --kit-selection: color-mix(in srgb, var(--tk-dlite-semantic-color-action-primary) 14%, transparent);
+  --kit-control: var(--tk-dlite-semantic-color-surface-base);
+  --kit-shade: var(--tk-dlite-semantic-color-surface-overlay);
+  --kit-shadow-control: 0 0 0 0.5px color-mix(in srgb, var(--kit-shade) 14%, transparent), 0 1px 1.5px color-mix(in srgb, var(--kit-shade) 10%, transparent);
+  --kit-shadow-floating: 0 0 0 0.5px color-mix(in srgb, var(--kit-shade) 10%, transparent), 0 1px 4px color-mix(in srgb, var(--kit-shade) 7%, transparent);
+  --kit-shadow-sheet: 0 0 0 0.5px color-mix(in srgb, var(--kit-shade) 16%, transparent), 0 18px 50px color-mix(in srgb, var(--kit-shade) 28%, transparent);
+}
+/* In Dark a control is a lighter grey than the window, as in AppKit, and shadows barely show. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --kit-control: color-mix(in srgb, var(--tk-dlite-semantic-color-foreground) 16%, var(--tk-dlite-semantic-color-surface-base));
+    --kit-sidebar: color-mix(in srgb, var(--tk-dlite-semantic-color-foreground) 4%, var(--tk-dlite-semantic-color-surface-base));
+    --kit-shadow-control: 0 0 0 0.5px color-mix(in srgb, var(--kit-shade) 40%, transparent), 0 1px 1px color-mix(in srgb, var(--kit-shade) 25%, transparent);
+  }
+}
+
+/* ── 2. The shell ─────────────────────────────────────────────────────────────────────────────────────────────── */
+/* The window is the sidebar and the work beside it. The sidebar stays put; the work scrolls under its own toolbar. */
+.app.shell {
+  display: grid;
+  grid-template-columns: var(--kit-sidebar-width) minmax(0, 1fr);
+  max-width: none;
+  min-height: 100vh;
+  padding: 0;
+}
+.app.shell > .dev-ribbon { grid-column: 1 / -1; }
+/* Settings and the change log keep a reading width. */
+.app.shell:not(.wide) > main { max-width: 64rem; }
+.app.shell > main { min-width: 0; padding: 0 var(--tk-dlite-semantic-spacing-600) var(--tk-dlite-semantic-spacing-400); }
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  padding: var(--tk-dlite-semantic-spacing-200);
+}
+/* Dev builds pin a ribbon across the top (styles.css .dev-ribbon); the sidebar and the toolbar stick below it. */
+.app.shell > .dev-ribbon { height: var(--dev-ribbon-height); box-sizing: border-box; overflow: hidden; white-space: nowrap; }
+.app.shell:has(> .dev-ribbon) { --dev-ribbon-height: 2rem; }
+.app.shell:has(> .dev-ribbon) .sidebar { top: var(--dev-ribbon-height); height: calc(100vh - var(--dev-ribbon-height)); }
+.app.shell:has(> .dev-ribbon) .topbar.page-head { top: var(--dev-ribbon-height); }
+/* A floating panel, as in macOS Tahoe's sidebars: inset from the window edge, rounded, a shade off the window. */
+.sidebar-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--tk-dlite-semantic-spacing-400) var(--tk-dlite-semantic-spacing-200) var(--tk-dlite-semantic-spacing-300);
+  border-radius: var(--tk-dlite-semantic-border-radius-lg);
+  background: var(--kit-sidebar);
+  box-shadow: var(--kit-shadow-floating);
+  overflow-y: auto;
+}
+.sidebar-season { display: flex; align-items: center; gap: var(--tk-dlite-semantic-spacing-200); padding: 0 var(--tk-dlite-semantic-spacing-200) var(--tk-dlite-semantic-spacing-400); }
+.sidebar-season svg { width: 28px; height: 28px; border-radius: var(--tk-dlite-semantic-border-radius-md); }
+.sidebar-season .eyebrow { margin: 0; color: var(--tk-dlite-semantic-color-text-primary); font-size: var(--tk-dlite-semantic-typography-size-350); font-weight: var(--tk-dlite-primitive-fontWeight-semibold); letter-spacing: normal; text-transform: none; line-height: var(--tk-dlite-semantic-typography-line-height-snug); }
+.sidebar-season small { display: block; color: var(--tk-dlite-semantic-color-text-tertiary); font-size: var(--tk-dlite-semantic-typography-size-300); line-height: var(--tk-dlite-semantic-typography-line-height-snug); }
+.sidebar-label { margin: 0 var(--tk-dlite-semantic-spacing-200) var(--tk-dlite-semantic-spacing-100); color: var(--tk-dlite-semantic-color-text-tertiary); font-size: var(--tk-dlite-semantic-typography-size-300); font-weight: var(--tk-dlite-primitive-fontWeight-semibold); }
+
+/* The three steps, top to bottom: an icon, the step and what's left in it. A check replaces the icon once it's done. */
+.sidebar .step-bar { display: flex; flex-direction: column; align-items: stretch; gap: var(--tk-dlite-semantic-spacing-xxs); padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.sidebar .step-bar button {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-dlite-semantic-spacing-200);
+  width: 100%;
+  min-height: var(--tk-dlite-semantic-sizing-target-comfortable);
+  padding: var(--tk-dlite-semantic-spacing-100) var(--tk-dlite-semantic-spacing-200);
+  border-radius: var(--tk-dlite-semantic-border-radius-md);
+  background: none;
+  color: var(--tk-dlite-semantic-color-text-primary);
+  font-weight: var(--tk-dlite-primitive-fontWeight-regular);
+}
+.sidebar .step-bar strong { display: block; font-size: var(--tk-dlite-semantic-typography-size-350); font-weight: var(--tk-dlite-primitive-fontWeight-regular); line-height: var(--tk-dlite-semantic-typography-line-height-snug); }
+.sidebar .step-bar small { display: block; color: var(--tk-dlite-semantic-color-text-tertiary); font-size: var(--tk-dlite-semantic-typography-size-300); line-height: var(--tk-dlite-semantic-typography-line-height-snug); white-space: normal; }
+.sidebar .step-bar .step-number { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border: 0; border-radius: var(--tk-dlite-semantic-border-radius-full); background: none; color: var(--tk-dlite-semantic-color-action-primary); }
+.sidebar .step-bar button.done .step-number { background: var(--tk-dlite-semantic-color-action-primary); color: var(--tk-dlite-semantic-color-text-on-primary); }
+.sidebar .step-bar button.active { background: var(--kit-selection); color: var(--tk-dlite-semantic-color-text-primary); }
+.sidebar .step-bar button.active strong { font-weight: var(--tk-dlite-primitive-fontWeight-semibold); }
+.sidebar .step-bar button.active small { color: var(--tk-dlite-semantic-color-text-secondary); }
+/* The current step stays the pale selection; its check keeps white on green (visual-qa: never white on pale green). */
+.sidebar .step-bar button.active.done .step-number { border-color: var(--tk-dlite-semantic-color-action-primary); background: var(--tk-dlite-semantic-color-action-primary); color: var(--tk-dlite-semantic-color-text-on-primary); }
+@media (hover: hover) and (pointer: fine) {
+  .sidebar .step-bar button:not(.active):hover { background: var(--kit-fill); color: var(--tk-dlite-semantic-color-text-primary); }
+}
+.sidebar .step-bar button:not(.active):active { background: var(--kit-fill-strong); }
+
+.sidebar-foot { display: flex; align-items: center; gap: var(--tk-dlite-semantic-spacing-200); margin-top: auto; padding: var(--tk-dlite-semantic-spacing-300) var(--tk-dlite-semantic-spacing-100) 0 var(--tk-dlite-semantic-spacing-200); }
+.sidebar-foot .save-state { flex: 1; min-width: 0; flex-wrap: nowrap; font-size: var(--tk-dlite-semantic-typography-size-300); }
+.sidebar-foot .save-state svg { width: 13px; height: 13px; }
+.sidebar-foot .save-labels > span { overflow: hidden; text-overflow: ellipsis; }
+.sidebar-foot .avatar { flex: none; width: var(--tk-dlite-semantic-sizing-target-comfortable); height: var(--tk-dlite-semantic-sizing-target-comfortable); border-radius: var(--tk-dlite-semantic-border-radius-full); font-size: var(--tk-dlite-semantic-typography-size-350); }
+
+/* The toolbar: the step's title, its pages as a segmented control, then its actions, the primary one last.
+   It stays at the top of the work as the page scrolls. */
+.app.shell .topbar.page-head {
+  position: sticky;
+  top: 0;
+  z-index: var(--tk-dlite-semantic-z-index-sticky);
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  min-height: 0;
+  margin: 0 calc(-1 * var(--tk-dlite-semantic-spacing-600));
+  padding: var(--tk-dlite-semantic-spacing-300) var(--tk-dlite-semantic-spacing-600);
+  background: var(--tk-dlite-semantic-color-background);
+  --page-head-gap: var(--tk-dlite-semantic-spacing-400);
+}
+.app.shell .page-head .hero { flex: none; }
+.app.shell .page-head h1 { font-size: var(--tk-dlite-semantic-typography-size-600); line-height: var(--tk-dlite-semantic-typography-line-height-snug); white-space: nowrap; }
+.app.shell .page-head .workspace-head { display: flex; align-items: center; gap: var(--tk-dlite-semantic-spacing-200); flex: 1 1 auto; min-width: 0; }
+.app.shell .page-head .workspace-head > .btn { margin-left: auto; }
+.app.shell .page-head .workspace-sections { width: auto; margin: 0; }
+.app.shell .footer { display: none; }
+
+/* A toolbar item: an icon over a short label, as in Mail's and Numbers' toolbars. Items that belong together share one
+   rounded group. The label is the button's name, so an icon is never the only clue (Hope found icon-only buttons confusing). */
+.toolbar-group { display: inline-flex; align-items: stretch; border-radius: var(--tk-dlite-semantic-border-radius-full); background: var(--kit-control); box-shadow: var(--kit-shadow-control); }
+.toolbar-item { display: inline-flex; align-items: center; gap: var(--tk-dlite-semantic-spacing-100); min-height: var(--tk-dlite-semantic-sizing-target-comfortable); padding: 0 var(--tk-dlite-semantic-spacing-300); border: 0; border-radius: var(--tk-dlite-semantic-border-radius-full); background: none; color: var(--tk-dlite-semantic-color-text-primary); font-size: var(--tk-dlite-semantic-typography-size-350); white-space: nowrap; }
+.toolbar-item svg { width: 15px; height: 15px; }
+.toolbar-group > .toolbar-item + .toolbar-item { box-shadow: inset 1px 0 0 var(--kit-separator); }
+@media (hover: hover) and (pointer: fine) { .toolbar-item:hover:not(:disabled) { background: var(--kit-fill); } }
+.toolbar-item:active:not(:disabled) { background: var(--kit-fill-strong); }
+
+/* First-time setup: what a step is for, in three numbered steps, beside a picture of where it ends up, with one button.
+   Shown on a step until its first piece of work exists (Hope: "every page should have an onboarding thing like routes"). */
+.setup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: var(--tk-dlite-semantic-spacing-800);
+  align-items: center;
+  max-width: 64rem;
+  margin: var(--tk-dlite-semantic-spacing-600) auto;
+  padding: var(--tk-dlite-semantic-spacing-800);
+  border-radius: var(--tk-dlite-semantic-border-radius-lg);
+  background: var(--tk-dlite-semantic-color-surface-base);
+  box-shadow: var(--kit-shadow-floating);
+}
+.setup h2 { margin-bottom: var(--tk-dlite-semantic-spacing-200); font-size: var(--tk-dlite-semantic-typography-size-700); }
+.setup > div > p { margin-bottom: var(--tk-dlite-semantic-spacing-500); color: var(--tk-dlite-semantic-color-text-tertiary); }
+.setup ol { list-style: none; margin: 0 0 var(--tk-dlite-semantic-spacing-600); padding: 0; display: grid; gap: var(--tk-dlite-semantic-spacing-400); }
+.setup li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--tk-dlite-semantic-spacing-300); align-items: start; }
+.setup li > b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--tk-dlite-semantic-border-radius-full); background: var(--kit-selection); color: var(--tk-dlite-semantic-color-action-primary); font-size: var(--tk-dlite-semantic-typography-size-300); font-weight: var(--tk-dlite-primitive-fontWeight-bold); font-variant-numeric: tabular-nums; }
+.setup li strong { display: block; color: var(--tk-dlite-semantic-color-text-primary); font-weight: var(--tk-dlite-primitive-fontWeight-semibold); }
+.setup li span { display: block; color: var(--tk-dlite-semantic-color-text-tertiary); font-size: var(--tk-dlite-semantic-typography-size-350); }
+.setup-actions { display: flex; align-items: center; gap: var(--tk-dlite-semantic-spacing-300); flex-wrap: wrap; }
+.setup-picture { display: grid; gap: var(--tk-dlite-semantic-spacing-300); }
+.setup-picture > :first-child { overflow: hidden; border-radius: var(--tk-dlite-semantic-border-radius-md); box-shadow: 0 0 0 1px var(--kit-separator); }
+.setup-tip { display: flex; gap: var(--tk-dlite-semantic-spacing-200); align-items: flex-start; padding: var(--tk-dlite-semantic-spacing-300); border-radius: var(--tk-dlite-semantic-border-radius-md); background: var(--kit-fill); color: var(--tk-dlite-semantic-color-text-secondary); font-size: var(--tk-dlite-semantic-typography-size-350); }
+.setup-tip svg { width: 16px; height: 16px; color: var(--tk-dlite-semantic-color-feedback-warning); margin-top: var(--tk-dlite-semantic-spacing-xxs); }
+@media (--tk-dlite-bp-lg-down) { .setup { grid-template-columns: 1fr; gap: var(--tk-dlite-semantic-spacing-500); padding: var(--tk-dlite-semantic-spacing-600); } }
+
+/* Import's picture is where the file goes: the whole setup takes the drop, and the zone lights while a file is over it. */
+.drop-zone { display: grid; place-items: center; align-content: center; gap: var(--tk-dlite-semantic-spacing-200); min-height: 14rem; padding: var(--tk-dlite-semantic-spacing-600); border: 2px dashed var(--kit-separator-strong); border-radius: var(--tk-dlite-semantic-border-radius-md); color: var(--tk-dlite-semantic-color-text-tertiary); text-align: center; }
+.setup-picture > .drop-zone:first-child { box-shadow: none; }
+.drop-zone svg { color: var(--tk-dlite-semantic-color-action-primary); }
+.drop-zone strong { color: var(--tk-dlite-semantic-color-text-primary); font-weight: var(--tk-dlite-primitive-fontWeight-semibold); }
+.import-setup.over .drop-zone { border-color: var(--tk-dlite-semantic-color-action-primary); background: var(--kit-selection); }
+/* Routes' picture: the families on the map, before any route is drawn. */
+/* Mail merge's picture: the five kinds of page in a packet, in print order. */
+.packet-pages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--tk-dlite-semantic-spacing-300); padding: var(--tk-dlite-semantic-spacing-500) var(--tk-dlite-semantic-spacing-400); background: var(--kit-fill); }
+.packet-pages span { display: grid; gap: var(--tk-dlite-semantic-spacing-200); color: var(--tk-dlite-semantic-color-text-tertiary); font-size: var(--tk-dlite-semantic-typography-size-300); text-align: center; }
+.packet-pages i { aspect-ratio: 8.5 / 11; border-radius: var(--tk-dlite-semantic-border-radius-sm); background: var(--tk-dlite-semantic-color-letter-paper); box-shadow: var(--kit-shadow-control);
+  background-image: linear-gradient(var(--kit-separator-strong), var(--kit-separator-strong)), repeating-linear-gradient(var(--kit-separator) 0 1px, transparent 1px 7px);
+  background-size: 50% 3px, 70% 55%; background-position: 20% 18%, 50% 70%; background-repeat: no-repeat; }
+.setup li .setup-fields { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--tk-dlite-semantic-spacing-200) var(--tk-dlite-semantic-spacing-300); margin-top: var(--tk-dlite-semantic-spacing-200); }
+.setup-fields label { color: var(--tk-dlite-semantic-color-text-secondary); }
+.setup-fields input { width: 6rem; }
+.setup-fields input[type=time] { width: 8rem; }
+.mac .setup-actions .btn { min-height: var(--tk-dlite-semantic-sizing-target-comfortable); padding-inline: var(--tk-dlite-semantic-spacing-500); }
+
+/* Narrow windows: the sidebar keeps the step icons only, and the names move into tooltips (the button keeps its name). */
+@media (--tk-dlite-bp-lg-down) {
+  .app.shell { --kit-sidebar-width: 64px; }
+  .sidebar-season > span, .sidebar-label, .sidebar .step-bar button > span:not(.step-number), .sidebar-foot .save-state .save-labels { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sidebar .step-bar button { justify-content: center; }
+  .sidebar-foot { flex-direction: column; padding-inline: 0; }
+}
+
+/* ── 3. The Mac skin ──────────────────────────────────────────────────────────────────────────────────────────── */
+/* 1rem is 13px, the macOS body size, so every rem token (type, space, widths) takes the Mac's density at once.
+   Sizes in pixels (corners, targets) are set here. Targets stay at least 24px (WCAG 2.5.8). */
+html.mac {
+  font-size: 81.25%;
+  --kit-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --tk-dlite-semantic-typography-font-body: var(--kit-font);
+  --tk-dlite-semantic-typography-font-heading: var(--kit-font);
+  --tk-dlite-semantic-typography-letter-spacing-tight: 0;
+  --tk-dlite-semantic-typography-letter-spacing-wide: 0;
+  --tk-dlite-semantic-typography-letter-spacing-wider: 0;
+  --tk-dlite-semantic-sizing-target-comfortable: 28px;
+  --tk-dlite-semantic-border-radius-sm: 4px;
+  --tk-dlite-semantic-border-radius-md: 7px;
+  --tk-dlite-semantic-border-radius-lg: 12px;
+  --tk-dlite-semantic-border-radius-xl: 18px;
+  /* The window is the content colour, not paper; the sidebar and controls take the greys. */
+  --tk-dlite-semantic-color-background: var(--tk-dlite-semantic-color-surface-base);
+  /* macOS draws focus in the accent colour. Forest holds 3:1 on the window in Light and Dark. */
+  --tk-dlite-semantic-color-focus-ring: var(--tk-dlite-semantic-color-action-primary);
+  --tk-dlite-semantic-elevation-low: var(--kit-shadow-floating);
+  --tk-dlite-semantic-elevation-high: var(--kit-shadow-sheet);
+  --inset-panel: var(--tk-dlite-semantic-spacing-400);
+  --gap-panels: var(--tk-dlite-semantic-spacing-400);
+}
+html.mac body { line-height: var(--tk-dlite-semantic-typography-line-height-snug); }
+html.mac :focus-visible { outline-width: 3px; outline-color: color-mix(in srgb, var(--tk-dlite-semantic-color-action-primary) 55%, transparent); outline-offset: 1px; }
+
+/* Push buttons: a light capsule with a hairline shadow, regular weight, as AppKit draws them. The primary one is filled. */
+.mac .btn, .mac .cta {
+  min-height: var(--tk-dlite-semantic-sizing-target-min);
+  min-width: 0;
+  padding: var(--tk-dlite-semantic-spacing-xxs) var(--tk-dlite-semantic-spacing-400);
+  border: 0;
+  border-radius: var(--tk-dlite-semantic-border-radius-full);
+  background: var(--kit-control);
+  box-shadow: var(--kit-shadow-control);
+  color: var(--tk-dlite-semantic-color-text-primary);
+  font-size: 1rem;
+  font-weight: var(--tk-dlite-primitive-fontWeight-regular);
+  line-height: var(--tk-dlite-semantic-typography-line-height-snug);
+  gap: var(--tk-dlite-semantic-spacing-100);
+  white-space: nowrap;
+}
+.mac .btn svg { width: 14px; height: 14px; }
+.mac .btn.primary, .mac .cta { background: var(--tk-dlite-semantic-color-action-primary); color: var(--tk-dlite-semantic-color-text-on-primary); font-weight: var(--tk-dlite-primitive-fontWeight-medium); box-shadow: 0 1px 1.5px color-mix(in srgb, var(--kit-shade) 18%, transparent); }
+.mac .btn.danger { background: var(--tk-dlite-semantic-color-feedback-danger); color: var(--tk-dlite-semantic-color-text-on-primary); font-weight: var(--tk-dlite-primitive-fontWeight-medium); }
+.mac .btn.danger-quiet { color: var(--tk-dlite-semantic-color-feedback-danger-fg); }
+.mac .btn:focus-visible:not(:disabled):not(.primary):not(.danger) { background: var(--kit-control); }
+@media (hover: hover) and (pointer: fine) {
+  .mac .btn:hover:not(:disabled):not(.primary):not(.danger), .mac .icon-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--tk-dlite-semantic-color-foreground) 5%, var(--kit-control)); }
+}
+.mac .btn:active:not(:disabled):not(.primary):not(.danger) { background: color-mix(in srgb, var(--tk-dlite-semantic-color-foreground) 12%, var(--kit-control)); }
+.mac .btn:disabled { opacity: 0.45; cursor: default; }
+/* Sheets and dialogs use the larger size AppKit gives their default buttons. */
+.mac .form-footer .btn, .mac .modal .stack-buttons .btn { min-height: var(--tk-dlite-semantic-sizing-target-comfortable); min-width: 80px; padding-inline: var(--tk-dlite-semantic-spacing-500); }
+.mac button { cursor: default; }
+.mac .icon-btn { min-width: var(--tk-dlite-semantic-sizing-target-min); min-height: var(--tk-dlite-semantic-sizing-target-min); padding: var(--tk-dlite-semantic-spacing-100); border-radius: var(--tk-dlite-semantic-border-radius-md); }
+.mac .text-button { min-height: var(--tk-dlite-semantic-sizing-target-min); padding: 0 var(--tk-dlite-semantic-spacing-100); font-size: 1rem; font-weight: var(--tk-dlite-primitive-fontWeight-regular); }
+
+/* Segmented control: a grey track, the chosen segment white and raised. */
+.mac .tabs { display: inline-flex; flex-wrap: nowrap; width: auto; gap: 0; padding: 2px; border-radius: var(--tk-dlite-semantic-border-radius-full); background: var(--kit-fill); }
+.mac .tabs button { min-height: 22px; padding: 1px var(--tk-dlite-semantic-spacing-400); border-radius: var(--tk-dlite-semantic-border-radius-full); color: var(--tk-dlite-semantic-color-text-primary); font-size: 1rem; font-weight: var(--tk-dlite-primitive-fontWeight-regular); white-space: nowrap; }
+.mac .tabs button.active, .mac .tabs button.active:hover { background: var(--kit-control); box-shadow: var(--kit-shadow-control); font-weight: var(--tk-dlite-primitive-fontWeight-medium); }
+@media (prefers-color-scheme: dark) { .mac .tabs button.active, .mac .tabs button.active:hover { background: var(--kit-control); } }
+
+/* Text fields and pop-up buttons: 24px, a hairline edge, the field white and the pop-up a control with a chevron. */
+.mac select, .mac input, .mac textarea { min-height: var(--tk-dlite-semantic-sizing-target-min); padding: 0 var(--tk-dlite-semantic-spacing-200); border-color: var(--kit-separator-strong); border-radius: var(--tk-dlite-semantic-border-radius-md); font-size: 1rem; color: var(--tk-dlite-semantic-color-text-primary); }
+.mac textarea { padding: var(--tk-dlite-semantic-spacing-200); }
+.mac select { border: 0; background-color: var(--kit-control); box-shadow: var(--kit-shadow-control); padding-right: calc(var(--tk-dlite-semantic-spacing-200) * 2 + 10px); background-position: calc(100% - var(--tk-dlite-semantic-spacing-200) - 5px) 50%, calc(100% - var(--tk-dlite-semantic-spacing-200)) 50%; }
+.mac input[type=checkbox], .mac input[type=radio] { width: 14px; height: 14px; min-height: 0; }
+.mac .field > span { margin-bottom: var(--tk-dlite-semantic-spacing-100); font-size: 1rem; font-weight: var(--tk-dlite-primitive-fontWeight-medium); color: var(--tk-dlite-semantic-color-text-secondary); }
+.mac .checkbox { min-height: var(--tk-dlite-semantic-sizing-target-min); font-size: 1rem; }
+.mac .search { min-height: var(--tk-dlite-semantic-sizing-target-comfortable); border-radius: var(--tk-dlite-semantic-border-radius-full); }
+
+/* Panels sit flat on the window with a hairline, as Mac content does. */
+.mac .panel { border-radius: var(--tk-dlite-semantic-border-radius-lg); box-shadow: 0 0 0 1px var(--kit-separator); }
+.mac .panel-head { padding: var(--tk-dlite-semantic-spacing-400) var(--inset-panel); }
+
+/* Tables: column names in plain small text, 28px rows, alternating row shading. */
+.mac table { font-size: 1rem; }
+.mac th { padding: var(--tk-dlite-semantic-spacing-200) var(--tk-dlite-semantic-spacing-300); border-bottom-color: var(--kit-separator); color: var(--tk-dlite-semantic-color-text-tertiary); font-size: var(--tk-dlite-semantic-typography-size-300); font-weight: var(--tk-dlite-primitive-fontWeight-medium); text-transform: none; }
+.mac td { padding: var(--tk-dlite-semantic-spacing-100) var(--tk-dlite-semantic-spacing-300); border-bottom: 0; vertical-align: middle; }
+.mac tbody tr:nth-child(even) td { background: var(--kit-row-alt); }
+.mac .cell-button { min-height: var(--tk-dlite-semantic-sizing-target-min); }
+@media (hover: hover) and (pointer: fine) { .mac tr.row-link:hover td { background: var(--kit-selection); } }
+
+/* Sheets drop from the top of the window, as a macOS sheet does, with a title in the body size. */
+.mac .overlay { align-items: flex-start; padding-top: var(--tk-dlite-semantic-spacing-300); background: color-mix(in srgb, var(--kit-shade) 12%, transparent); }
+.mac .modal { width: min(100%, 34rem); --modal-pad: var(--tk-dlite-semantic-spacing-500); box-shadow: var(--kit-shadow-sheet); background: color-mix(in srgb, var(--tk-dlite-semantic-color-foreground) 1.5%, var(--tk-dlite-semantic-color-surface-base)); }
+.mac .modal.wide { width: min(100%, 56rem); }
+.mac .modal-head { margin-bottom: var(--tk-dlite-semantic-spacing-200); }
+.mac .modal-head h2 { font-size: 1rem; font-weight: var(--tk-dlite-primitive-fontWeight-bold); }
+.mac .modal > p, .mac .modal form > p { color: var(--tk-dlite-semantic-color-text-secondary); }
+.mac .form-footer { margin-top: var(--tk-dlite-semantic-spacing-500); padding-top: 0; border-top: 0; }
+.mac .modal .form-footer { background: inherit; }
+
+/* Small status words: plain tinted capsules, not bold chips. */
+.mac .badge { padding: 1px var(--tk-dlite-semantic-spacing-200); font-size: var(--tk-dlite-semantic-typography-size-300); font-weight: var(--tk-dlite-primitive-fontWeight-medium); }
+
+/* A notice floats like a HUD at the bottom of the work. */
+.mac .toast { left: calc(var(--kit-sidebar-width) + var(--tk-dlite-semantic-spacing-500)); border-radius: var(--tk-dlite-semantic-border-radius-lg); box-shadow: var(--kit-shadow-sheet); font-size: 1rem; }
+.mac .error-banner, .mac .inline-warning, .mac .info-banner, .mac .update-offer { border-radius: var(--tk-dlite-semantic-border-radius-md); font-size: 1rem; }
