@@ -1,7 +1,7 @@
 import {browser,$,$$} from '@wdio/globals';
 import assert from 'node:assert/strict';
 import {families,OUT_OF_AREA} from '../support/fixture';
-import {click,nav,toast,noError,reasonAsked,dialogText,pageText,newestPdf,setInput,button,field,choose,plan,planButton} from '../support/app';
+import {click,nav,toast,noError,reasonAsked,dialogText,pageText,newestPdf,setInput,button,field,choose,plan,planButton,mergeRoute} from '../support/app';
 import {routedSeason,readRoutes} from '../support/season';
 import {readPdf} from '../support/pdf';
 // R-RTE-4 (locked routes), R-CHG-3 (freeze) and R-PRT-5 (pickup event packet).
@@ -20,5 +20,5 @@ describe('Planning tools and the pickup event',()=>{
   await choose(field('Pickup RSVP'),'waiting');
   await click('Save family');
   await $('[role="dialog"]').waitForExist({reverse:true});
-  await nav('Print center');await click('Pickup event packet (1)');await toast(/Pickup packet saved \(\d+ pages\)/,60000);const pages=await readPdf(newestPdf());const all=pages.map(p=>p.text).join(' ');const checkin=pages[0].text;for(const expected of ['Pickup event · Check-in',pickup.name,`#${pickup.id}`,'waiting','SIGNATURE'])assert.ok(checkin.includes(expected),`check-in sheet missing "${expected}"`);assert.ok(all.includes(`Pickup · ${pickup.name}`)&&all.includes(`Family Name: ${pickup.name}`),'pickup letter page');assert.ok(all.includes(`Pickup – #${pickup.id}`),'pickup bag label');for(const f of families.filter(f=>f.id!==pickup.id))assert.ok(!all.includes(f.name),`${f.name} is a home delivery and must not be in the pickup packet`);});
+  await mergeRoute('Pickup event');await click('Print pickup packet…');await toast(/Pickup packet saved \(\d+ pages\)/,60000);const pages=await readPdf(newestPdf());const all=pages.map(p=>p.text).join(' ');const checkin=pages[0].text;for(const expected of ['Pickup event · Check-in',pickup.name,`#${pickup.id}`,'waiting','SIGNATURE'])assert.ok(checkin.includes(expected),`check-in sheet missing "${expected}"`);assert.ok(all.includes(`Pickup · ${pickup.name}`)&&all.includes(`Family Name: ${pickup.name}`),'pickup letter page');assert.ok(all.includes(`Pickup – #${pickup.id}`),'pickup bag label');for(const f of families.filter(f=>f.id!==pickup.id))assert.ok(!all.includes(f.name),`${f.name} is a home delivery and must not be in the pickup packet`);});
 });

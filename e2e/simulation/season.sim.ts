@@ -11,7 +11,7 @@ import {writeFileSync,readFileSync,existsSync,statSync,copyFileSync,appendFileSy
 import path from 'node:path';
 import Papa from 'papaparse';
 import {airtableExport} from '../support/airtable-export';
-import {RUN_DIR,PASSPHRASE,shot,click,fill,field,nav,noError,dialogText,pageText,importCsv,installMocks,setE2e,setInput,newestPdf,choose,lookTab,plan,button,welcomeAction,toast,reasonIfAsked,newPassphrase,openTab,acceptAllFlags,unroutedCount,reviewTab} from '../support/app';
+import {RUN_DIR,PASSPHRASE,shot,click,fill,field,nav,noError,dialogText,pageText,importCsv,installMocks,setE2e,setInput,newestPdf,choose,lookTab,plan,button,welcomeAction,toast,reasonIfAsked,newPassphrase,openTab,acceptAllFlags,unroutedCount,turnOn,mergeRoute,mergeCard,reviewTab} from '../support/app';
 import {readPdf,type Page} from '../support/pdf';
 import {inArea,defaults} from '../../apps/desktop/src/model';
 import {hardshipKind} from '../../apps/desktop/src/importer';
@@ -99,7 +99,7 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
   await snap('import-review');
   start();await click('Accept import');await $(`//div[@class="table-foot" and starts-with(normalize-space(),"${N} families")]`).waitForExist({timeout:120000});stop('accept import');
   messages.afterAccept=await toastText();
-  start();await nav('Letter cleanup');const dl=()=>$('//div[small[normalize-space()="DOWNLOADING · FAILED · BY HAND"]]/strong').getText();
+  start();await nav('Letter review');const dl=()=>$('//div[small[normalize-space()="DOWNLOADING · FAILED · BY HAND"]]/strong').getText();
   if(uploadCount){await browser.waitUntil(async()=>/^0 · /.test(await dl()),{timeout:900000,interval:2000,timeoutMsg:'drawings did not finish downloading'});stop('drawings download');
    messages.uploads=`${await dl()} | ${(await pageText()).slice(0,300)}`;await snap('uploads-done');
    if(!/^0 · 0 · /.test(await dl())){note('observation',`Uploads after the first pass (downloading · failed · by hand): ${await dl()}`);
@@ -194,7 +194,7 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
  });
 
  it('looks at the letters the app flags',async()=>{step='6 Letters';
-  await nav('Letter cleanup');await lookTab();const tab=await $('//button[@role="tab" and contains(.,"to look at")]').getText();facts.lettersToLook=tab;await snap('letters');
+  await nav('Letter review');await lookTab();const tab=await $('//button[@role="tab" and contains(.,"to look at")]').getText();facts.lettersToLook=tab;await snap('letters');
   start();let looked=0,held=0;while(!(await $('//*[contains(text(),"Nothing to look at")]').isExisting())){if(looked===0)messages.firstFlagged=(await pageText()).slice(0,600);const ok=await button('Looks good · next');await ok.waitForExist();
    // A child who sent no letter and no drawing is never in this list (Hope, Nov 30), so every letter here can be marked.
    if(await ok.isEnabled())await ok.click();else{if(!held)await snap('stuck-letter');held++;await click('Don’t print');}
@@ -205,28 +205,32 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
  });
 
  it('checks, then prints every packet, the pickup packet, the holds and the fallback CSV',async()=>{step='7 Print';
-  await nav('Print center');const t=await pageText();messages.printCheck=t.slice(0,1500);await snap('print-center');
-  expect(t.includes('No blocking problems.'),'Check before printing does not say "No blocking problems."',t.slice(0,800));
+  // The holds proof, the MyRouteOnline CSV and the alignment page are Settings ▸ Advanced ▸ Extra printouts.
+  await turnOn('Extra printouts in Mail merge');
+  await nav('Mail merge');const t=await pageText();messages.printCheck=t.slice(0,1500);await snap('print-center');
+  expect(t.includes('Ready to print'),'Check before printing does not say "Ready to print"',t.slice(0,800));
   messages.printWarnings=(t.match(/\d+ warnings?/)||[''])[0];
   // What the step bar marks as current (screenshots can show a frozen colour transition), and what blocks printing.
   messages.currentStep=await $('[aria-current="step"]').isExisting()?(await $('[aria-current="step"]').getText()).replace(/\s+/g,' '):'(none)';
-  if(await button('Show details').isExisting()){await click('Show details');messages.printDetails=(await pageText()).replace(/^.*?Check before printing/,'').slice(0,4000);await snap('print-details');}
-  const labelFmt=await field('Labels').getValue();const addrOn=await $('//label[contains(@class,"checkbox") and contains(normalize-space(),"Street address on labels")]/input').isSelected();facts.labelSetup={labelFmt,addrOn};
+  if(await button('Show what’s wrong').isExisting()){await click('Show what’s wrong');messages.printDetails=(await pageText()).slice(0,4000);await snap('print-details');}
+  await (await $('//summary[normalize-space()="Print options"]')).click();
+  const labelFmt=await field('Bag labels').getValue();const addrOn=await $('//label[contains(@class,"checkbox") and contains(normalize-space(),"Street address on labels")]/input').isSelected();facts.labelSetup={labelFmt,addrOn};
   expect(labelFmt==='5163'&&addrOn,`Labels: ${labelFmt}, street address ${addrOn?'on':'off'} (committee: 5163, street address on)`);
   // Alignment test, as the guide's order of work says.
   let before=newestPdf();start();await click('Alignment test page');const align=await nextPdf(before,60000);stop('alignment test');const ap=await readPdf(align);facts.alignment={file:path.basename(align),pages:ap.length,slots:(ap[0].text.match(/slot \d+/g)||[]).length};
   // The big run.
-  // The guide's big run is "All routes, one PDF". It's greyed out while anything blocks printing (a family waiting on an
-  // address, one on hold in Airtable); then a coordinator prints each ready route from its card instead.
-  start();if(await button('All routes, one PDF').isEnabled()){before=newestPdf();await click('All routes, one PDF');facts.routePdfs=[path.basename(await nextPdf(before))];messages.printAllToast=await toastText();}
-  else{note('problem','"All routes, one PDF" is greyed out, so every ready route has to be printed from its own card',t.slice(0,800));const files:string[]=[];let blocked=0;
-   for(const c of await $$('section.print-card')){const btn=await c.$('.//button[contains(.,"Export PDF")]');if(!(await btn.isExisting())||!(await btn.isEnabled())){blocked++;continue;}before=newestPdf();await btn.click();files.push(path.basename(await nextPdf(before,180000)));}
-   facts.routePdfs=files;facts.routesBlocked=blocked;
-   // The cards that can't print, in their own words (route, families, what blocks them).
-   const stuck:string[]=[];for(const c of await $$('section.print-card')){const btn=await c.$('.//button[contains(.,"Export PDF")]');if(!(await btn.isExisting())||!(await btn.isEnabled()))stuck.push((await c.getText()).replace(/\s+/g,' ').slice(0,400));}messages.blockedCards=stuck.join(' || ');note('observation',`Printed ${files.length} routes one by one from their cards; ${blocked} routes can't print`);}
+  // The guide's big run is "Print all routes". It's greyed out while anything blocks printing (a family waiting on an
+  // address, one on hold in Airtable); then a coordinator picks each ready route in the list and prints it instead.
+  start();if(await button('Print all routes…').isEnabled()){before=newestPdf();await click('Print all routes…');facts.routePdfs=[path.basename(await nextPdf(before))];messages.printAllToast=await toastText();}
+  else{note('problem','"Print all routes" is greyed out, so every ready route has to be printed on its own',t.slice(0,800));const files:string[]=[];let blocked=0;const stuck:string[]=[];
+   const labels:string[]=[];for(const c of await $$('//nav[@aria-label="Routes in the mail merge"]/button//strong'))labels.push(await c.getText());
+   for(const label of labels.filter(l=>l!=='Pickup event')){await mergeRoute(label);const btn=await $('.merge-route-head').$('.//button[contains(.,"Print this route")]');
+    // The routes that can't print, in their own words (route, families, what blocks them).
+    if(!(await btn.isEnabled())){blocked++;stuck.push((await $('.merge-route-head').getText()).replace(/\s+/g,' ').slice(0,400));continue;}before=newestPdf();await btn.click();files.push(path.basename(await nextPdf(before,180000)));}
+   facts.routePdfs=files;facts.routesBlocked=blocked;messages.blockedCards=stuck.join(' || ');note('observation',`Printed ${files.length} routes one by one; ${blocked} routes can't print`);}
   stop('print all routes');await noError();
   // Pickup packet.
-  const pk=await $('//button[starts-with(normalize-space(.),"Pickup event packet (")]');facts.pickupButton=await pk.getText();before=newestPdf();start();await pk.click();try{facts.pickupPdf=path.basename(await nextPdf(before,300000));stop('pickup packet');}catch(e){note('problem',`The pickup packet didn't print: ${(e as Error).message.slice(0,600)}`);await snap('pickup-refused');const close=await $('.error-banner button');if(await close.isExisting())await close.click().catch(()=>{});}
+  await mergeRoute('Pickup event');facts.pickupButton=(await $('.merge-route-head').getText()).replace(/\s+/g,' ').slice(0,200);const pk=await button('Print pickup packet…');before=newestPdf();start();await pk.click();try{facts.pickupPdf=path.basename(await nextPdf(before,300000));stop('pickup packet');}catch(e){note('problem',`The pickup packet didn't print: ${(e as Error).message.slice(0,600)}`);await snap('pickup-refused');const close=await $('.error-banner button');if(await close.isExisting())await close.click().catch(()=>{});}
   // Coordinator holds, when there are any.
   const holds=await $('//button[starts-with(normalize-space(.),"Coordinator holds (")]');facts.holdsButton=await holds.getText();
   if(await holds.isEnabled()){before=newestPdf();await holds.click();facts.holdsPdf=path.basename(await nextPdf(before,120000));}
@@ -244,9 +248,9 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
   facts.lateChange={route:label,stop:target.stop,id:target.id,name:fam.name,stopsBefore:stops.length};
   start();await nav('Families');await setInput($('input[aria-label="Search families"]'),target.id);await $(`//tr[contains(.,"${target.id}")]`).waitForExist();await (await $$('tbody tr'))[0].click();
   await dialogText(`${fam.name} · #${target.id}`);await choose(field('Status'),'cancelled');await click('Save family');const asked=await reasonIfAsked('cancelled_by_family');expect(asked,'Cancelling a family on a printed route did not ask for a reason');stop('cancel a family');
-  await nav('Print center');const card=$(`//section[contains(@class,"print-card")][.//h2[normalize-space()="${label}"]]`);const cardText=(await card.getText()).replace(/\s+/g,' ');messages.reprintCard=cardText;expect(/Needs reprint/.test(cardText),`${label}'s card doesn't say Needs reprint: ${cardText.slice(0,200)}`);
+  await mergeRoute(label);const card=mergeCard(label);const cardText=(await card.getText()).replace(/\s+/g,' ');messages.reprintCard=cardText;expect(/Needs reprint/.test(cardText),`${label}'s row doesn't say Needs reprint: ${cardText.slice(0,200)}`);
   const page=await pageText();messages.callList=(page.match(/Call these teams.{0,600}/)||[''])[0];messages.stepBarAfterChange=await stepBar();await snap('needs-reprint');
-  const before=newestPdf();start();await (await card.$('.//button[contains(.,"Replacement pages")]')).click();const rep=await nextPdf(before,120000);stop('replacement pages');facts.replacementPdf=path.basename(rep);
+  const before=newestPdf();start();await (await $('.merge-route-head').$('.//button[contains(.,"Replacement pages")]')).click();const rep=await nextPdf(before,120000);stop('replacement pages');facts.replacementPdf=path.basename(rep);
   expect(/Up to date/.test(await card.getText()),`${label} isn't "Up to date" after the replacement pages`);await snap('reprinted');await noError();
  });
 

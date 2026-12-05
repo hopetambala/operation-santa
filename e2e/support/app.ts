@@ -51,14 +51,17 @@ export async function clickIn(title:string,text:string){const b=await dialog(tit
 // A field inside a closed fold (Address review's "Type the coordinates") opens its fold first, as a person would.
 export async function fill(label:string,value:string){const f=await field(label);if(await f.isExisting()&&!(await f.isDisplayed())){const d=await f.$('./ancestor::details[1]');if(await d.isExisting()&&(await d.getAttribute('open'))===null)await (await d.$('./summary')).click();}await f.waitForDisplayed();await setInput(f,value);}
 export async function nav(page:string){
- const steps:Record<string,string>={'Families':'Import','Address review':'Import','Route planner':'Routes','Teams':'Routes','Letter cleanup':'Letters','Print center':'Print'};
+ const steps:Record<string,string>={'Families':'Import','Address review':'Import','Route planner':'Routes','Teams':'Routes','Mail merge':'Mail merge','Letter pages':'Mail merge','Letter review':'Mail merge'};
  if(steps[page]){
    await $(`//nav[@aria-label="Season workflow"]//button[.//strong[normalize-space(.)="${steps[page]}"]]`).click();
    // Step 1 opens Address review while Import has work, so Families is chosen by its section button too.
-   if(page==='Address review'||page==='Teams'||page==='Families')await $(`//nav[contains(@class,"workspace-sections")]/button[normalize-space(.)="${page}"]`).click();
+   if(page==='Address review'||page==='Teams'||page==='Families'||page==='Letter review')await $(`//nav[contains(@class,"workspace-sections")]/button[normalize-space(.)="${page}"]`).click();
  }else await seasonAction(page);
  await browser.waitUntil(async()=>(await $('h1').getText()).replace(/\s+/g,' ')===(steps[page]??page),{timeoutMsg:`${page} did not open`});
 }
+// Mail merge lists the routes, then "Pickup event", beside the preview of their letter pages.
+export const mergeCard=(label:string)=>$(`//nav[@aria-label="Routes in the mail merge"]//button[.//strong[normalize-space(.)="${label}"]]`);
+export async function mergeRoute(label:string){await nav('Mail merge');await (await mergeCard(label)).click();await $(`//section[contains(@class,"merge-preview")]//h2[normalize-space(.)="${label}"]`).waitForExist({timeoutMsg:`${label} did not open in the mail merge`});}
 export async function toast(match:RegExp,timeout=30000){let last='';await browser.waitUntil(async()=>{const t=await $('.toast');last=await t.isExisting()?await t.getText():'';return match.test(last)},{timeout,timeoutMsg:`No toast matching ${match}; last toast: "${last}"`}).catch(async e=>{const err=await $('.error-banner');const banner=await err.isExisting()?await err.getText():'none';await shot('toast-timeout');throw Error(`${e.message}\nError banner: ${banner}\nPage: ${(await pageText()).slice(0,700)}`)});const close=await $('.toast button[aria-label="Dismiss"]');if(await close.isExisting())await close.click();return last;}
 export async function noError(){const e=await $('.error-banner');if(await e.isExisting())throw Error(`App error banner: ${await e.getText()}`);}
 // Once a change touches a printed route, the app asks for a reason code (R-CHG-2). Answer it when it appears.
@@ -93,6 +96,6 @@ export async function installMocks(){const census=Object.fromEntries(families.fi
 export const queueOpen=(p:string)=>browser.execute((file:string)=>{(window as unknown as {__e2e:{openQueue:string[]}}).__e2e.openQueue.push(file)},p);
 export const setE2e=(patch:Record<string,unknown>)=>browser.execute((p:Record<string,unknown>)=>{Object.assign((window as unknown as {__e2e:Record<string,unknown>}).__e2e,p)},patch);
 // Settings ▸ Advanced: unproven features are off by default (Hope, 2026-11-05). Specs that cover them turn their switch on first.
-export async function turnOn(label:'Airtable Sync'|'Send letters to helpers'){await nav('Settings');const box=await $(`//label[contains(@class,"checkbox") and normalize-space()="${label}"]/input`);if(!(await box.isSelected()))await box.click();await browser.waitUntil(()=>box.isSelected(),{timeoutMsg:`${label} did not switch on`});await click('Save settings');await toast(/Settings saved/);}
-// Letter cleanup's first tab is named for its count ("3 to look at"); it holds only the letters the app flags (phase 3).
+export async function turnOn(label:'Airtable Sync'|'Send letters to helpers'|'Extra printouts in Mail merge'){await nav('Settings');const box=await $(`//label[contains(@class,"checkbox") and normalize-space()="${label}"]/input`);if(!(await box.isSelected()))await box.click();await browser.waitUntil(()=>box.isSelected(),{timeoutMsg:`${label} did not switch on`});await click('Save settings');await toast(/Settings saved/);}
+// Letter review's first tab is named for its count ("3 to look at"); it holds only the letters the app flags (phase 3).
 export async function lookTab(count?:number){const tab=await $(count===undefined?'//button[@role="tab" and contains(.,"to look at")]':`//button[@role="tab" and normalize-space()="${count} to look at"]`);await tab.waitForExist({timeout:30000,timeoutMsg:`no "${count??'N'} to look at" tab`});await tab.click();}

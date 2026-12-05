@@ -910,3 +910,63 @@ details[open] > summary::before { transform: rotate(90deg); }
 @media (any-pointer: coarse) {
   .btn, .text-button, summary, .tabs button, .workspace-sections button, select, input:not([type="checkbox"]):not([type="radio"]) { min-height: var(--tk-dlite-semantic-sizing-target-comfortable); }
 }
+
+/* Mail merge (step 3): routes on the left, each family's letter page on the right as it prints. The page is paper in
+   Light and Dark, like the letter in Letter review, so what the coordinator checks looks like what the team carries. */
+.merge-grid { display: grid; grid-template-columns: minmax(var(--tk-dlite-semantic-sizing-modal-width-narrow), 22rem) minmax(0, 1fr); gap: var(--gap-panels); align-items: start; }
+.merge-grid > * { min-width: 0; }
+.merge-grid .route-card p { display: flex; align-items: center; flex-wrap: wrap; gap: var(--tk-dlite-semantic-spacing-100); }
+.merge-grid .route-card-head .badge { margin-left: auto; }
+.merge-preview { display: flex; flex-direction: column; gap: var(--gap-panels); scroll-margin-top: calc(var(--topbar-height, 0px) + var(--tk-dlite-semantic-spacing-300)); }
+.merge-route-head { padding: var(--tk-dlite-semantic-spacing-500) var(--inset-panel); }
+.merge-options { padding: 0 var(--inset-panel) var(--tk-dlite-semantic-spacing-400); }
+.merge-options > summary { min-height: var(--tk-dlite-semantic-sizing-target-min); display: flex; align-items: center; color: var(--tk-dlite-semantic-color-text-secondary); cursor: default; }
+.merge-options .planner-controls { align-items: flex-end; }
+.merge-status h2 svg { vertical-align: -0.15em; }
+.merge-page {
+  --merge-rule: color-mix(in srgb, var(--tk-dlite-semantic-color-letter-ink) 22%, transparent);
+  width: 100%;
+  max-width: 50rem;
+  padding: var(--tk-dlite-semantic-spacing-600) var(--tk-dlite-semantic-spacing-800);
+  border: var(--tk-dlite-semantic-border-weight-thin) solid var(--tk-dlite-semantic-color-border-subtle);
+  border-radius: var(--tk-dlite-semantic-border-radius-md);
+  background: var(--tk-dlite-semantic-color-letter-paper);
+  color: var(--tk-dlite-semantic-color-letter-ink);
+  font-size: var(--tk-dlite-semantic-typography-size-350);
+  line-height: var(--tk-dlite-semantic-typography-line-height-snug);
+}
+.merge-page p { margin: 0 0 var(--tk-dlite-semantic-spacing-100); }
+.merge-bar { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--tk-dlite-semantic-spacing-300); margin: 0 calc(-1 * var(--tk-dlite-semantic-spacing-300)) var(--tk-dlite-semantic-spacing-400); padding: var(--tk-dlite-semantic-spacing-300); border-radius: var(--tk-dlite-semantic-border-radius-sm); background: var(--tk-dlite-semantic-color-action-primary); color: var(--tk-dlite-semantic-color-text-on-primary); }
+.merge-bar strong { font-size: var(--tk-dlite-semantic-typography-size-600); }
+.merge-bar span { font-size: var(--tk-dlite-semantic-typography-size-300); }
+.merge-small { font-size: var(--tk-dlite-semantic-typography-size-300); }
+.merge-name { margin: var(--tk-dlite-semantic-spacing-200) 0 var(--tk-dlite-semantic-spacing-300); color: inherit; font-size: var(--tk-dlite-semantic-typography-size-500); }
+.merge-label { font-weight: var(--tk-dlite-primitive-fontWeight-semibold); }
+.merge-label.quiet, .merge-quiet { font-style: italic; }
+.merge-page .merge-address { display: flex; flex-direction: column; margin-bottom: var(--tk-dlite-semantic-spacing-300); }
+.merge-page .merge-box { margin: var(--tk-dlite-semantic-spacing-100) 0 var(--tk-dlite-semantic-spacing-300); padding: var(--tk-dlite-semantic-spacing-300); border: 2px solid currentColor; font-weight: var(--tk-dlite-primitive-fontWeight-semibold); white-space: pre-wrap; }
+.merge-gifts { width: 100%; margin: var(--tk-dlite-semantic-spacing-300) 0; border-collapse: collapse; table-layout: fixed; font-size: var(--tk-dlite-semantic-typography-size-300); }
+.merge-gifts th { padding: var(--tk-dlite-semantic-spacing-100) var(--tk-dlite-semantic-spacing-200); background: var(--merge-rule); text-align: left; font-weight: var(--tk-dlite-primitive-fontWeight-semibold); }
+.merge-gifts td { padding: var(--tk-dlite-semantic-spacing-200); border-bottom: var(--tk-dlite-semantic-border-weight-thin) solid var(--merge-rule); vertical-align: top; overflow-wrap: anywhere; }
+.merge-heading { margin: var(--tk-dlite-semantic-spacing-500) 0 var(--tk-dlite-semantic-spacing-200); color: var(--tk-dlite-semantic-color-action-primary); font-size: var(--tk-dlite-semantic-typography-size-500); }
+.merge-child { margin-bottom: var(--tk-dlite-semantic-spacing-400); }
+.merge-text { white-space: pre-wrap; }
+.merge-page .letter-image { max-height: 40dvh; }
+.merge-page .inline-warning { margin: var(--tk-dlite-semantic-spacing-200) 0; }
+@media (--tk-dlite-bp-md-down) {
+  .merge-grid { grid-template-columns: minmax(0, 1fr); }
+  .merge-grid .route-list { position: static; max-height: 40dvh; }
+  .merge-page { padding: var(--tk-dlite-semantic-spacing-400); }
+}
+.merge-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--tk-dlite-semantic-spacing-300); }
+.merge-toolbar p { margin-top: var(--tk-dlite-semantic-spacing-xxs); font-size: var(--tk-dlite-semantic-typography-size-300); }
+.merge-toolbar > .print-actions { margin-top: 0; }
+.merge-route-head .issue-list { margin-bottom: 0; }
+/* The app's p, td and th rules use the window's text colours, which in Dark are light: on the paper, everything is ink. */
+.merge-page :is(p, td, th, span, li) { color: inherit; }
+.merge-page .merge-heading { color: var(--tk-dlite-semantic-color-action-primary); }
+.merge-grid .route-card-line { display: flex; align-items: center; flex-wrap: wrap; gap: var(--tk-dlite-semantic-spacing-100); margin: var(--tk-dlite-semantic-spacing-200) 0; font-size: var(--tk-dlite-semantic-typography-size-300); }
+.merge-grid .route-card-line > span { margin: 0 var(--tk-dlite-semantic-spacing-100); color: var(--tk-dlite-semantic-color-text-tertiary); }
+.merge-preview .merge-note { max-width: 50rem; margin: 0 0 calc(-1 * var(--tk-dlite-semantic-spacing-300)); }
+.merge-status .panel-head .button-row { flex-wrap: wrap; justify-content: flex-end; }
+.merge-grid .route-card-head { justify-content: flex-start; }

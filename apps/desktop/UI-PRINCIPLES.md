@@ -22,7 +22,7 @@ A first-time coordinator with an Airtable export and no coaching can say within 
 The app is Tauri/React in a WKWebView, so these are matched in web styling, not AppKit. Check against Apple's current macOS HIG.
 
 - **Clarity, deference, consistency.** Content leads, chrome stays quiet, use platform patterns before inventing one.
-- **Navigation.** The four-step bar (Import ▸ Routes ▸ Letters ▸ Print) is the navigation. Sub-pages use a segmented control, not several filled buttons. One clear primary action per header.
+- **Navigation.** The three-step bar (Import ▸ Routes ▸ Mail merge) is the navigation. Sub-pages use a segmented control, not several filled buttons. One clear primary action per header.
 - **Sheets for decisions.** Confirmations and short tasks are sheets with a default button and Cancel (Esc cancels, Return confirms). A destructive action is never the default.
 - **Progressive disclosure.** Show the common case, fold the rest.
 - **Controls.** Real controls (checkbox, segmented control, popup, stepper, text field), generous hit targets, selects that match inputs.

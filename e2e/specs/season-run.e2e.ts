@@ -2,7 +2,7 @@ import {browser,$,$$} from '@wdio/globals';
 import assert from 'node:assert/strict';
 import Papa from 'papaparse';
 import {csv,families} from '../support/fixture';
-import {click,nav,toast,noError,dialogText,clickIn,pageText,newestPdf,setInput,importCsv,installMocks,fill,choose,reasonIfAsked,plan,button,shot,setE2e} from '../support/app';
+import {click,nav,toast,noError,dialogText,clickIn,pageText,newestPdf,setInput,importCsv,installMocks,fill,choose,reasonIfAsked,plan,button,shot,setE2e,mergeRoute,turnOn} from '../support/app';
 import {createSeason,lookAtFlagged,readRoutes} from '../support/season';
 import {readPdf} from '../support/pdf';
 // The bugs the Nov 28 real-data run found, as a coordinator meets them. Synthetic sign-ups shaped like the 2026 form:
@@ -25,13 +25,12 @@ function signUps(){
 }
 const sheet=(n:number)=>Papa.unparse(Array.from({length:n},(_,i)=>({Team:`Team ${i+1}`,Lead:`Lead ${i+1}`,Phone:`(626) 555-010${i}`,Spanish:i?'No':'Yes'})));
 const TEAM_FILE='.planner-actions input[type=file]';
-const printStep=async()=>(await $('//nav[@aria-label="Season workflow"]//button[.//strong[normalize-space(.)="Print"]]').getText()).replace(/\s+/g,' ');
-const card=(route:string)=>$(`//section[contains(@class,"print-card")][.//h2[normalize-space()="${route}"]]`);
+const printStep=async()=>(await $('//nav[@aria-label="Season workflow"]//button[.//strong[normalize-space(.)="Mail merge"]]').getText()).replace(/\s+/g,' ');
 const reviewRow=(id:string)=>$(`//button[contains(@class,"review-row")][contains(.,"#${id}")]`);
 async function printRoute(route:string){
- await nav('Print center');
- const b=await card(route).$('.//button[normalize-space(.)="Export PDF"]');
- await b.waitForEnabled({timeout:10000,timeoutMsg:`${route} can't print: ${await card(route).getText()}`});
+ await mergeRoute(route);
+ const b=await button('Print this route…');
+ await b.waitForEnabled({timeout:10000,timeoutMsg:`${route} can't print: ${await $('.merge-route-head').getText()}`});
  await b.click();await toast(new RegExp(`${route} v\\d+ saved`),60000);
  return (await readPdf(newestPdf())).map(p=>p.text).join(' ').replace(/\s+/g,' ');
 }
@@ -68,9 +67,9 @@ describe('What the real-data run found (Nov 28)',()=>{
   assert.match(await $('.cleanup-grid').getText(),/This child sent no letter or drawing/);assert.match(await $('.look-status').getText(),/No letter/);
  });
  it('says when no North Pole phone is set',async()=>{
-  await nav('Print center');assert.match(await pageText(),/No North Pole phone is set/);assert.match(await pageText(),/Coordinator holds \(0\)/);
+  await nav('Mail merge');assert.match(await pageText(),/No North Pole phone is set/);assert.doesNotMatch(await pageText(),/Coordinator holds/,'the extra printouts wait behind Settings ▸ Advanced');
  });
- it('with one route unprinted, the Print step says so instead of “All printed”',async()=>{
+ it('with one route unprinted, the Mail merge step says so instead of “All printed”',async()=>{
   const pdf=await printRoute('Route 01');assert.match(pdf,/Schematic map · not to scale for driving/,'the map’s caption is text below it, where no stop can cover it');const t=await printStep();assert.match(t,/1 not printed/);assert.ok(!t.includes('All printed'),t);
  });
  it('the empty letter prints the neutral line, and nothing says the coordinator is holding it',async()=>{
@@ -84,16 +83,16 @@ describe('What the real-data run found (Nov 28)',()=>{
   await (await $('//div[contains(@class,"dup-row")][contains(.,"#26011")]//button[normalize-space(.)="Cancel this one"]')).click();
   await reasonIfAsked('duplicate');await $('//button[contains(.,"Duplicates (0 groups)")]').waitForExist();
   assert.match(await printStep(),/1 to reprint/);
-  await nav('Print center');const t=await pageText();assert.match(t,/Call these teams/);assert.match(t,/Removed: #26011/);
+  await nav('Mail merge');const t=await pageText();assert.match(t,/Call these teams/);assert.match(t,/Removed: #26011/);
  });
  it('the pickup packet prints the ready family and says, next to the button, who was left out and why',async()=>{
-  await nav('Print center');const before=newestPdf();await click('Pickup event packet (2)');
+  await mergeRoute('Pickup event');assert.match(await $('.merge-route-head').getText(),/2 families/);const before=newestPdf();await click('Print pickup packet…');
   await browser.waitUntil(()=>newestPdf()!==before,{timeout:30000,timeoutMsg:'the pickup packet was not written'});
   const note=await $('p.inline-warning[role="status"]');await note.waitForExist();assert.match(await note.getText(),/1 family isn’t in this packet yet: #26012 on hold in Airtable/);
   const pdf=(await readPdf(newestPdf())).map(p=>p.text).join(' ');assert.ok(pdf.includes('Yew Test'));assert.match(pdf,/Not in this packet \(1\)/);
  });
  it('an error from a button far down the page is on screen, below the top bar',async()=>{
-  await nav('Print center');await mocks.save.mockImplementation(()=>{throw new Error('Synthetic: the disk is full')});
+  await turnOn('Extra printouts in Mail merge');await nav('Mail merge');await mocks.save.mockImplementation(()=>{throw new Error('Synthetic: the disk is full')});
   await browser.execute(()=>{document.querySelector('main')!.style.minHeight='4000px';});
   await (await button('Alignment test page')).click();
   const banner=await $('.error-banner');await banner.waitForExist();assert.match(await banner.getText(),/disk is full/);

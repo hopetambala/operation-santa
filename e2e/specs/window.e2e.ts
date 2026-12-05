@@ -28,41 +28,41 @@ describe('The workspace behaves like a Mac window',()=>{
  for(const s of SIZES){
   it(`${s.join('×')}: list and detail stay side by side`,async function(){
    if(!await size(s))return this.skip();
-   for(const [page,sel] of [['Route planner','.planner-grid'],['Address review','.split-view'],['Letter cleanup','.cleanup-grid']] as const){
+   for(const [page,sel] of [['Route planner','.planner-grid'],['Address review','.split-view'],['Letter review','.cleanup-grid']] as const){
     await nav(page);const b=await browser.execute((q:string)=>[...document.querySelector(q)!.children].slice(0,2).map(e=>{const r=e.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width};}),sel);
     assert.ok(b.length===2&&b[1].x>=b[0].x+b[0].w-1&&Math.abs(b[1].y-b[0].y)<4,`${page}: ${JSON.stringify(b)}`);assert.ok(b.every(p=>p.w>=300),`${page}: a pane is under 300px: ${JSON.stringify(b)}`);
    }
   });
   it(`${s.join('×')}: no page scrolls sideways, and no control is off the edge`,async function(){
    if(!await size(s))return this.skip();
-   for(const page of ['Address review','Families','Route planner','Teams','Letter cleanup','Print center','Settings','Change log']){
+   for(const page of ['Address review','Families','Route planner','Teams','Letter review','Mail merge','Settings','Change log']){
     await nav(page);const r=await browser.execute(()=>{const w=document.documentElement.clientWidth;const inScroller=(e:Element|null):boolean=>!!e&&(/(auto|scroll)/.test(getComputedStyle(e).overflowX)||inScroller(e.parentElement));return {over:document.documentElement.scrollWidth-w,off:[...document.querySelectorAll('header button,header a,main button,main input,main select')].filter(e=>{const b=e.getBoundingClientRect();return b.width>0&&(b.right>w+1||b.left<-1)&&!inScroller(e);}).map(e=>e.textContent||e.getAttribute('aria-label')).slice(0,5)};});
     assert.ok(r.over<=0&&!r.off.length,`${page}: ${JSON.stringify(r)}`);
    }
   });
  }
- it('the toolbar is one row: the brand, the four steps and the season menu',async()=>{
+ it('the toolbar is one row: the brand, the three steps and the season menu',async()=>{
   for(const s of await fitting()){await size(s);await nav('Route planner');const bar=(await box('.topbar'))!,step=(await box('nav.step-bar'))!,avatar=(await box('button.avatar'))!;
    assert.ok(bar.h-await ribbon()<=80,`${s.join('×')}: the toolbar is ${bar.h}px`);assert.ok(Math.abs((step.y+step.h/2)-(avatar.y+avatar.h/2))<8,`${s.join('×')}: the steps share the avatar's row: ${JSON.stringify({step,avatar})}`);
    const wraps=await browser.execute(()=>[...document.querySelectorAll('nav.step-bar button')].filter(b=>{const r=b.getBoundingClientRect();return b.scrollWidth>b.clientWidth+1||r.height>72;}).map(b=>b.textContent));assert.deepEqual(wraps,[],`${s.join('×')}: a step is cut off`);}
  });
  it('the work starts in the top half of the window, so opening a step shows the work',async()=>{
-  for(const s of await fitting()){await size(s);for(const [page,sel] of [['Route planner','.planner-grid'],['Address review','.split-view'],['Letter cleanup','.cleanup-grid']] as const){await nav(page);await top();const b=(await box(sel))!,h=await browser.execute(()=>window.innerHeight);assert.ok((b.y-await ribbon())/h<=.5,`${s.join('×')} ${page}: the work starts ${Math.round(b.y)}px down a ${h}px window`);}}
+  for(const s of await fitting()){await size(s);for(const [page,sel] of [['Route planner','.planner-grid'],['Address review','.split-view'],['Letter review','.cleanup-grid']] as const){await nav(page);await top();const b=(await box(sel))!,h=await browser.execute(()=>window.innerHeight);assert.ok((b.y-await ribbon())/h<=.5,`${s.join('×')} ${page}: the work starts ${Math.round(b.y)}px down a ${h}px window`);}}
  });
  it('the button people press most is in view without scrolling',async()=>{
-  for(const s of await fitting()){await size(s);for(const [page,label] of [['Address review','Pin is right'],['Letter cleanup','Looks good · next']] as const){await nav(page);await top();await browser.pause(250);const r=await browser.execute((t:string)=>{const b=[...document.querySelectorAll('main button')].find(x=>x.textContent?.trim()===t);if(!b)return null;const q=b.getBoundingClientRect();return {bottom:Math.round(q.bottom),h:window.innerHeight,seen:b.contains(document.elementFromPoint(q.left+q.width/2,q.top+q.height/2))};},label);assert.ok(r&&r.bottom<=r.h&&r.seen,`${s.join('×')} ${label}: ${JSON.stringify(r)}`);}}
+  for(const s of await fitting()){await size(s);for(const [page,label] of [['Address review','Pin is right'],['Letter review','Looks good · next']] as const){await nav(page);await top();await browser.pause(250);const r=await browser.execute((t:string)=>{const b=[...document.querySelectorAll('main button')].find(x=>x.textContent?.trim()===t);if(!b)return null;const q=b.getBoundingClientRect();return {bottom:Math.round(q.bottom),h:window.innerHeight,seen:b.contains(document.elementFromPoint(q.left+q.width/2,q.top+q.height/2))};},label);assert.ok(r&&r.bottom<=r.h&&r.seen,`${s.join('×')} ${label}: ${JSON.stringify(r)}`);}}
  });
  it('a warning about the letter is never under the pinned buttons',async()=>{
-  for(const z of await fitting()){await size(z);await nav('Letter cleanup');await top();await setInput($('.cleanup-grid textarea'),'Dear Santa, call my mom at (626) 555-0101.');await browser.pause(250);const r=await browser.execute(()=>{const w=document.querySelector('.cleanup-grid > :last-child .inline-warning');if(!w)return null;const q=w.getBoundingClientRect();return {bottom:Math.round(q.bottom),h:window.innerHeight,seen:w.contains(document.elementFromPoint(q.left+q.width/2,q.top+4))&&w.contains(document.elementFromPoint(q.left+q.width/2,q.bottom-4))};});assert.ok(r&&r.bottom<=r.h&&r.seen,`${z.join('×')}: ${JSON.stringify(r)}`);}
+  for(const z of await fitting()){await size(z);await nav('Letter review');await top();await setInput($('.cleanup-grid textarea'),'Dear Santa, call my mom at (626) 555-0101.');await browser.pause(250);const r=await browser.execute(()=>{const w=document.querySelector('.cleanup-grid > :last-child .inline-warning');if(!w)return null;const q=w.getBoundingClientRect();return {bottom:Math.round(q.bottom),h:window.innerHeight,seen:w.contains(document.elementFromPoint(q.left+q.width/2,q.top+4))&&w.contains(document.elementFromPoint(q.left+q.width/2,q.bottom-4))};});assert.ok(r&&r.bottom<=r.h&&r.seen,`${z.join('×')}: ${JSON.stringify(r)}`);}
  });
  it('Address review’s tabs sit above the work at the smallest window',async()=>{
   await size([1000,600]);await nav('Address review');await top();const t=(await box('.review-head .tabs'))!,w=(await box('.split-view'))!;assert.ok(t.y+t.h<=w.y,JSON.stringify({t,w}));
  });
  it('the page title and its tabs share a row',async function(){if(!await size([1280,800]))return this.skip();for(const p of ['Route planner','Address review']){await nav(p);await top();const h=(await box('h1'))!,t=(await box('.workspace-sections'))!;assert.ok(Math.abs((h.y+h.h/2)-(t.y+t.h/2))<16,JSON.stringify({h,t}));}});
  it('work screens use a wide window; forms stay readable',async function(){
-  if(!await size([1700,900]))return this.skip();for(const [page,sel] of [['Route planner','.planner-grid'],['Address review','.split-view'],['Families','.table-wrap'],['Print center','.print-grid']] as const){await nav(page);const b=(await box(sel))!;assert.ok(b.w>=1600,`${page} uses ${Math.round(b.w)} of 1700`);}
+  if(!await size([1700,900]))return this.skip();for(const [page,sel] of [['Route planner','.planner-grid'],['Address review','.split-view'],['Families','.table-wrap'],['Mail merge','.merge-grid']] as const){await nav(page);const b=(await box(sel))!;assert.ok(b.w>=1600,`${page} uses ${Math.round(b.w)} of 1700`);}
   await nav('Settings');assert.ok((await box('main .panel'))!.w<=1440,'Settings keeps a readable width');
-  await nav('Letter cleanup');await click('All letters');const p=(await box('.letter-original p'))!;assert.ok(p.w<=760,`the letter's lines are ${Math.round(p.w)}px wide`);
+  await nav('Letter review');await click('All letters');const p=(await box('.letter-original p'))!;assert.ok(p.w<=760,`the letter's lines are ${Math.round(p.w)}px wide`);
  });
  it('the route list stays in view while the route beside it scrolls',async function(){
   // Since the Routes recording (PR 34) the route pane fits the window and its stops scroll inside it, so the page only scrolls as

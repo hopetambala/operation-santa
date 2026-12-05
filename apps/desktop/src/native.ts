@@ -20,7 +20,7 @@ export async function assetPut(bytes:Uint8Array<ArrayBuffer>,mime:string){const 
 const cache=new Map<string,string>();
 export const assetPreload=(hash:string,mime:string,data:string)=>{memory.set(hash,{mime,data})};
 export async function assetData(hash:string){return memory.get(hash)??(native?await invoke<{mime:string;data:string}|null>('asset_get',{hash}).catch(()=>null):null);}
-export async function assetUrl(hash:string){if(cache.has(hash))return cache.get(hash)!;const a=await assetData(hash);if(!a)throw Error('A converted image is missing from this season. Re-run downloads in Letter cleanup.');const url=`data:${a.mime};base64,${a.data}`;if(cache.size>300)cache.clear();cache.set(hash,url);return url;}
+export async function assetUrl(hash:string){if(cache.has(hash))return cache.get(hash)!;const a=await assetData(hash);if(!a)throw Error('A converted image is missing from this season. Re-run downloads in Letter review.');const url=`data:${a.mime};base64,${a.data}`;if(cache.size>300)cache.clear();cache.set(hash,url);return url;}
 export const assetPrune=(keep:string[])=>native?invoke<number>('asset_prune',{keep}):Promise.resolve(0);
 export const fetchAttachment=(url:string)=>invoke<{status:number;contentType:string;data:string}>('fetch_attachment',{url});
 export const airtableGet=async<T,>(path:string)=>JSON.parse(await invoke<string>('airtable_get',{path})) as T;

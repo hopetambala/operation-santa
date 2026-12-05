@@ -14,7 +14,7 @@ const rule=(css:string,sel:string)=>{const at=css.indexOf(`\n${sel} {`);return a
 describe('Tokens',()=>{
  it('every token a screen uses exists (an undefined one silently drops the whole declaration)',()=>{
   const defined=new Set(read('./brand/generated/variables.css').match(/--tk-dlite-[\w-]+(?=:)/g));
-  const used=new Set([layout,ui,...['main','planner','review','cleanup','printcenter','more','welcome','ui'].map(f=>read(`./${f}.tsx`))].flatMap(x=>[...x.matchAll(/var\((--tk-dlite-[\w-]+)/g)].map(m=>m[1])));
+  const used=new Set([layout,ui,...['main','planner','review','cleanup','mailmerge','more','welcome','ui'].map(f=>read(`./${f}.tsx`))].flatMap(x=>[...x.matchAll(/var\((--tk-dlite-[\w-]+)/g)].map(m=>m[1])));
   expect([...used].filter(x=>!defined.has(x)&&!/route-$/.test(x))).toEqual([]);
  });
 });
