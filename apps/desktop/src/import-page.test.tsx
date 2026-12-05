@@ -40,9 +40,10 @@ describe('Import status: Go to Routes leads, the check names its job',()=>{
 });
 
 describe('How the four steps work floats instead of sitting in the page',()=>{
- it('is a non-modal panel with one quiet Got it, so the page keeps one primary action',()=>{
+ it('is a labelled side panel, not a dialog, with one quiet Got it, so the page keeps one primary action',()=>{
   const h=html(<FourSteps onDone={nothing}/>);
-  expect(h).toMatch(/role="dialog"/);expect(h).toMatch(/aria-modal="false"/);
+  // E2E (and VoiceOver) treat role="dialog" as a sheet: a floating help panel isn't one.
+  expect(h).toMatch(/^<aside class="four-steps" aria-labelledby="four-steps-title"/);expect(h).not.toMatch(/role="dialog"/);
   expect(h).toMatch(/class="btn"[^>]*>Got it/);expect(h).not.toMatch(/btn primary/);
  });
  it('comes last in the window and only over Families, so Tab order matches the screen and it never covers Address review’s buttons',()=>{

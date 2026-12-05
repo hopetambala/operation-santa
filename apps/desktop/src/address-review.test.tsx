@@ -58,7 +58,9 @@ describe('Leave off routes for now',()=>{
  it('in Routes, a family left off says so and can be put back in Address review, not sent to a list it isn’t on',()=>{const p=readFileSync(new URL('./planner.tsx',import.meta.url),'utf8');expect(p).toMatch(/u\.leftOff\.includes\(f\)\?<Badge>Left off routes<\/Badge>/);expect(p).toMatch(/>Put back in Address review</);});
  it('Address review offers it for one family and for every address left, behind a confirmation',()=>{
   const h=html(season(fam({id:'7',geo:'failed',lat:null,lon:null}),fam({id:'8',geo:'review'})));
-  expect(h).toMatch(/>Leave off routes</);expect(h).toMatch(/>Leave 2 families off routes…</);
+  expect(h).toMatch(/Can’t fix it\? <button type="button" class="text-button">Leave off routes<\/button>/);
+  // The pinned row keeps three buttons, so Pin is right stays in view at 1000×600 (window.e2e).
+  for(const row of h.match(/<div class="button-row pane-actions">.*?<\/div>/g)??[])expect(row).not.toMatch(/Leave off routes/);expect(h).toMatch(/>Leave 2 families off routes…</);
   expect(readFileSync(new URL('./review.tsx',import.meta.url),'utf8')).toMatch(/Leave \$\{plural\(queue\.length,'family','families'\)\} off routes for now\?/);
  });
 });

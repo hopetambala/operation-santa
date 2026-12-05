@@ -38,11 +38,11 @@ export function Welcome({version,recents,onNew,onOpen,onOpenRecent,onForget,onGu
 // the bottom right like a popover (S01 recording: built into the page, it didn't read as something to put away).
 export function FourSteps({onDone}:{onDone:()=>void}){
   const done=useRef<HTMLButtonElement>(null);useEffect(()=>{done.current?.focus()},[]);
-  return <section className="four-steps" role="dialog" aria-modal="false" aria-labelledby="four-steps-title" onKeyDown={e=>{if(e.key==='Escape')onDone()}}>
+  return <aside className="four-steps" aria-labelledby="four-steps-title" onKeyDown={e=>{if(e.key==='Escape')onDone()}}>
     <div className="four-steps-head"><h2 id="four-steps-title">How the four steps work</h2></div>
     <ol>{STEP_GUIDE.map((s,i)=><li key={s.label}><span className="step-number">{i+1}</span><span><strong>{s.label}</strong><small>{s.line}</small></span></li>)}</ol>
     <div className="four-steps-foot"><small>The bar at the top shows what’s left in each step. Find this again under Help.</small><button ref={done} type="button" className="btn" onClick={onDone}>Got it</button></div>
-  </section>;
+  </aside>;
 }
 
 // Step 1 before anything is imported: one obvious action. Drop the Airtable export here or choose it.
