@@ -6,7 +6,8 @@ import {practiceSeason,nav,pageText,button,click,welcomeAction,choose,field,setI
 const absent=async(text:string)=>assert.equal(await (await button(text)).isExisting(),false,`"${text}" should be gone`);
 const present=async(text:string)=>assert.ok(await (await button(text)).isExisting(),`"${text}" should still be there`);
 const hasField=async(label:string)=>$(`//label[contains(@class,"field")]/span[normalize-space()="${label}"]`).isExisting();
-const closeDialog=async()=>{await $('[role="dialog"] button[aria-label="Close dialog"]').click();await $('[role="dialog"]').waitForExist({reverse:true});};
+// Esc closes a sheet; on the Mac a sheet with Cancel has no close box (brand/kit.css).
+const closeDialog=async()=>{await browser.keys('Escape');await $('[role="dialog"]').waitForExist({reverse:true});};
 describe('Scope: only features grounded in the 2025 problems',()=>{
  before(async()=>{await $('h1').waitForDisplayed({timeout:60000});});
  it('starts on the welcome window with no practice families or workflow buttons',async()=>{

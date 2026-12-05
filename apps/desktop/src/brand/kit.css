@@ -192,10 +192,15 @@
 .address-state::before { content: ""; width: 8px; height: 8px; border-radius: var(--tk-dlite-semantic-border-radius-full); background: var(--tk-dlite-semantic-color-border-control); }
 .address-state.ok::before { background: var(--tk-dlite-semantic-color-feedback-success); }
 
-/* Narrow windows: the sidebar keeps the step icons only, and the names move into tooltips (the button keeps its name). */
+/* Narrow windows: down to the app's smallest window (1000 wide) the sidebar narrows but keeps every step's name and count
+   (UX review: bare icons hid "5 addresses to confirm"). Only a phone-width window keeps the icons alone. */
 @media (--tk-dlite-bp-lg-down) {
+  .app.shell { --kit-sidebar-width: 188px; }
+  .sidebar-season small { display: none; }
+}
+@media (--tk-dlite-bp-md-down) {
   .app.shell { --kit-sidebar-width: 64px; }
-  .sidebar-season > span, .sidebar-label, .sidebar .step-bar button > span:not(.step-number), .sidebar-foot .save-state .save-labels { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sidebar-season > span, .sidebar .step-bar button > span:not(.step-number), .sidebar-foot .save-state .save-labels { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .sidebar .step-bar button { justify-content: center; }
   .sidebar-foot { flex-direction: column; padding-inline: 0; }
 }
@@ -292,6 +297,8 @@ html.mac :focus-visible { outline-width: 3px; outline-color: color-mix(in srgb, 
 .mac .modal { width: min(100%, 34rem); --modal-pad: var(--tk-dlite-semantic-spacing-500); box-shadow: var(--kit-shadow-sheet); background: color-mix(in srgb, var(--tk-dlite-semantic-color-foreground) 1.5%, var(--tk-dlite-semantic-color-surface-base)); }
 .mac .modal.wide { width: min(100%, 56rem); }
 .mac .modal-head { margin-bottom: var(--tk-dlite-semantic-spacing-200); }
+/* A Mac sheet with Cancel has no close box; Esc and Cancel close it. Sheets without buttons keep theirs. */
+.mac .modal:has(.form-footer) .modal-head > .icon-btn { display: none; }
 .mac .modal-head h2 { font-size: 1rem; font-weight: var(--tk-dlite-primitive-fontWeight-bold); }
 .mac .modal > p, .mac .modal form > p { color: var(--tk-dlite-semantic-color-text-secondary); }
 .mac .form-footer { margin-top: var(--tk-dlite-semantic-spacing-500); padding-top: 0; border-top: 0; }
