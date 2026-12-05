@@ -187,6 +187,11 @@
 .setup-fields input[type=time] { width: 8rem; }
 .mac .setup-actions .btn { min-height: var(--tk-dlite-semantic-sizing-target-comfortable); padding-inline: var(--tk-dlite-semantic-spacing-500); }
 
+/* Families' Address column: a dot and a word, the dot never the only clue. */
+.address-state { display: inline-flex; align-items: center; gap: var(--tk-dlite-semantic-spacing-200); }
+.address-state::before { content: ""; width: 8px; height: 8px; border-radius: var(--tk-dlite-semantic-border-radius-full); background: var(--tk-dlite-semantic-color-border-control); }
+.address-state.ok::before { background: var(--tk-dlite-semantic-color-feedback-success); }
+
 /* Narrow windows: the sidebar keeps the step icons only, and the names move into tooltips (the button keeps its name). */
 @media (--tk-dlite-bp-lg-down) {
   .app.shell { --kit-sidebar-width: 64px; }
