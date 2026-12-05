@@ -50,10 +50,10 @@ In **Review your import**, check the counts and open any changed family to compa
 - **missing from this export**: families in the season that aren't in this file (for example, someone deleted a duplicate in Airtable). They're marked, never deleted.
 - **child’s upload to download**: drawings and uploaded letters, such as "1 child’s upload to download".
 - **letters changed in Airtable after you looked at them**: shown only when there are some. Those letters go back to "to look at" in step 3, with the new text.
-- **family with proposed flags**: families whose notes suggest a flag, such as Spanish speaker or extra toys. Nothing is applied until you confirm it in [Address review]({{ '/sign-ups/address-review/' | relative_url }}). A flag you dismiss stays dismissed on later imports.
+- **family with proposed flags**: shown only with **Settings ▸ Advanced ▸ Proposed flags from Jaycee Notes** on. Families whose notes suggest a flag, confirmed in [Address review]({{ '/sign-ups/address-review/' | relative_url }}#proposed-flags-off-by-default).
 - **pickup family**: families whose "Pick-Up Event?" answer says Santa can't visit come in as pickup straight away.
 
-An Airtable checkbox column named like a flag ("Spanish Speaker", "Adopt a family", "Extra toys", "Eaton impacted") sets that flag directly on import, instead of becoming a proposal. If you uncheck it in Airtable and import again, the flag is removed, unless you changed it in the app.
+An Airtable checkbox column named like a flag ("Spanish Speaker", "Adopt a family", "Extra toys", "Eaton impacted") sets that flag directly on import. This is how flags reach the app. If you uncheck it in Airtable and import again, the flag is removed, unless you changed it in the app.
 
 Read the yellow warnings, if any. They name the problem and what to do. For example:
 

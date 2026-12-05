@@ -17,7 +17,7 @@ description: "Find, filter and edit families, add a family by hand, and change m
 ## Find a family
 
 - **Search**: type any part of a name, address, email or Entry ID in "Search name, address, email or Entry ID…".
-- **Filter**: the menu next to it shows All families, Home delivery, Pickup, Special delivery, New, Verified, Not on a route, Proposed flags, Missing from latest import, or Cancelled.
+- **Filter**: the menu next to it shows All families, Home delivery, Pickup, Special delivery, New, Verified, Not on a route, Missing from latest import, or Cancelled.
 
 The list shows every match, and its header stays in view while you scroll. The footer counts families, children and pickup families ("· 6 pickup").
 
@@ -31,7 +31,7 @@ The list shows every match, and its header stays in view while you scroll. The f
 | DELIVERY | Home, Pickup or Special. Pickup families also show their RSVP. |
 | STATUS | New, Verified, Routed or Cancelled. A home delivery that isn't on the map yet shows why instead: "Map wasn't sure (40%)", "No match found", "Not looked up yet" or "Needs a ZIP code". Fix those in Address review. |
 | ROUTE | The route they're on, or —. |
-| FLAGS | Short words: Spanish, Extra toys, Adopt, Held (held by the coordinator: "Do not share with volunteers"). **Airtable hold** means the team marked the family "Issue, Investigating" in Airtable. A **?** means proposed flags are waiting. |
+| FLAGS | Short words: Spanish, Extra toys, Adopt, Held (held by the coordinator: "Do not share with volunteers"). **Airtable hold** means the team marked the family "Issue, Investigating" in Airtable. Flags come from Airtable. |
 
 ![The Families list on the demo season, with the filter next to the search box]({{ '/assets/images/families-filter.png' | relative_url }})
 
@@ -42,17 +42,14 @@ The list shows every match, and its header stays in view while you scroll. The f
    - Contact and address: "Family name", "Street address", "Apartment / unit", "City & state", "ZIP code", "Phone", "Email", "Gate code / access notes".
    - "Delivery": **Home**, **Pickup** or **Special**. For pickup, also set "Pickup RSVP".
    - "Status".
-   - "Rudolph Route · family’s answer": the form's poverty-level answer. It prints on the letter under this quiet name so the sheet never says "poverty".
-   - "Hardship · family’s answer" and "Answer language".
-   - Flags: tick **Spanish speaker**, **Extra toys**, **Adopt a family** or **Do not share with volunteers**. **Duplicate address ok**, **Eaton impacted**, **Paper letter** and **Include out of area** show only when set; the rest are under **More flags**.
    - "Additional information · family’s answer · printed" and "Special requests · written by a Jaycee in Airtable · printed" appear on the family's letter.
    - "Coordinator notes · this app only, never printed or used for routing" are for the committee only.
-   - Jaycee Notes are "written in Airtable by a Jaycee, not the family".
+   - **Family’s sign-up answers** (folded): "Rudolph Route" (the form's poverty-level answer; it prints on the letter under this quiet name so the sheet never says "poverty"), "Hardship", "Answer language", and the Jaycee Notes, "written in Airtable by a Jaycee, not the family".
 3. Click **Save family**.
 
 Each label says where the field comes from, so you know whether the family or a Jaycee wrote it.
 
-**Proposed flags** show in the dialog too. Each says where it came from and what it does. Click **Add flag** to accept it or **Dismiss** to drop it.
+Flags (Spanish speaker, Extra toys, Adopt a family, Do not share with volunteers) come from Airtable, so the card has no flag boxes. Fix a flag in Airtable and import again. For a one-off, use **Add flag…** or **Remove flag…** in [Change many families at once](#change-many-families-at-once).
 
 **Pickup families** are never routed and never sent to the address check. Their letters still go through [Letters]({{ '/letters/' | relative_url }}), and they print on the pickup packet whatever their RSVP.
 
@@ -81,7 +78,7 @@ For a family who called or mailed a paper letter instead of using the form.
 The new family goes into the address lookup like everyone else.
 
 {: .tip }
-For a mailed paper letter, open **More flags**, tick **Paper letter**, and type the letter into "Letter to Santa".
+For a mailed paper letter, type the letter into "Letter to Santa", then tick the family in the table and choose **Add flag…** ▸ **Paper letter**.
 
 ## Change many families at once
 

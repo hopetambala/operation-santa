@@ -59,7 +59,7 @@ export function stepWork(c:StepCounts){
     Print:c.printed>0?(c.stale?`${c.stale} to reprint`:c.unprinted?`${c.unprinted} not printed`:'All printed'):(!c.routes||c.importWork||c.unrouted||c.pendingLetters)?'After steps 1–3':c.printBlockers?`${c.printBlockers} to fix`:'Ready to print',
   };
 }
-// One line per step for "How the four steps work" (Help menu, and once above an empty Step 1).
+// One line per step for "How the four steps work" (Help menu, and once on first opening a season; it floats over Families).
 export const STEP_GUIDE=[
   {label:'Import',line:'Bring in the Airtable export, then fix addresses the map couldn’t find.'},
   {label:'Routes',line:'Add your Santa teams and plan routes. Lock any route you’ve set by hand.'},
@@ -72,7 +72,7 @@ export function markTourSeen(seen:boolean){try{if(seen)localStorage.setItem(TOUR
 // S01 B5: what each step's number is made of, for the step's tooltip. A family can be on more than one of Import's lists.
 export function stepHints(s:Season){const c=reviewCounts(s);const u=unroutedOf(s);return {
   Import:[c.addresses&&`${plural(c.addresses,'address','addresses')} to confirm`,c.dupGroups&&`${plural(c.dupGroups,'possible duplicate group')} (${plural(c.dupFamilies,'family','families')})`,c.outOfArea&&`${plural(c.outOfArea,'family','families')} out of area`,c.proposals&&`${plural(c.proposals,'family','families')} with proposed flags`].filter(Boolean).join(' · ')||'Nothing left to check.',
-  Routes:u.all.length?`${plural(u.all.length,'home delivery isn’t','home deliveries aren’t')} on a route: ${[u.needsAddress.length&&`${plural(u.needsAddress.length,'address','addresses')} to confirm in Import, then plan again`,u.outOfArea.length&&`${u.outOfArea.length} out of area`,u.noRoom.length&&`${u.noRoom.length} didn’t fit within the time limit`,].filter(Boolean).join(' · ')}.`:'Every home delivery is on a route.',
+  Routes:u.all.length?`${plural(u.all.length,'home delivery isn’t','home deliveries aren’t')} on a route: ${[u.needsAddress.length&&`${plural(u.needsAddress.length,'address','addresses')} to confirm in Import, then plan again`,u.leftOff.length&&`${u.leftOff.length} left off routes`,u.outOfArea.length&&`${u.outOfArea.length} out of area`,u.noRoom.length&&`${u.noRoom.length} didn’t fit within the time limit`,].filter(Boolean).join(' · ')}.`:'Every home delivery is on a route.',
   Letters:'Letters with a warning, an upload problem or a flag.',
   Print:'Each team’s packet, after steps 1–3.',
 };}
