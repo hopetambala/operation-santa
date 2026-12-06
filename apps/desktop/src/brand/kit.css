@@ -193,10 +193,15 @@
 .address-state.ok::before { background: var(--tk-dlite-semantic-color-feedback-success); }
 
 /* Narrow windows: down to the app's smallest window (1000 wide) the sidebar narrows but keeps every step's name and count
-   (UX review: bare icons hid "5 addresses to confirm"). Only a phone-width window keeps the icons alone. */
+   (UX review: bare icons hid "5 addresses to confirm"). Only a phone-width window keeps the icons alone on the Mac.
+   Windows keeps the brand's larger type, so there the toolbar needs the room and the sidebar keeps icons below 1024. */
 @media (--tk-dlite-bp-lg-down) {
   .app.shell { --kit-sidebar-width: 188px; }
   .sidebar-season small { display: none; }
+  html:not(.mac) .app.shell { --kit-sidebar-width: 64px; }
+  html:not(.mac) .sidebar-season > span, html:not(.mac) .sidebar .step-bar button > span:not(.step-number), html:not(.mac) .sidebar-foot .save-state .save-labels { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  html:not(.mac) .sidebar .step-bar button { justify-content: center; }
+  html:not(.mac) .sidebar-foot { flex-direction: column; padding-inline: 0; }
 }
 @media (--tk-dlite-bp-md-down) {
   .app.shell { --kit-sidebar-width: 64px; }
@@ -262,7 +267,7 @@ html.mac :focus-visible { outline-width: 3px; outline-color: color-mix(in srgb, 
 /* Sheets and dialogs use the larger size AppKit gives their default buttons. */
 .mac .form-footer .btn, .mac .modal .stack-buttons .btn { min-height: var(--tk-dlite-semantic-sizing-target-comfortable); min-width: 80px; padding-inline: var(--tk-dlite-semantic-spacing-500); }
 .mac button { cursor: default; }
-.mac .icon-btn { min-width: var(--tk-dlite-semantic-sizing-target-min); min-height: var(--tk-dlite-semantic-sizing-target-min); padding: var(--tk-dlite-semantic-spacing-100); border-radius: var(--tk-dlite-semantic-border-radius-md); }
+.mac .icon-btn { min-width: var(--tk-dlite-semantic-sizing-target-comfortable); min-height: var(--tk-dlite-semantic-sizing-target-comfortable); padding: var(--tk-dlite-semantic-spacing-100); border-radius: var(--tk-dlite-semantic-border-radius-md); }
 .mac .text-button { min-height: var(--tk-dlite-semantic-sizing-target-min); padding: 0 var(--tk-dlite-semantic-spacing-100); font-size: 1rem; font-weight: var(--tk-dlite-primitive-fontWeight-regular); }
 
 /* Segmented control: a grey track, the chosen segment white and raised. */
