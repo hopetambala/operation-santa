@@ -6,7 +6,8 @@ import {practiceSeason,nav,pageText,button,click,welcomeAction,choose,field,setI
 const absent=async(text:string)=>assert.equal(await (await button(text)).isExisting(),false,`"${text}" should be gone`);
 const present=async(text:string)=>assert.ok(await (await button(text)).isExisting(),`"${text}" should still be there`);
 const hasField=async(label:string)=>$(`//label[contains(@class,"field")]/span[normalize-space()="${label}"]`).isExisting();
-const closeDialog=async()=>{await $('[role="dialog"] button[aria-label="Close dialog"]').click();await $('[role="dialog"]').waitForExist({reverse:true});};
+// Esc closes a sheet; on the Mac a sheet with Cancel has no close box (brand/kit.css).
+const closeDialog=async()=>{await browser.keys('Escape');await $('[role="dialog"]').waitForExist({reverse:true});};
 describe('Scope: only features grounded in the 2025 problems',()=>{
  before(async()=>{await $('h1').waitForDisplayed({timeout:60000});});
  it('starts on the welcome window with no practice families or workflow buttons',async()=>{
@@ -22,9 +23,9 @@ describe('Scope: only features grounded in the 2025 problems',()=>{
   await practiceSeason();
   await browser.waitUntil(async()=>(await browser.execute(()=>window.innerWidth))>=1000,{timeoutMsg:'the window did not grow into the workspace'});
   assert.deepEqual(await $$('.step-bar strong').map(el=>el.getText()),['Import','Routes','Mail merge']);
-  // A step that had work and has none left shows a check mark instead of its number (here Routes: the demo's families waiting on an address are Import's work, RELEASE-UX-PLAN item 4).
+  // A step that had work and has none left shows a check mark instead of its icon; its number is in its name (here Routes: the demo's families waiting on an address are Import's work, RELEASE-UX-PLAN item 4).
   const numbers=await $$('.step-bar .step-number').map(async el=>(await el.getText())||await el.getAttribute('aria-label'));
-  assert.equal(numbers.length,3);numbers.forEach((n,i)=>assert.ok(n===String(i+1)||n===`Step ${i+1}, done`,`step ${i+1} shows "${n}"`));
+  assert.equal(numbers.length,3);numbers.forEach((n,i)=>assert.ok(n===`Step ${i+1}`||n===`Step ${i+1}, done`,`step ${i+1} shows "${n}"`));
  });
  // RELEASE-UX-PLAN items 12 and 16: Overview repeated the step bar, Routes and Print, so it's gone; the header names only the season.
  it('has no Overview, and the header names only the season',async()=>{assert.ok(!/days to Christmas Eve/.test(await pageText()));await $('button.avatar').click();await $('[role="dialog"]').waitForExist();await absent('Overview');await closeDialog();assert.equal(await $('.eyebrow').getText(),'Operation Santa 2026');assert.equal(await $('.stats-grid').isExisting(),false);});
@@ -54,7 +55,7 @@ describe('Scope: only features grounded in the 2025 problems',()=>{
  // RELEASE-UX-PLAN item 11: Settings says what it saves and doesn't lose edits.
  it('Settings uses the app’s words and asks before leaving unsaved changes',async()=>{await nav('Settings');const t=await pageText();for(const w of ['SQLCipher','Depot','Letter cleanup'])assert.ok(!t.includes(w),`Settings still says "${w}"`);const name=await field('Your display name');await setInput(name,'Robin Test');await $('.unsaved-bar').waitForExist({timeoutMsg:'no Unsaved changes bar'});await $('//nav[@aria-label="Season workflow"]//button[.//strong[normalize-space(.)="Routes"]]').click();await dialog('Leave without saving?').waitForExist({timeoutMsg:'leaving with unsaved changes did not ask'});await clickIn('Leave without saving?','Keep editing');assert.equal(await $('h1').getText(),'Settings');await click('Discard');await $('.unsaved-bar').waitForExist({reverse:true});});
  // RELEASE-UX-PLAN item 15: teams are one table, no icon cards.
- it('Teams is one table with no truck icons',async()=>{await nav('Teams');assert.equal(await $('.team-grid').isExisting(),false);assert.deepEqual(await $$('.team-table th').map(el=>el.getText()),['TEAM','LEAD','PHONE','SPANISH SPEAKER','BACK BY','ROUTE','']);await present('Import teams (.csv)');await present('Add team');});
+ it('Teams is one table with no truck icons',async()=>{await nav('Teams');assert.equal(await $('.team-grid').isExisting(),false);assert.deepEqual(await $$('.team-table th').map(el=>el.getText()),['Team','Lead','Phone','Spanish speaker','Route','']);await present('Import teams (.csv)');await present('Add team');});
  // UX-HEURISTIC-REVIEW U3: the wording Hope approved on 2026-11-21. The old words must not come back.
  it('U3 wording: plain planner, review and print labels',async()=>{
   const stepPrint=await $('//nav[@aria-label="Season workflow"]//button[.//strong[normalize-space(.)="Mail merge"]]').getText();assert.match(stepPrint,/After steps 1–2|\d+ letters? to look at/,'Mail merge counts its own letters or waits on steps 1–2 instead of re-counting their work');

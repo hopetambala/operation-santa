@@ -20,6 +20,7 @@ const box=(sel:string)=>browser.execute((s:string)=>{const e=document.querySelec
 const top=()=>browser.execute(()=>window.scrollTo(0,0));
 // The space the app's own chrome takes. The Dev ribbon exists only in Dev builds, so it doesn't count.
 const ribbon=async()=>(await box('.dev-ribbon'))?.h??0;
+const target=()=>browser.execute(()=>document.documentElement.classList.contains('mac')?28:44);
 describe('The workspace behaves like a Mac window',()=>{
  before(async()=>{await $('h1').waitForDisplayed({timeout:60000});await installMocks();await practiceSeason();
   // A Mac with a mouse, or "Show scroll bars: Always", gives 15 points of every scrolling page to its scroll bar.
@@ -41,9 +42,11 @@ describe('The workspace behaves like a Mac window',()=>{
    }
   });
  }
- it('the toolbar is one row: the brand, the three steps and the season menu',async()=>{
-  for(const s of await fitting()){await size(s);await nav('Route planner');const bar=(await box('.topbar'))!,step=(await box('nav.step-bar'))!,avatar=(await box('button.avatar'))!;
-   assert.ok(bar.h-await ribbon()<=80,`${s.join('×')}: the toolbar is ${bar.h}px`);assert.ok(Math.abs((step.y+step.h/2)-(avatar.y+avatar.h/2))<8,`${s.join('×')}: the steps share the avatar's row: ${JSON.stringify({step,avatar})}`);
+ // The kit's shell (brand/kit.css): the season, its three steps and the season menu down the side; the work's toolbar is one row.
+ it('the sidebar holds the steps and the season menu, and the toolbar is one row',async()=>{
+  for(const s of await fitting()){await size(s);await nav('Route planner');const bar=(await box('.topbar'))!,side=(await box('.sidebar'))!,step=(await box('.sidebar nav.step-bar'))!,avatar=(await box('.sidebar button.avatar'))!;
+   assert.ok(bar.h<=80,`${s.join('×')}: the toolbar is ${bar.h}px`);assert.ok(bar.x>=side.x+side.w-1,`${s.join('×')}: the toolbar sits beside the sidebar: ${JSON.stringify({bar,side})}`);
+   assert.ok(avatar.y>step.y+step.h,`${s.join('×')}: the season menu is below the steps`);
    const wraps=await browser.execute(()=>[...document.querySelectorAll('nav.step-bar button')].filter(b=>{const r=b.getBoundingClientRect();return b.scrollWidth>b.clientWidth+1||r.height>72;}).map(b=>b.textContent));assert.deepEqual(wraps,[],`${s.join('×')}: a step is cut off`);}
  });
  it('the work starts in the top half of the window, so opening a step shows the work',async()=>{
@@ -80,13 +83,14 @@ describe('Readable and clickable at every size',()=>{
  it('map numbers and labels are at least 13px on screen, however narrow the map',async()=>{
   for(const s of await fitting()){await size(s);await nav('Route planner');await (await $$('.route-card'))[0].click();const px=await browser.execute(()=>{const svg=document.querySelector('.route-map svg') as SVGSVGElement;const k=svg.getBoundingClientRect().width/svg.viewBox.baseVal.width;return [...svg.querySelectorAll('text')].map(t=>parseFloat(getComputedStyle(t).fontSize)*k);});assert.ok(px.length>3,'the selected route is numbered');assert.ok(Math.min(...px)>=12.9,`${s.join('×')}: ${Math.min(...px).toFixed(1)}px`);}
  });
- it('a family’s checkbox is a 44px target, and a click beside the box ticks it',async()=>{
-  await nav('Families');const b=(await box('tbody tr .row-check'))!;assert.ok(b.w>=44&&b.h>=44,JSON.stringify(b));
+ // The Mac skin (brand/kit.css) uses native 28px targets, above WCAG 2.5.8's 24px; elsewhere the brand's 44px.
+ it('a family’s checkbox is a comfortable target, and a click beside the box ticks it',async()=>{
+  await nav('Families');const min=await target();const b=(await box('tbody tr .row-check'))!;assert.ok(b.w>=min&&b.h>=min,JSON.stringify({b,min}));
   const ticked=()=>browser.execute(()=>(document.querySelector('tbody tr input[type=checkbox]') as HTMLInputElement).checked);assert.equal(await ticked(),false);
   await browser.execute(()=>{const l=document.querySelector('tbody tr .row-check')!,r=l.getBoundingClientRect();(document.elementFromPoint(r.left+3,r.top+3) as HTMLElement).click();});assert.equal(await ticked(),true,'a near miss ticks the box');assert.equal(await $('[role="dialog"]').isExisting(),false,'and doesn’t open the family');
   await browser.execute(()=>(document.querySelector('tbody tr .row-check') as HTMLElement).click());
  });
- it('a team’s edit button is a 44px target',async()=>{await nav('Teams');if(!(await $('.team-table .icon-btn').isExisting())){await click('Add team');await $('[role="dialog"]').waitForExist();await click('Save team');await $('[role="dialog"]').waitForExist({reverse:true});}const b=(await box('.team-table .icon-btn'))!;assert.ok(b.w>=44&&b.h>=44,JSON.stringify(b));});
+ it('a team’s edit button is a comfortable target',async()=>{const min=await target();await nav('Teams');if(!(await $('.team-table .icon-btn').isExisting())){await click('Add team');await $('[role="dialog"]').waitForExist();await click('Save team');await $('[role="dialog"]').waitForExist({reverse:true});}const b=(await box('.team-table .icon-btn'))!;assert.ok(b.w>=min&&b.h>=min,JSON.stringify({b,min}));});
  it('placeholder text passes 4.5:1',async()=>{
   // Against the field's own background, not white: in Dark appearance the placeholder is light grey on a dark field.
   await nav('Families');const c=await browser.execute(()=>{const i=document.querySelector('.search input')!;const p=getComputedStyle(i,'::placeholder');let e:Element|null=i,bg='rgb(255, 255, 255)';while(e){const v=getComputedStyle(e).backgroundColor;if(!/rgba\(.*,\s*0\)$|transparent/.test(v)){bg=v;break;}e=e.parentElement;}return {color:p.color,opacity:p.opacity,bg};});

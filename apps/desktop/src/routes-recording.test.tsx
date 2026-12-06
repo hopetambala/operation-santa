@@ -26,7 +26,7 @@ describe('Planning',()=>{
  it('the Plan button in the steps says it’s planning, so a click is never met with nothing',()=>{
   // The header's buttons render into the toolbar, outside this page; the steps' own button has to say it too.
   const page=planner(placed(),{busy:true});const step=buttons(page).find(b=>label(b)==='Planning…');
-  expect(page).toContain('route-steps');expect(step).toBeDefined();expect(step).toContain('disabled');
+  expect(page).toContain('class="setup"');expect(step).toBeDefined();expect(step).toContain('disabled');
  });
  it('“Go to Letters” isn’t the main button while families don’t fit on a route',()=>{
   const s=placed();s.routes=solve(s).routes;s.teams=s.routes.map((r,i)=>({id:uid(),name:`Team ${i+1}`,lead:'',phone:'',spanish:false,notes:'',backBy:''}));s.routes.forEach((r,i)=>{r.team=s.teams[i].id});
@@ -36,13 +36,6 @@ describe('Planning',()=>{
  });
 });
 
-describe('The steps before the first plan',()=>{
- it('number each step once, in a badge beside it, not “1.” plus a bar the width of the list',()=>{
-  expect(rule(layout,'.route-steps')).toMatch(/list-style: none/);
-  expect(rule(layout,'.route-steps li')).toMatch(/display: flex/);
-  expect(rule(layout,'.route-steps .step-number')).toMatch(/flex: none/);
- });
-});
 
 describe('The step bar',()=>{
  it('doesn’t move when the season saves: the save status keeps one width for “Saving…” and “saved”',()=>{
