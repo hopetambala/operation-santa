@@ -35,6 +35,23 @@ function run(cmd, args, cwd) {
   return r.stdout.trim();
 }
 
+// GitHub sometimes answers an anonymous fetch of this public repo with 401 for a moment (CI, 2026-12-05: "could not
+// read Username for 'https://github.com': Device not configured"). Never prompt for a login, and try three times.
+function fetchPinned() {
+  const env = {...process.env, GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'never'};
+  const args = ['-c', 'credential.helper=', 'fetch', '--quiet', '--depth', '1', DLITE.repo, DLITE.commit];
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const r = spawnSync('git', args, {cwd: checkout, stdio: ['ignore', 'inherit', 'inherit'], env});
+    if (!r.error && r.status === 0) return;
+    if (attempt < 3) {
+      console.error(`Fetching style-dictionary-dlite failed (try ${attempt} of 3); trying again in ${attempt * 10}s`);
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, attempt * 10000);
+    }
+  }
+  console.error(`Could not fetch ${DLITE.repo} at ${DLITE.commit} (${DLITE.tag}) after 3 tries`);
+  process.exit(1);
+}
+
 if (!fs.existsSync(brandSrc)) {
   console.error('Missing apps/desktop/src/brand/opsanta.tokens.json');
   process.exit(1);
@@ -46,7 +63,7 @@ if (!fs.existsSync(path.join(checkout, '.git'))) {
   run('git', ['init', '--quiet'], checkout);
 }
 const have = spawnSync('git', ['cat-file', '-e', `${DLITE.commit}^{commit}`], {cwd: checkout}).status === 0;
-if (!have) run('git', ['fetch', '--quiet', '--depth', '1', DLITE.repo, DLITE.commit], checkout);
+if (!have) fetchPinned();
 run('git', ['checkout', '--quiet', '--force', '--detach', DLITE.commit], checkout);
 run('git', ['clean', '--quiet', '-fdx'], checkout);
 const head = run('git', ['rev-parse', 'HEAD'], checkout);
