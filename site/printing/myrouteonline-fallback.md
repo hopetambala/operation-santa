@@ -1,7 +1,7 @@
 ---
 title: MyRouteOnline fallback
-parent: "4. Print"
-nav_order: 5
+parent: "3. Mail merge"
+nav_order: 7
 description: "If the app's routes can't be used, export the addresses for MyRouteOnline, the way 2025 was routed."
 ---
 
@@ -18,7 +18,7 @@ If you need to plan routes in MyRouteOnline, start with the checked addresses fr
 
 ## Export the address list
 
-Open **4 Print** ▸ "Other printouts and exports" and click **MyRouteOnline CSV**. It saves `MyRouteOnline.csv`, with three columns:
+Turn on **Settings** ▸ **Advanced** ▸ **Extra printouts in Mail merge** and click **Save settings**. An "Extra printouts" section then appears at the bottom of Mail merge, once there is a route or a pickup family. Under "Extra printouts", click **MyRouteOnline CSV**. It saves `MyRouteOnline.csv`, with three columns:
 
 | Title | Address | Service Time |
 |---|---|---|

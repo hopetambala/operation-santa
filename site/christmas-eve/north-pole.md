@@ -16,8 +16,8 @@ description: "For the coordinator: what to have ready at the North Pole on Decem
 
 ## The day before
 
-- Make sure every route in the Print center says "Up to date". If any say "Needs reprint", print [replacement pages]({{ '/printing/reprints/' | relative_url }}) and call those leads.
-- Text each team lead their route links (Print center ▸ the route's card ▸ **QR codes for phones** ▸ **Copy**).
+- Make sure every route in Mail merge says "Up to date". If any say "Needs reprint", print [replacement pages]({{ '/printing/reprints/' | relative_url }}) and call those leads.
+- Text each team lead their route links (Mail merge ▸ the route ▸ **QR codes for phones** ▸ **Copy**).
 - Check that the North Pole phone number on the packets (Settings ▸ "North Pole phone (printed on packets)") will be answered all evening. It prints on each cover and at the bottom of every route page.
 
 {: .note }
@@ -27,7 +27,7 @@ Keep the version you used to print until deliveries are finished. In-app updates
 
 - A spare printed copy of every team packet.
 - The [Coordinator holds]({{ '/printing/pickup-event/' | relative_url }}#coordinator-holds) PDF, printed.
-- The latest call list (Print center ▸ **Copy call list**), printed or on your phone, with every team lead's number.
+- The latest call list (Mail merge ▸ "Call these teams" ▸ **Copy call list**), printed or on your phone, with every team lead's number.
 - The laptop with the season, in case a family's details need checking. Lock it (**avatar** ▸ **Lock now**) when you step away.
 
 ## Changes on the day

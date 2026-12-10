@@ -1,7 +1,7 @@
 ---
 title: Pickup event packet and coordinator holds
-parent: "4. Print"
-nav_order: 4
+parent: "3. Mail merge"
+nav_order: 5
 description: "Print the check-in sheet, letters and labels for pickup families, and the letters the coordinator is holding back."
 ---
 
@@ -20,9 +20,9 @@ A family is on the pickup list when their "Delivery" is **Pickup**. The import s
 
 To print:
 
-1. Look at any of their letters the app flags in [Letter cleanup]({{ '/sign-ups/letter-cleanup/' | relative_url }}).
-2. Open **4 Print** ▸ "Other printouts and exports".
-3. Click **Pickup event packet (N)**, where N is the number of pickup families. Save the PDF (`Pickup event - v1.pdf`).
+1. Look at any of their letters the app flags in [Letter review]({{ '/sign-ups/letter-cleanup/' | relative_url }}).
+2. Open **3 Mail merge** and click **Pickup event** at the bottom of the route list. Each pickup family's letter page shows on the right, by family name.
+3. Click **Print pickup packet…**. Save the PDF (`Pickup event - v1.pdf`).
 
 Families who aren't ready yet (a letter still to look at, an upload still downloading, a hold in Airtable) are left out of the packet. They're listed on the check-in sheet under "Not in this packet", with the reason, and next to the button. Print the packet again once they're sorted out.
 
@@ -38,10 +38,10 @@ Print it again after changes; the version number goes up each time.
 
 Some letters shouldn't go out with the Santa teams: a single letter marked **Don't print**, or a whole family flagged **Do not share with volunteers**. The team packet only says "Letter held by coordinator. Ask the North Pole before delivering this family's gifts."
 
-The coordinator keeps the full letters in a separate PDF:
+The coordinator keeps the full letters in a separate PDF. It is one of the extra printouts.
 
-1. Open **4 Print** ▸ "Other printouts and exports".
-2. Click **Coordinator holds (N)**. Save the PDF (`Coordinator holds - 2026-12-19 1430.pdf`).
+1. Turn on **Settings** ▸ **Advanced** ▸ **Extra printouts in Mail merge** and click **Save settings**. An "Extra printouts" section then appears at the bottom of Mail merge, once there is a route or a pickup family.
+2. Under "Extra printouts", click **Coordinator holds (N)**. Save the PDF (`Coordinator holds - 2026-12-19 1430.pdf`).
 
 It has one letter page per held family, by Entry ID. Keep it with the coordinator at the North Pole.
 

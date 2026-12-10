@@ -33,17 +33,21 @@ The map's key, "Drive times are estimates", is a reminder that times come from s
 
 ## Plan the routes
 
-1. Open **2 Routes**.
-2. Under "How many routes", choose how to plan:
-   - **One per team**: the app plans one route for each team. Type the number of teams going out in "Teams going out".
+1. Open **2 Routes**. Before the first draft, it shows "Plan routes in three steps":
+   - **Addresses**: how many home deliveries are on the map, with a link to confirm the rest in Import.
+   - **Teams going out**: type the number of teams. A rough count is fine; the Teams list can wait.
+   - **When teams leave and get back**: "Teams leave at" and "Delivery window ends".
+2. Click **Draft N routes**. The Route planner opens with the draft.
+3. At the top of the Route planner, "How many routes" chooses how to plan from then on:
+   - **One per team**: the app plans one route for each team. Change the number in "Teams going out".
    - **As few as fit**: the app works out the smallest number of teams that gets every family home within the hard limit.
-3. If the Teams list has a different number of teams, the top of the route list says so and offers a **Plan for N** button. With **As few as fit**, it says how many teams the draft needs.
-4. For a first draft, click **Plan N routes** or **Plan routes**. To update a draft, click **Re-plan unlocked routes**. After the [freeze]({{ '/routing/late-changes/' | relative_url }}#freeze-the-plan), use **Insert new families**.
-5. Read the message: for example "44 routes planned. Longest 2h 31m, shortest 2h 20m. 322 families routed." If some home deliveries are still waiting on an address, the message says how many.
+4. If the Teams list has a different number of teams, the top of the route list says so and offers a **Plan for N** button. With **As few as fit**, it says how many teams the draft needs.
+5. To update a draft, click **Re-plan unlocked routes**. After the [freeze]({{ '/routing/late-changes/' | relative_url }}#freeze-the-plan), use **Insert new families**.
+6. Read the message: for example "44 routes planned. Longest 2h 31m, shortest 2h 20m. 322 families routed." If some home deliveries are still waiting on an address, the message says how many.
 
-Above the route list, compare **Longest route** with **Target · Limit**. If families are still waiting for a route, the top of the list tells you why. Use **Confirm addresses** to fix pins, or **Show them** to see the home deliveries you can assign by hand. Resolve these before printing all routes.
+Each route in the list shows its time; compare it with **Target · limit** at the top. If families are still waiting for a route, the top of the list tells you why. Use **Confirm addresses** to fix pins, or **Show them** to see the home deliveries you can assign by hand. Resolve these before printing all routes.
 
-Once routes exist, the main button at the right of the title row is the next job: **Confirm N addresses** while families wait on an address, then **Assign teams (N)** while routes have no team, then **Go to Letters**.
+Once routes exist, the main button at the right of the title row is the next job: **Confirm N addresses** while families wait on an address, then **Assign teams (N)** while routes have no team, then **Go to Mail merge**.
 
 ![The Route planner on the demo season: the route list, and Route 01 selected on the map]({{ '/assets/images/route-planner.png' | relative_url }})
 
@@ -92,7 +96,7 @@ Local knowledge beats the map. All of these work on a whole building at a time.
 | Visit a stop earlier or later | Click the **↑** or **↓** arrow next to it. |
 | Move a stop to another route | Choose the route from the menu at the right of the stop. |
 | Take a stop off its route | Choose **Remove from route** from that menu. |
-| Put an unrouted family on a route | In the "home deliveries without a route" table below the routes, choose a route under "ADD TO ROUTE". |
+| Put an unrouted family on a route | In the "home deliveries without a route" table below the routes, choose a route under "Add to route". |
 | Re-order one route for the shortest drive | Click **Re-sequence**. Only that route changes. |
 | Keep a family on this route through re-plans | Click the **pin** icon next to the stop. Click again to unpin. |
 | Keep a whole route exactly as it is | Click **Lock**. **Unlock** to allow changes again. |
@@ -114,7 +118,7 @@ To make one:
 1. Click **Special route**, at the right of the title row.
 2. Type a "Route name", for example "Maple Court Apts".
 3. Click **Create route**. The new, empty route opens.
-4. Add families from the unrouted table ("ADD TO ROUTE"), or move them from other routes with each stop's route menu.
+4. Add families from the unrouted table ("Add to route"), or move them from other routes with each stop's route menu.
 
 Out-of-area families can only go on special routes, unless they're marked **Include anyway** in Address review.
 

@@ -45,7 +45,7 @@ Looks at the letters the app flags (contact details, too long, emptied, a bad up
 
 1. [Install and update]({{ '/start-here/install/' | relative_url }})
 2. [Cleanup packets]({{ '/sign-ups/cleanup-packets/' | relative_url }}): the "For letter cleaners" part
-3. [Letter cleanup]({{ '/sign-ups/letter-cleanup/' | relative_url }})
+3. [Letter review]({{ '/sign-ups/letter-cleanup/' | relative_url }})
 
 ## Print lead
 

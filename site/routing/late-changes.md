@@ -36,14 +36,14 @@ When a family cancels, or switches to the pickup event:
 2. Set "Status" to **Cancelled**, or "Delivery" to **Pickup**.
 3. Click **Save family**. If their route has been printed, choose a reason, such as **Cancelled by family** or **Moved to pickup**.
 
-They come off their route at once. The route's packet shows "Needs reprint" in the Print center, and the team lead goes on the [call list]({{ '/printing/reprints/' | relative_url }}).
+They come off their route at once. The route's packet shows "Needs reprint" in Mail merge, and the team lead goes on the [call list]({{ '/printing/reprints/' | relative_url }}).
 
 ## Freeze the plan
 
 Freeze the plan when the routes are final, just before printing (about December 19).
 
 1. Open **2 Routes**.
-2. Click **Freeze plan**, at the right of the title row. The badge above the route list changes from a gray "Draft" to a green "Frozen" with a lock.
+2. Click **Freeze plan**, at the right of the title row. A green "Frozen" badge with a lock appears above the route list.
 
 While the plan is frozen:
 
@@ -52,7 +52,7 @@ While the plan is frozen:
 
 To unfreeze, click **Unfreeze plan**. Once any route has been printed, the app asks for a reason.
 
-Freezing doesn't by itself ask for reasons. A change asks for a reason once it touches a route whose packet has been printed: changes to families, routes, teams, letters and settings. (Pinning a stop, importing a team CSV and the Print center's label options don't.)
+Freezing doesn't by itself ask for reasons. A change asks for a reason once it touches a route whose packet has been printed: changes to families, routes, teams, letters and settings. (Pinning a stop, importing a team CSV and Mail merge's label options don't.)
 
 ## Reasons
 

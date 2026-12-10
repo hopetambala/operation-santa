@@ -57,6 +57,8 @@
 /* Dev builds pin a ribbon across the top (styles.css .dev-ribbon); the sidebar and the toolbar stick below it. */
 .app.shell > .dev-ribbon { height: var(--dev-ribbon-height); box-sizing: border-box; overflow: hidden; white-space: nowrap; }
 .app.shell:has(> .dev-ribbon) { --dev-ribbon-height: 2rem; }
+/* Guide screenshots hide the ribbon (styles.css :root[data-guides]), so nothing sticks below it there. */
+:root[data-guides] .app.shell:has(> .dev-ribbon) { --dev-ribbon-height: 0px; }
 .app.shell:has(> .dev-ribbon) .sidebar { top: var(--dev-ribbon-height); height: calc(100vh - var(--dev-ribbon-height)); }
 .app.shell:has(> .dev-ribbon) .topbar.page-head { top: var(--dev-ribbon-height); }
 /* A floating panel, as in macOS Tahoe's sidebars: inset from the window edge, rounded, a shade off the window. */

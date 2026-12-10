@@ -86,7 +86,7 @@ Routes after 10 reuse the colors in order. The color helps; the number decides.
 
 ## Type
 
-**Plus Jakarta Sans** is used for everything, from 34px page titles down to 13px labels. Labels are uppercase and letter-spaced, as in table headings and read-outs like LONGEST ROUTE. Big numbers such as times and counts use figures that line up. The font is free under the SIL Open Font License, and these guides serve their own copy of it.
+**Plus Jakarta Sans** is used for everything, from 34px page titles down to 13px labels. Small labels are uppercase and letter-spaced. Big numbers such as times and counts use figures that line up. The font is free under the SIL Open Font License, and these guides serve their own copy of it.
 
 A child's own Letter to Santa is set in **Georgia** on warm paper, so it reads as the child's words rather than the app's voice.
 
@@ -110,7 +110,7 @@ A child's own Letter to Santa is set in **Georgia** on warm paper, so it reads a
 
 ## Icons
 
-- Icons are [Lucide](https://lucide.dev) line icons: 18px in rows and buttons, 20px in the step bar, in the color of the text next to them.
+- Icons are [Lucide](https://lucide.dev) line icons: 18px in rows and buttons, 20px in the sidebar, in the color of the text next to them.
 - An icon always sits next to a word, except the four listed under [Easy to read](#easy-to-read).
 - Holiday icons (tree, gift, star) appear only on empty screens and in the logo, never as markers in lists.
 

@@ -1,7 +1,7 @@
 ---
 title: Bag labels and the alignment test
-parent: "4. Print"
-nav_order: 2
+parent: "3. Mail merge"
+nav_order: 3
 description: "Choose the Avery label sheet and line it up with a test page."
 ---
 
@@ -28,16 +28,18 @@ Children are split into bags by Settings ▸ "Children per bag" (3 by default). 
 
 ## Choose the label sheet
 
-In **4 Print**, under the banner:
+In **3 Mail merge**, open **Print options** under the banner:
 
-1. "Labels": choose **Avery 5163 · 4×2 in · 10/sheet** (the default, with room for every child) or **Avery 5160 · 1×2⅝ in · 30/sheet** (address-label size, shorter text).
-2. "Street address on labels" is on for new seasons, as it was in 2025. Turn it off here if you need labels without addresses.
+1. "Bag labels": choose **Avery 5163 · 4×2 in · 10/sheet** (the default, with room for every child) or **Avery 5160 · 1×2⅝ in · 30/sheet** (address-label size, shorter text).
+2. "Street address on labels" is on for new seasons, as it was in 2025. Untick it if you need labels without addresses.
 
 Each route's labels start on a fresh sheet, at the first label.
 
 ## Run the alignment test first
 
-1. Click **Alignment test page**. Save the PDF (`Label alignment test 5163.pdf`) and open it.
+The alignment test is one of the extra printouts. Turn on **Settings** ▸ **Advanced** ▸ **Extra printouts in Mail merge** and click **Save settings**. An "Extra printouts" section then appears at the bottom of Mail merge, once there is a route or a pickup family.
+
+1. Under "Extra printouts", click **Alignment test page**. Save the PDF (`Label alignment test 5163.pdf`) and open it.
 2. Print it on **plain paper**, at **100% / actual size**. Turn off "fit to page" or "scale to fit" in the print box.
 3. Hold the printed page against a sheet of labels, up to a window or a light. Each box ("Avery 5163 · slot 1", and so on) should sit inside a label.
 4. If the boxes are off, check the printer's scale and paper-size settings (US Letter) and try again before using label sheets.

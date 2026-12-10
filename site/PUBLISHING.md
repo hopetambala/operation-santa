@@ -11,9 +11,11 @@ site/
   Gemfile                local preview only
   index.md, roles.md     home page and "Guides by role"
   start-here/            install and update, season files, tour
-  sign-ups/              November: import, Airtable sync, families, address review, letter cleanup, cleanup packets
+  sign-ups/              November: import, Airtable sync, families, address review, letter review, cleanup packets
   routing/               December: teams, route planner, late changes and the freeze
-  printing/              Dec 19: print center, labels, reprints, pickup packet and holds, MyRouteOnline fallback
+  mail-merge/            3. Mail merge section page (its pages live in sign-ups/ and printing/, so old links keep working)
+  printing/              Dec 19: check and print, labels, reprints, pickup packet and holds, MyRouteOnline fallback
+  letters/, printing/index.md  'moved' stubs for the old 3. Letters and 4. Print pages
   christmas-eve/         team lead packet guide, the North Pole
   after-the-season/      purge
   reference/             settings, change log, files, privacy, troubleshooting, glossary

@@ -28,7 +28,7 @@ Enter a phone number the coordinator can reach on Christmas Eve. It goes on the 
    - tick "Spanish-speaking team member" if someone on the team speaks Spanish
 3. Click **Save team**.
 
-Teams are one table: team, lead, phone, Spanish speaker, BACK BY (a time only for a team that must be back earlier than everyone else) and route. To change a team, click the **⋯** button at the end of its row. **Remove team** is at the bottom of that box; it also takes the team off its route. With many teams the table scrolls on its own, under its headings.
+Teams are one table: team, lead, phone, Spanish speaker and route. A **Back by** column appears only when a team must be back earlier than everyone else. To change a team, click the **⋯** button at the end of its row. **Remove team** is at the bottom of that box; it also takes the team off its route. With many teams the table scrolls on its own, under its headings.
 
 ![The Teams table on the demo season with eight teams]({{ '/assets/images/teams.png' | relative_url }})
 
@@ -59,6 +59,6 @@ Click **Import teams (.csv)**, beside **Add team**, and choose the file. The mes
 2. Under **Assign a team**, choose a team. Each choice shows the lead's name, "ES" if the team has a Spanish speaker, and "(also Route 5)" if the team already has a route.
 3. If the route has been printed, the app asks for a reason, and the route will need a reprint, because the team is on the cover.
 
-A team can run two short routes: give both routes the same team. A route without a team can't print: Print's check says "Assign a team."
+A team can run two short routes: give both routes the same team. A route without a team can't print: Mail merge's check says "Assign a team."
 
 Rebalancing keeps each route's team when the route keeps most of its families.

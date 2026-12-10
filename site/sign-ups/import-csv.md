@@ -49,7 +49,7 @@ In **Review your import**, check the counts and open any changed family to compa
 - **changed**: families whose sign-up changed since the last import. Click one to see each field as old → new. "2 in-app edits kept" means you'd fixed two things by hand; those stay as you left them. Everything else follows Airtable, including children added there after a letter was looked at.
 - **missing from this export**: families in the season that aren't in this file (for example, someone deleted a duplicate in Airtable). They're marked, never deleted.
 - **child’s upload to download**: drawings and uploaded letters, such as "1 child’s upload to download".
-- **letters changed in Airtable after you looked at them**: shown only when there are some. Those letters go back to "to look at" in step 3, with the new text.
+- **letters changed in Airtable after you looked at them**: shown only when there are some. Those letters go back to "to look at" in Mail merge ▸ Letter review, with the new text.
 - **family with proposed flags**: shown only with **Settings ▸ Advanced ▸ Proposed flags from Jaycee Notes** on. Families whose notes suggest a flag, confirmed in [Address review]({{ '/sign-ups/address-review/' | relative_url }}#proposed-flags-off-by-default).
 - **pickup family**: families whose "Pick-Up Event?" answer says Santa can't visit come in as pickup straight away.
 
@@ -70,7 +70,7 @@ Click **Accept import** to bring in the sign-ups. Address lookup and drawing dow
 
 Right after you accept, the app downloads every drawing and uploaded letter and turns it into a print-ready picture. A message says "Imported 12 new and 3 updated families. 0 missing from this export were flagged. Downloading uploads…" and later starts "Children’s uploads (letters and drawings): …" with how many converted.
 
-You can keep working while this happens. Progress shows at the top of [Letter cleanup]({{ '/sign-ups/letter-cleanup/' | relative_url }}).
+You can keep working while this happens. Progress shows at the top of [Letter review]({{ '/sign-ups/letter-cleanup/' | relative_url }}).
 
 {: .note }
 If an upload says "Link expired. Download a fresh CSV from Airtable and import it again; drawings download right after.", that's what to do. The fresh import replaces the dead links and the drawings download.
@@ -78,7 +78,7 @@ If an upload says "Link expired. Download a fresh CSV from Airtable and import i
 ## What a re-import does
 
 - Edits in the app take precedence. If you corrected a street name in the app and Airtable later adds a gate code, the new gate code comes in and your street correction stays.
-- If Airtable changes a letter you already reviewed, review it again in **3 Letters**.
+- If Airtable changes a letter you already reviewed, review it again in Mail merge ▸ **Letter review**.
 - A new address goes back into lookup unless you pinned it by hand.
 
 Families you added by hand with **Add family** (Entry IDs from 90001) are never marked missing.

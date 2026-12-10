@@ -1,11 +1,11 @@
 ---
-title: Letter cleanup
-parent: "3. Letters"
-nav_order: 5
+title: Letter review
+parent: "3. Mail merge"
+nav_order: 2
 description: "Look at the letters the app flags, and make sure every drawing will print."
 ---
 
-# Letter cleanup
+# Letter review
 {: .no_toc }
 
 **Who:** letter cleaners (in a [cleanup packet]({{ '/sign-ups/cleanup-packets/' | relative_url }}) or on the coordinator's computer); coordinator for uploads.
@@ -14,7 +14,7 @@ description: "Look at the letters the app flags, and make sure every drawing wil
 1. TOC
 {:toc}
 
-Open **3 Letters** to review flagged letters and failed uploads. Letters without warnings can print as imported.
+Open **3 Mail merge** and choose the **Letter review** tab to review flagged letters and failed uploads. Letters without warnings can print as imported.
 
 ## Uploads: drawings and uploaded letters
 
@@ -39,7 +39,7 @@ The **Uploads to check** tab lists every child with an upload that isn't ready. 
 {: .note }
 Some iPhone photos (HEIC) can't be decoded on every computer: "HEIC photo could not be decoded here. Ask the family for a JPEG." If a link has expired, import a fresh CSV from Airtable and the drawing downloads again.
 
-If Print says a drawing is missing from this computer, open that child's letter on the **All letters** tab and click **Download again**.
+If Mail merge says a drawing is missing from this computer, open that child's letter on the **All letters** tab and click **Download again**.
 
 ## Look at the flagged letters
 
@@ -55,7 +55,7 @@ A child who sent no letter and no drawing needs nothing: the badge says **No let
 
 Every other letter counts as read and prints as imported. Under the "Needs a look" badge, the app says why: for example "Contains a phone number, email, or link", "Flagged by Robin" or "Upload failed".
 
-1. Open **3 Letters**. The first tab says how many letters need a look, for example "6 to look at", and shows them one at a time: "Ana's letter · Rivera A · Entry #26001 · 1 of 6".
+1. Open **3 Mail merge** ▸ **Letter review**. The first tab says how many letters need a look, for example "6 to look at", and shows them one at a time: "Alex A.'s letter · Rivera A · Entry #26001 · 1 of 6".
 2. On the left: the **original letter**, the child's **gift wishes** (first and second choice, age), and any drawings.
 3. On the right, under "Clean letter", is the "Cleaned letter" box. Edit it if needed. The buttons stay in view at the bottom, with any warning about the text right above them.
 4. Choose one:
@@ -101,4 +101,4 @@ Two ways to keep something away from the Santa teams:
 - **Don't print** on one child's letter.
 - The **Do not share with volunteers** flag on the whole family (in [Families]({{ '/sign-ups/families/' | relative_url }})). The family's letter page in the team packet then says only "Letter held by coordinator. Ask the North Pole before delivering this family's gifts.", and their bag labels say "See coordinator".
 
-The coordinator prints all of these in one PDF with Print center ▸ **Coordinator holds**. See [Pickup event packet and coordinator holds]({{ '/printing/pickup-event/' | relative_url }}).
+The coordinator prints all of these in one PDF with Mail merge ▸ "Extra printouts" ▸ **Coordinator holds**. See [Pickup event packet and coordinator holds]({{ '/printing/pickup-event/' | relative_url }}).
