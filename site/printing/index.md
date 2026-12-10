@@ -1,19 +1,14 @@
 ---
-title: "4. Print"
-nav_order: 7
-has_children: true
-description: "Check the plan, print a packet for every team, and keep packets current after late changes."
+title: "Print (moved)"
+nav_exclude: true
+search_exclude: true
+description: "Print is now part of the Mail merge step."
 ---
 
-# 4. Print
+# Print is now part of Mail merge
 
-1. [Freeze the plan]({{ '/routing/late-changes/' | relative_url }}#freeze-the-plan).
-2. Print an [alignment test page]({{ '/printing/labels/' | relative_url }}) on plain paper and check it against a label sheet.
-3. [Check and print team packets]({{ '/printing/print-center/' | relative_url }}).
-4. Print the [pickup event packet and coordinator holds]({{ '/printing/pickup-event/' | relative_url }}).
-5. After any late change, print [replacement pages and call the team]({{ '/printing/reprints/' | relative_url }}).
+Since version 0.4.5, the Letters and Print steps are one step, **3. Mail merge**. You print from its **Letter pages** tab.
 
-If you need to route outside the app, use the [MyRouteOnline fallback]({{ '/printing/myrouteonline-fallback/' | relative_url }}).
-
-{: .warning }
-Exported PDFs and CSVs are **not** encrypted. Save them to the print computer only, print them, and delete them after December 26. Every printed page says "Confidential family information. Shred after December 26."
+- [3. Mail merge]({{ '/mail-merge/' | relative_url }})
+- [Check and print team packets]({{ '/printing/print-center/' | relative_url }})
+- [Reprints and the call list]({{ '/printing/reprints/' | relative_url }})

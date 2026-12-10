@@ -1,7 +1,7 @@
 ---
 title: Reprints and the call list
-parent: "4. Print"
-nav_order: 3
+parent: "3. Mail merge"
+nav_order: 4
 description: "See exactly what changed on a printed route, reprint only those pages, and call the team lead."
 ---
 
@@ -14,11 +14,11 @@ description: "See exactly what changed on a printed route, reprint only those pa
 1. TOC
 {:toc}
 
-Open **4 Print** after changing a printed route. It lists the teams to call and the pages to replace.
+Open **3 Mail merge** after changing a printed route. It lists the teams to call and the pages to replace.
 
 ## How a packet goes out of date
 
-The app remembers what was on every page of each route's packet when it was printed. If anything that appears on paper changes afterwards, the route's card in the Print center switches from "Up to date" to **Needs reprint**. That includes:
+The app remembers what was on every page of each route's packet when it was printed. If anything that appears on paper changes afterwards, the route's row in Mail merge switches from "Up to date" to **Needs reprint**. That includes:
 
 - a family added, removed or moved to another route;
 - the stop order;
@@ -26,11 +26,11 @@ The app remembers what was on every page of each route's packet when it was prin
 - a child's details, letter or drawing;
 - the team, lead or lead's phone, or the route's start time.
 
-The **Print** step in the top bar shows how many routes need a reprint.
+The **Mail merge** step in the sidebar shows how many routes need a reprint, for example "2 to reprint".
 
 ## See what changed
 
-Each "Needs reprint" card lists the changes in plain words, for example:
+Click a "Needs reprint" route. Its header lists the changes in plain words, for example:
 
 > Added: #26088 Park F
 > Removed: #26014 Bennett B
@@ -49,11 +49,11 @@ A "Call these teams" section lists each changed route with its team lead, their 
 
 Choose one:
 
-- **Replacement pages** (on the route's card or in the call list): a short PDF with the new cover, route sheet, packing manifest and labels, plus letters only for the families that were added or changed. Swap these into the team's packet.
-- **Export PDF**: the whole packet again.
-- **Needs reprint (N)** under "Check before printing": every out-of-date route's full packet in one PDF.
+- **Replacement pages…** (in the route's header) or **Replacement pages** (in the call list): a short PDF with the new cover, route sheet, packing manifest and labels, plus letters only for the families that were added or changed. Swap these into the team's packet.
+- **Print this route…**: the whole packet again.
+- **Reprint changed routes (N)…** at the top right: every out-of-date route's full packet in one PDF, named like `NEEDS REPRINT - 2026-12-22 0915.pdf`. Once a printed route changes, this becomes the main button; **Print all routes…** stays beside it.
 
-Replacement pages are stamped "replacement pages" and carry the new version number, so the team can see which pages are current. After printing, the card goes back to "Up to date".
+Replacement pages are stamped "replacement pages" and carry the new version number, so the team can see which pages are current. After printing, the route's row goes back to "Up to date".
 
 {: .tip }
 Tell the team lead to throw away the old route sheet, manifest and labels, and to keep the old letters for families whose stop number didn't change. The replacement pages have a new letter for everyone else.

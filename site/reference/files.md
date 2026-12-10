@@ -17,7 +17,7 @@ description: "The files Operation Santa opens and saves, and the columns it expe
 |---|---|---|
 | `Operation Santa 2026.opsanta` | The season: every family, child, letter, drawing, route, team, setting and change. Encrypted with the season passphrase. | **New season…** |
 | `<time>-<code>.opsanta` in the app's backups folder | A backup of the season, same passphrase. The latest 20 are kept. See [Backups]({{ '/start-here/season-file/' | relative_url }}#backups). | automatic |
-| `Cleanup 26001-26199.opsanta-packet` | A cleanup packet: some families' letters, wishes and drawings. Encrypted with its own passphrase. | Letter cleanup ▸ **Cleanup packet** |
+| `Cleanup 26001-26199.opsanta-packet` | A cleanup packet: some families' letters, wishes and drawings. Encrypted with its own passphrase. | Letter review ▸ **Cleanup packet** |
 | `Cleaned by Ana.opsanta-packet` | A cleaner's returned packet. | **Save edited packet** |
 
 ## Files the app reads
@@ -45,14 +45,14 @@ Columns **Team**, **Lead**, **Phone**, **Spanish**, **Notes**. See [Santa teams]
 
 | File | Contents | From |
 |---|---|---|
-| `Route 3 - v1 - 2026-12-19 1430.pdf` | One team packet | Print center ▸ **Export PDF** or **One PDF per route** |
-| `ALL ROUTES - 2026-12-19 1430.pdf` | Every team packet | **All routes, one PDF** |
-| `NEEDS REPRINT - 2026-12-19 1430.pdf` | Every out-of-date packet | **Needs reprint (N)** |
-| `Route 3 - v2 replacement pages - ….pdf` | Replacement pages | **Replacement pages** |
-| `Pickup event - v1.pdf` | Check-in sheet, letters and labels for pickup families | **Pickup event packet (N)** |
-| `Coordinator holds - ….pdf` | Letters held back from the teams | **Coordinator holds (N)** |
-| `Label alignment test 5163.pdf` | Outlines of every label | **Alignment test page** |
-| `MyRouteOnline.csv` | Entry ID, address and planned stop minutes for every home-delivery family the app would route | Print center ▸ **MyRouteOnline CSV** |
+| `Route 3 - v1 - 2026-12-19 1430.pdf` | One team packet | Mail merge ▸ **Print this route…** or **One PDF per route…** |
+| `ALL ROUTES - 2026-12-19 1430.pdf` | Every team packet | Mail merge ▸ **Print all routes…** |
+| `NEEDS REPRINT - 2026-12-19 1430.pdf` | Every out-of-date packet | Mail merge ▸ **Reprint changed routes (N)…** |
+| `Route 3 - v2 replacement pages - ….pdf` | Replacement pages | Mail merge ▸ **Replacement pages…** |
+| `Pickup event - v1.pdf` | Check-in sheet, letters and labels for pickup families | Mail merge ▸ Pickup event ▸ **Print pickup packet…** |
+| `Coordinator holds - ….pdf` | Letters held back from the teams | Mail merge ▸ Extra printouts ▸ **Coordinator holds (N)** |
+| `Label alignment test 5163.pdf` | Outlines of every label | Mail merge ▸ Extra printouts ▸ **Alignment test page** |
+| `MyRouteOnline.csv` | Entry ID, address and planned stop minutes for every home-delivery family the app would route | Mail merge ▸ Extra printouts ▸ **MyRouteOnline CSV** |
 | `Operation Santa change log.csv` | Every recorded change | Change log ▸ **Export change log (.csv)** |
 
 {: .warning }

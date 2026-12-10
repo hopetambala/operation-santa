@@ -33,7 +33,7 @@ Features cut on 2026-10-30 aren't listed and aren't documented anywhere on the s
 | **Open season…**, Recent seasons, the season menu's app name and "Version x.y.z", "Unlock your season", **Open season** | welcome window, File ▸ Open Season…, avatar menu | `main.tsx` `openSeason`/`unlock`, `main.rs` `open_season` | C | `journey.e2e.ts`, `season-security.e2e.ts` | `start-here/season-file.md` |
 | "Remember on this computer (system keychain)" | create and unlock dialogs | `main.tsx`, `native.ts` `secretSet`, `main.rs` `secret_*` | C | `season-security.e2e.ts` | `start-here/season-file.md` |
 | Wrong remembered passphrase falls back to asking | open | `main.tsx` | C | `season-security.e2e.ts` | `start-here/season-file.md` |
-| Automatic save after every change ("Saving…" / "Encrypted · saved on this device") | top bar | `main.tsx` `update`, `main.rs` `save_season` | everyone | `journey.e2e.ts` | `start-here/season-file.md` |
+| Automatic save after every change ("Saving…" / "Encrypted · saved on this device") | sidebar | `main.tsx` `update`, `main.rs` `save_season` | everyone | `journey.e2e.ts` | `start-here/season-file.md` |
 | One file, one user: file locked while open | automatic | `main.rs` (flock on the file) | C | Rust tests | `start-here/season-file.md` |
 | **Lock now**; auto-lock after 30 minutes idle | avatar menu; automatic | `main.tsx` `lock`, `main.rs` `close_season` | C | `journey.e2e.ts` (Lock now) | `start-here/season-file.md` |
 | Encrypted backups: every 15 minutes, before imports, geocoding, rebalancing, packet merges and the purge; last 20 kept | automatic | `main.tsx` `backup`, `main.rs` `backup_season` | C | `season-security.e2e.ts` (backup folder) | `start-here/season-file.md`, `reference/files.md` |
@@ -49,7 +49,7 @@ Features cut on 2026-10-30 aren't listed and aren't documented anywhere on the s
 | "Review your import": badges (new families, changed, missing from this export, child’s uploads to download, families with proposed flags, pickup families), zero badges left out, "What happens next?" fold, flag checkbox columns set flags directly, field-by-field diff, warnings (missing columns, unknown hardship answers, child-count mismatch), **Cancel import** / **Accept import** | modal | `main.tsx` | C | `journey.e2e.ts`, `airtable-export.e2e.ts` | `sign-ups/import-csv.md` |
 | Re-import is safe: in-app edits win, missing families flagged not deleted, changed addresses re-geocoded | Accept import | `importer.ts` `mergeImport` | C | `airtable-sync.e2e.ts`, unit | `sign-ups/import-csv.md` |
 | Uploads (drawings, PDFs, Word files) download right after import; Google Docs links marked "by hand" | automatic | `attachments.ts`, `main.rs` `fetch_attachment` | C | `airtable-export.e2e.ts` | `sign-ups/import-csv.md`, `sign-ups/letter-cleanup.md` |
-| Expired upload links (HTTP 410): message says to download a fresh CSV and import again | Letter cleanup | `attachments.ts` | C | `airtable-export.e2e.ts` | `sign-ups/import-csv.md`, `reference/troubleshooting.md` |
+| Expired upload links (HTTP 410): message says to download a fresh CSV and import again | Letter review | `attachments.ts` | C | `airtable-export.e2e.ts` | `sign-ups/import-csv.md`, `reference/troubleshooting.md` |
 | Airtable connection: personal access token, **Save token**, **Remove** (keychain only) | Settings ▸ "Airtable connection" (Advanced ▸ Airtable Sync on) | `more.tsx` | C | `airtable-sync.e2e.ts` (mocked keychain) | `sign-ups/airtable-sync.md` |
 | Airtable base ID and table | Settings ▸ "Airtable (read-only)" | `more.tsx` | C | `airtable-sync.e2e.ts` | `sign-ups/airtable-sync.md` |
 | **Sync Airtable**: paged read, same preview and merge as a CSV | Families toolbar (Advanced ▸ Airtable Sync on) | `main.tsx` `syncAirtable`, `importer.ts` `airtableImport`, `main.rs` `airtable_get` | C | `airtable-sync.e2e.ts` | `sign-ups/airtable-sync.md` |
@@ -94,7 +94,7 @@ Features cut on 2026-10-30 aren't listed and aren't documented anywhere on the s
 | Feature | Where in the app | Code | Who | Evidence | Guide |
 |---|---|---|---|---|---|
 | "How many routes": **One per team** / **As few as fit**, "Teams going out", **Plan for N** when the Teams list differs, "This draft needs N teams." in As few as fit | planner controls | `planner.tsx`, `solver.ts` | RP | `airtable-export.e2e.ts`, unit | `routing/route-planner.md` |
-| Read-outs: TARGET · LIMIT (**Change timing**), LONGEST ROUTE; coverage note ("N addresses to confirm…" + **Confirm addresses**, or the reasons + **Show them**); unrouted table holds only families you can add; main button by state (**Confirm N addresses**, **Assign teams (N)**, **Go to Letters**, **Insert new families** when frozen); empty Routes lists four steps ending in **Plan N routes** | planner controls | `planner.tsx` | RP | `airtable-export.e2e.ts` | `routing/route-planner.md` |
+| Read-outs: Target · limit (**Change timing**); coverage note ("N addresses to confirm…" + **Confirm addresses**, or the reasons + **Show them**); unrouted table holds only families you can add; main button by state (**Confirm N addresses**, **Assign teams (N)**, **Go to Mail merge**, **Insert new families** when frozen); before the first draft, a setup screen ("Plan routes in three steps": addresses, teams going out, leave and back times) ending in **Draft N routes** | planner controls | `planner.tsx` | RP | `airtable-export.e2e.ts` | `routing/route-planner.md` |
 | **Plan routes** / **Re-plan unlocked routes**, shown only before the freeze (keeps locked and special routes, pinned families, route numbers and teams) | planner | `planner.tsx` `rebalance`, `solver.ts`, `solver.worker.ts` | RP | `journey.e2e.ts`, `planning-and-pickup.e2e.ts`, unit | `routing/route-planner.md` |
 | "Families don't fit" note | planner | `planner.tsx`, `model.ts` `seasonWarnings` | RP | `airtable-export.e2e.ts` | `routing/route-planner.md` |
 | Route list cards (stops, children, miles, duration bar, team, finish) | planner | `planner.tsx` | RP | none | `routing/route-planner.md` |
@@ -111,39 +111,39 @@ Features cut on 2026-10-30 aren't listed and aren't documented anywhere on the s
 | **Freeze plan** / **Unfreeze plan** | planner controls | `planner.tsx` | C | `planning-and-pickup.e2e.ts` | `routing/late-changes.md` |
 | **Route timing** (folded, above the routes): when teams go out (leave time, window end, target, hard limit), time at each stop (minutes at the door, parking), and folded Advanced timing (per extra child, apartment, gate, extra toys, same-building discount, speed, road multiplier), **Save route timing** | planner, above the routes | `planner.tsx`, `more.tsx` `SettingsForm` | C, RP | `scope.e2e.ts`, unit | `routing/route-planner.md` |
 
-## 8. Letter cleanup and cleanup packets
+## 8. Letter review and cleanup packets
 
 | Feature | Where in the app | Code | Who | Evidence | Guide |
 |---|---|---|---|---|---|
-| Upload counters, **Retry failed** (downloads start by themselves) | Letter cleanup header | `cleanup.tsx`, `attachments.ts` | C, LC | `airtable-export.e2e.ts` | `sign-ups/letter-cleanup.md` |
+| Upload counters, **Retry failed** (downloads start by themselves) | Letter review header | `cleanup.tsx`, `attachments.ts` | C, LC | `airtable-export.e2e.ts` | `sign-ups/letter-cleanup.md` |
 | Conversion of uploads: photos to JPEG, PDFs to page images (first 4 pages), Word text appended to the letter; HEIC may fail | automatic | `attachments.ts` | C | unit (Word text) | `sign-ups/letter-cleanup.md` |
 | Per-upload **Retry** and **Skip upload (print placeholder)** | letter view | `cleanup.tsx` | C, LC | none | `sign-ups/letter-cleanup.md` |
-| Tabs: N to look at (only flagged letters: a warning, a failed or unsupported upload, or a flag; `model.ts` `needsLook`), Uploads to check, Looked at, Not printing, All letters | Letter cleanup | `cleanup.tsx` | LC | `cleanup-packets.e2e.ts` | `sign-ups/letter-cleanup.md` |
-| Letter view: original, gift wishes, uploads; "Cleaned letter" box; warnings (contact details, too long, emptied); **Previous**, **Next letter**, **Flag**, **Don't print**, **Looks good · next** | Letter cleanup | `cleanup.tsx`, `model.ts` `letterChecks` | LC | `journey.e2e.ts`, `cleanup-packets.e2e.ts`, `airtable-export.e2e.ts` | `sign-ups/letter-cleanup.md` |
-| **Cleanup packet** export: From/To Entry ID, Only route, passphrase, **Choose where to save** (`.opsanta-packet`) | Letter cleanup (Advanced ▸ Send letters to helpers on) | `cleanup.tsx`, `workflow.ts` `buildPacket`, `main.rs` `export_packet` | C | `cleanup-packets.e2e.ts` | `sign-ups/cleanup-packets.md` |
+| Tabs: N to look at (only flagged letters: a warning, a failed or unsupported upload, or a flag; `model.ts` `needsLook`), Uploads to check, Looked at, Not printing, All letters | Letter review | `cleanup.tsx` | LC | `cleanup-packets.e2e.ts` | `sign-ups/letter-cleanup.md` |
+| Letter view: original, gift wishes, uploads; "Cleaned letter" box; warnings (contact details, too long, emptied); **Previous**, **Next letter**, **Flag**, **Don't print**, **Looks good · next** | Letter review | `cleanup.tsx`, `model.ts` `letterChecks` | LC | `journey.e2e.ts`, `cleanup-packets.e2e.ts`, `airtable-export.e2e.ts` | `sign-ups/letter-cleanup.md` |
+| **Cleanup packet** export: From/To Entry ID, Only route, passphrase, **Choose where to save** (`.opsanta-packet`) | Letter review (Advanced ▸ Send letters to helpers on) | `cleanup.tsx`, `workflow.ts` `buildPacket`, `main.rs` `export_packet` | C | `cleanup-packets.e2e.ts` | `sign-ups/cleanup-packets.md` |
 | **Open a cleanup packet** (packet mode, only those families) | avatar menu or Settings | `main.tsx` `openPacket`, `main.rs` `open_packet` | LC | `cleanup-packets.e2e.ts` | `sign-ups/cleanup-packets.md` |
-| **Save edited packet** (`Cleaned by <name>.opsanta-packet`) | Letter cleanup in packet mode | `cleanup.tsx` | LC | `cleanup-packets.e2e.ts` | `sign-ups/cleanup-packets.md` |
-| **Import returned packet**: field-by-field merge; conflicts dialog **Keep mine** / **Take theirs** | Letter cleanup (Advanced ▸ Send letters to helpers on) | `cleanup.tsx`, `workflow.ts` `mergePacket` | C | `cleanup-packets.e2e.ts`, unit | `sign-ups/cleanup-packets.md` |
+| **Save edited packet** (`Cleaned by <name>.opsanta-packet`) | Letter review in packet mode | `cleanup.tsx` | LC | `cleanup-packets.e2e.ts` | `sign-ups/cleanup-packets.md` |
+| **Import returned packet**: field-by-field merge; conflicts dialog **Keep mine** / **Take theirs** | Letter review (Advanced ▸ Send letters to helpers on) | `cleanup.tsx`, `workflow.ts` `mergePacket` | C | `cleanup-packets.e2e.ts`, unit | `sign-ups/cleanup-packets.md` |
 | Display name used on cleaned letters and packets | Settings ▸ "Your display name" | `more.tsx` | LC, C | `cleanup-packets.e2e.ts` | `sign-ups/cleanup-packets.md`, `reference/settings.md` |
 
-## 9. Print center
+## 9. Mail merge (Letter pages)
 
 | Feature | Where in the app | Code | Who | Evidence | Guide |
 |---|---|---|---|---|---|
-| "Check before printing": blocking problems and warnings, **Show details** | Print center | `printcenter.tsx`, `printing.ts` `printCheck`, `model.ts` `checks` | PL | `airtable-export.e2e.ts`, unit | `printing/print-center.md` |
-| **All routes, one PDF** / **One PDF per route** / **Export PDF** (one route) | Print center | `printcenter.tsx`, `printing.ts` | PL | `airtable-export.e2e.ts`, `journey.e2e.ts` | `printing/print-center.md` |
-| Duplex ("each family starts on a new sheet") | Print center banner | `printcenter.tsx`, `printing.ts` `pad` | PL | none | `printing/print-center.md` |
+| Banner: "Ready to print N routes" or "Before printing: …", **Details**; job button (**Review N letters**, **Confirm N addresses**, …) | Mail merge | `mailmerge.tsx`, `printing.ts` `printCheck`, `model.ts` `checks` | PL | `airtable-export.e2e.ts`, unit | `printing/print-center.md` |
+| **Print all routes…** / **One PDF per route…** (Print options) / **Print this route…** | Mail merge | `mailmerge.tsx`, `printing.ts` | PL | `airtable-export.e2e.ts`, `journey.e2e.ts` | `printing/print-center.md` |
+| "Two-sided (each family starts on a new sheet)" | Mail merge ▸ Print options | `mailmerge.tsx`, `printing.ts` `pad` | PL | none | `printing/print-center.md` |
 | Team packet contents: cover with map and QR codes, route sheet, packing manifest, letters in stop order, bag labels; version stamp and shred footer | the PDF | `printing.ts` | PL, TL | `journey.e2e.ts`, unit | `printing/print-center.md`, `christmas-eve/team-lead.md` |
-| Print state per route: Not printed / Up to date / Needs reprint; **Review** | Print center cards | `printcenter.tsx`, `model.ts` `printState` | PL | `journey.e2e.ts`, unit | `printing/reprints.md` |
-| **QR codes for phones** (Google Maps legs, addresses only), **Copy** | Print center cards | `printcenter.tsx`, `printing.ts` `navigationText` | PL, TL | `scope.e2e.ts` (present), unit | `printing/print-center.md`, `christmas-eve/team-lead.md` |
-| Labels: Avery 5163 or 5160, "Street address on labels" (each route starts on a fresh sheet) | Print center | `printcenter.tsx`, `printing.ts` `labels` | PL | `journey.e2e.ts` (5163 geometry) | `printing/labels.md` |
-| **Alignment test page** | Print center | `printing.ts` `labelTest` | PL | none | `printing/labels.md` |
-| **Needs reprint (N)** (one PDF of the stale packets) | Print center | `printcenter.tsx` | PL | none | `printing/reprints.md` |
-| **Replacement pages** (sheet, manifest, labels and only changed letters) | Print center | `printing.ts` `replacement` | PL | `journey.e2e.ts`, unit | `printing/reprints.md` |
-| "Call these teams" with **Copy call list** | Print center | `printcenter.tsx` `diffText` | C, PL | none | `printing/reprints.md` |
-| **Pickup event packet (N)**: check-in sheet, letters, labels | Print center ▸ "Other printouts and exports" | `printing.ts` `pickupPacket` | C, PL | `planning-and-pickup.e2e.ts` | `printing/pickup-event.md` |
-| **Coordinator holds (N)** | Print center ▸ "Other printouts and exports" | `printing.ts` `letterProof` | C | none | `printing/pickup-event.md`, `sign-ups/letter-cleanup.md` |
-| **MyRouteOnline CSV** (Entry ID + address, home families only) | Print center ▸ "Other printouts and exports" | `importer.ts` `fallbackCsv` | C, RP | `scope.e2e.ts` (present), unit | `printing/myrouteonline-fallback.md` |
+| Print state per route: Not printed / Up to date / Needs reprint; each family's letter page in stop order (`MergePage`) | Mail merge route list and preview | `mailmerge.tsx`, `model.ts` `printState` | PL | `journey.e2e.ts`, unit | `printing/reprints.md` |
+| **QR codes for phones** (Google Maps legs, addresses only), **Copy** | Mail merge route header | `mailmerge.tsx`, `printing.ts` `navigationText` | PL, TL | `scope.e2e.ts` (present), unit | `printing/print-center.md`, `christmas-eve/team-lead.md` |
+| Labels: Avery 5163 or 5160, "Street address on labels" (each route starts on a fresh sheet) | Mail merge ▸ Print options | `mailmerge.tsx`, `printing.ts` `labels` | PL | `journey.e2e.ts` (5163 geometry) | `printing/labels.md` |
+| **Alignment test page** | Mail merge ▸ Extra printouts (Advanced ▸ Extra printouts in Mail merge) | `printing.ts` `labelTest` | PL | none | `printing/labels.md` |
+| **Reprint changed routes (N)…** (one PDF of the stale packets) | Mail merge | `mailmerge.tsx` | PL | none | `printing/reprints.md` |
+| **Replacement pages…** (sheet, manifest, labels and only changed letters) | Mail merge | `printing.ts` `replacement` | PL | `journey.e2e.ts`, unit | `printing/reprints.md` |
+| "Call these teams" with **Copy call list** | Mail merge | `mailmerge.tsx` `diffText` | C, PL | none | `printing/reprints.md` |
+| **Print pickup packet…**: check-in sheet, letters, labels | Mail merge ▸ Pickup event | `printing.ts` `pickupPacket` | C, PL | `planning-and-pickup.e2e.ts` | `printing/pickup-event.md` |
+| **Coordinator holds (N)** | Mail merge ▸ Extra printouts (Advanced) | `printing.ts` `letterProof` | C | none | `printing/pickup-event.md`, `sign-ups/letter-cleanup.md` |
+| **MyRouteOnline CSV** (Entry ID + address, home families only) | Mail merge ▸ Extra printouts (Advanced) | `importer.ts` `fallbackCsv` | C, RP | `scope.e2e.ts` (present), unit | `printing/myrouteonline-fallback.md` |
 
 ## 10. Change log, Settings and the purge
 

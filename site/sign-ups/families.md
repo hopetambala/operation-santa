@@ -25,13 +25,13 @@ The list shows every match, and its header stays in view while you scroll. The f
 
 | Column | Shows |
 |---|---|
-| ENTRY ID | The form's Entry ID. Families added by hand start at #90001. |
-| FAMILY | Name and city, plus "missing from latest import" if the last import didn't include them. |
-| KIDS | Number of children. |
-| DELIVERY | Home, Pickup or Special. Pickup families also show their RSVP. |
-| STATUS | New, Verified, Routed or Cancelled. A home delivery that isn't on the map yet shows why instead: "Map wasn't sure (40%)", "No match found", "Not looked up yet" or "Needs a ZIP code". Fix those in Address review. |
-| ROUTE | The route they're on, or —. |
-| FLAGS | Short words: Spanish, Extra toys, Adopt, Held (held by the coordinator: "Do not share with volunteers"). **Airtable hold** means the team marked the family "Issue, Investigating" in Airtable. Flags come from Airtable. |
+| Entry ID | The form's Entry ID. Families added by hand start at #90001. |
+| Family | Name and city, plus "missing from latest import" if the last import didn't include them. |
+| Kids | Number of children. |
+| Delivery | Home, Pickup or Special. Pickup families also show their RSVP. |
+| Address | **Confirmed** when the address is on the map, **Not needed** for pickup families. Otherwise what the map needs: "Map wasn't sure (40%)", "No match found", "Not looked up yet" or "Needs a ZIP code". Fix those in Address review. |
+| Route | The route they're on, or —. |
+| Flags | Short words: Spanish, Extra toys, Adopt, Held (held by the coordinator: "Do not share with volunteers"). **Airtable hold** means the team marked the family "Issue, Investigating" in Airtable. Flags come from Airtable. |
 
 ![The Families list on the demo season, with the filter next to the search box]({{ '/assets/images/families-filter.png' | relative_url }})
 
@@ -55,7 +55,7 @@ Flags (Spanish speaker, Extra toys, Adopt a family, Do not share with volunteers
 
 **Airtable holds**: a family whose Status in Airtable is "Issue, Investigating" can still be routed, but their route won't print until the hold is cleared in Airtable and you import again.
 
-The **Children & letters** tab holds each child's name, age, gender, first and second choice and letter, plus their drawings. **Add child** and **Remove child** are at the bottom. The **History** tab lists every recorded change to this family.
+The **Children & letters** tab holds each child's name, age, gender, first and second choice and letter, plus their drawings. **Add child** and **Remove child** are at the bottom. The **History** tab, shown once there is something in it, lists every recorded change to this family.
 
 {: .note }
 Edits here stay in the season file. They don't go back to Airtable. For a fix everyone should see, change it in Airtable and import again.
@@ -64,7 +64,7 @@ Anything you edit here is kept through later imports, even if the family changes
 
 ### Cancelling a family, or moving them to pickup
 
-Set "Status" to **Cancelled**, or "Delivery" to **Pickup**, and save. The family comes off their route automatically. If that route has already been printed, the app asks for a reason, and the route shows "Needs reprint" in the Print center.
+Set "Status" to **Cancelled**, or "Delivery" to **Pickup**, and save. The family comes off their route automatically. If that route has already been printed, the app asks for a reason, and the route shows "Needs reprint" in Mail merge.
 
 ## Add a family by hand
 

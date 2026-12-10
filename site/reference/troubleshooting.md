@@ -43,11 +43,11 @@ Red banners at the top of the page explain what went wrong. A banner closes when
 
 | Message | What to do |
 |---|---|
-| Link expired. Download a fresh CSV from Airtable and import it again; drawings download right after. | Export a new CSV and import it. Check the upload again in **3 Letters**. |
+| Link expired. Download a fresh CSV from Airtable and import it again; drawings download right after. | Export a new CSV and import it. Check the upload again in Mail merge ▸ **Letter review**. |
 | HEIC photo could not be decoded here. Ask the family for a JPEG. | Ask the family, or **Skip upload (print placeholder)**. |
 | Letter submitted online. Paste the text into the cleaned letter. | Open the link in the original letter, copy the text, and paste it into "Cleaned letter". |
 | Attachment is larger than 30 MB. | Ask the family for a smaller file, or skip it. |
-| A converted drawing is missing. Re-run downloads in Letter cleanup. | Letter cleanup ▸ **Retry failed**. |
+| A converted image is missing from this season. Re-run downloads in Letter review. | Letter review ▸ **Retry failed**. |
 
 ## Address lookup and routes
 
@@ -65,7 +65,7 @@ Red banners at the top of the page explain what went wrong. A banner closes when
 
 | Message | What to do |
 |---|---|
-| Buttons greyed out in the Print center | Something blocks printing. Click **Show details** under "Check before printing". |
+| Print buttons greyed out in Mail merge | Something blocks printing. The banner names it; click **Details** under it for each problem. |
 | Labels don't line up | Print the [alignment test]({{ '/printing/labels/' | relative_url }}) at 100% / actual size. |
 | Emoji missing from a letter | The print font can't draw emoji, so they're left out on purpose. |
 | No pickup families yet. | Nobody's delivery is set to pickup. |

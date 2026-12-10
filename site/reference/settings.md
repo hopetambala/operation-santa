@@ -32,7 +32,7 @@ Change any value under "Season settings", then click **Save** in the "Unsaved ch
 | North Pole address | 150 N Madison Ave, Pasadena, CA 91101 | Where every route starts and ends. Printed on covers and used in the QR codes for phones. If you change it, change "North Pole latitude" and "North Pole longitude" under Advanced too. |
 | North Pole phone (printed on packets) | blank | The number team leads call on the night. Printed on each packet cover and at the bottom of every route page. Fill it in. |
 
-The departure time, the end of the delivery window and the two route limits aren't here any more. This section points to **Route timing**. The number of teams and "How many routes" are set in the [Route planner]({{ '/routing/route-planner/' | relative_url }}), and so are all the times, in its [Route timing]({{ '/routing/route-planner/' | relative_url }}#route-timing) panel. The label sheet and "Street address on labels" are set in the [Print center]({{ '/printing/labels/' | relative_url }}). Each setting has one home.
+The departure time, the end of the delivery window and the two route limits aren't here any more. This section points to **Route timing**. The number of teams and "How many routes" are set in the [Route planner]({{ '/routing/route-planner/' | relative_url }}), and so are all the times, in its [Route timing]({{ '/routing/route-planner/' | relative_url }}#route-timing) panel. The label sheet and "Street address on labels" are set in Mail merge ▸ [Print options]({{ '/printing/labels/' | relative_url }}). Each setting has one home.
 
 ## Service area
 
@@ -54,14 +54,14 @@ Leave these as they are unless you know why.
 |---|---|---|
 | North Pole latitude / North Pole longitude | 34.1478 / -118.1445 | The North Pole on the map. **If you change the North Pole address, change these too.** |
 | Stops per Google Maps link (max 9) | 9 | How many stops each phone link and QR code covers. |
-| Flag letters longer than (characters) | 1500 | Letters longer than this need a look in Letter cleanup. |
+| Flag letters longer than (characters) | 1500 | Letters longer than this need a look in Letter review. |
 
 Three switches for features that could be useful but haven't been tried in a real season yet. All start **off**, and while a switch is off its buttons don't appear anywhere. Tick one and click **Save settings** to turn it on.
 
 | Switch | Default | What it adds |
 |---|---|---|
 | Airtable Sync | off | **Sync Airtable** on Families, the "Airtable (read-only)" settings below, the "Airtable connection" token panel, and fresh links for expired drawings. See [Sync from Airtable]({{ '/sign-ups/airtable-sync/' | relative_url }}). |
-| Send letters to helpers | off | **Cleanup packet** and **Import returned packet** on Letter cleanup. See [Cleanup packets]({{ '/sign-ups/cleanup-packets/' | relative_url }}). |
+| Send letters to helpers | off | **Cleanup packet** and **Import returned packet** on Letter review. See [Cleanup packets]({{ '/sign-ups/cleanup-packets/' | relative_url }}). |
 | Assignment sheet | off | A team assignment CSV you can download from the [Route planner]({{ '/routing/route-planner/' | relative_url }}). It has Route, Area, Stops, Families, Children, Bags, Spanish-speaking families, Rudolph families, Leaves, Back, Team and Team lead, and no street names. |
 
 ## Airtable (read-only)

@@ -1,6 +1,6 @@
 ---
 title: Check and print team packets
-parent: "4. Print"
+parent: "3. Mail merge"
 nav_order: 1
 description: "Fix what blocks printing, then print one complete packet per Santa team."
 ---
@@ -30,17 +30,21 @@ See [Your team packet]({{ '/christmas-eve/team-lead/' | relative_url }}) for how
 
 ## 1. Check before printing
 
-1. Open **4 Print**.
-2. Under "Check before printing", read the summary: "3 problems block printing. 12 warnings." or "No blocking problems."
-3. Click **Show details** for the affected routes and Entry IDs. Use **Review routes**, **Review addresses**, **Review families** or **Review letters** to go directly to the work that blocks printing.
+1. Open **3 Mail merge** (or choose **File** ▸ **Mail Merge and Print…**, ⌘P). It opens on **Letter pages**.
+2. Read the banner at the top. It says **Ready to print 8 routes**, or names what's left in one line, for example "Before printing: 26 letters, 5 addresses, route problems". Below it: how many families are on routes and how many come to the pickup event.
+3. Click **Details** to see each problem, with its route and Entry ID, and the warnings.
+4. Click the button at the top right to go to the first job, for example **Review 26 letters** or **Confirm 5 addresses**. Come back to Mail merge when it's done; the button moves on to the next job.
 
-Each route also has its own card saying "Ready to export", "Ready · 2 warnings" or "2 checks block printing", with the first few problems. Click **Review** on a card to open that route in the Route planner.
+On the left, every route has a row with its number and colour, how many families it has, and how many problems ("1 problem"). Click a route to see its pages on the right. A route's header shows its team, families, bags and time, the problems on that route, and a button for each fix, such as **Review 2 letters**.
+
+Below the header, each family's letter page appears in stop order, the way it will print, under a green bar saying "Route 01 · Stop 1a". If one of a family's letters still needs a look, a note above the page says so. The note doesn't print.
 
 ### Problems that block printing
 
+
 | Problem | Fix it in |
 |---|---|
-| 36 home deliveries have no route: 30 don’t fit…, 4 need an address, 2 are out of area. (blocks **All routes, one PDF** and **One PDF per route** only) | Route planner: add teams and re-plan; Address review for addresses; use a special route where appropriate or record cancellations |
+| 36 home deliveries have no route: 30 don’t fit…, 4 need an address, 2 are out of area. (blocks **Print all routes…** and **One PDF per route…** only) | Route planner: add teams and re-plan; Address review for addresses; use a special route where appropriate or record cancellations |
 | Assign a team. | Route planner ▸ the route ▸ **Team** |
 | Route has no stops. | Route planner: add stops or **Delete** the route |
 | Route exceeds the delivery limit. | Route planner: move stops off, or add a team and re-plan |
@@ -48,9 +52,9 @@ Each route also has its own card saying "Ready to export", "Ready · 2 warnings"
 | #26014: placeholder text in the address or name. | Families: remove "None", "N/A" or similar |
 | #26014: on hold in Airtable (Issue, Investigating). Resolve it there, then re-import. | Airtable: sort the family out and set Status to Checked, then import a fresh export. The family stays on its route meanwhile. |
 | #26014: cancelled family is still routed. / pickup family is still routed. | Route planner: **Remove from route** |
-| #26014: child 2's letter needs a look. | Letter cleanup |
-| #26014: child 1's letter is empty and has no upload. (someone emptied a letter that came in; a child who sent nothing doesn't block) | Letter cleanup, or Families ▸ Children & letters |
-| #26014: child 1's upload is still downloading. / … failed to download | Letter cleanup: **Retry**, or **Skip upload (print placeholder)** |
+| #26014: child 2's letter needs a look. | Letter review |
+| #26014: child 1's letter is empty and has no upload. (someone emptied a letter that came in; a child who sent nothing doesn't block) | Letter review, or Families ▸ Children & letters |
+| #26014: child 1's upload is still downloading. / … failed to download | Letter review: **Retry**, or **Skip upload (print placeholder)** |
 | #26014: building is split across routes. | Route planner: move the rest of the building onto one route |
 
 ### Warnings (print anyway, but look)
@@ -65,24 +69,29 @@ Each route also has its own card saying "Ready to export", "Ready · 2 warnings"
 
 ## 2. Print
 
-Tick "Duplex (each family starts on a new sheet)" if you'll print double-sided. The app adds blank backs where needed so no family's letter shares a sheet with another family's.
+Open **Print options** under the banner to set how the packets print:
+
+- "Two-sided (each family starts on a new sheet)": tick it if you'll print double-sided. The app adds blank backs where needed, so no family's letter shares a sheet with another family's.
+- "Bag labels" and "Street address on labels": see [Bag labels]({{ '/printing/labels/' | relative_url }}).
 
 Then choose one:
 
-- **All routes, one PDF**: every route in a single PDF, named like `ALL ROUTES - 2026-12-19 1430.pdf`. Easiest for one big print run.
-- **One PDF per route**: choose a folder, and the app saves one file per route, named like `Route 3 - v1 - 2026-12-19 1430.pdf`.
-- **Export PDF** on a single route's card: just that route.
+- **Print all routes…** (top right): every route in a single PDF, named like `ALL ROUTES - 2026-12-19 1430.pdf`. Easiest for one big print run.
+- **One PDF per route…** (in Print options): choose a folder, and the app saves one file per route, named like `Route 3 - v1 - 2026-12-19 1430.pdf`.
+- **Print this route…** in a route's header: just that route.
 
-These buttons are greyed out while anything blocks printing.
+**Print all routes…** and **One PDF per route…** stay greyed out while anything blocks printing. **Print this route…** is greyed out only while that route has a problem of its own.
 
-Each print is recorded. The route's card changes from "Not printed" to "Up to date", and the version number goes up by one each time it's printed.
+Each print is recorded. The route's row gets an **Up to date** badge, and the version number goes up by one each time it's printed.
+
+If no North Pole phone is set, a note above the routes says so, with **Open Settings**. Packets print without the number teams call until it's set.
 
 {: .warning }
 Once a route is printed, any change that touches it asks for a reason and marks the packet "Needs reprint". See [Reprints and the call list]({{ '/printing/reprints/' | relative_url }}).
 
 ## QR codes for phones
 
-Each route card has a **QR codes for phones** button. It opens the route as a short text message: one Google Maps link per leg of up to 9 stops, the last leg ending back at the North Pole. Click **Copy** and paste it into a text to the team lead.
+Each route's header has a **QR codes for phones** button. It opens the route as a short text message: one Google Maps link per leg of up to 9 stops, the last leg ending back at the North Pole. Click **Copy** and paste it into a text to the team lead.
 
 The links contain addresses only, never names. They work best in the Google Maps app: phone web browsers only show a few stops of a long route. The same links are the QR codes on the packet's cover.
 

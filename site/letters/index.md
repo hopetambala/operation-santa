@@ -1,13 +1,14 @@
 ---
-title: "3. Letters"
-nav_order: 6
-has_children: true
-description: "Review flagged letters and drawings before printing the route packets."
+title: "Letters (moved)"
+nav_exclude: true
+search_exclude: true
+description: "Letters is now part of the Mail merge step."
 ---
 
-# 3. Letters
+# Letters is now part of Mail merge
 
-Open **Letters** after importing sign-ups. The first tab counts the letters that need a look. Review the text and drawing, then choose **Looks good · next** or **Don’t print**. Families whose letters have no warnings can go straight to printing.
+Since version 0.4.5, the Letters and Print steps are one step, **3. Mail merge**. Flagged letters are on its **Letter review** tab.
 
-- [Review flagged letters and retry uploads.]({{ '/sign-ups/letter-cleanup/' | relative_url }})
-- [Send an encrypted packet to a helper or merge their edits.]({{ '/sign-ups/cleanup-packets/' | relative_url }})
+- [3. Mail merge]({{ '/mail-merge/' | relative_url }})
+- [Letter review]({{ '/sign-ups/letter-cleanup/' | relative_url }})
+- [Cleanup packets]({{ '/sign-ups/cleanup-packets/' | relative_url }})
