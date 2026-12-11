@@ -41,6 +41,17 @@ input:focus-visible {
   outline-offset: 2px;
 }
 
+// The walkthrough video on the home page: full column width, brand-quiet frame.
+.walkthrough {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0.5rem 0 1rem;
+  border: 1px solid #d6d1c4;
+  border-radius: 8px;
+  background: #1c1917;
+}
+
 // Screenshot spots that haven't been filled yet stay invisible: they're HTML comments in the Markdown.
 
 // Brand page: color swatches and logo tiles.
