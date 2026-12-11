@@ -197,7 +197,7 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
   const drop=$('//*[@role="dialog"]//button[starts-with(normalize-space(.),"Remove ")]');if(await drop.isExisting()){messages.teamRemoval=(await $('[role="dialog"]').getText()).replace(/\s+/g,' ').slice(0,300);await snap('remove-teams');await drop.click();await $('[role="dialog"]').waitForExist({reverse:true});}
   await nav('Route planner');await choose(field('How many routes'),'fixed');await setInput($('input[aria-label="Team count"]'),String(needed));start();let fin=await planAndWait(needed);stop(`plan ${needed} routes`);facts.planFinal=fin;
   if(fin.unrouted>leftOffRoutes){note('problem',`Fewest that fit said ${needed} teams, but planning ${needed} fixed teams leaves ${fin.unrouted} unrouted`,fin.warning);await choose(field('How many routes'),'auto');fin=await planAndWait();facts.planFinalAuto=fin;}
-  const t=await pageText();expect(!/No team assigned/.test(t),'A route has no team after recruiting to the number Fewest that fit gave');
+  const noTeam=await browser.execute(()=>[...document.querySelectorAll('.route-card')].filter(c=>/No team yet/.test(c.textContent||'')).length);expect(noTeam===0,'A route has no team after recruiting to the number Fewest that fit gave');
   await snap('routes-final');
   const planner=await readPlanner();facts.planner=planner;writeFileSync(path.join(RUN_DIR,'planner.json'),JSON.stringify(planner,null,2));
   // Buildings: every family at one address is on one route, consecutive, labelled 3a/3b/3c.
