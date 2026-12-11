@@ -1,6 +1,6 @@
 import React,{useMemo,useState} from 'react';
 import {Printer,Download,AlertTriangle,CheckCircle2,Phone,Copy,FileText,Tag} from 'lucide-react';
-import {type Route,type Season,type Family,routeColor,checkRoutes,printState,diffSincePrint,snapshot,uid,family,coordinatorHolds,NO_PHONE,routeStats,duration,plural,addressLines,phoneDisplay,held,letterOf,noLetter,features,needsLook,reviewCounts,familyChecks,type RepairPage} from './model';
+import {type Route,type Season,type Family,NO_TEAM,unrouted,routeColor,checkRoutes,printState,diffSincePrint,snapshot,uid,family,coordinatorHolds,NO_PHONE,routeStats,duration,plural,addressLines,phoneDisplay,held,letterOf,noLetter,features,needsLook,reviewCounts,familyChecks,type RepairPage} from './model';
 import {packet,combined,replacement,pickupPacket,labelTest,letterProof,navigationText,printCheck,fileStamp,versionOf} from './printing';
 import {pdfText,rudolphLabel,accessText,NO_LETTER,heldNote,GIFT_TABLE,giftRow,familyTags,familyNotes,HELD_FAMILY,UNSUPPORTED_UPLOAD} from './merge';
 import {fallbackCsv} from './importer';
@@ -19,7 +19,7 @@ export function MergePage({f,title,right,look=0}:{f:Family;title:string;right:st
     <header className="merge-bar"><strong>{T(title)}</strong><span>{T(right)}</span></header>
     {held(f)?<><p>Entry ID: {f.id}</p><p className="merge-box">{HELD_FAMILY}</p></>:<>
       <p className="merge-small">Rudolph Route: {rudolphLabel(f.rudolph)}</p>
-      {f.hardship&&<p className="merge-small">Eaton Status: {T(f.hardship)}</p>}
+      <p className="merge-small">Eaton Status: {T(f.hardship)}</p>
       <h3 className="merge-name">Family Name: {T(f.name||'Family')}</h3>
       <p className="merge-label">Address</p>
       <p className="merge-address">{addressLines(f).map((l,i)=><span key={i}>{T(l)}</span>)}</p>
@@ -72,7 +72,11 @@ export function MailMerge({ctx}:{ctx:Ctx}){const {s,update,setError,setToast,bus
  const lettersLeft=s.families.filter(f=>f.status!=='cancelled').reduce((n,f)=>n+looks(f),0);const addressesLeft=reviewCounts(s).addresses;
  const jobName=(page:RepairPage,letters=lettersLeft)=>page==='Letter review'?(letters?`Review ${plural(letters,'letter')}`:'Review letters'):page==='Address review'?(addressesLeft?`Confirm ${plural(addressesLeft,'address','addresses')}`:'Review addresses'):page==='Route planner'?'Review routes':'Review families';
  // UX review: the banner names what's left in one line; the toolbar's button and the sidebar go to each fix.
- const blocker=(page:RepairPage)=>page==='Letter review'?(lettersLeft?plural(lettersLeft,'letter'):'letters'):page==='Address review'?(addressesLeft?plural(addressesLeft,'address','addresses'):'addresses'):page==='Route planner'?'route problems':'family problems';
+ // 0.4.6 UX review: "route problems" had no count. Routes with something to fix in the planner, and families off routes for
+ // lack of room (address ones are in the address count; families left off on purpose are a note, not a blocker).
+ const unroutedNow=unrouted(s);const offRoute=unroutedNow.noRoom.length;
+ const routesToFix=s.routes.filter(r=>[...(audit.get(r.number)?.repairs.values()??[])].includes('Route planner')).length;
+ const blocker=(page:RepairPage)=>page==='Letter review'?(lettersLeft?plural(lettersLeft,'letter'):'letters'):page==='Address review'?(addressesLeft?plural(addressesLeft,'address','addresses'):'addresses'):page==='Route planner'?[routesToFix&&`${plural(routesToFix,'route')} to fix`,offRoute&&`${plural(offRoute,'family','families')} without a route`].filter(Boolean).join(', '):'family problems';
  const fix=(page:RepairPage,routeNumber?:number)=>{if(page==='Route planner'&&routeNumber)ctx.selectRoute(routeNumber);ctx.navigate(page)};
  const jobs=(['Letter review','Address review','Route planner','Families'] as RepairPage[]).filter(page=>all.repairPages.has(page));
  // A pickup family is checked as the pickup packet checks it: everything but the address.
@@ -82,8 +86,8 @@ export function MailMerge({ctx}:{ctx:Ctx}){const {s,update,setError,setToast,bus
  const st=route&&routeStats(route,s);const c=route&&audit.get(route.number);const state=route&&printState(route,s);const team=route&&s.teams.find(t=>t.id===route.team);
  return <>
  <PageActions>{s.routes.length>0&&<>{reprint?<Button primary disabled={busy} onClick={()=>batch(stale,'NEEDS REPRINT')}><Printer size={15}/>Reprint changed routes ({stale.length})…</Button>:blocked&&jobs.length>0&&<Button primary onClick={()=>fix(jobs[0])}>{jobName(jobs[0])}</Button>}<Button primary={!reprint&&!(blocked&&jobs.length)} disabled={busy||blocked} onClick={()=>batch(s.routes,'ALL ROUTES',true)}><Printer size={15}/>Print all routes…</Button></>}</PageActions>
- <section className="panel first-panel merge-status"><div className="panel-head"><div><h2>{blocked?<><AlertTriangle size={17}/> {jobs.length?`Before printing: ${jobs.map(page=>blocker(page)).join(', ')}`:`${plural(all.errors.length,'problem')} ${all.errors.length===1?'blocks':'block'} printing`}</>:s.routes.length?<><CheckCircle2 size={17}/> Ready to print {plural(s.routes.length,'route')}</>:'Pickup event only'}</h2><p>{[s.routes.length&&`${plural(onRoutes,'family','families')} on ${plural(s.routes.length,'route')}`,pickups.length&&`${pickups.length} at the pickup event`].filter(Boolean).join(' · ')}</p></div>{(all.errors.length>0||all.warnings.length>0)&&<button type="button" className="text-button" aria-expanded={show} onClick={()=>setShow(!show)}>{show?'Hide details':'Details'}</button>}</div>
-   {show&&<div className="panel-padding check-list">{all.errors.map(e=><p key={e} className="error-line"><AlertTriangle size={13}/> {e}</p>)}{all.warnings.map(w=><p key={w} className="muted">Warning: {w}</p>)}</div>}
+ <section className="panel first-panel merge-status"><div className="panel-head"><div><h2>{blocked?<><AlertTriangle size={17}/> {jobs.length?`Before printing: ${jobs.map(page=>blocker(page)).filter(Boolean).join(', ')}`:`${plural(all.errors.length,'problem')} ${all.errors.length===1?'blocks':'block'} printing`}</>:s.routes.length?<><CheckCircle2 size={17}/> Ready to print {plural(s.routes.length,'route')}</>:'Pickup event only'}</h2><p>{[s.routes.length&&`${plural(onRoutes,'family','families')} on ${plural(s.routes.length,'route')}`,pickups.length&&`${pickups.length} at the pickup event`].filter(Boolean).join(' · ')}</p></div>{(all.errors.length>0||all.warnings.length>0)&&<button type="button" className="text-button" aria-expanded={show} onClick={()=>setShow(!show)}>{show?'Hide details':'Details'}</button>}</div>
+   {show&&<div className="panel-padding check-list">{all.errors.map(e=><p key={e} className="error-line"><AlertTriangle size={13}/> {e}</p>)}{/* The route header says "No team yet"; repeating it as a warning made it look like a problem (0.4.6 UX review). */}{all.warnings.filter(w=>!w.endsWith(NO_TEAM)).map(w=><p key={w} className="muted">{w}</p>)}</div>}
    <details className="merge-options"><summary>Print options</summary><div className="planner-controls"><label className="checkbox"><input type="checkbox" checked={duplex} onChange={e=>setDuplex(e.target.checked)}/>Two-sided (each family starts on a new sheet)</label><Field label="Bag labels"><select value={s.settings.labelFormat} onChange={e=>changeSetting(ctx,'labelFormat',e.target.value as '5163'|'5160')}><option value="5163">Avery 5163 · 4×2 in · 10/sheet</option><option value="5160">Avery 5160 · 1×2⅝ in · 30/sheet</option></select></Field><label className="checkbox"><input type="checkbox" checked={s.settings.labelAddress} onChange={e=>changeSetting(ctx,'labelAddress',e.target.checked)}/>Street address on labels</label>{s.routes.length>0&&<Button disabled={busy||blocked} onClick={()=>each(s.routes)}><Download size={15}/>One PDF per route…</Button>}</div></details>
  </section>
  {s.routes.length>0&&!s.settings.depotPhone.trim()&&<div className="inline-warning flush" role="status">{NO_PHONE} <Button onClick={()=>ctx.navigate('Settings')}>Open Settings</Button></div>}
@@ -96,7 +100,7 @@ export function MailMerge({ctx}:{ctx:Ctx}){const {s,update,setError,setToast,bus
   <section className="merge-preview" aria-label="Mail merge preview">
    {!showPickup&&route&&st&&c?<>
     {/* One toolbar row: the route's number, colour and print state are already on its row in the list. */}
-    <div className="panel merge-route-head"><div className="merge-toolbar"><div><h2>{route.label}</h2><p>{team?.name||'No team'} · {plural(st.stops.length,'family','families')} · {plural(st.bags,'bag','bags')} · {duration(st.total)}{state!=='Not printed'?` · v${versionOf(route,s)-1}`:''}</p></div>
+    <div className="panel merge-route-head"><div className="merge-toolbar"><div><h2>{route.label}</h2><p>{team?.name||'No team yet, write it on the cover'} · {plural(st.stops.length,'family','families')} · {plural(st.bags,'bag','bags')} · {duration(st.total)}{state!=='Not printed'?` · v${versionOf(route,s)-1}`:''}</p></div>
      <div className="print-actions">{(['Letter review','Address review','Route planner','Families'] as RepairPage[]).filter(page=>[...c.repairs.values()].includes(page)).map(page=><Button key={page} onClick={()=>fix(page,route.number)}>{jobName(page,st.stops.reduce((n,x)=>n+looks(x.f),0))}</Button>)}<Button onClick={()=>setNav(route)}>QR codes for phones</Button>{state==='Needs reprint'&&<Button disabled={busy||c.errors.length>0} onClick={()=>replace(route)}>Replacement pages…</Button>}<Button disabled={busy||c.errors.length>0} onClick={()=>one(route)}><Printer size={15}/>Print this route…</Button></div></div>
      {c.errors.length>0&&<ul className="issue-list">{c.errors.map(e=><li key={e}>{e}</li>)}</ul>}
      {state==='Needs reprint'&&<p className="small-note pre">{diffText(route,s)}</p>}</div>

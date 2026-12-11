@@ -22,6 +22,8 @@ keyring = { version = "=3.6.3", features = ["apple-native", "windows-native"] }
 base64 = "=0.22.1"
 sha2 = "=0.10.9"
 csv = "=1.4.0"
+# Already in the tree through Tauri; used directly only to wait between Census retries.
+tokio = { version = "=1.54.1", features = ["time"] }
 opsanta-solver = { path = "../../../crates/solver" }
 # E2E only: WebdriverIO's embedded WebDriver server (the only WebDriver path for WKWebView on macOS) and its plugin.
 # The server listens on 127.0.0.1:4445 with no auth, so it is registered only in debug builds made with

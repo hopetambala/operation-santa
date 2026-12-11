@@ -59,6 +59,6 @@ Click **Import teams (.csv)**, beside **Add team**, and choose the file. The mes
 2. Under **Assign a team**, choose a team. Each choice shows the lead's name, "ES" if the team has a Spanish speaker, and "(also Route 5)" if the team already has a route.
 3. If the route has been printed, the app asks for a reason, and the route will need a reprint, because the team is on the cover.
 
-A team can run two short routes: give both routes the same team. A route without a team still prints. Its note says "No team yet", and the packet cover has blank lines for the team, lead and phone, so you can write them in with a marker. **Assign teams** on Routes takes you to each route still without one.
+A team can run two short routes: give both routes the same team. A route without a team still prints. Its note says "No team yet", and the packet cover has blank lines for the team, lead and phone, so you can write them in with a marker. While a team is still free, the main button on Routes (**Give Route N a team**, or **Assign teams to N routes**) takes you to each route without one. In the **Team** dropdown, routes without a team show "No team yet".
 
 Rebalancing keeps each route's team when the route keeps most of its families.

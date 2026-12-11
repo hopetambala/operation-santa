@@ -31,7 +31,7 @@ See [Your team packet]({{ '/christmas-eve/team-lead/' | relative_url }}) for how
 ## 1. Check before printing
 
 1. Open **3 Mail merge** (or choose **File** ▸ **Mail Merge and Print…**, ⌘P). It opens on **Letter pages**.
-2. Read the banner at the top. It says **Ready to print 8 routes**, or names what's left in one line, for example "Before printing: 26 letters, 5 addresses, route problems". Below it: how many families are on routes and how many come to the pickup event.
+2. Read the banner at the top. It says **Ready to print 8 routes**, or names what's left in one line, for example "Before printing: 26 letters, 5 addresses, 1 route to fix". Below it: how many families are on routes and how many come to the pickup event.
 3. Click **Details** to see each problem, with its route and Entry ID, and the warnings.
 4. Click the button at the top right to go to the first job, for example **Review 26 letters** or **Confirm 5 addresses**. Come back to Mail merge when it's done; the button moves on to the next job.
 

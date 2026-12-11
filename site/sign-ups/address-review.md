@@ -57,7 +57,7 @@ To get coordinates from Google Maps: right-click the house, then click the two n
 
 ### Can't fix an address?
 
-Under the explanation, click **Can’t fix it? Leave off routes** for one family, or **Leave N families off routes…** above the list for all of them. They leave this tab and stop counting on Import, but they aren't dropped: Routes and the print check still list them as "left off routes". To bring one back, click **Put back in Address review** in Routes' list of home deliveries without a route, or select it in Families and choose **Remove flag… ▸ Off routes**.
+Under the explanation, click **Can’t fix it? Leave off routes** for one family, or **Leave N families off routes…** above the list for all of them. They leave this tab and stop counting on Import, but they aren't dropped: Routes and the print check still list them as "left off routes", by Entry ID. They don't stop **Print all routes**: they get no packet, so plan to deliver to them another way. To bring one back, click **Put back in Address review** in Routes' list of home deliveries without a route, or select it in Families and choose **Remove flag… ▸ Off routes**.
 
 ## Duplicates
 

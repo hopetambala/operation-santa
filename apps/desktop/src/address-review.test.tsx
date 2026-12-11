@@ -53,7 +53,7 @@ describe('Leave off routes for now',()=>{
  it('is a flag a coordinator can add and remove from the Families table',()=>{expect(flagList).toContain('leave_off_routes');expect(flagLabel('leave_off_routes')).toBe('Off routes');});
  it('leaves Address review and Import’s count',()=>{expect(reviewQueue(s).map(f=>f.id)).toEqual(['6']);expect(reviewCounts(s).addresses).toBe(1);});
  it('stays unrouted, in its own bucket, not "needs an address"',()=>{const u=unrouted(s);expect(u.all.map(f=>f.id)).toContain('5');expect(u.leftOff.map(f=>f.id)).toEqual(['5']);expect(u.needsAddress.map(f=>f.id)).toEqual(['6']);});
- it('Routes and the print check name them',()=>{expect(stepHints(s).Routes).toMatch(/1 left off routes/);expect(printCheck([],s,{season:true}).errors.join(' ')).toMatch(/1 left off routes/);});
+ it('Routes and the print check name them',()=>{expect(stepHints(s).Routes).toMatch(/1 left off routes/);const pc=printCheck([],s,{season:true});expect(pc.warnings.join(' ')).toMatch(/1 family was left off routes/);expect(pc.errors.join(' ')).not.toMatch(/left off/);});
  it('isn’t counted as ready on Import or in the planner',()=>{for(const f of ['./main.tsx','./planner.tsx'])expect(readFileSync(new URL(f,import.meta.url),'utf8')).toMatch(/\.leftOff\.length/);});
  it('in Routes, a family left off says so and can be put back in Address review, not sent to a list it isn’t on',()=>{const p=readFileSync(new URL('./planner.tsx',import.meta.url),'utf8');expect(p).toMatch(/u\.leftOff\.includes\(f\)\?<Badge>Left off routes<\/Badge>/);expect(p).toMatch(/>Put back in Address review</);});
  it('Address review offers it for one family and for every address left, behind a confirmation',()=>{
