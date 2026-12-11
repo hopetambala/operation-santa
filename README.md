@@ -2,6 +2,12 @@
 
 Local desktop season and Christmas Eve delivery planning for the Pasadena Jaycees. Built with Tauri, React, TypeScript, and Rust. This is an internal alpha; it is not a signed production release.
 
+## Walkthrough (0.4.5, 8 minutes)
+
+[![Operation Santa 0.4.5 walkthrough: click to watch](site/assets/videos/walkthrough-0.4.5-poster.jpg)](https://hopetambala.github.io/operation-santa/#walkthrough)
+
+A silent, captioned tour of the whole season with made-up families: new season, Import, Routes, Mail merge, Settings and Lock. [Watch it on the guide site](https://hopetambala.github.io/operation-santa/#walkthrough) or [open the MP4](site/assets/videos/walkthrough-0.4.5.mp4).
+
 ## Run locally
 
 Requires Node.js 22 or later, Rust, and the platform's Tauri build prerequisites (Xcode command-line tools on macOS; Visual Studio C++ Build Tools and WebView2 on Windows).
