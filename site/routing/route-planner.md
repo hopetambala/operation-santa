@@ -83,7 +83,7 @@ The right side shows, from the top:
 - the route on a map, with one numbered marker per stop;
 - the stops in order, each with its family, address, gate code and estimated arrival time.
 
-The map zooms: use **Zoom in**, **Zoom out** and **Fit route**, pinch, or drag to pan. Click a numbered marker to jump to that stop. Hover over a stop's pin to see what it does: a pinned family stays on this route when you re-plan. Families in the same building move together.
+The map zooms from the whole season down to single houses: use **Zoom in**, **Zoom out** and **Fit route**, pinch, double-click a spot, or drag to pan. Click a numbered marker to jump to that stop. Hover over a stop's pin to see what it does: a pinned family stays on this route when you re-plan. Families in the same building move together.
 
 Click a family's name to open their card.
 

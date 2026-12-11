@@ -45,7 +45,6 @@ Below the header, each family's letter page appears in stop order, the way it wi
 | Problem | Fix it in |
 |---|---|
 | 36 home deliveries have no route: 30 don’t fit…, 4 need an address, 2 are out of area. (blocks **Print all routes…** and **One PDF per route…** only) | Route planner: add teams and re-plan; Address review for addresses; use a special route where appropriate or record cancellations |
-| Assign a team. | Route planner ▸ the route ▸ **Team** |
 | Route has no stops. | Route planner: add stops or **Delete** the route |
 | Route exceeds the delivery limit. | Route planner: move stops off, or add a team and re-plan |
 | #26014: review the address. | Address review |

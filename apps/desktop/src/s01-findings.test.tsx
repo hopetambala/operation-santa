@@ -1,14 +1,14 @@
 import React from 'react';
 import {describe,expect,it} from 'vitest';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {type Season,type Family,blankFamily,blankChild,geoLabel,addressProblems,routeFacts,checks,timingSummary,seasonWarnings,unrouted,emptySeason,migrate} from './model';
+import {type Season,type Family,blankFamily,blankChild,geoLabel,addressProblems,routeFacts,checks,timingSummary,seasonWarnings,unrouted,emptySeason,migrate,family} from './model';
 import {demo,planMessage} from './solver';
 import {stepWork,stepsDone,stepHints,type StepCounts} from './onboarding';
 import {proposalSource,proposalEffect,reviewCounts,acceptAllSummary,Review} from './review';
 import {parseRows,mergeImport,importSummary,type ImportPreview} from './importer';
 import {assignmentRows,teamRows} from './workflow';
 import {settingsGroups,routeTimingGroups} from './more';
-import {fitBox,zoomBox,PassphraseField,type Ctx} from './ui';
+import {fitBox,zoomBox,mapProjection,leastWidth,type Box,PassphraseField,type Ctx} from './ui';
 import {ImportStart} from './welcome';
 import {Planner,Teams} from './planner';
 
@@ -106,11 +106,13 @@ describe('C4, C5, U4 · timing comes before the routes, everyday numbers first, 
 describe('C6 · the map fits the selected route and can zoom and pan',()=>{
  it('fits a box around the route’s points with room around them, keeping the map’s shape',()=>{const b=fitBox([[100,100],[140,120]],20);expect(b.w/b.h).toBeCloseTo(1.6);expect(b.x).toBeLessThanOrEqual(80);expect(b.x+b.w).toBeGreaterThanOrEqual(160);expect(b.y).toBeLessThanOrEqual(80);expect(b.y+b.h).toBeGreaterThanOrEqual(140);});
  it('never zooms in past a readable minimum, or out past the whole map',()=>{expect(fitBox([[10,10]],0).w).toBeGreaterThanOrEqual(120);const z=zoomBox({x:0,y:0,w:800,h:500},.5,[400,250]);expect(z).toEqual({x:200,y:125,w:400,h:250});expect(zoomBox({x:0,y:0,w:800,h:500},4,[400,250])).toEqual({x:0,y:0,w:800,h:500});});
+ it('zooms in to house level, about 80 m across, on a city-wide season (Hope, Dec 11)',()=>{const s=demo();const pts=s.families.filter(f=>f.lat!==null).map(f=>({lat:f.lat!,lon:f.lon!}));const p=mapProjection(s,pts);const lat=s.settings.lat,lon=s.settings.lon;const dLon=80/(111320*Math.cos(lat*Math.PI/180));const w=p.xy(lat,lon+dLon)[0]-p.xy(lat,lon)[0];expect(leastWidth(p,lat)).toBeCloseTo(w,1);let b:Box={x:0,y:0,w:800,h:500};for(let i=0;i<40;i++)b=zoomBox(b,.5,undefined,leastWidth(p,lat));expect(b.w).toBeCloseTo(w,1);expect(b.w).toBeLessThan(800/40);});
  it('has zoom buttons and numbered stops that point at the stop list',async()=>{const {readFileSync}=await import('node:fs');const src=readFileSync(new URL('./ui.tsx',import.meta.url),'utf8');expect(src).toMatch(/aria-label="Zoom in"/);expect(src).toMatch(/aria-label="Zoom out"/);expect(src).toMatch(/Fit route/);expect(src).toMatch(/onStop/);});
 });
 describe('C7–C9 · the selected route’s controls come first and its checks are named',()=>{
- const s=demo();const r=s.routes.find(r=>r.ids.length)!;r.team='';const m=html(<Planner ctx={{...ctxOf(s),selectedRoute:r.number} as Ctx}/>);const t=text(m);
- it('names each blocking check with its fix, not a count',()=>{expect(t).not.toMatch(/\d+ blocking checks?/);expect(t).toMatch(/Assign a team/);expect(t).toMatch(/Choose a team/);});
+ const s=demo();const r=s.routes.find(r=>r.ids.length)!;r.team='';family(s,r.ids[0])!.geo='pending';const m=html(<Planner ctx={{...ctxOf(s),selectedRoute:r.number} as Ctx}/>);const t=text(m);
+ it('names each blocking check with its fix, not a count',()=>{expect(t).not.toMatch(/\d+ blocking checks?/);expect(t).toMatch(/review the address/);expect(t).toMatch(/Open in Address review/);});
+ it('a route without a team is a note, and Mail merge is still one click away (Hope, Dec 11)',async()=>{expect(t).toMatch(/No team yet/);expect(t).not.toMatch(/Assign a team\./);const {readFileSync}=await import('node:fs');const src=readFileSync(new URL('./planner.tsx',import.meta.url),'utf8');expect(src).toMatch(/Assign teams \(/);expect(src).not.toMatch(/next==='teams'\?/);expect(src).toMatch(/Go to Mail merge/);});
  it('the route header comes before the map',()=>{const detail=m.slice(m.indexOf('planner-detail'));expect(detail.indexOf('route-team')).toBeLessThan(detail.indexOf('route-map'));});
  it('explains pin and move on the controls themselves, not in a legend',()=>{expect(m).toMatch(/title="Pin: keep on this route when you re-plan"/);expect(m).toMatch(/aria-label="Move [^"]+ to route"/);});
 });
