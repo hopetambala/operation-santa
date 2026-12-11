@@ -835,6 +835,7 @@ details[open] > summary::before { transform: rotate(90deg); }
   #page-actions .planner-actions .btn { padding-inline: var(--tk-dlite-semantic-spacing-300); }
   /* "Re-plan unlocked routes" reads "Re-plan" here; the tooltip keeps the whole name. */
   .label-extra { display: none; }
+  button .stable-label::after { content: attr(data-hold); }
 }
 .route-timing { margin: var(--tk-dlite-semantic-spacing-300) 0; }
 .route-timing > summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: var(--tk-dlite-semantic-spacing-100) var(--tk-dlite-semantic-spacing-300); align-items: baseline; padding: var(--tk-dlite-semantic-spacing-300) var(--tk-dlite-semantic-spacing-400); min-height: var(--tk-dlite-semantic-sizing-target-comfortable); }
@@ -958,3 +959,9 @@ details[open] > summary::before { transform: rotate(90deg); }
 .merge-preview .merge-note { max-width: 50rem; margin: 0 0 calc(-1 * var(--tk-dlite-semantic-spacing-300)); }
 .merge-status .panel-head .button-row { flex-wrap: wrap; justify-content: flex-end; }
 .merge-grid .route-card-head { justify-content: flex-start; }
+
+/* 0.4.6 UX review: "Planning…" is narrower than "Re-plan unlocked routes", so the toolbar shifted while it ran. The busy
+   label keeps the idle label's width, held invisibly in data-hold. */
+.stable-label{display:inline-grid}
+.stable-label>span,.stable-label::after{grid-area:1/1}
+.stable-label::after{content:attr(data-hold) attr(data-hold-extra);visibility:hidden;white-space:nowrap;height:0;overflow:hidden}

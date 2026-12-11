@@ -47,7 +47,7 @@ The map's key, "Drive times are estimates", is a reminder that times come from s
 
 Each route in the list shows its time; compare it with **Target · limit** at the top. If families are still waiting for a route, the top of the list tells you why. Use **Confirm addresses** to fix pins, or **Show them** to see the home deliveries you can assign by hand. Resolve these before printing all routes.
 
-Once routes exist, the main button at the right of the title row is the next job: **Confirm N addresses** while families wait on an address, then **Assign teams (N)** while routes have no team, then **Go to Mail merge**.
+Once routes exist, the main button at the right of the title row is the next job: **Confirm N addresses** while families wait on an address, then **Assign teams (N)** while routes have no team and a team is still free, then **Go to Mail merge**. **Go to Mail merge** is always there once routes exist: Mail merge doesn't wait for teams.
 
 ![The Route planner on the demo season: the route list, and Route 01 selected on the map]({{ '/assets/images/route-planner.png' | relative_url }})
 

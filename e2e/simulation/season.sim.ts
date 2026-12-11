@@ -34,6 +34,7 @@ const uploadCount=rows.reduce((n,r)=>n+Object.entries(r).filter(([k,v])=>/Upload
 type Note={step:string;kind:'ok'|'problem'|'observation';text:string;evidence?:string;shot?:string};
 const notes:Note[]=[],timings:Record<string,number|string>={},messages:Record<string,string>={};
 const facts:Record<string,unknown>={};
+let deferRouteSettings=false,leftOffRoutes=0;
 let t0=0;const start=()=>{t0=Date.now();};const stop=(step:string)=>{timings[step]=Math.round((Date.now()-t0)/100)/10;};
 let step='setup';
 // Each problem or observation gets a screenshot taken at that moment, named by step, and (with OPSANTA_SIM_FINDINGS set)
@@ -45,7 +46,8 @@ const note=(kind:Note['kind'],text:string,evidence?:string)=>{const file=kind===
  if(FINDINGS&&file)appendFileSync(FINDINGS,`- ${new Date().toISOString().slice(11,19)} · ${REAL_CSV?'real':'synthetic'} run · ${step} · ${kind}: ${text.replace(/\s+/g,' ')} · screenshot ${file}.png in ${RUN_DIR}\n`);};
 const expect=(ok:boolean,text:string,evidence?:string)=>{if(!ok)note('problem',text,evidence);return ok;};
 const snap=async(name:string)=>{await shot(name);return `${name}.png`;};
-const count=async(label:string)=>Number((await $(`//button[contains(.,"(")][starts-with(normalize-space(.),"${label}")]`).getText()).match(/\((\d+)/)?.[1]??NaN);
+// Address review hides a tab with nothing on it (PR 36), so a missing tab counts 0.
+const count=async(label:string)=>{const b=await $(`//button[contains(.,"(")][starts-with(normalize-space(.),"${label}")]`);return await b.isExisting()?Number((await b.getText()).match(/\((\d+)/)?.[1]??NaN):0;};
 const stepBar=async()=>(await $('nav.step-bar').getText()).replace(/\s+/g,' ');
 const toastText=async()=>{const t=await $('.toast');return await t.isExisting()?(await t.getText()).replace(/\s+/g,' '):'';};
 // Waits for the newest PDF in the run folder to be a new file whose size has stopped changing.
@@ -67,7 +69,8 @@ async function installDialogMocks(){await browser.execute((d:object)=>{(window a
 // Every printed route packet, as one run of pages numbered in order (one PDF, or one per route when printed card by card).
 async function packetPages(){const out:Page[]=[];for(const f of (facts.routePdfs as string[]|undefined)??[])for(const p of await readPdf(path.join(RUN_DIR,f)))out.push({...p,n:out.length+1});return out;}
 // The window, limits and stop times live in Route planner ▸ Route timing (S01 C6), folded until opened.
-async function openTiming(){await nav('Route planner');const d=await $('details.route-timing');if(!(await d.getAttribute('open')))await (await d.$('summary')).click();await field('Teams leave at').waitForDisplayed();}
+async function openTiming(){await nav('Route planner');const d=await $('details.route-timing');await d.scrollIntoView();// An open <details> has open="" (falsy), so ask the property.
+  if(!(await d.getProperty('open')))await (await d.$('summary')).click();await field('Teams leave at').waitForDisplayed();}
 async function saveTiming(values:Record<string,string>){await openTiming();for(const [k,v] of Object.entries(values))await fill(k,v);await click('Save route timing');await toast(/Route timing saved/);}
 
 describe('A coordinator runs the 2026 season from zero to printed packets',function(){this.timeout(90*60_000);
@@ -94,7 +97,8 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
  it('imports the Airtable CSV and lets the drawings download',async()=>{step='2 Import';
   await nav('Families');expect(await button('Import Airtable export (.csv)').isExisting(),'No "Import Airtable export (.csv)" button on Import (guide: sign-ups/import-csv step 2)');
   start();await importCsv(readFileSync(path.join(RUN_DIR,csvName),'utf8'),csvName);const review=await dialogText('Review your import');stop('import preview');messages.importReview=review.replace(/\s+/g,' ');
-  for(const k of [`${N} new`,`${uploadCount} uploads to download`])expect(review.includes(k),`Review your import lacks "${k}"`,review.slice(0,500));
+  // The preview says "80 children’s uploads to download" now (one per upload link).
+  for(const k of [`${N} new`,`${uploadCount} ${uploadCount===1?'child’s upload':'children’s uploads'} to download`])expect(review.includes(k),`Review your import lacks "${k}"`,review.slice(0,500));
   if(/doesn’t recognize|no column for|says \d+ children but/.test(review))note('observation','Import review shows warnings',review.replace(/\s+/g,' ').slice(0,800));
   await snap('import-review');
   start();await click('Accept import');await $(`//div[@class="table-foot" and starts-with(normalize-space(),"${N} families")]`).waitForExist({timeout:120000});stop('accept import');
@@ -120,7 +124,7 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
   if(!REAL_CSV){const misses=x.families.filter(f=>!f.geo).length;expect(await count('Addresses')===misses,`Addresses (${await count('Addresses')}) after lookup; the mocked geocoder missed ${misses}`);}
   facts.tabs={addresses:await count('Addresses'),duplicates:await count('Duplicates'),outOfArea:await count('Out of area')};await snap('address-review');
   // Duplicates: same address and unit. A coordinator compares the names: the same family twice is merged, different households kept.
-  start();let dupGroups=0,merged=0,kept=0;await openTab('Duplicates');
+  start();let dupGroups=0,merged=0,kept=0;if(await count('Duplicates')>0)await openTab('Duplicates');
   for(let guard=0;guard<60&&await count('Duplicates')>0;guard++){const g=await $('.dup-group');const names:string[]=[];for(const e of await g.$$('.dup-row .stop-family strong'))names.push(await e.getText());dupGroups++;
    const same=new Set(names.map(n=>n.replace(/^#\d+ · /,''))).size===1;if(guard===0)await snap('duplicates');
    const before=await count('Duplicates');if(same){await (await g.$('.//button[starts-with(normalize-space(.),"Merge into #")]')).click();merged++;}else{await (await g.$('.//button[normalize-space(.)="Keep both (different families)"]')).click();kept++;}
@@ -151,6 +155,7 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
     await fill('Latitude',String(at[0]+Number(id)%50/5000));await fill('Longitude',String(at[1]-Number(id)%37/5000));await click('Pin is right');testPins++;}
    // An address the queue can't clear (no address at all, for example) is recorded, and the run goes on without it.
    const cleared=await browser.waitUntil(async()=>(await count('Addresses'))<left,{timeout:15000}).then(()=>true,()=>false);
+   if(!cleared&&await button('Leave off routes').isExisting()){note('observation',`#${id} can't be placed (${(await $('.panel-padding').getText()).match(/no city|no ZIP code|no street/g)?.join(', ')??'see screenshot'}); left off routes, as the screen offers`);await click('Leave off routes');leftOffRoutes++;await reasonIfAsked('address');const ok=await browser.waitUntil(async()=>(await count('Addresses'))<left,{timeout:15000}).then(()=>true,()=>false);if(ok){left=await count('Addresses');continue;}}
    if(!cleared){note('problem',`#${id} stays on the Addresses tab after "${testPins&&!suggested?'Pin is right':'Accept suggestion or Pin is right'}"; ${left} addresses left unplaced`,(await $('.panel-padding').getText()).slice(0,300));break;}
    left=await count('Addresses');}
   stop('pin missed addresses');facts.pinReasons=[...reasons];facts.pins={suggested,testPins,ids:pinnedIds};await snap('addresses-done');
@@ -160,19 +165,28 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
 
  it('checks the committee’s route settings',async()=>{step='4 Settings';
   await nav('Settings');const s:Record<string,string>={};for(const k of ['ZIP codes served','Children per bag'])s[k]=await field(k).getValue();await snap('settings');
+  // Before the first plan, Routes is a three-step setup (PR 36): the two times, and "Routes aim for …, never over …".
+  // The full Route timing panel, with stop times, appears once routes exist, so those are checked after the first plan.
+  await nav('Route planner');if(!(await $('details.route-timing').isExisting())){s['Teams leave at']=await $('#setup-start').getValue();s['Delivery window ends']=await $('#setup-end').getValue();const limit=(await pageText()).match(/never over ([\dh m]+?)\./)?.[1]??'?';s['Hard limit']=limit;facts.settings=s;
+   expect(s['Teams leave at']==='16:30'&&s['Delivery window ends']==='20:30'&&limit==='3h 45m',`Window/limit are ${s['Teams leave at']}–${s['Delivery window ends']}, never over ${limit} (committee: 4:30–8:30, 3h 45m)`);deferRouteSettings=true;return;}
   await openTiming();for(const k of ['Teams leave at','Delivery window ends','Target route (minutes)','Hard limit (minutes)'])s[k]=await field(k).getValue();facts.settings=s;
   expect(s['Teams leave at']==='16:30'&&s['Delivery window ends']==='20:30'&&s['Hard limit (minutes)']==='225',`Window/limit are ${s['Teams leave at']}–${s['Delivery window ends']}, max ${s['Hard limit (minutes)']} (committee: 4:30–8:30, 3h 45m)`);
+  await checkRouteSettings();
+ });
+ async function checkRouteSettings(){await openTiming();
   const r:Record<string,string>={};for(const k of ['Minutes at the door','Parking per stop (min)','Per extra child','Apartment','Same-building discount'])r[k]=await field(k).getValue();facts.routeSettings=r;
   expect(r['Minutes at the door']==='12'&&r['Parking per stop (min)']==='4',`Route timing is ${r['Minutes at the door']} min + ${r['Parking per stop (min)']} parking (committee: 12 + 4)`);
- });
+ }
 
  it('adds 45 teams, plans, and handles families that don’t fit the committee’s way',async()=>{step='5 Routes';
   await nav('Teams');writeFileSync(path.join(RUN_DIR,'teams-45.csv'),teamSheet(45));start();await importCsv(teamSheet(45),'teams-45.csv','.planner-actions input[type=file]');await $('//*[contains(text(),"Team 45")]').waitForExist();stop('import 45 teams');messages.teamsImported=await toastText();
   await nav('Route planner');await setInput($('input[aria-label="Team count"]'),'45');start();const p45=await planAndWait(45);stop('plan 45 routes');facts.plan45=p45;await snap('routes-45');
-  if(p45.unrouted>0)note('observation',`45 teams leave ${p45.unrouted} home deliveries unrouted. Planner note: ${p45.warning}`);
+  if(deferRouteSettings)await checkRouteSettings();
+  if(p45.unrouted>leftOffRoutes)note('observation',`45 teams leave ${p45.unrouted} home deliveries unrouted. Planner note: ${p45.warning}`);
   // The committee: more teams first. Fewest that fit says how many to recruit.
   await choose(field('How many routes'),'auto');start();const auto=await planAndWait();stop('plan fewest that fit');facts.fewestThatFit=auto;const needed=Number(auto.routes);await snap('routes-fewest');
-  expect(auto.unrouted===0,`Fewest that fit still leaves ${auto.unrouted} unrouted`);
+  // Families left off routes in Address review stay unrouted by choice; only the rest count against Fewest that fit.
+  expect(auto.unrouted===leftOffRoutes,`Fewest that fit still leaves ${auto.unrouted} unrouted (${leftOffRoutes} left off routes on purpose)`);
   // What the later window would buy if recruiting falls short: 8:45 PM and a 4h limit, then back.
   await saveTiming({'Delivery window ends':'20:45','Hard limit (minutes)':'240'});start();const late=await planAndWait();stop('plan fewest that fit, 8:45 window');facts.fewestThatFit845=late;
   await saveTiming({'Delivery window ends':'20:30','Hard limit (minutes)':'225'});
@@ -182,7 +196,7 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
   // recruited to this number, so they go.
   const drop=$('//*[@role="dialog"]//button[starts-with(normalize-space(.),"Remove ")]');if(await drop.isExisting()){messages.teamRemoval=(await $('[role="dialog"]').getText()).replace(/\s+/g,' ').slice(0,300);await snap('remove-teams');await drop.click();await $('[role="dialog"]').waitForExist({reverse:true});}
   await nav('Route planner');await choose(field('How many routes'),'fixed');await setInput($('input[aria-label="Team count"]'),String(needed));start();let fin=await planAndWait(needed);stop(`plan ${needed} routes`);facts.planFinal=fin;
-  if(fin.unrouted>0){note('problem',`Fewest that fit said ${needed} teams, but planning ${needed} fixed teams leaves ${fin.unrouted} unrouted`,fin.warning);await choose(field('How many routes'),'auto');fin=await planAndWait();facts.planFinalAuto=fin;}
+  if(fin.unrouted>leftOffRoutes){note('problem',`Fewest that fit said ${needed} teams, but planning ${needed} fixed teams leaves ${fin.unrouted} unrouted`,fin.warning);await choose(field('How many routes'),'auto');fin=await planAndWait();facts.planFinalAuto=fin;}
   const t=await pageText();expect(!/No team assigned/.test(t),'A route has no team after recruiting to the number Fewest that fit gave');
   await snap('routes-final');
   const planner=await readPlanner();facts.planner=planner;writeFileSync(path.join(RUN_DIR,'planner.json'),JSON.stringify(planner,null,2));
@@ -274,7 +288,7 @@ async function checkOutputs(){
  const pickupIds=new Set([...away.map(f=>f.id),...rows.filter(r=>/pick.?up/i.test(r['Jaycee Notes']??'')).map(r=>(r['Entry ID']??'').trim())]),specialIds=new Set(outOfArea.map(f=>f.id));
  const expected=fams.filter(f=>!pickupIds.has(f.id)&&!specialIds.has(f.id)).map(f=>f.id);
  out.expectedHome=expected.length;out.missingFromRoutes=expected.filter(id=>!routed.has(id));
- expect((out.missingFromRoutes as string[]).length<=((facts.duplicates as {merged:number})?.merged??0),`${(out.missingFromRoutes as string[]).length} home deliveries are on no route sheet`,(out.missingFromRoutes as string[]).slice(0,20).join(', '));
+ expect((out.missingFromRoutes as string[]).length<=((facts.duplicates as {merged:number})?.merged??0)+leftOffRoutes,`${(out.missingFromRoutes as string[]).length} home deliveries are on no route sheet`,(out.missingFromRoutes as string[]).slice(0,20).join(', '));
  // Planner ↔ route sheet: same stops, same order, same names.
  for(const [label,stops] of Object.entries(planner)){const n=Number(label.split(' ')[1]);const rows=sheet.stops.filter(s=>s.route===n);
   expect(rows.map(r=>r.stop).join()===stops.map(s=>s.stop).join(),`${label}: route sheet stops ${rows.map(r=>r.stop).join(' ')} ≠ planner ${stops.map(s=>s.stop).join(' ')}`);

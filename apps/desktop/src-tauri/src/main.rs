@@ -313,15 +313,31 @@ fn parse_census(text:&str)->HashMap<String,CensusHit>{
   out.insert(id.clone(),CensusHit{id,matched:ok,exact:ok&&g(3)=="Exact",lat:lat.filter(|_|ok),lon:lon.filter(|_|ok),matched_address:if ok{g(4).into()}else{String::new()}});}
  out
 }
+// Dec 11 real-data run: the Census batch service answered 502 twice in a row while a small request worked, and the lookup
+// stopped at the first one. Server errors, timeouts and dropped connections are retried after 2, 8 and 18 seconds; smaller
+// batches finish well inside Census's own gateway timeout. Any other answer (a 4xx) still stops at once.
+const CENSUS_BATCH:usize=250;
+fn census_retry_wait(attempt:u32)->Option<Duration>{(attempt<3).then(||Duration::from_secs(2*(attempt as u64+1).pow(2)))}
+async fn census_post(chunk:&[CensusRow])->Result<String,String>{
+ let mut attempt=0;
+ loop{
+  let file=reqwest::multipart::Part::bytes(census_csv(chunk)?).file_name("addresses.csv").mime_str("text/csv").map_err(|e|e.to_string())?;
+  let form=reqwest::multipart::Form::new().text("benchmark","Public_AR_Current").part("addressFile",file);
+  let err=match api_client()?.post("https://geocoding.geo.census.gov/geocoder/locations/addressbatch").multipart(form).timeout(Duration::from_secs(180)).send().await{
+   Ok(r) if r.status().is_success()=>return r.text().await.map_err(net),
+   Ok(r) if r.status().is_server_error()=>format!("Census geocoder returned HTTP {}.",r.status().as_u16()),
+   Ok(r)=>return Err(format!("Census geocoder returned HTTP {}.",r.status().as_u16())),
+   Err(e) if e.is_timeout()||e.is_connect()||e.is_request()=>net(e),
+   Err(e)=>return Err(net(e)),
+  };
+  match census_retry_wait(attempt){Some(wait)=>{tokio::time::sleep(wait).await;attempt+=1;}None=>return Err(err)}
+ }
+}
 #[tauri::command]
 async fn geocode_census(rows:Vec<CensusRow>)->Result<Vec<CensusHit>,String>{
  let mut out=Vec::with_capacity(rows.len());
- for chunk in rows.chunks(1000){
-  let file=reqwest::multipart::Part::bytes(census_csv(chunk)?).file_name("addresses.csv").mime_str("text/csv").map_err(|e|e.to_string())?;
-  let form=reqwest::multipart::Form::new().text("benchmark","Public_AR_Current").part("addressFile",file);
-  let r=api_client()?.post("https://geocoding.geo.census.gov/geocoder/locations/addressbatch").multipart(form).timeout(Duration::from_secs(180)).send().await.map_err(net)?;
-  if !r.status().is_success(){return Err(format!("Census geocoder returned HTTP {}.",r.status().as_u16()))}
-  let hits=parse_census(&r.text().await.map_err(net)?);
+ for chunk in rows.chunks(CENSUS_BATCH){
+  let hits=parse_census(&census_post(chunk).await?);
   out.extend(chunk.iter().map(|row|hits.get(&row.id).cloned().unwrap_or(CensusHit{id:row.id.clone(),matched:false,exact:false,lat:None,lon:None,matched_address:String::new()})));
  }
  Ok(out)
@@ -455,6 +471,7 @@ fn tmp(ext:&str)->PathBuf{std::env::temp_dir().join(format!("opsanta-{}.{ext}",r
 }
 #[test]fn map_urls_carry_only_the_address(){assert_eq!(map_url("100 N Garfield Ave, Pasadena, CA 91101").unwrap(),"https://www.google.com/maps/search/?api=1&query=100+N+Garfield+Ave%2C+Pasadena%2C+CA+91101");assert!(map_url("").is_err());assert!(map_url("a\nb").is_err());assert!(map_url(&"x".repeat(201)).is_err());}
 #[test]fn airtable_paths(){assert!(valid_airtable_path("appABC123/tblXYZ?offset=itr1%2Frec2&pageSize=100"));assert!(valid_airtable_path("appABC/tblXYZ/recQ1"));assert!(!valid_airtable_path("appA/../meta"));assert!(!valid_airtable_path("https://evil.com"));assert!(!valid_airtable_path("appA/tbl#x"));assert!(!valid_airtable_path("appA tbl"));}
+#[test]fn census_retries_three_times_with_growing_waits(){assert_eq!((0..5).map(census_retry_wait).collect::<Vec<_>>(),vec![Some(Duration::from_secs(2)),Some(Duration::from_secs(8)),Some(Duration::from_secs(18)),None,None]);assert!(CENSUS_BATCH<=1000);}
 #[test]fn census_parsing(){
  let text="\"1\",\"100 Main St, Pasadena, CA, 91101\",\"Match\",\"Exact\",\"100 MAIN ST, PASADENA, CA, 91101\",\"-118.14,34.14\",\"123\",\"L\"\n\"2\",\"1 Nowhere Rd, Pasadena, CA, 91101\",\"No_Match\"\n\"3\",\"5 Elm St, Pasadena, CA, 91101\",\"Match\",\"Non_Exact\",\"5 ELM ST, PASADENA, CA, 91101\",\"-118.1,34.2\",\"9\",\"R\"\n\"4\",\"7 Oak St, Pasadena, CA, 91101\",\"Tie\"\n";
  let h=parse_census(text);assert_eq!(h.len(),4);
