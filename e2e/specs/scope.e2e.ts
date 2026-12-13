@@ -60,7 +60,7 @@ describe('Scope: only features grounded in the 2025 problems',()=>{
  it('U3 wording: plain planner, review and print labels',async()=>{
   const stepPrint=await $('//nav[@aria-label="Season workflow"]//button[.//strong[normalize-space(.)="Mail merge"]]').getText();assert.match(stepPrint,/After steps 1–2|\d+ letters? to look at/,'Mail merge counts its own letters or waits on steps 1–2 instead of re-counting their work');
   await nav('Route planner');await absent('Rebalance unlocked');await present('Re-plan unlocked routes');let t=await pageText();
-  assert.ok(!t.includes('Estimated travel'),'no amber "Estimated travel" chip');assert.ok(t.includes('Drive times are estimates'),'the estimate is plain text');
+  assert.ok(!t.includes('Estimated travel'),'no amber "Estimated travel" chip');assert.ok(/Estimated road times|Straight-line time estimates/.test(t),'the estimate is plain text');
   const stepRoutes=await $('//nav[@aria-label="Season workflow"]//button[.//strong[normalize-space(.)="Routes"]]').getText();const without=/Routes\s*(\d+) without a route/.exec(stepRoutes);const u=await unroutedCount();if(without)assert.equal(u,Number(without[1]),'the planner and the step bar give the same count');else assert.ok(u===0||/addresses? to confirm/.test(t),'only families waiting on Import are left off the step bar');
   await nav('Address review');t=await pageText();assert.ok(!/ · review · /.test(t)&&!/demo \d+%/.test(t),'no geocoder state or source on review rows');assert.ok(t.includes('Map wasn’t sure')||t.includes("Map wasn't sure"),'review rows say why');
   await nav('Mail merge');await absent('Phone links');assert.ok((await $$('//button[normalize-space()="QR codes for phones"]')).length>0,'QR codes for phones');});

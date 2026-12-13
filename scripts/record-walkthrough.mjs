@@ -40,10 +40,10 @@ if(variant==='old'){
   // The walkthrough spec/config live on this branch; copy them into the old tree
   // (its own e2e/support helpers drive its own UI labels).
   spawnSync('mkdir',['-p',path.join(worktree,'e2e','walkthrough')]);
-  for(const f of ['e2e/walkthrough/walkthrough.e2e.ts','e2e/walkthrough/tauri.walkthrough.conf.json','e2e/wdio.walkthrough.conf.ts'])spawnSync('cp',[path.join(root,f),path.join(worktree,f)]);
+  for(const f of ['e2e/support/map-zoom.ts','e2e/walkthrough/walkthrough.e2e.ts','e2e/walkthrough/tauri.walkthrough.conf.json','e2e/wdio.walkthrough.conf.ts'])spawnSync('cp',[path.join(root,f),path.join(worktree,f)]);
   cwd=worktree;
 }
-for(const tool of ['ffmpeg','npx','caffeinate'])if(spawnSync('which',[tool]).status!==0)fail(`${tool} not found. ffmpeg: brew install ffmpeg. Node 22+ per README.`);
+for(const tool of ['ffmpeg','pdftoppm','npx','caffeinate'])if(spawnSync('which',[tool]).status!==0)fail(`${tool} not found. ffmpeg: brew install ffmpeg. Node 22+ per README.`);
 // Background capture is the default (Hope, 2026-12-03): WebDriver screenshots
 // assembled into the video — the app stays behind other windows (Desktop 2
 // etiquette: no focus theft). --capture screen restores fronted AVFoundation.
@@ -56,7 +56,9 @@ if(capture==='screen'){
 }else if(capture!=='screenshots')fail(`unknown --capture ${capture}`);
 mkdirSync(outDir,{recursive:true});
 const desktop=path.join(process.env.HOME??'', 'Desktop');
-const video=path.join(desktop,`${variant==='old'?'old-testflight-0.4.3':'new-s01-fixes'}.mp4`);
+const version=JSON.parse(readFileSync(path.join(cwd,'package.json'),'utf8')).version;
+const stamp=new Date().toISOString().replace(/[:.]/g,'-');
+const video=path.join(desktop,`walkthrough-${version}-dev-${stamp}.mp4`);
 if(variant==='old'&&!existsSync(path.join(worktree,'node_modules'))){console.log('Installing old-tree dependencies (npm ci)…');const i=spawnSync('npm',['ci'],{cwd:worktree,stdio:'inherit'});if(i.status!==0)fail('npm ci failed in the old worktree.');}
 if(!args.includes('--skip-build')){ // e2e:build plus the walkthrough window capability (see e2e/walkthrough/tauri.walkthrough.conf.json)
   // e2e/build.mjs's guard, for the tree being built (the old worktree has its own tauri.dev.conf.json).
@@ -69,11 +71,52 @@ console.log(capture==='screen'?`Recording screen ${screen[1]} → ${video}`:`Bac
 const ff=capture==='screen'?spawn('ffmpeg',['-y','-f','avfoundation','-framerate','30','-i',`${screen[1]}:none`,'-pix_fmt','yuv420p','-c:v','libx264','-preset','veryfast',video],{stdio:['pipe','ignore','inherit']}):null;
 const stop=()=>{try{ff?.stdin.write('q');}catch{}};
 process.on('SIGINT',()=>{stop();process.exit(130);});
-const run=spawn('caffeinate',['-di','npx','wdio','run','e2e/wdio.walkthrough.conf.ts'],{cwd,stdio:'inherit',env:{...process.env,OPSANTA_WALKTHROUGH:'1',OPSANTA_WALKTHROUGH_FRONT:capture==='screen'?'1':''}});
-run.on('exit',async(code)=>{stop();if(ff)await new Promise(r=>ff.on('exit',r));const art=path.join(cwd,'e2e','.artifacts');const runs=existsSync(art)?readdirSync(art).filter(d=>/^\d{4}-\d\d-\d\dT/.test(d)).sort().at(-1):undefined;
+// Keep each capture isolated so a failed launch cannot reuse another run's screenshots.
+const art=path.join(cwd,'e2e','.artifacts',`walkthrough-${stamp}`);
+mkdirSync(art,{recursive:true});
+const run=spawn('caffeinate',['-di','npx','wdio','run','e2e/wdio.walkthrough.conf.ts'],{cwd,stdio:'inherit',env:{...process.env,OPSANTA_E2E_ARTIFACTS:art,OPSANTA_WALKTHROUGH:'1',OPSANTA_WALKTHROUGH_VARIANT:variant,OPSANTA_WALKTHROUGH_FRONT:capture==='screen'?'1':''}});
+run.on('exit',async(code)=>{stop();if(ff)await new Promise(r=>ff.on('exit',r));const runs=existsSync(art)?readdirSync(art).filter(d=>/^\d{4}-\d\d-\d\dT/.test(d)).sort().at(-1):undefined;
+  if(capture==='screenshots'&&!runs)fail('The walkthrough produced no screenshots.');
   if(capture==='screenshots'&&runs){ // Assemble the spec's screenshots: hold each until the next was taken (2–12 s).
     const dir=path.join(art,runs);const {statSync}=await import('node:fs');const pngs=readdirSync(dir).filter(f=>/^\d+-.*\.png$/.test(f)).sort().map(f=>path.join(dir,f));
-    if(pngs.length>1){const list=pngs.map((p,i)=>{const next=pngs[i+1];const d=next?Math.min(12,Math.max(2,(statSync(next).mtimeMs-statSync(p).mtimeMs)/1000)):3;return `file '${p}'\nduration ${d.toFixed(2)}`;}).join('\n')+`\nfile '${pngs.at(-1)}'\n`;writeFileSync(path.join(dir,'concat.txt'),list);const a=spawnSync('ffmpeg',['-y','-v','error','-f','concat','-safe','0','-i',path.join(dir,'concat.txt'),'-vf','scale=1440:-2','-pix_fmt','yuv420p','-c:v','libx264','-preset','veryfast',video]);if(a.status===0)console.log(`Assembled ${pngs.length} screenshots.`);}
+    if(pngs.length>1){
+      const captions={
+        'review-import':'Check the import before accepting it', 'route-cover':'Read the saved route packet cover',
+        welcome:'Open Operation Santa Dev', 'new-season':'Create an encrypted season',
+        families:'Check the imported families', 'walkthrough-families':'Review the family list',
+        'address-review':'Review address matches', 'addresses-resolved':'Confirm the remaining pins',
+        teams:'Add Santa teams', 'route-planner':'Plan the routes', 'walkthrough-routes':'Select a route',
+        'house-level-stop':'Zoom in to house level and keep a numbered stop in view',
+        'zoom-out':'Zoom out one level', 'fit-route':'Fit the selected route',
+        'letter-cleanup':'Review flagged letters', 'cleanup-packet':'Export a cleanup packet',
+        'print-center':'Review letters in Mail merge', printed:'Save the route packet as a PDF',
+        'walkthrough-print':'Check the printed route', 'change-log':'Review season changes',
+        settings:'Check season settings', 'locked-welcome':'Lock the season'
+      };
+      const frameTime=ms=>new Date(ms).toISOString().slice(11,23);
+      let elapsed=0;
+      const cues=['WEBVTT',''];
+      const frameDir=path.join(dir,'frames');
+      mkdirSync(frameDir,{recursive:true});
+      const list=pngs.map((p,i)=>{
+        const next=pngs[i+1];
+        const duration=next?Math.min(12,Math.max(2,(statSync(next).mtimeMs-statSync(p).mtimeMs)/1000)):3;
+        const frames=Math.round(duration*25);
+        const label=path.basename(p,'.png').replace(/^\d+-/,'');
+        cues.push(`${frameTime(elapsed)} --> ${frameTime(elapsed+frames*40)}`,captions[label]??label,'');
+        elapsed+=frames*40;
+        const normalized=path.join(frameDir,path.basename(p));
+        const scale='scale=1440:940:force_original_aspect_ratio=decrease,pad=1440:940:(ow-iw)/2:(oh-ih)/2:color=0x202020';
+        const resize=spawnSync('ffmpeg',['-y','-v','error','-i',p,'-vf',scale,'-frames:v','1',normalized]);
+        if(resize.status!==0)fail(`Could not normalize ${p}`);
+        return `file '${normalized}'\nduration ${(frames/25).toFixed(2)}`;
+      }).join('\n')+`\nfile '${path.join(frameDir,path.basename(pngs.at(-1)))}'\n`;
+      writeFileSync(path.join(dir,'concat.txt'),list);
+      const a=spawnSync('ffmpeg',['-y','-v','error','-f','concat','-safe','0','-i',path.join(dir,'concat.txt'),'-vf','scale=1440:-2','-pix_fmt','yuv420p','-c:v','libx264','-preset','veryfast','-movflags','+faststart',video]);
+      if(a.status!==0)fail('Could not assemble the screenshot recording.');
+      writeFileSync(video.replace(/\.mp4$/,'.vtt'),cues.join('\n'));
+      console.log(`Assembled ${pngs.length} screenshots and matching captions.`);
+    }else fail('Too few screenshots to assemble a walkthrough.');
   }
   // Crop the full-screen capture to the app window (geometry written by the spec).
   if(capture==='screen'&&runs&&existsSync(path.join(art,runs,'window.json'))){try{const g=JSON.parse(readFileSync(path.join(art,runs,'window.json'),'utf8'));const cropped=video.replace('.mp4','-cropped.mp4');const c=spawnSync('ffmpeg',['-y','-v','error','-i',video,'-vf',`crop=${g.w}:${g.h}:${g.x}:${g.y},scale=1440:-2`,cropped]);if(c.status===0)console.log(`Cropped cut: ${cropped}`);}catch{}}

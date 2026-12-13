@@ -1,3 +1,5 @@
+import {clearRoadCache} from './roads/network';
+import {retainRoadRoute} from './model';
 import React,{lazy,Suspense,useState,useEffect,useRef,useCallback,useMemo,useDeferredValue} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Mail,History,Settings,Plus,Upload,Search,Check,AlertTriangle,X,ArrowRight,FolderOpen,CheckCircle2,ShieldCheck,CloudDownload} from 'lucide-react';
@@ -75,12 +77,12 @@ function App(){const [s,setS]=useState<Season>(emptySeason);const current=useRef
  useEffect(()=>{if(modal==='season'){let live=true;selfUpdating(invoke).then(value=>{if(live)setCanUpdate(value)});return ()=>{live=false}}},[modal]);
  function checkUpdates(){if(!updateWindowOpen(new Date())){setToast('Updates are paused until December 27 so nothing changes during delivery week.');return}checkForUpdate(invoke,new Date()).then(u=>{if(u)setOffer(u);else setToast('You have the latest version.')})}
  async function applyUpdate(u:Update){setBusy(true);try{await installUpdate(u,invoke,()=>new Channel())}catch(e){setError(errText(e))}finally{setBusy(false)}}
- function update(fn:(draft:Season)=>void){if(closing.current)return;try{const next=structuredClone(current.current);fn(next);current.current=next;setS(next);if(native&&liveSaved.current){setDirty(true);saves.change(next);}}catch(e){setError(errText(e))}}
+ function update(fn:(draft:Season)=>void){if(closing.current)return;try{const next=structuredClone(current.current);fn(next);for(const route of next.routes)retainRoadRoute(route,next);current.current=next;setS(next);if(native&&liveSaved.current){setDirty(true);saves.change(next);}}catch(e){setError(errText(e))}}
  async function backup(){if(native&&liveSaved.current){await saves.idle();await invoke('backup_season')}}
  useEffect(()=>{const t=setInterval(()=>{if(native&&liveSaved.current)saves.idle().then(()=>invoke('backup_season')).catch(()=>setError('Automatic backup failed. Check free disk space.'))},15*60*1000);return()=>clearInterval(t)},[]);
  // close_season runs off the UI thread, so the window stays live while it publishes. An edit in that gap would save
  // into a season that is already gone and raise "Saving failed"; the season is closing, so the edit is ignored.
- async function closeSeason(){stopLookup();closing.current=true;try{await saves.idle();await invoke('close_season')}finally{closing.current=false}}
+ async function closeSeason(){stopLookup();closing.current=true;try{await saves.idle();await invoke('close_season');clearRoadCache()}finally{closing.current=false}}
  function lock(message:string){closeSeason().then(()=>{setSaved(false);const empty=emptySeason();current.current=empty;setS(empty);setFamily(null);setPreview(null);setPass('');setPath('');setDirty(false);setSaveFailed(false);setError('');setPending(null);setModal('');leaveGuard.current=null;go('Families');setToast(message)}).catch(()=>setError('Could not lock the season.'))}
  useEffect(()=>{let t:ReturnType<typeof setTimeout>;const reset=()=>{clearTimeout(t);t=setTimeout(()=>{if(liveSaved.current)lock('Season locked after 30 minutes of inactivity. Open it again to continue.')},30*60*1000)};window.addEventListener('pointerdown',reset);window.addEventListener('keydown',reset);reset();return()=>{clearTimeout(t);window.removeEventListener('pointerdown',reset);window.removeEventListener('keydown',reset)}},[]);
  // Settings registers a check for unsaved changes; moving to another page with some asks first (RELEASE-UX-PLAN item 11).

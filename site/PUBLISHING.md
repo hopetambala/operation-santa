@@ -40,7 +40,7 @@ It works with GitHub's own Pages build (`jekyll-remote-theme` is on GitHub's plu
 
 GitHub Pages can only serve a branch's root or a `/docs` folder directly, and `/docs` already holds the internal engineering notes. So the site needs a small workflow that builds `site/` and deploys it. **Each step below needs Hope's go.**
 
-1. **Decide what's public.** The repo is already public, so `docs/` (problems log, release notes, audit, usability guide) is already visible on GitHub. Pages only publishes what's in `site/`.
+1. **Decide what's public.** The repository ignores the maintainers’ local `docs/` folder. Pages publishes the guide from `site/`.
 2. **Add the workflow** `.github/workflows/pages.yml` (proposed below), commit it with `site/`, and push to `main`.
 3. **Turn on Pages:** on GitHub, open the repo ▸ **Settings** ▸ **Pages**. Under "Build and deployment" ▸ "Source", choose **GitHub Actions**. Or from a terminal:
    ```bash

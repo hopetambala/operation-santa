@@ -41,6 +41,7 @@ export function unsaved(groups:Group[],data:FormData,base:Settings){const st=rea
 // One form for Settings and for the planner's Route settings: validated, logged field by field, and a reason only when a printed packet changes.
 // guard: Settings shows an "Unsaved changes" bar and asks before another page opens (RELEASE-UX-PLAN item 11).
 export function SettingsForm({ctx,groups,save,done,guard=false}:{ctx:Ctx;groups:Group[];save:string;done:string;guard?:boolean}){const {s,update,withReason,setToast}=ctx;
+ if(s.settings.travelMode==='roads')groups=groups.map(g=>g.title==='Advanced timing'?{...g,note:'Driving uses typical speeds for each mapped road class.',fields:g.fields.filter(f=>f.key!=='speed'&&f.key!=='circuity')}:g);
  const form=React.useRef<HTMLFormElement>(null);const [dirty,setDirty]=useState(false);const dirtyNow=React.useRef(false);dirtyNow.current=dirty;
  const formKey=JSON.stringify(groups.flatMap(g=>g.fields.map(f=>s.settings[f.key])));
  React.useEffect(()=>{setDirty(false)},[formKey]);
