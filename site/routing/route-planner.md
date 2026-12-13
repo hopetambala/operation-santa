@@ -29,7 +29,7 @@ Every route leaves the North Pole at the time teams leave (4:30 PM by default) a
 - **Target** (3h 15m by default): routes should come in under this. Over it is a warning.
 - **Hard limit** (3h 45m by default, and never later than 15 minutes before the window ends): a route over this can't print.
 
-The map's key, "Drive times are estimates", is a reminder that times come from straight-line distance, not live traffic.
+Newly planned routes use estimated driving times on the bundled regional road network. They include the return trip. Traffic and event-night closures can change those times.
 
 ## Plan the routes
 
@@ -151,8 +151,8 @@ A folded **Advanced timing** panel holds the rest. Each has help text beside it.
 | Gate code | 0 | Added when the family has gate or access notes. |
 | Extra toys | 0 | Added for families flagged extra toys. |
 | Same-building discount | 0 | Taken off for a second family in the same building. |
-| Estimated speed (mph) | 18 | Average driving speed between stops. |
-| Road distance multiplier | 1.35 | Roads are longer than a straight line; this stretches the straight-line distance. |
+| Estimated speed (mph) | 18 | Legacy estimate for a route saved before road-aware planning. |
+| Road distance multiplier | 1.35 | Legacy distance estimate for a route saved before road-aware planning. |
 
 Set the North Pole address and phone under **Settings** ▸ **North Pole**.
 

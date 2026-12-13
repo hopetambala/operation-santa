@@ -8,8 +8,13 @@
 #                      schedule, because GitHub evicts caches nobody has read for 7 days.
 #
 # The Mac App Store job runs only when the repository variable MAS_ENABLED is "true" (after the sandboxed build is proven: docs/RELEASE.md § Season files under the sandbox).
-# Unverified until its first run on GitHub. Actions are pinned to commit SHAs; Node and Rust to exact versions.
+# The v0.4.7 tag completed tests, notarized Mac packaging, Windows packaging, and draft assembly in run 48864004651.
+# Actions are pinned to commit SHAs; Node and Rust to exact versions.
 name: Release
+run-name: >-
+  ${{ (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) && format('Tag release {0}', github.ref_name)
+      || github.event_name == 'workflow_dispatch' && format('Manual release build {0}', github.ref_name)
+      || format('Warm release caches on {0} ({1})', github.ref_name, github.event_name) }}
 on:
   push:
     tags: ['v*.*.*']
@@ -73,13 +78,13 @@ jobs:
           APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
         run: scripts/release-ci-keychain.sh APPLE_DEVELOPER_ID
-      - name: Build, sign, gate${{ startsWith(github.ref, 'refs/tags/v') && ', notarize, staple' || '' }}
+      - name: Build, sign, gate${{ (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) && ', notarize, staple' || '' }}
         env:
           APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: npm run release:mac -- ${{ startsWith(github.ref, 'refs/tags/v') && '--notarize' || '' }}
+        run: npm run release:mac -- ${{ (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) && '--notarize' || '' }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         with: {name: mac-dmg, path: release/, if-no-files-found: error, retention-days: 30}
@@ -118,6 +123,7 @@ jobs:
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
         run: npm run release:mas -- ${{ inputs.testflight && '--upload' || '' }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         with: {name: mac-app-store, path: release/, if-no-files-found: error, retention-days: 30}
 
   windows:
@@ -141,7 +147,7 @@ jobs:
         with: {name: windows, path: release/, if-no-files-found: error, retention-days: 30}
 
   draft-release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))
     needs: [test, mac-dmg, windows]
     runs-on: ubuntu-latest
     permissions:

@@ -1,3 +1,4 @@
+import {coordinateKey,roadCost,roadPath,roadVersion,type RoadRoute,type Point} from './roads/network';
 export type Mode = 'home'|'pickup'|'special';
 export type Status = 'new'|'verified'|'routed'|'cancelled';
 export const statuses:Status[]=['new','verified','routed','cancelled'];
@@ -5,10 +6,10 @@ export type Rsvp = 'none'|'waiting'|'confirmed'|'confirmed_no_kids';
 export type Attachment = {id:string;name:string;url:string;airtableId:string;kind:'image'|'pdf'|'docx'|'gdoc'|'other';state:'pending'|'downloaded'|'converted'|'failed'|'unsupported';hash:string;renders:string[];error:string;tries:number};
 export type Child = {id:string;name:string;age:string;ageGroup:string;gender:string;first:string;second:string;letter:string;clean:string;translation:string;state:'pending'|'approved'|'flagged'|'do_not_print';files:Attachment[];cleanedBy:string;cleanedAt:string};
 export type Family = {id:string;name:string;phone:string;email:string;street:string;unit:string;city:string;zip:string;access:string;accessTranslation:string;additionalTranslation:string;airtableStatus:string;mode:Mode;status:Status;rsvp:Rsvp;flags:string[];proposals:string[];notes:string;sourceNotes:string;rudolph:string;hardship:string;language:'en'|'es';previous:string;heard:string;additional:string;requests:string;created:string;recordId:string;children:Child[];lat:number|null;lon:number|null;geo:'pending'|'review'|'ok'|'manual'|'failed';geoSource:string;geoConfidence:number;suggestion:{lat:number;lon:number;label:string;confidence:number}|null;missing:boolean;raw:Record<string,string>;overrides:string[];dismissed:string[]};
-export type Route = {number:number;label:string;ids:string[];locked:boolean;team:string;kind:'normal'|'special';pinned:string[];start?:string};
+export type Route = {number:number;label:string;ids:string[];locked:boolean;team:string;kind:'normal'|'special';pinned:string[];start?:string;road?:RoadRoute};
 // backBy: a team that must be home early ("HH:MM", '' for none). S01 H2: some teams can only go out for about two hours.
 export type Team = {id:string;name:string;lead:string;phone:string;spanish:boolean;notes:string;backBy:string};
-export type Settings = {year:number;actor:string;depot:string;depotPhone:string;lat:number;lon:number;start:string;end:string;target:number;max:number;fleet:number;fleetMode:'fixed'|'auto';base:number;extra:number;apartment:number;gate:number;toys:number;discount:number;speed:number;circuity:number;parking:number;kidsPerBag:number;serviceZips:string;labelFormat:'5163'|'5160';labelAddress:boolean;legSize:number;letterLimit:number;airtableBase:string;airtableTable:string;airtableSync:boolean;helperPackets:boolean;airtableView:string;assignmentSheet:boolean;extraPrints:boolean;proposedFlags:boolean};
+export type Settings = {travelMode?:'roads';year:number;actor:string;depot:string;depotPhone:string;lat:number;lon:number;start:string;end:string;target:number;max:number;fleet:number;fleetMode:'fixed'|'auto';base:number;extra:number;apartment:number;gate:number;toys:number;discount:number;speed:number;circuity:number;parking:number;kidsPerBag:number;serviceZips:string;labelFormat:'5163'|'5160';labelAddress:boolean;legSize:number;letterLimit:number;airtableBase:string;airtableTable:string;airtableSync:boolean;helperPackets:boolean;airtableView:string;assignmentSheet:boolean;extraPrints:boolean;proposedFlags:boolean};
 export type Change = {id:string;at:string;actor:string;entity:string;field:string;before:string;after:string;reason:string};
 export type PrintJob = {id:string;route:number;version:number;at:string;snapshot:string};
 export type Batch = {id:string;name:string;hash:string;at:string;added:number;updated:number;missing:number};
@@ -66,6 +67,7 @@ export const routeOf=(s:Season,id:string)=>s.routes.find(r=>r.ids.includes(id));
 export const eligible=(f:Family)=>f.mode==='home'&&f.status!=='cancelled';
 export function distance(a:{lat:number;lon:number},b:{lat:number;lon:number}){const rad=Math.PI/180;const x=Math.sin((b.lat-a.lat)*rad/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin((b.lon-a.lon)*rad/2)**2;return 3958.8*2*Math.atan2(Math.sqrt(x),Math.sqrt(Math.max(0,1-x)));}
 export function leg(a:{lat:number;lon:number},b:{lat:number;lon:number},s:Settings,park=true){
+  if(s.travelMode==='roads'){const cost=roadCost(a,b);return {miles:cost.miles,min:cost.minutes+(park?s.parking:0)};}
   const miles=distance(a,b)*s.circuity;
   return {miles,min:miles/s.speed*60+(park?s.parking:0)};
 }
@@ -88,6 +90,29 @@ function stopSuffix(index:number):string {
   return suffix;
 }
 
+function itinerary(r:Route,s:Season){
+  const points:Point[]=[{lat:s.settings.lat,lon:s.settings.lon}];
+  let previous='';
+  for(const id of r.ids){
+    const f=family(s,id);if(!f)continue;
+    const key=building(f);if(key===previous)continue;previous=key;
+    if(f.lat===null||f.lon===null)throw Error('Review the missing delivery pin before planning.');
+    points.push({lat:f.lat,lon:f.lon});
+  }
+  if(points.length>1)points.push(points[0]);
+  return points;
+}
+function roadKey(points:Point[]){return points.map(coordinateKey).join('>');}
+export function retainRoadRoute(r:Route,s:Season){
+  if(s.settings.travelMode!=='roads')return;
+  const points=itinerary(r,s),key=roadKey(points),provider=roadVersion;
+  if(r.road?.key===key&&r.road.provider===provider)return;
+  r.road={key,provider,created:new Date().toISOString(),legs:points.slice(1).map((p,i)=>roadPath(points[i],p))};
+}
+export function currentRoadRoute(r:Route,s:Season){
+  if(!r.road||s.settings.travelMode!=='roads')return;
+  try{if(r.road.provider===roadVersion&&r.road.key===roadKey(itinerary(r,s)))return r.road;}catch{/* pin awaits review */}
+}
 export function routeStats(r:Route,season:Season) {
   const st = season.settings;
   const families = r.ids.map(id => family(season,id)).filter((f):f is Family => !!f);
@@ -99,6 +124,16 @@ export function routeStats(r:Route,season:Season) {
     else buildings.set(key,{number:buildings.size+1,count:1,visited:0});
   }
 
+  const retained=currentRoadRoute(r,season);let legIndex=0;
+  let roadError='';
+  const tripTo=(a:Point,b:Point,park=true)=>{
+    const saved=retained?.legs[legIndex++];
+    if(saved)return {miles:saved.miles,min:saved.minutes+(park?st.parking:0)};
+    try{return leg(a,b,st,park);}catch(e){
+      roadError=e instanceof Error?e.message:'Regional driving costs are unavailable.';
+      return {miles:Infinity,min:Infinity};
+    }
+  };
   let prev = {lat:st.lat,lon:st.lon};
   let previousBuilding = '';
   let drive = 0, work = 0, miles = 0, longLeg = 0;
@@ -107,7 +142,7 @@ export function routeStats(r:Route,season:Season) {
     const key = building(f);
     const stop = buildings.get(key)!;
     const points = {lat:f.lat ?? prev.lat,lon:f.lon ?? prev.lon};
-    const trip = previousBuilding===key ? {min:.5,miles:0} : leg(prev,points,st);
+    const trip = previousBuilding===key ? {min:.5,miles:0} : tripTo(prev,points);
     drive += trip.min;
     miles += trip.miles;
     longLeg = Math.max(longLeg,trip.miles);
@@ -118,16 +153,16 @@ export function routeStats(r:Route,season:Season) {
     stop.visited++;
     work += svc;
     previousBuilding = key;
-    prev = points;
+    if(firstAtBuilding||st.travelMode!=='roads')prev = points;
     return {f,eta,svc,legMiles:trip.miles,stopLabel,firstAtBuilding};
   });
   if (stops.length) {
-    const back = leg(prev,st,st,false);
+    const back = tripTo(prev,st,false);
     drive += back.min;
     miles += back.miles;
   }
   return {
-    stops,places:buildings.size,drive,work,miles,longLeg,total:drive+work,finish:start+drive+work,
+    roadError,stops,places:buildings.size,drive,work,miles,longLeg,total:drive+work,finish:start+drive+work,
     kids:families.reduce((n,f)=>n+f.children.length,0),
     bags:families.reduce((n,f)=>n+bags(f,st),0),
   };
@@ -142,7 +177,11 @@ function printedStops(r:Route,s:Season) {
   // The stop count is on the cover and route sheet, which every replacement reprints anyway.
   return stops.map(({f,stopLabel})=>({...printed(f),stop:stopLabel}));
 }
-export function snapshot(r:Route,s:Season){const t=s.teams.find(t=>t.id===r.team);return JSON.stringify({route:{number:r.number,label:r.label,ids:r.ids,start:startOf(r,s)},team:t?{name:t.name,lead:t.lead,phone:t.phone}:null,settings:Object.fromEntries(paperSettings.map(k=>[k,s.settings[k]])),families:printedStops(r,s)});}
+function roadPaper(r:Route,s:Season){
+  const road=currentRoadRoute(r,s);if(!road)return;
+  return {provider:road.provider,key:road.key,legs:road.legs};
+}
+export function snapshot(r:Route,s:Season){const t=s.teams.find(t=>t.id===r.team);return JSON.stringify({route:{number:r.number,label:r.label,ids:r.ids,start:startOf(r,s),road:roadPaper(r,s)},team:t?{name:t.name,lead:t.lead,phone:t.phone}:null,settings:Object.fromEntries(paperSettings.map(k=>[k,s.settings[k]])),families:printedStops(r,s)});}
 const oldStops=(snap:string)=>snap.replace(/("stop":"[^"]*?) of \d+"/g,'$1"');
 export function printState(r:Route,s:Season){const jobs=s.prints.filter(p=>p.route===r.number);const last=jobs.at(-1);return !last?'Not printed':oldStops(last.snapshot)===snapshot(r,s)?'Up to date':'Needs reprint';}
 export type Diff = {added:string[];removed:string[];moved:string[];changed:{id:string;fields:string[]}[];team:boolean;route:boolean};
@@ -172,7 +211,7 @@ export type RouteCheck={errors:string[];warnings:string[];repairs:Map<string,Rep
 // Built once per checkRoutes call. The old per-stop scan walked every other route's families and re-ran building() each time: 255ms to check all routes of a 740-family / 50-route season, and the Print center paid that again on every local re-render (257ms).
 function buildingOwners(s:Season){const owners=new Map<string,Set<number>>();for(const r of s.routes)for(const id of r.ids){const f=family(s,id);if(!f)continue;const b=building(f);let set=owners.get(b);if(!set){set=new Set();owners.set(b,set);}set.add(r.number);}return owners;}
 export const NO_TEAM='No team yet. The cover prints blank lines to write the team on.';
-function checksWith(r:Route,s:Season,owners:Map<string,Set<number>>):RouteCheck{const repairs=new Map<string,RepairPage>();const warnings:string[]=[];const st=s.settings;const stats=routeStats(r,s);const team=s.teams.find(t=>t.id===r.team);/* Hope (Dec 11): a coordinator can write a team on the packet in marker, so a missing team is a note, not a print blocker. */if(!team&&r.ids.length)warnings.push(NO_TEAM);if(!r.ids.length)repairs.set('Route has no stops.','Route planner');
+function checksWith(r:Route,s:Season,owners:Map<string,Set<number>>):RouteCheck{const repairs=new Map<string,RepairPage>();const warnings:string[]=[];const st=s.settings;const stats=routeStats(r,s);if(stats.roadError)repairs.set(stats.roadError,'Address review');else if(st.travelMode==='roads'&&r.ids.length&&!currentRoadRoute(r,s))repairs.set('Plan routes again to update the driving map before printing.','Route planner');const team=s.teams.find(t=>t.id===r.team);/* Hope (Dec 11): a coordinator can write a team on the packet in marker, so a missing team is a note, not a print blocker. */if(!team&&r.ids.length)warnings.push(NO_TEAM);if(!r.ids.length)repairs.set('Route has no stops.','Route planner');
 if(stats.stops.some(({f,firstAtBuilding},i)=>!firstAtBuilding&&building(f)!==building(stats.stops[i-1].f)))repairs.set('Re-sequence the route to keep families at the same building together.','Route planner');if(stats.total>st.max||stats.finish>mins(st.end)-15)repairs.set('Route exceeds the delivery limit.','Route planner');if(team?.backBy&&stats.finish>mins(team.backBy))repairs.set(`${team.name} must be back by ${clock(mins(team.backBy))}, but this route gets back at ${clock(stats.finish)}. Choose another team, or move stops off this route.`,'Route planner');else if(stats.total>st.target)warnings.push(`Route runs ${Math.round(stats.total-st.target)} min over the target.`);if(r.kind==='normal'&&r.ids.length&&r.ids.length<6)warnings.push('Fewer than 6 stops: candidate to merge.');if(stats.longLeg>3)warnings.push(`A ${stats.longLeg.toFixed(1)} mi leg: likely outlier.`);for(const {f} of stats.stops){const c=familyChecks(f,s);for(const [message,page] of c.repairs)repairs.set(message,page);warnings.push(...c.warnings);if(r.kind==='normal'&&f.mode==='home'&&outOfArea(f,st))repairs.set(`#${f.id}: outside the service area. Review the ZIP or move the family to a special route.`,'Address review');if(f.flags.includes('spanish_speaker')&&team&&!team.spanish)warnings.push(`#${f.id}: Spanish-speaking family on a team without a Spanish speaker.`);const who=owners.get(building(f));if(who&&who.size>1)repairs.set(`#${f.id}: building is split across routes.`,'Route planner');}return {errors:[...repairs.keys()],warnings:[...new Set(warnings)],repairs};}
 export function checkRoutes(s:Season,routes:Route[]){const owners=buildingOwners(s);const out=new Map<number,RouteCheck>();for(const r of routes)out.set(r.number,checksWith(r,s,owners));return out;}
 export function checks(r:Route,s:Season){return checksWith(r,s,buildingOwners(s));}

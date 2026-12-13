@@ -1,12 +1,12 @@
 # Operation Santa
 
-Local desktop season and Christmas Eve delivery planning for the Pasadena Jaycees. Built with Tauri, React, TypeScript, and Rust. This is an internal alpha; it is not a signed production release.
+Local desktop season and Christmas Eve delivery planning for the Pasadena Jaycees. Built with Tauri, React, TypeScript, and Rust. This checkout includes the 0.4.8 development candidate. The published v0.4.7 release has a separate build identity.
 
-## Walkthrough (0.4.5, 8 minutes)
+## Walkthrough · 0.4.8 Dev candidate · 1:11
 
-[![Operation Santa 0.4.5 walkthrough: click to watch](site/assets/videos/walkthrough-0.4.5-poster.jpg)](https://hopetambala.github.io/operation-santa/#walkthrough)
+[![Operation Santa Dev walkthrough](site/assets/videos/walkthrough-0.4.8-dev-poster.jpg)](site/assets/videos/walkthrough-0.4.8-dev.mp4)
 
-A silent, captioned tour of the whole season with made-up families: new season, Import, Routes, Mail merge, Settings and Lock. [Watch it on the guide site](https://hopetambala.github.io/operation-santa/#walkthrough) or [open the MP4](site/assets/videos/walkthrough-0.4.5.mp4).
+Follow synthetic sign-ups through import, regional road planning, house-level zoom, Mail merge and a saved route packet. This recording shows the local candidate pending coordinator acceptance. [Open the MP4](site/assets/videos/walkthrough-0.4.8-dev.mp4) · [Timed captions](site/assets/videos/walkthrough-0.4.8-dev.vtt) · [Cue sheet](walkthroughs/CUE-SHEET.md)
 
 ## Run locally
 
@@ -37,21 +37,9 @@ The contract, including how the app follows the Mac’s Light or Dark appearance
 
 ## Build
 
-macOS:
+For a local macOS bundle, run `npm run desktop:dev-app`. Launch the Dev app by its full path under `target/debug/bundle/macos/`.
 
-```sh
-npm run desktop:build -- --bundles app,dmg
-```
-
-Outputs are under `target/release/bundle/macos/` and `target/release/bundle/dmg/`. This builds for the current machine's architecture. Developer ID signing/notarization and universal Intel/Apple Silicon packaging are not configured.
-
-Windows (run on Windows):
-
-```sh
-npm run desktop:build -- --bundles nsis
-```
-
-Windows compilation and installation have not been verified on this Mac.
+Production packaging uses the guarded scripts. Use `npm run release:mac` for the Developer ID macOS distribution, `npm run release:mas` for the Mac App Store channel, and `npm run release:windows` on Windows for the installer. The v0.4.7 release workflow built the universal Mac distribution and the unsigned Windows installer. Installation on the coordinator’s device, packet checks, and physical print acceptance are separate from packaging. [v0.4.7 release workflow](https://github.com/hopetambala/operation-santa/actions/runs/48864004651)
 
 ## Verify
 
@@ -75,17 +63,17 @@ The optional native end-to-end harness and its isolation rules are described in 
 
 ## How routes are planned
 
-The desktop app plans routes in `apps/desktop/src/solver.ts`, on the user's computer, in a Web Worker. No addresses or pins leave the machine to plan. The volunteer version, with the same numbers, is in the guide: [How routes are planned](https://hopetambala.github.io/operation-santa/routing/how-routes-are-planned/).
+The desktop app uses a bundled Pasadena-area OpenStreetMap car network to estimate travel time and miles in each direction. A local worker computes the cost matrix, and a second worker plans the routes in `apps/desktop/src/solver.ts`. Route planning sends no addresses or pins to a routing service. The volunteer version, with the same numbers, is in the guide: [How routes are planned](https://hopetambala.github.io/operation-santa/routing/how-routes-are-planned/).
 
 1. **Buildings become nodes.** Families at one building are one stop (`nodesFor`), so a building is never split or visited twice.
-2. **Neighbourhood build** (`build`). Seeds are chosen farthest-point first, starting from the stop farthest from the North Pole, one per team. Stops are assigned to the nearest seed in order of regret (gap between nearest and second-nearest seed), under a capacity of an equal share of work; a stop's work is its door time plus its share of the drive out and back, so far neighbourhoods take fewer stops. Seeds move to their stops' centroid; 12 rounds. This is capacity-limited k-means on planar miles.
+2. **Neighbourhood build** (`build`). Seeds are chosen farthest-point first, starting from the stop farthest from the North Pole, one per team. Stops are assigned to the nearest seed in order of regret (gap between nearest and second-nearest seed), under a capacity of an equal share of work; a stop's work is its door time plus its share of the drive out and back, so far neighbourhoods take fewer stops. Each centre moves to the stop with the lowest sum of round-trip road times to the rest of its group. This repeats until the centres settle or 12 rounds complete. Both seeding and assignment use round-trip road times.
 3. **Sequencing** (`Plan.sequence`). Nearest neighbour from the North Pole, then 2-opt and or-opt (segments of 1–3) until no gain.
 4. **Improvement** (`improve`). Relocate and swap moves between routes, limited to each stop's 12 nearest neighbours' routes. Per-route cost: `10000·over hard limit + 50·(over target)² + 0.05·(minutes from the mean)² + drive minutes`.
 5. **Ejection** (`eject`, `verify`). Anything still over the hard limit is removed (most expensive stop first), re-inserted where it fits, or reported unserved.
 
-Locked and special routes, pinned families, route numbers and teams carry over a re-plan. Times are straight-line miles × the road distance multiplier at the average speed, plus parking and door time; there's no road network.
+Locked and special routes, pinned families, route numbers and teams carry over a re-plan. New plans use directed road travel times plus parking and door time. The planner and packet maps draw the selected road legs, including the return to the North Pole. Older saved routes retain their original estimates until replanned. Pins that cannot reach the regional network require review. Travel times use a fixed driving profile without live traffic.
 
-**Why (0.4.6, Dec 2026).** The earlier build cut the map into pie slices around the North Pole and weighted evenness at 0.4 instead of 0.05, so it traded several minutes of driving for a minute of evenness. Coordinators comparing it with MyRouteOnline said the routes "seem random". Measured on synthetic seasons across Pasadena (old → new):
+**Why (0.4.6, Dec 2026).** The earlier build cut the map into pie slices around the North Pole and weighted evenness at 0.4 instead of 0.05, so it traded several minutes of driving for a minute of evenness. Coordinators comparing it with MyRouteOnline said the routes "seem random". The following historical measurements compare the two neighbourhood-building strategies on synthetic seasons using the earlier straight-line travel estimates (old → new).
 
 | Families / teams | Total miles | Stops inside another route's outline | Unrouted |
 |---|---|---|---|
@@ -98,9 +86,9 @@ The longest-to-shortest gap grew from about 8–20 to 15–34 minutes, still und
 
 ## Release limits
 
-Passing local tests does not make this a production-approved release. The network integrations need a live contract check with public addresses and a dedicated test Airtable base. The custom routing heuristic is not the full ALNS/Rayon implementation described in the PRD; the standalone Rust solver is a baseline, while the desktop uses the TypeScript worker solver. PDFs currently use jsPDF instead of Typst, and unsupported emoji are removed. HEIC conversion depends on the webview's decoder. Signed distribution, Windows verification, full season-scale acceptance tests, and coordinator approval of physical printed packets remain release gates.
+Passing local tests does not make this a production-approved release. The network integrations need a live contract check with public addresses and a dedicated test Airtable base. The custom routing heuristic is not the full ALNS/Rayon implementation described in the PRD; the standalone Rust solver is a baseline, while the desktop uses the TypeScript worker solver. PDFs currently use jsPDF instead of Typst, and unsupported emoji are removed. HEIC conversion depends on the webview's decoder. Candidate distribution, Windows installation, season-scale rehearsal, and coordinator approval of physical printed packets are tracked separately for each release.
 
-Detailed findings: `docs/PROBLEMS-AND-CHALLENGES.md`.
+Maintainers keep additional findings in the local-only `docs/PROBLEMS-AND-CHALLENGES.md`.
 
 ## Family data
 

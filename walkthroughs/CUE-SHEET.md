@@ -1,5 +1,34 @@
 # Walkthrough cue sheet / narration script
 
+## 0.4.8 Dev candidate recording
+
+This 1:11 silent tour uses the native Dev app and synthetic sign-ups. The map shows regional road times. The cover frame comes from the PDF saved by Mail merge. Captions use the encoded screenshot durations. Coordinator acceptance is pending.
+
+| Time in the video | Screen or action |
+|---|---|
+| 00:00.000 | Open Operation Santa Dev |
+| 00:04.320 | Create an encrypted season |
+| 00:08.000 | Check the import before accepting it |
+| 00:11.840 | Check the imported families |
+| 00:16.960 | Review the family list |
+| 00:18.960 | Review address matches |
+| 00:20.960 | Confirm the remaining pins |
+| 00:24.600 | Add Santa teams |
+| 00:26.600 | Plan the routes |
+| 00:31.800 | Select a route |
+| 00:33.800 | Zoom in to house level and keep a numbered stop in view |
+| 00:35.800 | Zoom out one level |
+| 00:37.800 | Fit the selected route |
+| 00:39.800 | Review flagged letters |
+| 00:41.800 | Export a cleanup packet |
+| 00:46.160 | Review letters in Mail merge |
+| 00:52.720 | Save the route packet as a PDF |
+| 00:54.720 | Read the saved route packet cover |
+| 00:56.720 | Check the printed route |
+| 00:58.720 | Review season changes |
+| 01:02.880 | Check season settings |
+| 01:08.040 | Lock the season |
+
 ## Recorded runs (2026-12-03, both on ~/Desktop)
 
 | Video | File | Length | Capture |

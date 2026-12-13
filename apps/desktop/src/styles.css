@@ -953,7 +953,8 @@ details[open] > summary::before { transform: rotate(90deg); }
 .merge-route-head .issue-list { margin-bottom: 0; }
 /* The app's p, td and th rules use the window's text colours, which in Dark are light: on the paper, everything is ink. */
 .merge-page :is(p, td, th, span, li) { color: inherit; }
-.merge-page .merge-heading { color: var(--tk-dlite-semantic-color-action-primary); }
+.merge-page .merge-heading, .merge-page .merge-gifts th, .merge-page .merge-gifts td { color: var(--tk-dlite-semantic-color-letter-ink); }
+.merge-page .merge-gifts th { background: color-mix(in srgb, var(--tk-dlite-semantic-color-letter-ink) 10%, var(--tk-dlite-semantic-color-letter-paper)); }
 .merge-grid .route-card-line { display: flex; align-items: center; flex-wrap: wrap; gap: var(--tk-dlite-semantic-spacing-100); margin: var(--tk-dlite-semantic-spacing-200) 0; font-size: var(--tk-dlite-semantic-typography-size-300); }
 .merge-grid .route-card-line > span { margin: 0 var(--tk-dlite-semantic-spacing-100); color: var(--tk-dlite-semantic-color-text-tertiary); }
 .merge-preview .merge-note { max-width: 50rem; margin: 0 0 calc(-1 * var(--tk-dlite-semantic-spacing-300)); }

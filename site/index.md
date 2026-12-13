@@ -7,18 +7,19 @@ permalink: /
 
 # Operation Santa guides
 
-<video id="walkthrough" class="walkthrough" controls preload="metadata" playsinline poster="{{ '/assets/videos/walkthrough-0.4.5-poster.jpg' | relative_url }}" aria-label="Walkthrough of Operation Santa 0.4.5 with made-up families">
-  <source src="{{ '/assets/videos/walkthrough-0.4.5.mp4' | relative_url }}" type="video/mp4">
-  <a href="{{ '/assets/videos/walkthrough-0.4.5.mp4' | relative_url }}">Download the walkthrough video (MP4)</a>.
+<video id="walkthrough" class="walkthrough" controls preload="metadata" playsinline poster="{{ '/assets/videos/walkthrough-0.4.8-dev-poster.jpg' | relative_url }}" aria-label="Walkthrough of Operation Santa 0.4.8 Dev with made-up families">
+  <source src="{{ '/assets/videos/walkthrough-0.4.8-dev.mp4' | relative_url }}" type="video/mp4">
+  <track kind="captions" srclang="en" label="English" src="{{ '/assets/videos/walkthrough-0.4.8-dev.vtt' | relative_url }}" default>
+  <a href="{{ '/assets/videos/walkthrough-0.4.8-dev.mp4' | relative_url }}">Download the walkthrough video (MP4)</a>.
 </video>
 
-**Watch the whole season in 8 minutes.** This walkthrough of version 0.4.5 goes from a new season file through Import, Routes and Mail merge to locking the app. It has no sound; a caption at the bottom names each step. The families are made up.
+**Watch the 0.4.8 Dev candidate in 1:11.** Follow fictional families through import, regional road planning, house-level map zoom and Mail merge. The tour shows the cover of the saved route packet. English captions are available. Coordinator acceptance is pending.
 
 Use these guides to process sign-ups, plan Christmas Eve routes, and print team packets. [Set up the app]({{ '/start-here/' | relative_url }}) or [find the guide for your role]({{ '/roles/' | relative_url }}).
 
 Santa team leads can skip straight to [Your team packet]({{ '/christmas-eve/team-lead/' | relative_url }}).
 
-These guides use version **0.4.5** of the app.
+Earlier guide screenshots show version 0.4.5. The routing guide describes the 0.4.8 Dev candidate.
 
 | Step in the app | Guide |
 |---|---|
