@@ -13,7 +13,7 @@ permalink: /
   <a href="{{ '/assets/videos/walkthrough-0.4.8-dev.mp4' | relative_url }}">Download the walkthrough video (MP4)</a>.
 </video>
 
-**Watch the 0.4.8 Dev candidate in 1:10.** Follow fictional families through import, regional road planning, house-level map zoom and Mail merge. The tour shows the cover of the saved route packet. English captions are available. Coordinator acceptance is pending.
+**Watch the 0.4.8 Dev candidate in 1:11.** Follow fictional families through import, regional road planning, house-level map zoom and Mail merge. The tour shows the cover of the saved route packet. English captions are available. Coordinator acceptance is pending.
 
 Use these guides to process sign-ups, plan Christmas Eve routes, and print team packets. [Set up the app]({{ '/start-here/' | relative_url }}) or [find the guide for your role]({{ '/roles/' | relative_url }}).
 

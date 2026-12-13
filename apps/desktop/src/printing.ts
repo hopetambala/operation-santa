@@ -10,10 +10,30 @@ const GREEN='#214c3e';
 const GIFT_COLS=GIFT_TABLE.map(([title,tw])=>({title,w:tw/9300*CW}));
 import {pdfText,rudolphLabel,accessText,NO_LETTER,heldNote,GIFT_TABLE,giftRow,familyTags,familyNotes,HELD_FAMILY,UNSUPPORTED_UPLOAD} from './merge';
 export {pdfText,rudolphLabel,accessText,NO_LETTER,heldNote};
-let font:string|null=null;
-async function loadFont(){if(font)return font;let buf:ArrayBuffer;if(typeof window!=='undefined'&&typeof process==='undefined'){const r=await fetch('/fonts/NotoSans-Regular.ttf');if(!r.ok)throw Error('Bundled print font missing.');buf=await r.arrayBuffer();}else{const fs=await import(/* @vite-ignore */'node:fs');buf=new Uint8Array(fs.readFileSync(new URL('../public/fonts/NotoSans-Regular.ttf',import.meta.url))).buffer;}let bin='';const b=new Uint8Array(buf);for(let i=0;i<b.length;i+=0x8000)bin+=String.fromCharCode(...b.subarray(i,i+0x8000));return font=btoa(bin);}
+let font: string | undefined;
+async function loadFont() {
+  if (font) return font;
+  let bytes: Uint8Array;
+  if (typeof window !== 'undefined' && typeof process === 'undefined') {
+    const response = await fetch('/fonts/OperationSantaPacket.ttf');
+    if (!response.ok) throw Error('Bundled print font missing.');
+    bytes = new Uint8Array(await response.arrayBuffer());
+  } else {
+    const fs = await import(/* @vite-ignore */ 'node:fs');
+    // The desktop bundles public/fonts directly. Keep the Node test lookup
+    // opaque to Vite so the same font is not copied into assets twice.
+    const name = 'OperationSantaPacket.ttf';
+    bytes = fs.readFileSync(new URL(/* @vite-ignore */ '../public/fonts/' + name, import.meta.url));
+  }
+  const chunks: string[] = [];
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    chunks.push(String.fromCharCode(...bytes.subarray(i, i + 0x8000)));
+  }
+  font = btoa(chunks.join(''));
+  return font;
+}
 export type Options={duplex?:boolean;only?:Set<string>;title?:string;season?:boolean};
-class Doc{pdf:jsPDF;y=M;header='';stamps:string[]=[];stamp='';phone='';bare=new Set<number>();images=0;started=false;constructor(fontData:string){this.pdf=new jsPDF({unit:'pt',format:'letter',compress:true});this.pdf.addFileToVFS('NotoSans.ttf',fontData);this.pdf.addFont('NotoSans.ttf','NotoSans','normal');this.pdf.setFont('NotoSans');this.pdf.setLineHeightFactor(1.3);}
+class Doc{pdf:jsPDF;y=M;header='';stamps:string[]=[];stamp='';phone='';bare=new Set<number>();images=0;started=false;constructor(fontData:string){this.pdf=new jsPDF({unit:'pt',format:'letter',compress:true});this.pdf.addFileToVFS('OperationSantaPacket.ttf',fontData);this.pdf.addFont('OperationSantaPacket.ttf','OperationSantaPacket','normal');this.pdf.setFont('OperationSantaPacket');this.pdf.setLineHeightFactor(1.3);}
  get pages(){return this.pdf.getNumberOfPages()}
  newPage(header=''){if(this.started)this.pdf.addPage();this.started=true;this.stamps[this.pages]=this.stamp;this.y=M;this.header=header;this.images=0;}
  pad(duplex?:boolean){if(duplex&&this.started&&this.pages%2===1){this.pdf.addPage();this.stamps[this.pages]=this.stamp;}}

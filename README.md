@@ -2,7 +2,7 @@
 
 Local desktop season and Christmas Eve delivery planning for the Pasadena Jaycees. Built with Tauri, React, TypeScript, and Rust. This checkout includes the 0.4.8 development candidate. The published v0.4.7 release has a separate build identity.
 
-## Walkthrough · 0.4.8 Dev candidate · 1:10
+## Walkthrough · 0.4.8 Dev candidate · 1:11
 
 [![Operation Santa Dev walkthrough](site/assets/videos/walkthrough-0.4.8-dev-poster.jpg)](site/assets/videos/walkthrough-0.4.8-dev.mp4)
 

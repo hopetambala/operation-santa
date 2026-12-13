@@ -2,7 +2,7 @@
 
 ## 0.4.8 Dev candidate recording
 
-This 1:10 silent tour uses the native Dev app and synthetic sign-ups. The map shows regional road times. The cover frame comes from the PDF saved by Mail merge. Captions use the encoded screenshot durations. Coordinator acceptance is pending.
+This 1:11 silent tour uses the native Dev app and synthetic sign-ups. The map shows regional road times. The cover frame comes from the PDF saved by Mail merge. Captions use the encoded screenshot durations. Coordinator acceptance is pending.
 
 | Time in the video | Screen or action |
 |---|---|
@@ -13,21 +13,21 @@ This 1:10 silent tour uses the native Dev app and synthetic sign-ups. The map sh
 | 00:16.960 | Review the family list |
 | 00:18.960 | Review address matches |
 | 00:20.960 | Confirm the remaining pins |
-| 00:24.560 | Add Santa teams |
-| 00:26.560 | Plan the routes |
-| 00:31.760 | Select a route |
-| 00:33.760 | Zoom in to house level and keep a numbered stop in view |
-| 00:35.760 | Zoom out one level |
-| 00:37.760 | Fit the selected route |
-| 00:39.760 | Review flagged letters |
-| 00:41.760 | Export a cleanup packet |
-| 00:46.000 | Review letters in Mail merge |
-| 00:51.800 | Save the route packet as a PDF |
-| 00:53.800 | Read the saved route packet cover |
-| 00:55.800 | Check the printed route |
-| 00:57.800 | Review season changes |
-| 01:01.920 | Check season settings |
-| 01:07.080 | Lock the season |
+| 00:24.600 | Add Santa teams |
+| 00:26.600 | Plan the routes |
+| 00:31.800 | Select a route |
+| 00:33.800 | Zoom in to house level and keep a numbered stop in view |
+| 00:35.800 | Zoom out one level |
+| 00:37.800 | Fit the selected route |
+| 00:39.800 | Review flagged letters |
+| 00:41.800 | Export a cleanup packet |
+| 00:46.160 | Review letters in Mail merge |
+| 00:52.720 | Save the route packet as a PDF |
+| 00:54.720 | Read the saved route packet cover |
+| 00:56.720 | Check the printed route |
+| 00:58.720 | Review season changes |
+| 01:02.880 | Check season settings |
+| 01:08.040 | Lock the season |
 
 ## Recorded runs (2026-12-03, both on ~/Desktop)
 
