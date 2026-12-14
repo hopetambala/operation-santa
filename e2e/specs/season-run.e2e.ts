@@ -7,7 +7,7 @@ import {createSeason,lookAtFlagged,readRoutes} from '../support/season';
 import {readPdf} from '../support/pdf';
 // The bugs the Nov 28 real-data run found, as a coordinator meets them. Synthetic sign-ups shaped like the 2026 form:
 // a child with no letter (26004), no ZIP (26010), the same sign-up twice (26002 and 26011), and two families who asked for
-// the pickup event, one of them on hold in Airtable (26012, 26013).
+// the pickup event, one of them not ready in Airtable (26012, 26013).
 const AWAY='We are not able to have Santa visit our home on December 24 because we are experiencing a hardship or a difficult time';
 const HOME='We are able to participate in the traditional visit from Santa to our home on December 24';
 function signUps(){
@@ -88,7 +88,7 @@ describe('What the real-data run found (Nov 28)',()=>{
  it('the pickup packet prints the ready family and says, next to the button, who was left out and why',async()=>{
   await mergeRoute('Pickup event');assert.match(await $('.merge-route-head').getText(),/2 families/);const before=newestPdf();await click('Print pickup packet…');
   await browser.waitUntil(()=>newestPdf()!==before,{timeout:30000,timeoutMsg:'the pickup packet was not written'});
-  const note=await $('p.inline-warning[role="status"]');await note.waitForExist();assert.match(await note.getText(),/1 family isn’t in this packet yet: #26012 on hold in Airtable/);
+  const note=await $('p.inline-warning[role="status"]');await note.waitForExist();assert.match(await note.getText(),/1 family isn’t in this packet yet: #26012 Not ready in Airtable: Status “Issue, Investigating”/);
   const pdf=(await readPdf(newestPdf())).map(p=>p.text).join(' ');assert.ok(pdf.includes('Yew Test'));assert.match(pdf,/Not in this packet \(1\)/);
  });
  it('an error from a button far down the page is on screen, below the top bar',async()=>{

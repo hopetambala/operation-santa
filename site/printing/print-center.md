@@ -49,7 +49,6 @@ Below the header, each family's letter page appears in stop order, the way it wi
 | Route exceeds the delivery limit. | Route planner: move stops off, or add a team and re-plan |
 | #26014: review the address. | Address review |
 | #26014: placeholder text in the address or name. | Families: remove "None", "N/A" or similar |
-| #26014: on hold in Airtable (Issue, Investigating). Resolve it there, then re-import. | Airtable: sort the family out and set Status to Checked, then import a fresh export. The family stays on its route meanwhile. |
 | #26014: cancelled family is still routed. / pickup family is still routed. | Route planner: **Remove from route** |
 | #26014: child 2's letter needs a look. | Letter review |
 | #26014: child 1's letter is empty and has no upload. (someone emptied a letter that came in; a child who sent nothing doesn't block) | Letter review, or Families ▸ Children & letters |
@@ -65,6 +64,7 @@ Below the header, each family's letter page appears in stop order, the way it wi
 - A family has more than 6 children (check the bag count).
 - A letter contains a phone number, email or link, or the family's letters will run past 3 pages.
 - A Spanish-speaking family is on a team without a Spanish speaker.
+- Families not ready in Airtable (Status "Issue, Investigating" or something in Flags), each with Airtable's reason. They're on no route and in no pickup packet, so they never stop a route from printing. Clear them in Airtable and import again; they go on as added late.
 
 ## 2. Print
 
