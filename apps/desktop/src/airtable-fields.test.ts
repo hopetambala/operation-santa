@@ -31,7 +31,7 @@ describe('Families not ready in Airtable (Status “Issue, Investigating” or a
   for(const ok of [row(),row({'Status':'Checked','Flags':''})])expect(notReady(parseRows([ok],'t','h').families[0])).toBe(false);});
  it('a flagged family is imported and listed with its reason in the preview, on Import and on Families',()=>{
   const {s,f}=season();const p=parseRows([row({...addr(f),...flagged})],'Letters.csv','h');const sum=importSummary(s,p);
-  expect(sum.badges).toContain('1 family not ready in Airtable');expect(sum.notReady).toEqual([{id:f.id,name:'Synthetic',reason:'Address problem, Possible duplicate'}]);expect(sum.lines.join(' ')).toMatch(/1 family isn’t ready in Airtable/);
+  expect(sum.badges).toContain('1 family not ready in Airtable');expect(sum.notReady).toEqual([{id:f.id,name:'Synthetic',reason:'Address problem, Possible duplicate'}]);/* said once, in the badge and the list, not again under What happens next */expect(sum.lines.join(' ')).not.toMatch(/ready in Airtable/);
   mergeImport(s,p,'');const after=s.families.find(x=>x.id===f.id)!;expect(after.airtableFlags).toBe('Address problem, Possible duplicate');expect(reviewCounts(s).notReady).toBe(1);
   // Fixed in Airtable, not here: it waits on its own tab, not in the address queue.
   after.geo='review';expect(reviewQueue(s)).not.toContain(after);});
@@ -55,7 +55,7 @@ describe('Families not ready in Airtable (Status “Issue, Investigating” or a
   const {s,f,other}=season();const pickup=s.families.find(x=>x.mode==='pickup'&&x.status!=='cancelled')!;imp(s,[[f,flagged],[other,{'Status':'Issue, Investigating'}]],'h1');Object.assign(s.families.find(x=>x.id===pickup.id)!,{airtableFlags:'Home visit or pick-up?'});s.routes=solve(s).routes;
   for(const r of s.routes){expect(r.ids).not.toContain(f.id);expect(checks(r,s).errors.join('\n')).not.toMatch(/Airtable|hold/);}
   const all=printCheck(s.routes,s,{season:true});expect(all.errors.join('\n')).not.toMatch(/Airtable|hold/);
-  const note=all.warnings.find(w=>/ready in Airtable/.test(w))!;expect(note).toMatch(/^3 families aren’t ready in Airtable/);for(const id of [f.id,other.id,pickup.id])expect(note).toContain(`#${id}`);expect(note).toContain('Address problem, Possible duplicate');expect(note).toContain('added late');});
+  const note=all.warnings.find(w=>/ready in Airtable/.test(w))!;expect(note).toMatch(/^Not ready in Airtable, so not printed: /);expect(note.match(/#\d+ \(/g)).toHaveLength(3);for(const id of [f.id,other.id,pickup.id])expect(note).toContain(`#${id}`);expect(note).toContain('Address problem, Possible duplicate');expect(note).toContain('Fix in Airtable, then import again.');});
  it('a held family left on a locked route is a note on that route, not a block',()=>{
   const {s,f}=season();imp(s,[[f,clean]],'h1');s.routes=solve(s).routes;const r=s.routes.find(r=>r.ids.includes(f.id))!;const before=checks(r,s).errors;
   Object.assign(s.families.find(x=>x.id===f.id)!,{airtableStatus:'Issue, Investigating'});const c=checks(r,s);expect(c.errors).toEqual(before);expect(c.warnings.join('\n')).toContain(`#${f.id}: Not ready in Airtable: Status “Issue, Investigating”. Take it off this route`);});

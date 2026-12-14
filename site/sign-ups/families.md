@@ -31,7 +31,7 @@ The list shows every match, and its header stays in view while you scroll. The f
 | Delivery | Home, Pickup or Special. Pickup families also show their RSVP. |
 | Address | **Confirmed** when the address is on the map, **Not needed** for pickup families. Otherwise what the map needs: "Map wasn't sure (40%)", "No match found", "Not looked up yet" or "Needs a ZIP code". Fix those in Address review. |
 | Route | The route they're on, or —. |
-| Flags | Short words: Spanish, Extra toys, Adopt, Held (held by the coordinator: "Do not share with volunteers"). **Not ready** means the family isn't ready in Airtable: Status "Issue, Investigating" or something in Flags. Hover it for Airtable's reason. Flags come from Airtable. |
+| Flags | Short words: Spanish, Extra toys, Adopt, Held (held by the coordinator: "Do not share with volunteers"). Flags come from Airtable. |
 
 ![The Families list on the demo season, with the filter next to the search box]({{ '/assets/images/families-filter.png' | relative_url }})
 
@@ -53,7 +53,7 @@ Flags (Spanish speaker, Extra toys, Adopt a family, Do not share with volunteers
 
 **Pickup families** are never routed and never sent to the address check. Their letters still go through [Letters]({{ '/letters/' | relative_url }}), and they print on the pickup packet whatever their RSVP.
 
-**Not ready in Airtable**: a family whose Status in Airtable is "Issue, Investigating", or whose Flags field has anything in it, stays off routes and out of the pickup packet. Choose **Not ready in Airtable** in the filter to see them all. Once the team clears it in Airtable (Status Checked, Flags empty) and you import again, it can be routed as added late. The print check lists these families as a note, so none is forgotten.
+**Not ready in Airtable**: a family whose Status in Airtable is "Issue, Investigating", or whose Flags field has anything in it, stays off routes and out of the pickup packet. Their Route column says **Not ready** with Airtable's reason (for example "Not ready: Possible duplicate"). Choose **Not ready in Airtable** in the filter to see them all. Once the team clears it in Airtable (Status Checked, Flags empty) and you import again, it can be routed as added late. The print check lists these families as a note, so none is forgotten.
 
 The **Children & letters** tab holds each child's name, age, gender, first and second choice and letter, plus their drawings. **Add child** and **Remove child** are at the bottom. The **History** tab, shown once there is something in it, lists every recorded change to this family.
 
