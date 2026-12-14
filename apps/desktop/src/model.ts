@@ -113,6 +113,14 @@ export function currentRoadRoute(r:Route,s:Season){
   if(!r.road||s.settings.travelMode!=='roads')return;
   try{if(r.road.provider===roadVersion&&r.road.key===roadKey(itinerary(r,s)))return r.road;}catch{/* pin awaits review */}
 }
+// The road line to draw, on screen and on the printed map. A saved leg runs between the street vertices the pins snap
+// to (roads/README.md), so on its own it stops short of each door: about 25 m at house-level zoom (issue 39 follow-up).
+// Each leg is joined to its own pins here. Costs and the saved legs stay vertex to vertex.
+export function roadLine(r:Route,s:Season):Point[]|undefined{
+  const road=currentRoadRoute(r,s);if(!road)return;
+  const points=itinerary(r,s);
+  return road.legs.flatMap((l,i)=>[points[i],...l.geometry,points[i+1]]);
+}
 export function routeStats(r:Route,season:Season) {
   const st = season.settings;
   const families = r.ids.map(id => family(season,id)).filter((f):f is Family => !!f);
