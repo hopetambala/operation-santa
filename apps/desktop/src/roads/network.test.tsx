@@ -1,7 +1,7 @@
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {afterEach,describe,expect,it,vi} from 'vitest';
-import {blankFamily,emptySeason,clock,checks,navAddress,leg,routeStats,snapshot,retainRoadRoute,currentRoadRoute,type Route} from '../model';
+import {blankFamily,emptySeason,clock,checks,navAddress,leg,routeStats,snapshot,retainRoadRoute,currentRoadRoute,roadLine,type Route} from '../model';
 import {navigation,routeMap,packet} from '../printing';
 import {MapView,mapProjection} from '../ui';
 import {demo,solve,applySolve,resequence,insertNew,reversalDelta} from '../solver';
@@ -56,7 +56,7 @@ describe('directed regional driving',()=>{
     const svg=renderToStaticMarkup(<MapView s={s} selected={r.number}/>);
     expect(svg).toContain('Lines follow mapped roads');
     const projection=mapProjection(s,s.families.map(f=>({lat:f.lat!,lon:f.lon!})));
-    const orderedGeometry=lines.flatMap(l=>l.geometry);
+    const orderedGeometry=roadLine(r,s)!;
     const svgPoints=orderedGeometry.map(p=>projection.xy(p.lat,p.lon).join(',')).join(' ');
     expect(svg).toContain('points="'+svgPoints+'"');
     const draw=vi.fn(),strokes:number[][][]=[];let path:number[][]=[];
@@ -78,6 +78,18 @@ describe('directed regional driving',()=>{
     s.settings.lon+=.001;expect(currentRoadRoute(r,s)).toBeUndefined();retainRoadRoute(r,s);expect(snapshot(r,s)).not.toBe(before);
     const previous=r.road!.key;s.families[0].lat!+=.001;expect(currentRoadRoute(r,s)).toBeUndefined();retainRoadRoute(r,s);expect(r.road!.key).not.toBe(previous);
     r.road!.provider='outdated';expect(currentRoadRoute(r,s)).toBeUndefined();
+  });
+  it('draws the road line all the way to each stop and back to the North Pole, not just to the street vertex a pin snaps to',()=>{
+    // Issue 39 follow-up (Dec 14): at house-level zoom the line ended about 25 m short of a stop, because a saved leg runs
+    // between the street vertices the pins snap to. Costs stay vertex to vertex; only the drawn line joins the pins.
+    const s=fixture();installCosts(prepareRoadCosts(s));applySolve(s,solve(s),'');
+    const r=s.routes.find(r=>r.ids.includes('f0'))!,line=roadLine(r,s)!,depot={lat:s.settings.lat,lon:s.settings.lon};
+    const stops=routeStats(r,s).stops.filter(v=>v.firstAtBuilding).map(v=>({lat:v.f.lat!,lon:v.f.lon!}));
+    expect(line[0]).toEqual(depot);expect(line.at(-1)).toEqual(depot);
+    let at=0;for(const stop of stops){const i=line.findIndex((p,k)=>k>=at&&p.lat===stop.lat&&p.lon===stop.lon);expect(i).toBeGreaterThan(at);at=i;}
+    expect(line).toEqual(r.road!.legs.flatMap((l,i)=>[[depot,...stops][i],...l.geometry,[...stops,depot][i]]));
+    expect(r.road!.legs.some((l,i)=>JSON.stringify(l.geometry.at(-1))!==JSON.stringify([...stops,depot][i])),'the fixture has a pin off its street vertex').toBe(true);
+    delete s.settings.travelMode;expect(roadLine(r,s)).toBeUndefined();
   });
   it('upgrades a saved estimated plan through the worker job and includes the return for every QR leg size',()=>{
     const s=fixture();delete s.settings.travelMode;s.settings.fleet=1;
