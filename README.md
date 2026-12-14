@@ -1,6 +1,6 @@
 # Operation Santa
 
-Local desktop season and Christmas Eve delivery planning for the Pasadena Jaycees. Built with Tauri, React, TypeScript, and Rust. This checkout includes the 0.4.8 development candidate. The published v0.4.7 release has a separate build identity.
+Local desktop season and Christmas Eve delivery planning for the Pasadena Jaycees. Built with Tauri, React, TypeScript, and Rust. This checkout is Operation Santa 0.4.9. Releases use the production build identity; agents build and run the Dev identity.
 
 ## Walkthrough · 0.4.8 Dev candidate · 1:11
 

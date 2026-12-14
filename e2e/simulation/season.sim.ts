@@ -234,7 +234,7 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
   let before=newestPdf();start();await click('Alignment test page');const align=await nextPdf(before,60000);stop('alignment test');const ap=await readPdf(align);facts.alignment={file:path.basename(align),pages:ap.length,slots:(ap[0].text.match(/slot \d+/g)||[]).length};
   // The big run.
   // The guide's big run is "Print all routes". It's greyed out while anything blocks printing (a family waiting on an
-  // address, one on hold in Airtable); then a coordinator picks each ready route in the list and prints it instead.
+  // address, say); then a coordinator picks each ready route in the list and prints it instead.
   start();if(await button('Print all routes…').isEnabled()){before=newestPdf();await click('Print all routes…');facts.routePdfs=[path.basename(await nextPdf(before))];messages.printAllToast=await toastText();}
   else{note('problem','"Print all routes" is greyed out, so every ready route has to be printed on its own',t.slice(0,800));const files:string[]=[];let blocked=0;const stuck:string[]=[];
    const labels:string[]=[];for(const c of await $$('//nav[@aria-label="Routes in the mail merge"]/button//strong'))labels.push(await c.getText());
