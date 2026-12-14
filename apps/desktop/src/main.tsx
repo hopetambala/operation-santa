@@ -50,16 +50,20 @@ function App(){const [s,setS]=useState<Season>(emptySeason);const current=useRef
    // so screens can be reviewed live without an E2E build.
    const devWeb=import.meta.env.DEV&&!native;
    if(import.meta.env.VITE_E2E!=='1'&&!devWeb)return;
-   function practice(){
+   function practice(notReadyToo=false){
      if(liveSaved.current||current.current.packet)return;
      const sample=demoSeason();
+     // #demo-not-ready (web preview only): one family still being sorted out in Airtable, for reviewing how it's listed.
+     if(notReadyToo)sample.families[40].airtableFlags='Possible duplicate';
      sample.routes=solve(sample).routes;
      current.current=sample;
      setS(sample);
    }
-   window.addEventListener('opsanta:practice',practice);
+   const onPractice=()=>practice();
+   window.addEventListener('opsanta:practice',onPractice);
    if(devWeb&&location.hash==='#demo')practice();
-   return ()=>window.removeEventListener('opsanta:practice',practice);
+   if(devWeb&&location.hash==='#demo-not-ready')practice(true);
+   return ()=>window.removeEventListener('opsanta:practice',onPractice);
  },[]);
  useEffect(()=>{loadPrintCenter().catch(()=>{});},[]);
  // Which app this is (main.rs app_identity). Agents' and test builds are "Operation Santa Dev" and say so on every screen.
