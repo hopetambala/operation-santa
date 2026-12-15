@@ -54,10 +54,10 @@ describe('Walkthrough: every user-facing feature',()=>{
  }
  await shot('route-planner');await pace(5000);await shot('walkthrough-routes');if(process.env.OPSANTA_WALKTHROUGH_VARIANT!=='old')await checkRouteZoom(async name=>{await pace(1500);await shot(name);});});
  it('12–13 · letter cleanup and packets',async()=>{cue(12,'Letter cleanup: flagged letters, cleaned text, Flag/Don’t print');await nav('Letter review');await shot('letter-cleanup');await lookAtFlagged();cue(13,'Cleanup packet export/import modals (Advanced on)');await turnOn('Send letters to helpers');await nav('Letter review');await click('Cleanup packet');await dialogText('Export a cleanup packet');await shot('cleanup-packet');await pace(4000);await browser.keys('Escape');});
- it('14 · mail merge',async()=>{cue(14,'Mail merge: each family’s page in stop order, QR codes, labels, Print this route');if(process.env.OPSANTA_WALKTHROUGH_VARIANT!=='old'){
+ it('14 · mail merge',async()=>{cue(14,'Mail merge: each family’s page in stop order, QR codes, labels, Print full route packet');if(process.env.OPSANTA_WALKTHROUGH_VARIANT!=='old'){
    await nav('Settings');await fill('North Pole phone (printed on packets)','(626) 555-0100');await click('Save settings');await toast(/Settings saved/);
  }
- await nav('Mail merge');if(exampleRoute)await mergeRoute(exampleRoute);await shot('print-center');await pace(5000);await click('Print this route…');await browser.waitUntil(()=>Boolean(newestPdf()),{timeout:60000});const pages=await readPdf(newestPdf());assert.ok(pages.length>1 && pages.some(p=>p.text.includes('Family Name:')), 'route packet contains family letter pages');if(process.env.OPSANTA_WALKTHROUGH_VARIANT!=='old'){
+ await nav('Mail merge');if(exampleRoute)await mergeRoute(exampleRoute);await shot('print-center');await pace(5000);await click(process.env.OPSANTA_WALKTHROUGH_VARIANT==='old'?'Print this route…':'Print full route packet…');await browser.waitUntil(()=>Boolean(newestPdf()),{timeout:60000});const pages=await readPdf(newestPdf());assert.ok(pages.length>1 && pages.some(p=>p.text.includes('Family Name:')), 'route packet contains family letter pages');if(process.env.OPSANTA_WALKTHROUGH_VARIANT!=='old'){
    assert.ok(exampleRoute,'route with the multilingual synthetic family was printed');
    assert.ok(pages.some(p=>p.text.includes('谢谢，圣诞老人（雪）。')&&p.text.includes('José')), 'CJK/fullwidth and Latin letter text survives');
    assert.ok(pages.some(p=>p.text.includes('Bag 1 of')&&p.text.includes('婴儿')), 'the bag label retains CJK age text');

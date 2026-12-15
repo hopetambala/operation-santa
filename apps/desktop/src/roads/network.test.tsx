@@ -61,6 +61,7 @@ describe('directed regional driving',()=>{
     expect(svg).toContain('points="'+svgPoints+'"');
     const draw=vi.fn(),strokes:number[][][]=[];let path:number[][]=[];
     const context=new Proxy({}, {get:(_,method)=>{
+      if(method==='measureText')return ()=>({width:110});
       if(method==='beginPath')return ()=>{path=[];};
       if(method==='lineTo'||method==='moveTo')return (x:number,y:number)=>path.push([x,y]);
       if(method==='stroke')return ()=>strokes.push(path);

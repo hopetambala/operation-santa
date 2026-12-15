@@ -58,7 +58,7 @@ description: "Words the app and the committee use."
 **Re-plan unlocked routes**
 : Planning every unlocked ordinary route again at once. Before any route exists the button says **Plan routes**.
 
-**Replacement pages**
+**Print changed pages**
 : The pages of a team packet that changed, printed after a late change.
 
 **Rudolph Route**
@@ -80,7 +80,7 @@ description: "Words the app and the committee use."
 : How long a route should take, and the longest it may take and still print.
 
 **Team packet**
-: The printed set a Santa team takes on Christmas Eve: cover, route sheet, packing manifest, letters and labels.
+: The printed set a Santa team takes on Christmas Eve: cover, route sheet, bag labels, optional packing manifest and letters.
 
 **Version**
 : The number on a printed packet. It goes up each time that route is printed.

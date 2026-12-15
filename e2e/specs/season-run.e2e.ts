@@ -29,7 +29,7 @@ const printStep=async()=>(await $('//nav[@aria-label="Season workflow"]//button[
 const reviewRow=(id:string)=>$(`//button[contains(@class,"review-row")][contains(.,"#${id}")]`);
 async function printRoute(route:string){
  await mergeRoute(route);
- const b=await button('Print this route…');
+ const b=await $('.merge-route-head').$('.//button[normalize-space(.)="Print full route packet…"]');
  await b.waitForEnabled({timeout:10000,timeoutMsg:`${route} can't print: ${await $('.merge-route-head').getText()}`});
  await b.click();await toast(new RegExp(`${route} v\\d+ saved`),60000);
  return (await readPdf(newestPdf())).map(p=>p.text).join(' ').replace(/\s+/g,' ');
@@ -84,6 +84,15 @@ describe('What the real-data run found (Nov 28)',()=>{
   await reasonIfAsked('duplicate');await $('//button[contains(.,"Duplicates (0 groups)")]').waitForExist();
   assert.match(await printStep(),/1 to reprint/);
   await nav('Mail merge');const t=await pageText();assert.match(t,/Call these teams/);assert.match(t,/Removed: #26011/);
+  const row=await $('.scenario-row[role="group"]');
+  const label=await row.getAttribute('aria-label');
+  await row.$('.//button[normalize-space(.)="Print full route packet…"]').click();
+  await toast(new RegExp(label+' v[0-9]+ saved'),60000);
+  const pages=await readPdf(newestPdf());
+  assert.ok(pages.every(p=>p.text.includes(label+' · v')));
+  assert.ok(pages.some(p=>p.text.includes('Family Name:')));
+  assert.ok(pages.every(p=>!p.text.includes('replacement pages')));
+  assert.match(await printStep(),/All printed/);
  });
  it('the pickup packet prints the ready family and says, next to the button, who was left out and why',async()=>{
   await mergeRoute('Pickup event');assert.match(await $('.merge-route-head').getText(),/2 families/);const before=newestPdf();await click('Print pickup packet…');
@@ -92,8 +101,9 @@ describe('What the real-data run found (Nov 28)',()=>{
   const pdf=(await readPdf(newestPdf())).map(p=>p.text).join(' ');assert.ok(pdf.includes('Yew Test'));assert.match(pdf,/Not in this packet \(1\)/);
  });
  it('an error from a button far down the page is on screen, below the top bar',async()=>{
-  await turnOn('Extra printouts in Mail merge');await nav('Mail merge');await mocks.save.mockImplementation(()=>{throw new Error('Synthetic: the disk is full')});
+  await nav('Mail merge');await mocks.save.mockImplementation(()=>{throw new Error('Synthetic: the disk is full')});
   await browser.execute(()=>{document.querySelector('main')!.style.minHeight='4000px';});
+  await $('//summary[normalize-space()="Print options"]').click();
   await (await button('Alignment test page')).click();
   const banner=await $('.error-banner');await banner.waitForExist();assert.match(await banner.getText(),/disk is full/);
   const at=await browser.execute(()=>{window.scrollTo(0,1800);const b=document.querySelector('.error-banner')!.getBoundingClientRect(),bar=document.querySelector('.topbar')!.getBoundingClientRect();return {scrolled:window.scrollY,top:b.top,bottom:b.bottom,bar:bar.bottom,height:window.innerHeight,shown:!!document.elementFromPoint(b.left+b.width/2,b.top+b.height/2)?.closest('.error-banner')};});

@@ -131,15 +131,15 @@ Features cut on 2026-10-30 aren't listed and aren't documented anywhere on the s
 | Feature | Where in the app | Code | Who | Evidence | Guide |
 |---|---|---|---|---|---|
 | Banner: "Ready to print N routes" or "Before printing: …", **Details**; job button (**Review N letters**, **Confirm N addresses**, …) | Mail merge | `mailmerge.tsx`, `printing.ts` `printCheck`, `model.ts` `checks` | PL | `airtable-export.e2e.ts`, unit | `printing/print-center.md` |
-| **Print all routes…** / **One PDF per route…** (Print options) / **Print this route…** | Mail merge | `mailmerge.tsx`, `printing.ts` | PL | `airtable-export.e2e.ts`, `journey.e2e.ts` | `printing/print-center.md` |
-| "Two-sided (each family starts on a new sheet)" | Mail merge ▸ Print options | `mailmerge.tsx`, `printing.ts` `pad` | PL | none | `printing/print-center.md` |
-| Team packet contents: cover with map and QR codes, route sheet, packing manifest, letters in stop order, bag labels; version stamp and shred footer | the PDF | `printing.ts` | PL, TL | `journey.e2e.ts`, unit | `printing/print-center.md`, `christmas-eve/team-lead.md` |
+| **Print all routes…** / **One PDF per route…** (Print options) / **Print full route packet…** | Mail merge | `mailmerge.tsx`, `printing.ts` | PL | `airtable-export.e2e.ts`, `journey.e2e.ts` | `printing/print-center.md` |
+| "Two-sided on plain paper (each family starts on a new sheet)" | Mail merge ▸ Print options | `mailmerge.tsx`, `printing.ts` `pad` | PL | none | `printing/print-center.md` |
+| Team packet contents: cover with map and QR codes, route sheet, bag labels, optional packing manifest, letters in stop order; version stamp and shred footer | the PDF | `printing.ts` | PL, TL | `journey.e2e.ts`, unit | `printing/print-center.md`, `christmas-eve/team-lead.md` |
 | Print state per route: Not printed / Up to date / Needs reprint; each family's letter page in stop order (`MergePage`) | Mail merge route list and preview | `mailmerge.tsx`, `model.ts` `printState` | PL | `journey.e2e.ts`, unit | `printing/reprints.md` |
 | **QR codes for phones** (Google Maps legs, addresses only), **Copy** | Mail merge route header | `mailmerge.tsx`, `printing.ts` `navigationText` | PL, TL | `scope.e2e.ts` (present), unit | `printing/print-center.md`, `christmas-eve/team-lead.md` |
 | Labels: Avery 5163 or 5160, "Street address on labels" (each route starts on a fresh sheet) | Mail merge ▸ Print options | `mailmerge.tsx`, `printing.ts` `labels` | PL | `journey.e2e.ts` (5163 geometry) | `printing/labels.md` |
-| **Alignment test page** | Mail merge ▸ Extra printouts (Advanced ▸ Extra printouts in Mail merge) | `printing.ts` `labelTest` | PL | none | `printing/labels.md` |
+| **Alignment test page** | Mail merge ▸ Print options | `printing.ts` `labelTest` | PL | none | `printing/labels.md` |
 | **Reprint changed routes (N)…** (one PDF of the stale packets) | Mail merge | `mailmerge.tsx` | PL | none | `printing/reprints.md` |
-| **Replacement pages…** (sheet, manifest, labels and only changed letters) | Mail merge | `printing.ts` `replacement` | PL | `journey.e2e.ts`, unit | `printing/reprints.md` |
+| **Print changed pages…** (sheet, manifest, labels and only changed letters) | Mail merge | `printing.ts` `replacement` | PL | `journey.e2e.ts`, unit | `printing/reprints.md` |
 | "Call these teams" with **Copy call list** | Mail merge | `mailmerge.tsx` `diffText` | C, PL | none | `printing/reprints.md` |
 | **Print pickup packet…**: check-in sheet, letters, labels | Mail merge ▸ Pickup event | `printing.ts` `pickupPacket` | C, PL | `planning-and-pickup.e2e.ts` | `printing/pickup-event.md` |
 | **Coordinator holds (N)** | Mail merge ▸ Extra printouts (Advanced) | `printing.ts` `letterProof` | C | none | `printing/pickup-event.md`, `sign-ups/letter-cleanup.md` |

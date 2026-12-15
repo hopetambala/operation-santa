@@ -37,9 +37,7 @@ Each route's labels start on a fresh sheet, at the first label.
 
 ## Run the alignment test first
 
-The alignment test is one of the extra printouts. Turn on **Settings** ▸ **Advanced** ▸ **Extra printouts in Mail merge** and click **Save settings**. An "Extra printouts" section then appears at the bottom of Mail merge, once there is a route or a pickup family.
-
-1. Under "Extra printouts", click **Alignment test page**. Save the PDF (`Label alignment test 5163.pdf`) and open it.
+1. In **Mail merge ▸ Print options**, click **Alignment test page**. Save the PDF (`Label alignment test 5163.pdf`) and open it.
 2. Print it on **plain paper**, at **100% / actual size**. Turn off "fit to page" or "scale to fit" in the print box.
 3. Hold the printed page against a sheet of labels, up to a window or a light. Each box ("Avery 5163 · slot 1", and so on) should sit inside a label.
 4. If the boxes are off, check the printer's scale and paper-size settings (US Letter) and try again before using label sheets.
@@ -48,4 +46,9 @@ The alignment test is one of the extra printouts. Turn on **Settings** ▸ **Adv
 
 ## Printing the labels
 
-The labels print at the end of each route's packet, so print the team packets with label sheets loaded for those pages, or print the label pages separately from the PDF using the printer's page range. The pickup event packet ends with its own labels, titled "Pickup – #26014".
+The bag labels follow each route sheet. The cover lists the exact PDF pages for that route’s stickers and plain paper. For a combined PDF, Mail merge also shows both page ranges for the whole file.
+
+1. In the PDF print dialog, enter the sticker page range. Load fresh sheets matching the Avery number on the cover. Choose **US Letter**, **Actual Size (100%)** and **single-sided**.
+2. Load plain paper and print the plain-paper range. If you enabled **Two-sided** in Print options, select two-sided printing for this job.
+
+For pickup, use the ranges on the first check-in page. The pickup labels follow the letters.

@@ -45,13 +45,13 @@ Columns **Team**, **Lead**, **Phone**, **Spanish**, **Notes**. See [Santa teams]
 
 | File | Contents | From |
 |---|---|---|
-| `Route 3 - v1 - 2026-12-19 1430.pdf` | One team packet | Mail merge ▸ **Print this route…** or **One PDF per route…** |
+| `Route 3 - v1 - 2026-12-19 1430.pdf` | One team packet | Mail merge ▸ **Print full route packet…** or **One PDF per route…** |
 | `ALL ROUTES - 2026-12-19 1430.pdf` | Every team packet | Mail merge ▸ **Print all routes…** |
 | `NEEDS REPRINT - 2026-12-19 1430.pdf` | Every out-of-date packet | Mail merge ▸ **Reprint changed routes (N)…** |
-| `Route 3 - v2 replacement pages - ….pdf` | Replacement pages | Mail merge ▸ **Replacement pages…** |
+| `Route 3 - v2 replacement pages - ….pdf` | Replacement pages | Mail merge ▸ **Print changed pages…** |
 | `Pickup event - v1.pdf` | Check-in sheet, letters and labels for pickup families | Mail merge ▸ Pickup event ▸ **Print pickup packet…** |
 | `Coordinator holds - ….pdf` | Letters held back from the teams | Mail merge ▸ Extra printouts ▸ **Coordinator holds (N)** |
-| `Label alignment test 5163.pdf` | Outlines of every label | Mail merge ▸ Extra printouts ▸ **Alignment test page** |
+| `Label alignment test 5163.pdf` | Outlines of every label | Mail merge ▸ Print options ▸ **Alignment test page** |
 | `MyRouteOnline.csv` | Entry ID, address and planned stop minutes for every home-delivery family the app would route | Mail merge ▸ Extra printouts ▸ **MyRouteOnline CSV** |
 | `Operation Santa change log.csv` | Every recorded change | Change log ▸ **Export change log (.csv)** |
 

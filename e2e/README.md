@@ -35,7 +35,7 @@ Each spec file gets a fresh app: `wdio.conf.ts` stops the app after every spec f
      - Drawings appear; no placeholders and no raw links.
      - Labels match the Avery 5163 geometry.
   3. **Team packet:**
-     - Cover, route sheet, manifest, letters and labels in that order, stamped on every page.
+     - Cover, route sheet, labels, optional manifest and letters in that order, stamped on every page.
      - After a late change: a reason is required, the call list updates, and only the changed pages reprint.
 - **`specs/cleanup-packets.e2e.ts`**
   - Export an encrypted packet for Entry IDs 26001–26005; the coordinator keeps editing one of those letters.

@@ -27,7 +27,7 @@ Check these before you leave:
 - the number of **stops, children and bags**;
 - **leave** and **back about** times.
 
-The map shows your stops as numbered circles and the North Pole as **NP**. It isn't a driving map: use the QR codes.
+The regional street map shows numbered stops and the North Pole (**NP**). Road-planned routes also show the driving path. Use the QR codes for directions.
 
 ![A demo route cover page with the phone-navigation QR code]({{ '/assets/images/route-packet-cover.png' | relative_url }})
 
@@ -55,13 +55,17 @@ One row per stop, in order. Each row has:
 - flags: **ES** someone at the house speaks Spanish, **+T** extra toys, **AF** adopt-a-family;
 - a **box** to tick when you've delivered.
 
-## 3. The packing manifest
+## 3. The bag labels
+
+One label per bag: "Route 3 – Stop 5", Entry ID, "Bag 1 of 2", family name, and the children in that bag.
+
+## 4. The optional packing manifest
 
 Every bag, listed from your **last** stop to your **first**. Load the car in this order, ticking each bag, and your first stop's bags end up on top.
 
 Each bag shows the stop, Entry ID, family, "Bag 1 of 2", and the children in it with their first choice.
 
-## 4. The letters
+## 5. The letters
 
 One family after another, in stop order. Each family's first page has a green band saying "Route 3 · Stop 5". It shows the family's name, address, gate code and phone, a table of every child with their age and first and second choices, any notes, and then each child's letter and drawings.
 
@@ -69,10 +73,6 @@ One family after another, in stop order. Each family's first page has a green ba
 
 <!-- draft: confirm with the committee what, if anything, team leads should do with "Rudolph Route" and "Eaton Status" -->
 
-
-## 5. The bag labels
-
-One label per bag, matching the manifest: "Route 3 – Stop 5", Entry ID, "Bag 1 of 2", family name, and the children in that bag.
 
 ## If something's not right
 

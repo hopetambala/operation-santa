@@ -1,7 +1,8 @@
-import {stopMarkers} from './map-markers';
+import {routeMap} from './packet-map';
+export {routeMap,routeMapFont} from './packet-map';
 import {jsPDF} from 'jspdf';
 import QRCode from 'qrcode';
-import {currentRoadRoute,roadLine,type Season,type Route,type Family,type Child,type RouteCheck,type RepairPage,noLetter,routeStats,addressLines,navAddress,clock,duration,checks,checkRoutes,familyChecks,bags,held,letterOf,colors,diffSincePrint,phoneDisplay,printCheck,notReady,notReadyText} from './model';
+import {currentRoadRoute,type Season,type Route,type Family,noLetter,routeStats,addressLines,navAddress,clock,duration,checks,familyChecks,bags,held,letterOf,diffSincePrint,phoneDisplay,printCheck,notReady,notReadyText} from './model';
 import {assetData} from './native';
 // US Letter in points, 1" margins (R-MRG-1).
 const W=612,H=792,M=72,CW=W-2*M,BOTTOM=H-54;
@@ -32,7 +33,7 @@ async function loadFont() {
   font = btoa(chunks.join(''));
   return font;
 }
-export type Options={duplex?:boolean;only?:Set<string>;title?:string;season?:boolean};
+export type Options={duplex?:boolean;includeManifest?:boolean;only?:Set<string>;title?:string;season?:boolean};
 class Doc{pdf:jsPDF;y=M;header='';stamps:string[]=[];stamp='';phone='';bare=new Set<number>();images=0;started=false;constructor(fontData:string){this.pdf=new jsPDF({unit:'pt',format:'letter',compress:true});this.pdf.addFileToVFS('OperationSantaPacket.ttf',fontData);this.pdf.addFont('OperationSantaPacket.ttf','OperationSantaPacket','normal');this.pdf.setFont('OperationSantaPacket');this.pdf.setLineHeightFactor(1.3);}
  get pages(){return this.pdf.getNumberOfPages()}
  newPage(header=''){if(this.started)this.pdf.addPage();this.started=true;this.stamps[this.pages]=this.stamp;this.y=M;this.header=header;this.images=0;}
@@ -48,10 +49,26 @@ class Doc{pdf:jsPDF;y=M;header='';stamps:string[]=[];stamp='';phone='';bare=new 
 }
 export function navigation(r:Route,s:Season){const st=routeStats(r,s);const stops=st.stops.filter(x=>x.firstAtBuilding).map(x=>navAddress(x.f));const size=Math.max(1,Math.min(9,s.settings.legSize));const urls:{url:string;from:number;to:number}[]=[];let origin=s.settings.depot,i=0;while(i<stops.length){const left=stops.length-i;const take=left<=size?left:Math.min(size+1,left-1);const seg=stops.slice(i,i+take);const dest=left<=size?s.settings.depot:seg.pop()!;urls.push({url:`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(dest)}${seg.length?`&waypoints=${encodeURIComponent(seg.join('|'))}`:''}&travelmode=driving`,from:i+1,to:i+take});origin=dest;i+=take;}return urls;}
 export const navigationText=(r:Route,s:Season)=>[`Operation Santa ${r.label}. Open each link in the Google Maps app.`,...navigation(r,s).map((l,i)=>`Leg ${i+1} (stops ${l.from}–${l.to}${l.to===routeStats(r,s).places?' + back to the North Pole':''}): ${l.url}`)].join('\n');
-// The map picture is drawn w pixels wide and printed across the text column (468 pt), so this is 10 pt once it's on paper.
-export const routeMapFont=(w:number)=>Math.ceil(w/CW*10.2);
-export function routeMap(r:Route,s:Season,w=1200,h=750):string|null{if(typeof document==='undefined')return null;const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');if(!ctx)return null;const st=routeStats(r,s);const stops=st.stops.filter(x=>x.firstAtBuilding);const pts=[{lat:s.settings.lat,lon:s.settings.lon},...stops.map(x=>({lat:x.f.lat!,lon:x.f.lon!}))];const line=roadLine(r,s)??[...pts,pts[0]];const bounds=[...pts,...line];const k=Math.cos(s.settings.lat*Math.PI/180);let [a,b,cc,d]=[Math.min(...bounds.map(p=>p.lat)),Math.max(...bounds.map(p=>p.lat)),Math.min(...bounds.map(p=>p.lon)),Math.max(...bounds.map(p=>p.lon))];const span=Math.max((b-a),(d-cc)*k*h/w,.004);const midLat=(a+b)/2,midLon=(cc+d)/2;a=midLat-span*.55;b=midLat+span*.55;const lonSpan=span*w/h/k*.55;cc=midLon-lonSpan;d=midLon+lonSpan;const xy=(p:{lat:number;lon:number})=>[(p.lon-cc)/(d-cc)*w,h-(p.lat-a)/(b-a)*h];ctx.fillStyle='#f3f5ef';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#e0e5da';ctx.lineWidth=2;for(let g=0;g<w;g+=80){ctx.beginPath();ctx.moveTo(g,0);ctx.lineTo(g,h);ctx.stroke();}for(let g=0;g<h;g+=80){ctx.beginPath();ctx.moveTo(0,g);ctx.lineTo(w,g);ctx.stroke();}const color=colors[(s.routes.indexOf(r)+10)%colors.length];ctx.strokeStyle=color;ctx.lineWidth=7;ctx.lineJoin='round';ctx.beginPath();line.forEach((p,i)=>{const [x,y]=xy(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();const px=routeMapFont(w);ctx.font=`bold ${px}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';const [dx,dy]=xy(pts[0]);const marks=stopMarkers(pts.slice(1).map(xy),px,[{x:dx-px,y:dy-px,w:2*px,h:2*px}],{x:0,y:0,w,h});ctx.strokeStyle=color;ctx.lineWidth=3;for(const {anchor,label} of marks){if(anchor===label)continue;ctx.beginPath();ctx.moveTo(anchor[0],anchor[1]);ctx.lineTo(label[0],label[1]);ctx.stroke();ctx.fillStyle=color;ctx.beginPath();ctx.arc(anchor[0],anchor[1],3,0,7);ctx.fill();}marks.forEach(({label:[x,y]},i)=>{ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,px*.85,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke();ctx.fillStyle='#fff';ctx.fillText(String(i+1),x,y+1);});ctx.fillStyle=GREEN;ctx.fillRect(dx-px*.95,dy-px*.85,px*1.9,px*1.7);ctx.fillStyle='#fff';ctx.fillText('NP',dx,dy+1);return c.toDataURL('image/jpeg',.82);}
-async function cover(doc:Doc,r:Route,s:Season,version:number){const st=routeStats(r,s);const team=s.teams.find(t=>t.id===r.team);doc.newPage();const pdf=doc.pdf;pdf.setFillColor(GREEN);pdf.rect(0,0,W,30,'F');doc.y=M-20;doc.text('OPERATION SANTA · PASADENA JAYCEES',10,{color:'#555'});doc.text(r.label,34,{bold:true,color:GREEN,gap:2});doc.text(team?`${team.name} · Lead ${team.lead||'—'} · ${team.phone||'—'}`:'Team ________________   Lead ________________   Phone ______________',14,{gap:8});doc.text(`North Pole: ${s.settings.depot}`,10);if(s.settings.depotPhone)doc.text(`North Pole phone: ${s.settings.depotPhone}`,14,{bold:true,color:GREEN});doc.text(`${st.places} stops (${st.stops.length} families) · ${st.kids} children · ${st.bags} bags · leave ${clock(routeStatsStart(r,s))} · back about ${clock(st.finish)} (${duration(st.total)}, ${st.miles.toFixed(1)} mi est.)`,10,{gap:8});const map=routeMap(r,s);if(map){pdf.addImage(map,'JPEG',M,doc.y,CW,CW*.625);doc.y+=CW*.625+6;doc.text(currentRoadRoute(r,s)?'Road map © OpenStreetMap contributors · NP = North Pole':'Estimated straight-line map · NP = North Pole',10,{color:'#555',gap:8});}const legs=navigation(r,s);doc.text('Phone navigation: scan each code in order and open it in the Google Maps app (mobile browsers only allow 3 stops).',10,{gap:6});let x=M;for(const [i,l] of legs.entries()){if(x+100>W-M){x=M;doc.y+=118;}if(doc.y+118>BOTTOM){doc.newPage();x=M;}const qr=await QRCode.toDataURL(l.url,{width:240,margin:1});pdf.addImage(qr,'PNG',x,doc.y,92,92);pdf.setFontSize(10);pdf.text(`Leg ${i+1}: stops ${l.from}–${l.to}`,x,doc.y+104);pdf.link(x,doc.y,92,92,{url:l.url});x+=112;}doc.y+=124;doc.text(`Version ${version}. Travel times use ${currentRoadRoute(r,s)?'regional roads and typical road-class speeds':s.settings.speed+' mph straight-line estimates'}; confirm before departure. Shred all pages after December 26.`,10,{color:'#555'});}
+type PageRange={first:number;last:number};
+const rangeText=({first,last}:PageRange)=>first===last?String(first):`${first}-${last}`;
+
+// Reserve two lines on the first page, then fill in absolute PDF page numbers once pagination is final.
+function reservePrintGuide(doc:Doc,s:Season,duplex=false){
+  const page=doc.pages,y=doc.y;
+  doc.y+=39;
+  return (stickers:PageRange,paper:PageRange[])=>{
+    const pdf=doc.pdf;
+    pdf.setPage(page);
+    pdf.setFontSize(11);
+    pdf.setTextColor('#214c3e');
+    pdf.text(`Avery ${s.settings.labelFormat} stickers · ${stickers.first===stickers.last?'page':'pages'} ${rangeText(stickers)} · US Letter · 100% · single-sided`,M,y+10);
+    pdf.setFontSize(10);
+    pdf.setTextColor('#333');
+    pdf.text(`Plain paper · ${paper.map(rangeText).join(', ')} · ${duplex?'two-sided':'single-sided'}`,M,y+25);
+    pdf.setPage(doc.pages);
+  };
+}
+async function cover(doc:Doc,r:Route,s:Season,version:number,duplex=false){const st=routeStats(r,s);const team=s.teams.find(t=>t.id===r.team);doc.newPage();const pdf=doc.pdf;pdf.setFillColor(GREEN);pdf.rect(0,0,W,30,'F');doc.y=M-20;doc.text('OPERATION SANTA · PASADENA JAYCEES',10,{color:'#555'});doc.text(r.label,34,{bold:true,color:GREEN,gap:2});doc.text(team?`${team.name} · Lead ${team.lead||'—'} · ${team.phone||'—'}`:'Team ________________   Lead ________________   Phone ______________',14,{gap:8});doc.text(`North Pole: ${s.settings.depot}`,10);if(s.settings.depotPhone)doc.text(`North Pole phone: ${s.settings.depotPhone}`,14,{bold:true,color:GREEN});doc.text(`${st.places} stops (${st.stops.length} families) · ${st.kids} children · ${st.bags} bags · leave ${clock(routeStatsStart(r,s))} · back about ${clock(st.finish)} (${duration(st.total)}, ${st.miles.toFixed(1)} mi est.)`,10,{gap:8});const guide=reservePrintGuide(doc,s,duplex);const map=routeMap(r,s,1200,600);if(map){pdf.addImage(map,'JPEG',M,doc.y,CW,CW*.5);doc.y+=CW*.5+6;doc.text(currentRoadRoute(r,s)?'Road map © OpenStreetMap contributors · NP = North Pole':'Streets © OpenStreetMap contributors · Numbers show stop order · NP = North Pole',10,{color:'#555',gap:8});}const legs=navigation(r,s);doc.text('Phone navigation: scan each code in order and open it in the Google Maps app (mobile browsers only allow 3 stops).',10,{gap:6});let x=M;for(const [i,l] of legs.entries()){if(x+100>W-M){x=M;doc.y+=118;}if(doc.y+118>BOTTOM){doc.newPage();x=M;}const qr=await QRCode.toDataURL(l.url,{width:240,margin:1});pdf.addImage(qr,'PNG',x,doc.y,92,92);pdf.setFontSize(10);pdf.text(`Leg ${i+1}: stops ${l.from}–${l.to}`,x,doc.y+104);pdf.link(x,doc.y,92,92,{url:l.url});x+=112;}doc.y+=124;doc.text(`Version ${version}. Travel times use ${currentRoadRoute(r,s)?'regional roads and typical road-class speeds':s.settings.speed+' mph straight-line estimates'}; confirm before departure. Shred all pages after December 26.`,10,{color:'#555'});return guide;}
 const routeStatsStart=(r:Route,s:Season)=>{const [h,m]=(r.start||s.settings.start).split(':').map(Number);return h*60+m;};
 function sheet(doc:Doc,r:Route,s:Season){doc.newPage(`${r.label} · Route sheet`);const st=routeStats(r,s);doc.heading(`${r.label} · Route sheet · ${st.places} stops (${st.stops.length} families)`,16);doc.table([{title:'#',w:26},{title:'ETA',w:46},{title:'FAMILY',w:74},{title:'ADDRESS + UNIT',w:100},{title:'GATE / ACCESS',w:74},{title:'PHONE',w:58},{title:'KIDS / BAGS',w:40},{title:'FLAGS',w:36},{title:'',w:14}],st.stops.map(({f,eta,stopLabel})=>[stopLabel,clock(eta),`${f.name}\n#${f.id}`,addressLines(f).join('\n'),accessText(f),phoneDisplay(f.phone),`${f.children.length} / ${bags(f,s.settings)}`,[f.flags.includes('spanish_speaker')?'ES':'',f.flags.includes('extra_toys')?'+T':'',f.flags.includes('adopt_a_family')?'AF':''].filter(Boolean).join(' '),'']),10,true);doc.text('ES = Spanish speaker · +T = extra toys · AF = adopt-a-family. Mark each stop delivered; call the North Pole about any missed stop.',10,{color:'#555'});}
 function manifest(doc:Doc,r:Route,s:Season){doc.newPage(`${r.label} · Packing manifest`);doc.heading(`${r.label} · Packing manifest (load last stop first)`,15);const st=routeStats(r,s);const rows:string[][]=[];for(const {f,stopLabel} of [...st.stops].reverse()){const n=bags(f,s.settings);for(let b=0;b<n;b++){const kids=f.children.slice(b*s.settings.kidsPerBag,(b+1)*s.settings.kidsPerBag);rows.push([stopLabel,`#${f.id}`,`${f.name}`,`${b+1} of ${n}`,held(f)?'Held by coordinator: ask the North Pole':kids.map(c=>`${c.name} (${c.age}): ${c.first}`).join('\n'),'']);}}doc.table([{title:'STOP',w:36},{title:'ENTRY',w:52},{title:'FAMILY',w:90},{title:'BAG',w:42},{title:'CHILDREN · 1ST CHOICE',w:232},{title:'',w:16}],rows,10,true);}
@@ -66,10 +83,15 @@ function labels(doc:Doc,items:BagLabel[],s:Season,test=false){
   const per=g.cols*g.rows;
   const cells=test?Array.from({length:per},()=>null):items;
   const pdf=doc.pdf;
-  doc.newPage();doc.bare.add(doc.pages);
   for(const [index,it] of cells.entries()){
     const slot=index%per;
-    if(index>0&&slot===0)doc.newPage();doc.bare.add(doc.pages);
+    if(slot===0){
+      doc.newPage();
+      doc.bare.add(doc.pages);
+      pdf.setTextColor('#333');
+      pdf.setFontSize(10);
+      pdf.text(test?'Plain US Letter · Print at 100%, then hold against a label sheet to check alignment.':`Bag labels · Avery ${fmt} · US Letter · Actual Size (100%) · Single-sided`,W/2,25,{align:'center'});
+    }
     const x=g.x+(slot%g.cols)*g.dx,y=g.y+Math.floor(slot/g.cols)*g.h;
     if(!it){
       pdf.setDrawColor('#999');
@@ -97,11 +119,47 @@ function labels(doc:Doc,items:BagLabel[],s:Season,test=false){
 }
 const labelItems=(fams:{f:Family;title:string}[],s:Season)=>fams.flatMap(({f,title})=>{const n=bags(f,s.settings);return Array.from({length:n},(_,b)=>({title,id:f.id,name:f.name,bag:b+1,of:n,kids:held(f)?'See coordinator':f.children.slice(b*s.settings.kidsPerBag,(b+1)*s.settings.kidsPerBag).map(c=>`${c.name.split(' ')[0]}, ${c.age}: ${c.first}`).join('\n'),address:addressLines(f).join(', ')}))});
 export const versionOf=(r:Route,s:Season)=>s.prints.filter(p=>p.route===r.number).reduce((m,p)=>Math.max(m,p.version),0)+1;
-async function routeInto(doc:Doc,r:Route,s:Season,o:Options){const st=routeStats(r,s);const version=versionOf(r,s);doc.phone=s.settings.depotPhone;doc.stamp=`${r.label} · v${version} · printed ${new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${o.only?' · replacement pages':''}`;doc.pad(o.duplex);await cover(doc,r,s,version);doc.pad(o.duplex);sheet(doc,r,s);doc.pad(o.duplex);manifest(doc,r,s);const team=s.teams.find(t=>t.id===r.team);for(const {f,stopLabel} of st.stops){if(o.only&&!o.only.has(f.id))continue;await letter(doc,f,s,{title:`${r.label} · Stop ${stopLabel}`,continued:`${r.label} · Stop ${stopLabel}`,right:team?`${team.name} · #${f.id}`:`#${f.id}`},o.duplex);}doc.pad(o.duplex);labels(doc,labelItems(st.stops.map(({f,stopLabel})=>({f,title:`Route ${r.number} – Stop ${stopLabel}`})),s),s);return version;}
+async function routeInto(doc:Doc,r:Route,s:Season,o:Options){
+  const st=routeStats(r,s),version=versionOf(r,s);
+  doc.phone=s.settings.depotPhone;
+  doc.stamp=`${r.label} · v${version} · printed ${new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${o.only?' · replacement pages':''}`;
+  doc.pad(o.duplex);
+  const coverPage=doc.started?doc.pages+1:1;
+  const guide=await cover(doc,r,s,version,o.duplex);
+  doc.pad(o.duplex);
+  sheet(doc,r,s);
+  doc.pad(o.duplex);
+  const first=doc.pages+1;
+  labels(doc,labelItems(st.stops.map(({f,stopLabel})=>({f,title:`Route ${r.number} – Stop ${stopLabel}`})),s),s);
+  const stickers={first,last:doc.pages};
+  doc.pad(o.duplex);
+  const afterLabels=doc.pages+1;
+  if(o.includeManifest)manifest(doc,r,s);
+  const team=s.teams.find(t=>t.id===r.team);
+  for(const {f,stopLabel} of st.stops){
+    if(o.only&&!o.only.has(f.id))continue;
+    const title=`${r.label} · Stop ${stopLabel}`;
+    await letter(doc,f,s,{title,continued:title,right:team?`${team.name} · #${f.id}`:`#${f.id}`},o.duplex);
+  }
+  doc.pad(o.duplex);
+  const plain=[{first:coverPage,last:first-1}];
+  if(afterLabels<=doc.pages)plain.push({first:afterLabels,last:doc.pages});
+  guide(stickers,plain);
+  return {version,stickers,plain};
+}
 // printCheck lives in model.ts so the step bar can count blockers without loading jsPDF.
 export {printCheck};
-export async function packet(r:Route,s:Season,o:Options={}){const c=checks(r,s);if(c.errors.length)throw Error(c.errors.join('\n'));const doc=new Doc(await loadFont());const version=await routeInto(doc,r,s,o);return {bytes:doc.finish(),version,pages:doc.pages};}
-export async function combined(routes:Route[],s:Season,o:Options={}){const {errors}=printCheck(routes,s,{season:o.season});if(errors.length)throw Error(errors.slice(0,12).join('\n')+(errors.length>12?`\n…and ${errors.length-12} more`:''));const doc=new Doc(await loadFont());const versions:Record<number,number>={};for(const r of routes){doc.pad(true);versions[r.number]=await routeInto(doc,r,s,o);}return {bytes:doc.finish(),versions,pages:doc.pages};}
+export async function packet(r:Route,s:Season,o:Options={}){const c=checks(r,s);if(c.errors.length)throw Error(c.errors.join('\n'));const doc=new Doc(await loadFont());const result=await routeInto(doc,r,s,o);return {bytes:doc.finish(),...result,pages:doc.pages};}
+export async function combined(routes:Route[],s:Season,o:Options={}){const {errors}=printCheck(routes,s,{season:o.season});if(errors.length)throw Error(errors.slice(0,12).join('\n')+(errors.length>12?`\n…and ${errors.length-12} more`:''));const doc=new Doc(await loadFont());const versions:Record<number,number>={};const stickers:PageRange[]=[],plain:PageRange[]=[];
+  for(const r of routes){
+    doc.pad(true);
+    const result=await routeInto(doc,r,s,o);
+    versions[r.number]=result.version;
+    stickers.push(result.stickers);
+    plain.push(...result.plain);
+  }
+  return {bytes:doc.finish(),versions,pages:doc.pages,stickerPages:stickers.map(rangeText).join(', '),paperPages:plain.map(rangeText).join(', ')};
+}
 // R-MRG-7: updated sheet, manifest and labels plus letters only for changed or added families.
 export async function replacement(r:Route,s:Season,o:Options={}){const d=diffSincePrint(r,s);const only=new Set([...(d?.added||r.ids),...(d?.changed||[]).map(x=>x.id)]);return packet(r,s,{...o,only});}
 // R-PRT-5: pickup event check-in sheet, letters and labels, sorted by family name.
@@ -109,8 +167,8 @@ export async function replacement(r:Route,s:Season,o:Options={}){const d=diffSin
 // at the top of the page, out of sight of the button (Nov 28 season run). Now the ready families print, and the check-in
 // sheet lists the rest with why, so the coordinator can print them once they're sorted out.
 export async function pickupPacket(s:Season,o:Options={}){const all=s.families.filter(f=>f.mode==='pickup'&&f.status!=='cancelled').sort((a,b)=>a.name.localeCompare(b.name));if(!all.length)throw Error('No pickup families yet.');// A family not ready in Airtable stays out the same way routes leave it off, with Airtable's reason on the check-in sheet.
-const checked=all.map(f=>({f,errors:notReady(f)?[`#${f.id}: ${notReadyText(f)}`]:familyChecks({...f,mode:'home',geo:'manual',lat:0,lon:0},s).errors.filter(e=>!/address|placeholder/.test(e))}));const fams=checked.filter(x=>!x.errors.length).map(x=>x.f);const held=checked.filter(x=>x.errors.length).map(x=>({id:x.f.id,name:x.f.name,reason:x.errors[0].replace(/^#\d+:\s*/,'')}));if(!fams.length)throw Error(`No pickup family is ready to print. ${checked.slice(0,12).map(x=>x.errors[0]).join(' ')}`);const doc=new Doc(await loadFont());const v=s.prints.filter(p=>p.route===0).length+1;doc.stamp=`Pickup event · v${v} · printed ${new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`;doc.newPage('Pickup check-in');doc.heading('Pickup event · Check-in',18);doc.table([{title:'ENTRY',w:52},{title:'FAMILY',w:120},{title:'RSVP',w:72},{title:'KIDS',w:34},{title:'BAGS',w:36},{title:'SIGNATURE',w:154}],fams.map(f=>[`#${f.id}`,f.name,f.rsvp.replaceAll('_',' '),String(f.children.length),String(bags(f,s.settings)),'\n_________________________']),10,false);if(held.length){doc.heading(`Not in this packet (${held.length})`,12);doc.table([{title:'ENTRY',w:52},{title:'FAMILY',w:120},{title:'WHY',w:296}],held.map(h=>[`#${h.id}`,h.name,h.reason]),10,false);}for(const f of fams)await letter(doc,f,s,{title:`Pickup · ${f.name}`,continued:`Pickup · ${f.name}`,right:`#${f.id}`},o.duplex);doc.pad(o.duplex);labels(doc,labelItems(fams.map(f=>({f,title:`Pickup – #${f.id}`})),s),s);return {bytes:doc.finish(),version:v,pages:doc.pages,held};}
+const checked=all.map(f=>({f,errors:notReady(f)?[`#${f.id}: ${notReadyText(f)}`]:familyChecks({...f,mode:'home',geo:'manual',lat:0,lon:0},s).errors.filter(e=>!/address|placeholder/.test(e))}));const fams=checked.filter(x=>!x.errors.length).map(x=>x.f);const held=checked.filter(x=>x.errors.length).map(x=>({id:x.f.id,name:x.f.name,reason:x.errors[0].replace(/^#\d+:\s*/,'')}));if(!fams.length)throw Error(`No pickup family is ready to print. ${checked.slice(0,12).map(x=>x.errors[0]).join(' ')}`);const doc=new Doc(await loadFont());const v=s.prints.filter(p=>p.route===0).length+1;doc.stamp=`Pickup event · v${v} · printed ${new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`;doc.newPage('Pickup check-in');doc.heading('Pickup event · Check-in',18);const guide=reservePrintGuide(doc,s,o.duplex);doc.table([{title:'ENTRY',w:52},{title:'FAMILY',w:120},{title:'RSVP',w:72},{title:'KIDS',w:34},{title:'BAGS',w:36},{title:'SIGNATURE',w:154}],fams.map(f=>[`#${f.id}`,f.name,f.rsvp.replaceAll('_',' '),String(f.children.length),String(bags(f,s.settings)),'\n_________________________']),10,false);if(held.length){doc.heading(`Not in this packet (${held.length})`,12);doc.table([{title:'ENTRY',w:52},{title:'FAMILY',w:120},{title:'WHY',w:296}],held.map(h=>[`#${h.id}`,h.name,h.reason]),10,false);}for(const f of fams)await letter(doc,f,s,{title:`Pickup · ${f.name}`,continued:`Pickup · ${f.name}`,right:`#${f.id}`},o.duplex);doc.pad(o.duplex);const first=doc.pages+1;labels(doc,labelItems(fams.map(f=>({f,title:`Pickup – #${f.id}`})),s),s);guide({first,last:doc.pages},[{first:1,last:first-1}]);return {bytes:doc.finish(),version:v,pages:doc.pages,held};}
 // Cleanup proof / coordinator holds: any set of families, letters only, by Entry ID.
 export async function letterProof(fams:Family[],s:Season,title:string){const doc=new Doc(await loadFont());doc.stamp=`${title} · ${new Date().toLocaleString()}`;for(const f of [...fams].sort((a,b)=>a.id.localeCompare(b.id)))await letter(doc,{...f,flags:f.flags.filter(x=>x!=='do_not_share_with_volunteers')},s,{title:`${title} · #${f.id}`,continued:`${title} · #${f.id}`,right:'',coordinator:true});return {bytes:doc.finish(),pages:doc.pages};}
-export async function labelTest(s:Season){const doc=new Doc(await loadFont());labels(doc,[],s,true);return doc.finish();}
+export async function labelTest(s:Season){const doc=new Doc(await loadFont());labels(doc,[],s,true);return doc.pdf.output('arraybuffer');}
 export const fileStamp=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}`};
