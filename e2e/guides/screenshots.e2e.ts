@@ -41,9 +41,9 @@ describe('Guide screenshots (demo season)',()=>{
   await snap('new-season-dialog',async()=>{await seasonAction('New season…');await dialogText('Start a new season')},'[role="dialog"]');
   // PDFs: a route that passes Check (its cover has the QR codes), and the label alignment test page.
   const pdfNamed=async(prefix:string)=>browser.waitUntil(async()=>readdirSync(RUN_DIR).some(f=>f.startsWith(prefix)&&f.endsWith('.pdf')),{timeout:60000,timeoutMsg:`no ${prefix} PDF`});
-  // A route with no problems, so Print this route… is enabled (the first demo route has letters to look at).
-  try{await nav('Mail merge');await $('//nav[@aria-label="Routes in the mail merge"]/button[contains(@aria-label,"Route") and not(contains(@aria-label,"problem"))]').click();await (await $('//button[normalize-space(.)="Print this route…" and not(@disabled)]')).click();await reasonIfAsked('other:Guide screenshots from the demo season');await pdfNamed('Route');pdfPage('route-packet-cover');}catch(e){failed.push(`route-packet-cover: ${(e as Error).message.split('\n')[0]}`)}
-  try{await turnOn('Extra printouts in Mail merge');await nav('Mail merge');await click('Alignment test page');await pdfNamed('Label alignment');pdfPage('label-alignment-test');}catch(e){failed.push(`label-alignment-test: ${(e as Error).message.split('\n')[0]}`)}
+  // A route with no problems, so Print full route packet… is enabled (the first demo route has letters to look at).
+  try{await nav('Mail merge');await $('//nav[@aria-label="Routes in the mail merge"]/button[contains(@aria-label,"Route") and not(contains(@aria-label,"problem"))]').click();await (await $('//button[normalize-space(.)="Print full route packet…" and not(@disabled)]')).click();await reasonIfAsked('other:Guide screenshots from the demo season');await pdfNamed('Route');pdfPage('route-packet-cover');}catch(e){failed.push(`route-packet-cover: ${(e as Error).message.split('\n')[0]}`)}
+  try{await $('//summary[normalize-space()="Print options"]').click();await click('Alignment test page');await pdfNamed('Label alignment');pdfPage('label-alignment-test');}catch(e){failed.push(`label-alignment-test: ${(e as Error).message.split('\n')[0]}`)}
   // Importing and packets need an encrypted season: a new one, with the demo families imported, then an update.
   try{await createSeason();}catch(e){failed.push(`encrypted season: ${(e as Error).message.split('\n')[0]}`)}
   await snap('import-setup',async()=>{await nav('Families');await $('.import-setup').waitForDisplayed()});

@@ -70,7 +70,7 @@ export function MailMergeSetup({families,onImport,onRoutes}:{families:number;onI
     steps={[
       {title:'Look at flagged letters',detail:'Letter review lists the letters the app flagged. Everything else prints as written.'},
       {title:'Check each route’s pages',detail:'Page through a route as it will print, and fix what the check finds.'},
-      {title:'Print the packets',detail:'Each team gets a map, a route sheet, a packing list, the letters in stop order and bag labels.'},
+      {title:'Print the packets',detail:'The route sheet and bag labels come first after the cover. Family letters follow in stop order.'},
     ]}
     actions={families?<Button primary onClick={onRoutes}>Go to Routes<ArrowRight size={16}/></Button>:<Button primary onClick={onImport}>Go to Import<ArrowRight size={16}/></Button>}
     picture={<PacketPages/>}

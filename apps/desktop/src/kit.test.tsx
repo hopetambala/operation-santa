@@ -40,7 +40,7 @@ describe('The kit',()=>{
  it('a setup screen has numbered steps, one button and an optional picture and tip',()=>{
   const m=html(<Setup id="t" title="Do the thing" steps={[{title:'One',detail:'a'},{title:'Two',detail:'b'},{title:'Three',detail:'c'}]} actions={<button>Go</button>} tip="A tip"/>);
   expect(m).toMatch(/aria-labelledby="t"/);expect((m.match(/<li>/g)??[]).length).toBe(3);expect(text(m)).toContain('A tip');
-  expect(text(html(<PacketPages/>))).toMatch(/Cover map Route sheet Packing list Letters Bag labels/);
+  expect(text(html(<PacketPages/>))).toMatch(/Cover Route sheet Bag labels Letters/);
  });
 });
 

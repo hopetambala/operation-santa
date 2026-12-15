@@ -65,6 +65,19 @@ export class RegionalRoads implements DirectedRoadProvider{
     if(best<0)throw Error('A delivery pin is more than 300 metres from a mapped public road. Review its location before planning.');
     this.snaps.set(key,best);return best;
   }
+  // Stream visible public roads into the print canvas without materializing a second graph.
+  drawStreets(south:number,north:number,west:number,east:number,draw:(from:Point,to:Point)=>void) {
+    const minX=west*1e6,maxX=east*1e6,minY=south*1e6,maxY=north*1e6;
+    let count=0;
+    for(let i=0;i<this.arcs.length;i+=4){
+      const a=this.arcs[i]*3,b=this.arcs[i+1]*3;
+      const x=this.points[a],y=this.points[a+1],u=this.points[b],v=this.points[b+1];
+      if((x<minX&&u<minX)||(x>maxX&&u>maxX)||(y<minY&&v<minY)||(y>maxY&&v>maxY)||(x===u&&y===v))continue;
+      draw(this.point(this.arcs[i]),this.point(this.arcs[i+1]));
+      count++;
+    }
+    return count;
+  }
   private tree(start:number,targets?:Set<number>):Tree{
     const cached=this.trees.get(start);if(cached)return cached;
     const times=new Float64Array(this.first.length).fill(Infinity),metres=new Float64Array(times.length);

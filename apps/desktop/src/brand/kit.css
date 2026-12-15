@@ -178,7 +178,7 @@
 .import-setup.over .drop-zone { border-color: var(--tk-dlite-semantic-color-action-primary); background: var(--kit-selection); }
 /* Routes' picture: the families on the map, before any route is drawn. */
 /* Mail merge's picture: the five kinds of page in a packet, in print order. */
-.packet-pages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--tk-dlite-semantic-spacing-300); padding: var(--tk-dlite-semantic-spacing-500) var(--tk-dlite-semantic-spacing-400); background: var(--kit-fill); }
+.packet-pages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--tk-dlite-semantic-spacing-300); padding: var(--tk-dlite-semantic-spacing-500) var(--tk-dlite-semantic-spacing-400); background: var(--kit-fill); }
 .packet-pages span { display: grid; gap: var(--tk-dlite-semantic-spacing-200); color: var(--tk-dlite-semantic-color-text-tertiary); font-size: var(--tk-dlite-semantic-typography-size-300); text-align: center; }
 .packet-pages i { aspect-ratio: 8.5 / 11; border-radius: var(--tk-dlite-semantic-border-radius-sm); background: var(--tk-dlite-semantic-color-letter-paper); box-shadow: var(--kit-shadow-control);
   background-image: linear-gradient(var(--kit-separator-strong), var(--kit-separator-strong)), repeating-linear-gradient(var(--kit-separator) 0 1px, transparent 1px 7px);

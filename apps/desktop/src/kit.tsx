@@ -32,7 +32,7 @@ export function Setup({id,title,lead,steps,actions,picture,tip,className='',...r
 
 // The pages a route's packet prints, in order (printing.ts routeInto), drawn as small sheets of paper.
 export function PacketPages(){
-  return <div className="packet-pages" role="img" aria-label="A route's packet: cover map, route sheet, packing list, a letter page per family, bag labels">
-    {['Cover map','Route sheet','Packing list','Letters','Bag labels'].map(name=><span key={name}><i/>{name}</span>)}
+  return <div className="packet-pages" role="img" aria-label="A route's packet: cover, route sheet, bag labels, a letter page per family">
+    {['Cover','Route sheet','Bag labels','Letters'].map(name=><span key={name}><i/>{name}</span>)}
   </div>;
 }

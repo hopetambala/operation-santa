@@ -18,10 +18,11 @@ describe('readable stop markers',()=>{
   it('draws a separate numbered label and leader per coincident building on the packet cover',()=>{
     const s=demo(18),r=s.routes[0];s.families.forEach(f=>{f.lat=s.settings.lat;f.lon=s.settings.lon;});
     const text=vi.fn(),move=vi.fn(),line=vi.fn(),other=vi.fn();
-    const ctx=new Proxy({}, {get:(_,method)=>method==='fillText'?text:method==='moveTo'?move:method==='lineTo'?line:other,set:()=>true});
+    const ctx=new Proxy({}, {get:(_,method)=>method==='measureText'?()=>({width:130}):method==='fillText'?text:method==='moveTo'?move:method==='lineTo'?line:other,set:()=>true});
     vi.stubGlobal('document',{createElement:()=>({getContext:()=>ctx,toDataURL:()=> 'map'})});
     expect(routeMap(r,s)).toBe('map');
-    const printed=text.mock.calls,stops=routeStats(r,s).places,radius=routeMapFont(1200);
+    expect(text.mock.calls.some(([name])=>name!=='NP'&&!/^\d+$/.test(name))).toBe(true);
+    const printed=text.mock.calls.filter(([name])=>name==='NP'||/^\d+$/.test(name)),stops=routeStats(r,s).places,radius=routeMapFont(1200);
     expect(printed.map(c=>c[0])).toEqual([...Array.from({length:stops},(_,i)=>String(i+1)),'NP']);
     for(let i=0;i<printed.length;i++)for(const previous of printed.slice(0,i)){
       const x=printed[i][1],y=printed[i][2];

@@ -18,11 +18,11 @@ description: "Fix what blocks printing, then print one complete packet per Santa
 
 Each route's packet runs in this order. Every page carries the route, its version and print time, the page number, and "Confidential family information. Shred after December 26."
 
-1. **Cover**: route name, team, lead and phone, the North Pole's address and phone, number of stops, children and bags, leave and return times, a simple map with numbered stops, and QR codes that open the route in Google Maps on a phone.
+1. **Cover**: route name, team, lead and phone, the North Pole's address and phone, number of stops, children and bags, leave and return times, a regional street map with numbered stops when covered, and QR codes that open the route in Google Maps on a phone.
 2. **Route sheet**: one row per stop with arrival time, family and Entry ID, address with unit, gate or access notes, phone, children and bags, flags (ES Spanish speaker, +T extra toys, AF adopt-a-family), and a box to tick.
-3. **Packing manifest**: every bag, listed from the last stop to the first, so the car is loaded with the first stop's bags on top. Each bag shows the children in it and their first choice.
-4. **Letters**, one family after another in stop order, in the same layout as the 2025 letters: Rudolph Route, Eaton status, family name, address, gate code, phone, a gift table with one row per child, notes, then each child's letter and drawings. Each family's first page is headed "Route 3 · Stop 5".
-5. **Bag labels**, one per bag. See [Bag labels]({{ '/printing/labels/' | relative_url }}).
+3. **Bag labels**, one per bag. See [Bag labels]({{ '/printing/labels/' | relative_url }}).
+4. **Optional packing manifest**: every bag, listed from the last stop to the first, so the car is loaded with the first stop's bags on top. Each bag shows the children in it and their first choice.
+5. **Letters**, one family after another in stop order, in the same layout as the 2025 letters: Rudolph Route, Eaton status, family name, address, gate code, phone, a gift table with one row per child, notes, then each child's letter and drawings. Each family's first page is headed "Route 3 · Stop 5".
 
 See [Your team packet]({{ '/christmas-eve/team-lead/' | relative_url }}) for how a team lead uses it.
 
@@ -70,16 +70,17 @@ Below the header, each family's letter page appears in stop order, the way it wi
 
 Open **Print options** under the banner to set how the packets print:
 
-- "Two-sided (each family starts on a new sheet)": tick it if you'll print double-sided. The app adds blank backs where needed, so no family's letter shares a sheet with another family's.
+- **Include packing manifest** adds the load checklist after the labels. It starts unchecked.
+- "Two-sided on plain paper (each family starts on a new sheet)": tick it if you'll print double-sided. The app adds blank backs where needed, so no family's letter shares a sheet with another family's.
 - "Bag labels" and "Street address on labels": see [Bag labels]({{ '/printing/labels/' | relative_url }}).
 
 Then choose one:
 
 - **Print all routes…** (top right): every route in a single PDF, named like `ALL ROUTES - 2026-12-19 1430.pdf`. Easiest for one big print run.
 - **One PDF per route…** (in Print options): choose a folder, and the app saves one file per route, named like `Route 3 - v1 - 2026-12-19 1430.pdf`.
-- **Print this route…** in a route's header: just that route.
+- **Print full route packet…** in a route's header: just that route.
 
-**Print all routes…** and **One PDF per route…** stay greyed out while anything blocks printing. **Print this route…** is greyed out only while that route has a problem of its own.
+**Print all routes…** and **One PDF per route…** stay greyed out while anything blocks printing. **Print full route packet…** is greyed out only while that route has a problem of its own.
 
 Each print is recorded. The route's row gets an **Up to date** badge, and the version number goes up by one each time it's printed.
 

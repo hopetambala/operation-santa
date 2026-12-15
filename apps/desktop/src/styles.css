@@ -910,7 +910,10 @@ details[open] > summary::before { transform: rotate(90deg); }
 .merge-route-head { padding: var(--tk-dlite-semantic-spacing-500) var(--inset-panel); }
 .merge-options { padding: 0 var(--inset-panel) var(--tk-dlite-semantic-spacing-400); }
 .merge-options > summary { min-height: var(--tk-dlite-semantic-sizing-target-min); display: flex; align-items: center; color: var(--tk-dlite-semantic-color-text-secondary); cursor: default; }
-.merge-options .planner-controls { align-items: flex-end; }
+.packet-options { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--gap-panels); margin: var(--gap-bar) 0; }
+.packet-option-group { display: grid; align-content: start; justify-items: start; gap: var(--tk-dlite-semantic-spacing-300); flex: 1 1 15rem; }
+.packet-option-group > * { margin: 0; }
+.packet-option-group .field { max-width: 100%; }
 .merge-status h2 svg { vertical-align: -0.15em; }
 .merge-page {
   --merge-rule: color-mix(in srgb, var(--tk-dlite-semantic-color-letter-ink) 22%, transparent);

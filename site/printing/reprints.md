@@ -49,8 +49,8 @@ A "Call these teams" section lists each changed route with its team lead, their 
 
 Choose one:
 
-- **Replacement pages…** (in the route's header) or **Replacement pages** (in the call list): a short PDF with the new cover, route sheet, packing manifest and labels, plus letters only for the families that were added or changed. Swap these into the team's packet.
-- **Print this route…**: the whole packet again.
+- **Print changed pages…** (in the route's header or its call-list row): a short PDF with the new cover, route sheet, labels and optional packing manifest, plus letters only for the families that were added or changed. Swap these into the team's packet.
+- **Print full route packet…** saves that route’s entire packet. Choose it on the route’s row under **Call these teams** or in the route’s header.
 - **Reprint changed routes (N)…** at the top right: every out-of-date route's full packet in one PDF, named like `NEEDS REPRINT - 2026-12-22 0915.pdf`. Once a printed route changes, this becomes the main button; **Print all routes…** stays beside it.
 
 Replacement pages are stamped "replacement pages" and carry the new version number, so the team can see which pages are current. After printing, the route's row goes back to "Up to date".

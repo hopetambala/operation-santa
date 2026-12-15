@@ -219,7 +219,7 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
  });
 
  it('checks, then prints every packet, the pickup packet, the holds and the fallback CSV',async()=>{step='7 Print';
-  // The holds proof, the MyRouteOnline CSV and the alignment page are Settings ▸ Advanced ▸ Extra printouts.
+  // The holds proof and the MyRouteOnline CSV are Settings ▸ Advanced ▸ Extra printouts.
   await turnOn('Extra printouts in Mail merge');
   await nav('Mail merge');const t=await pageText();messages.printCheck=t.slice(0,1500);await snap('print-center');
   expect(t.includes('Ready to print'),'Check before printing does not say "Ready to print"',t.slice(0,800));
@@ -238,7 +238,7 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
   start();if(await button('Print all routes…').isEnabled()){before=newestPdf();await click('Print all routes…');facts.routePdfs=[path.basename(await nextPdf(before))];messages.printAllToast=await toastText();}
   else{note('problem','"Print all routes" is greyed out, so every ready route has to be printed on its own',t.slice(0,800));const files:string[]=[];let blocked=0;const stuck:string[]=[];
    const labels:string[]=[];for(const c of await $$('//nav[@aria-label="Routes in the mail merge"]/button//strong'))labels.push(await c.getText());
-   for(const label of labels.filter(l=>l!=='Pickup event')){await mergeRoute(label);const btn=await $('.merge-route-head').$('.//button[contains(.,"Print this route")]');
+   for(const label of labels.filter(l=>l!=='Pickup event')){await mergeRoute(label);const btn=await $('.merge-route-head').$('.//button[contains(.,"Print full route packet")]');
     // The routes that can't print, in their own words (route, families, what blocks them).
     if(!(await btn.isEnabled())){blocked++;stuck.push((await $('.merge-route-head').getText()).replace(/\s+/g,' ').slice(0,400));continue;}before=newestPdf();await btn.click();files.push(path.basename(await nextPdf(before,180000)));}
    facts.routePdfs=files;facts.routesBlocked=blocked;messages.blockedCards=stuck.join(' || ');note('observation',`Printed ${files.length} routes one by one; ${blocked} routes can't print`);}
@@ -264,7 +264,7 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
   await dialogText(`${fam.name} · #${target.id}`);await choose(field('Status'),'cancelled');await click('Save family');const asked=await reasonIfAsked('cancelled_by_family');expect(asked,'Cancelling a family on a printed route did not ask for a reason');stop('cancel a family');
   await mergeRoute(label);const card=mergeCard(label);const cardText=(await card.getText()).replace(/\s+/g,' ');messages.reprintCard=cardText;expect(/Needs reprint/.test(cardText),`${label}'s row doesn't say Needs reprint: ${cardText.slice(0,200)}`);
   const page=await pageText();messages.callList=(page.match(/Call these teams.{0,600}/)||[''])[0];messages.stepBarAfterChange=await stepBar();await snap('needs-reprint');
-  const before=newestPdf();start();await (await $('.merge-route-head').$('.//button[contains(.,"Replacement pages")]')).click();const rep=await nextPdf(before,120000);stop('replacement pages');facts.replacementPdf=path.basename(rep);
+  const before=newestPdf();start();await (await $('.merge-route-head').$('.//button[contains(.,"Print changed pages")]')).click();const rep=await nextPdf(before,120000);stop('replacement pages');facts.replacementPdf=path.basename(rep);
   expect(/Up to date/.test(await card.getText()),`${label} isn't "Up to date" after the replacement pages`);await snap('reprinted');await noError();
  });
 
