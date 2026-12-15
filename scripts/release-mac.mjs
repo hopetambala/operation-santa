@@ -12,6 +12,7 @@ import {basename,join} from 'node:path';
 import {ROOT,TAURI_DIR,TARGET,OUT,fail,run,capture,tauriConf,buildFrontend,gateOrFail,updaterSetup,tauriBuild} from './release-common.mjs';
 import {checkBinary,checkIdentity,UPDATER_MARKERS} from './release-gate.mjs';
 import {checkProfile} from './release-profile.mjs';
+import {altoolCommands} from './release-altool.mjs';
 import {appleCredentials} from './release-credentials.mjs';
 
 const BUNDLE_ID='org.pasadenajaycees.opsanta';
@@ -188,11 +189,11 @@ if(channel==='dmg'){
   if(!upload){
     console.log(`\nNot uploaded. Upload to App Store Connect / TestFlight: npm run release:mas -- --upload`);
   }else{
-    const auth=['--api-key',process.env.APPLE_API_KEY_ID,'--api-issuer',process.env.APPLE_API_ISSUER,'--p8-file-path',process.env.APPLE_API_KEY];
+    const commands=altoolCommands(capture('xcrun',['altool','--help']).out,pkg,process.env);
     console.log('\nValidating with App Store Connect…');
-    run('xcrun',['altool','--validate-app',pkg,...auth],{redact:true});
+    run('xcrun',['altool',...commands.validate],{...commands.options,redact:true});
     console.log('Uploading to App Store Connect…');
-    run('xcrun',['altool','--upload-package',pkg,'--wait',...auth],{redact:true});
+    run('xcrun',['altool',...commands.upload],{...commands.options,redact:true});
     console.log(`✓ Uploaded ${basename(pkg)}. It appears in TestFlight after Apple finishes processing.`);
   }
 }
