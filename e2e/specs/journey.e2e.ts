@@ -12,7 +12,17 @@ const routes:Record<string,string[]>={};// route label → family names in stop 
 let mocks:Awaited<ReturnType<typeof installMocks>>;
 async function readRoutes(){for(const k of Object.keys(routes))delete routes[k];for(const card of await $$('.route-card')){await card.click();const label=(await card.$('strong').getText()).trim();routes[label]=await Promise.all(await $$('.stop .stop-family strong').map(s=>s.getText()));}}
 // A family's letter can run onto continued pages (R-MRG-2); read from its first page up to the next family.
-const letterPages=(pages:Page[],name:string)=>{const start=pages.findIndex(p=>p.text.includes(`Family Name: ${name}`));if(start<0)return [];const out=[pages[start]];for(const p of pages.slice(start+1)){if(/(continued)/.test(p.text)&&!/Route \d+ · Stop \d+[a-z]*\b(?! \(continued\))/.test(p.text))out.push(p);else break;}return out;};
+function letterPages(pages:Page[],name:string){
+ const start=pages.findIndex(page=>page.lines.some(line=>/^Route \d+ · Stop \d+[a-z]*$/.test(line.str))
+   &&page.lines.some(line=>line.str===`Family Name: ${name}`));
+ if(start<0)return [];
+ const letter=[pages[start]];
+ for(const page of pages.slice(start+1)){
+   if(!page.lines.some(line=>/^Route \d+ · Stop \d+[a-z]* \(continued\)$/.test(line.str)))break;
+   letter.push(page);
+ }
+ return letter;
+}
 const familyOf=(name:string)=>{const f=byName[name];assert.ok(f,`Unknown family on a route: ${name}`);return f;};
 function stopLabels(names:string[]) {
  const buildings=names.map(name=>{const f=familyOf(name);return [f.house,f.ordinal,f.street,f.suffix,f.zip].join(' ');});
