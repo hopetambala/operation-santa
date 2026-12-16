@@ -2,7 +2,7 @@ export const workspaceSteps = [
   {label:'Import', pages:['Families','Address review']},
   {label:'Routes', pages:['Route planner','Teams']},
   // Hope, 2026-12-03: after routes, go straight to what the mail merge will look like. Letter review is the second tab.
-  {label:'Mail merge', pages:['Letter pages','Letter review']},
+  {label:'Mail merge', pages:['Letter pages','Letter review','Toy sorting']},
 ] as const;
 
 // Step 1 opens where its work is: Address review holds every kind of import work (addresses, duplicates, out of area,

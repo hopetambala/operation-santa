@@ -12,6 +12,8 @@ description: "Look at flagged letters, page through each route as it will print,
 
 ![Mail merge on the demo season: the route list on the left, a route's letter pages on the right]({{ '/assets/images/mail-merge.png' | relative_url }})
 
+For [toy demand, priority letters and toy sorting]({{ '/printing/toy-sorting/' | relative_url }}), use the **Toy sorting** tab. It works as soon as sign-ups are imported.
+
 Before there are any routes, Mail merge shows what the step is for and a button to the step that comes first.
 
 1. [Look at the flagged letters]({{ '/sign-ups/letter-cleanup/' | relative_url }}) in Letter review. Everything else prints as written.

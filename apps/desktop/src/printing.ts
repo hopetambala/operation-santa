@@ -2,7 +2,7 @@ import {routeMap} from './packet-map';
 export {routeMap,routeMapFont} from './packet-map';
 import {jsPDF} from 'jspdf';
 import QRCode from 'qrcode';
-import {currentRoadRoute,type Season,type Route,type Family,noLetter,routeStats,addressLines,navAddress,clock,duration,checks,familyChecks,bags,held,letterOf,diffSincePrint,phoneDisplay,printCheck,notReady,notReadyText} from './model';
+import {currentRoadRoute,type Season,type Route,type Family,noLetter,routeStats,addressLines,navAddress,clock,duration,checks,familyChecks,bags,held,letterOf,diffSincePrint,phoneDisplay,printCheck,notReady,notReadyText,plural} from './model';
 import {assetData} from './native';
 // US Letter in points, 1" margins (R-MRG-1).
 const W=612,H=792,M=72,CW=W-2*M,BOTTOM=H-54;
@@ -130,7 +130,7 @@ async function routeInto(doc:Doc,r:Route,s:Season,o:Options){
   sheet(doc,r,s);
   doc.pad(o.duplex);
   const first=doc.pages+1;
-  labels(doc,labelItems(st.stops.map(({f,stopLabel})=>({f,title:`Route ${r.number} – Stop ${stopLabel}`})),s),s);
+  labels(doc,labelItems(st.stops.map(({f,stopLabel})=>({f,title:stopTitle(r.number,stopLabel)})),s),s);
   const stickers={first,last:doc.pages};
   doc.pad(o.duplex);
   const afterLabels=doc.pages+1;
@@ -167,8 +167,67 @@ export async function replacement(r:Route,s:Season,o:Options={}){const d=diffSin
 // at the top of the page, out of sight of the button (Nov 28 season run). Now the ready families print, and the check-in
 // sheet lists the rest with why, so the coordinator can print them once they're sorted out.
 export async function pickupPacket(s:Season,o:Options={}){const all=s.families.filter(f=>f.mode==='pickup'&&f.status!=='cancelled').sort((a,b)=>a.name.localeCompare(b.name));if(!all.length)throw Error('No pickup families yet.');// A family not ready in Airtable stays out the same way routes leave it off, with Airtable's reason on the check-in sheet.
-const checked=all.map(f=>({f,errors:notReady(f)?[`#${f.id}: ${notReadyText(f)}`]:familyChecks({...f,mode:'home',geo:'manual',lat:0,lon:0},s).errors.filter(e=>!/address|placeholder/.test(e))}));const fams=checked.filter(x=>!x.errors.length).map(x=>x.f);const held=checked.filter(x=>x.errors.length).map(x=>({id:x.f.id,name:x.f.name,reason:x.errors[0].replace(/^#\d+:\s*/,'')}));if(!fams.length)throw Error(`No pickup family is ready to print. ${checked.slice(0,12).map(x=>x.errors[0]).join(' ')}`);const doc=new Doc(await loadFont());const v=s.prints.filter(p=>p.route===0).length+1;doc.stamp=`Pickup event · v${v} · printed ${new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`;doc.newPage('Pickup check-in');doc.heading('Pickup event · Check-in',18);const guide=reservePrintGuide(doc,s,o.duplex);doc.table([{title:'ENTRY',w:52},{title:'FAMILY',w:120},{title:'RSVP',w:72},{title:'KIDS',w:34},{title:'BAGS',w:36},{title:'SIGNATURE',w:154}],fams.map(f=>[`#${f.id}`,f.name,f.rsvp.replaceAll('_',' '),String(f.children.length),String(bags(f,s.settings)),'\n_________________________']),10,false);if(held.length){doc.heading(`Not in this packet (${held.length})`,12);doc.table([{title:'ENTRY',w:52},{title:'FAMILY',w:120},{title:'WHY',w:296}],held.map(h=>[`#${h.id}`,h.name,h.reason]),10,false);}for(const f of fams)await letter(doc,f,s,{title:`Pickup · ${f.name}`,continued:`Pickup · ${f.name}`,right:`#${f.id}`},o.duplex);doc.pad(o.duplex);const first=doc.pages+1;labels(doc,labelItems(fams.map(f=>({f,title:`Pickup – #${f.id}`})),s),s);guide({first,last:doc.pages},[{first:1,last:first-1}]);return {bytes:doc.finish(),version:v,pages:doc.pages,held};}
+const checked=all.map(f=>({f,errors:notReady(f)?[`#${f.id}: ${notReadyText(f)}`]:familyChecks({...f,mode:'home',geo:'manual',lat:0,lon:0},s).errors.filter(e=>!/address|placeholder/.test(e))}));const fams=checked.filter(x=>!x.errors.length).map(x=>x.f);const held=checked.filter(x=>x.errors.length).map(x=>({id:x.f.id,name:x.f.name,reason:x.errors[0].replace(/^#\d+:\s*/,'')}));if(!fams.length)throw Error(`No pickup family is ready to print. ${checked.slice(0,12).map(x=>x.errors[0]).join(' ')}`);const doc=new Doc(await loadFont());const v=s.prints.filter(p=>p.route===0).length+1;doc.stamp=`Pickup event · v${v} · printed ${new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`;doc.newPage('Pickup check-in');doc.heading('Pickup event · Check-in',18);const guide=reservePrintGuide(doc,s,o.duplex);doc.table([{title:'ENTRY',w:52},{title:'FAMILY',w:120},{title:'RSVP',w:72},{title:'KIDS',w:34},{title:'BAGS',w:36},{title:'SIGNATURE',w:154}],fams.map(f=>[`#${f.id}`,f.name,f.rsvp.replaceAll('_',' '),String(f.children.length),String(bags(f,s.settings)),'\n_________________________']),10,false);if(held.length){doc.heading(`Not in this packet (${held.length})`,12);doc.table([{title:'ENTRY',w:52},{title:'FAMILY',w:120},{title:'WHY',w:296}],held.map(h=>[`#${h.id}`,h.name,h.reason]),10,false);}for(const f of fams)await letter(doc,f,s,{title:`Pickup · ${f.name}`,continued:`Pickup · ${f.name}`,right:`#${f.id}`},o.duplex);doc.pad(o.duplex);const first=doc.pages+1;labels(doc,labelItems(fams.map(f=>({f,title:pickupTitle(f)})),s),s);guide({first,last:doc.pages},[{first:1,last:first-1}]);return {bytes:doc.finish(),version:v,pages:doc.pages,held};}
 // Cleanup proof / coordinator holds: any set of families, letters only, by Entry ID.
 export async function letterProof(fams:Family[],s:Season,title:string){const doc=new Doc(await loadFont());doc.stamp=`${title} · ${new Date().toLocaleString()}`;for(const f of [...fams].sort((a,b)=>a.id.localeCompare(b.id)))await letter(doc,{...f,flags:f.flags.filter(x=>x!=='do_not_share_with_volunteers')},s,{title:`${title} · #${f.id}`,continued:`${title} · #${f.id}`,right:'',coordinator:true});return {bytes:doc.finish(),pages:doc.pages};}
 export async function labelTest(s:Season){const doc=new Doc(await loadFont());labels(doc,[],s,true);return doc.pdf.output('arraybuffer');}
 export const fileStamp=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}`};
+
+import {sortingPlan,stopTitle,pickupTitle,wish,demand,ageBands,type Batch,type Output} from './sorting';
+
+// A separate plain-paper job. Never marks a route or pickup packet printed.
+export async function sortingPdf(s:Season,batch:Batch,output:Output){
+  const plan=sortingPlan(s);
+  const doc=new Doc(await loadFont());
+  const stamp=fileStamp();
+  if(output==='demand'){
+    if(!plan.wishing.length)throw Error('No families need toys yet.');
+    const d=demand(plan.wishing);
+    doc.stamp='Toy demand · '+stamp;
+    doc.newPage('Toy demand');
+    doc.heading('Toy demand · children per toy and age',17);
+    doc.text(`${plural(d.children,'child','children')} in ${plural(plan.wishing.length,'family','families')}, including families still in Letter review. Same toy and age words as the wish lists.`,11);
+    const cols=[{title:'Toy',w:104},...ageBands.map(a=>({title:a,w:48})),{title:'Total',w:48}];
+    for(const [name,rows] of [['First choices',d.first],['Second choices',d.second]] as const){
+      doc.heading(name+' · children',14);
+      doc.table(cols,rows.map(r=>[r.label,...r.cells.map(n=>n?String(n):''),String(r.total)]),10,false);
+    }
+    doc.y+=10;
+    doc.small('A choice that names two toys counts in both rows.'+(d.blankFirst?` ${plural(d.blankFirst,'child','children')} with no first choice.`:''),9,'#555');
+    if(plan.uncounted)doc.small(`Not counted: ${plural(plan.uncounted,'family','families')} on hold, not ready, toy tag or special purchase.`,9,'#555');
+    return {bytes:doc.finish(),pages:doc.pages};
+  }
+  const families=plan.batches[batch];
+  if(!families.length)throw Error('No families are ready in this batch.');
+  if(output==='letters'){
+    doc.stamp='Private · Coordinator letters · '+stamp;
+    for(const f of families){
+      const title=plan.bags.get(f.id)!.letter;
+      await letter(doc,f,s,{title,continued:title,right:'Coordinator only · #'+f.id});
+    }
+  }else if(output==='volunteers'){
+    const day=batch==='pickup'?'DAY 1    /    PICKUP FAMILIES':'DAY 2    /    TOY SORTING';
+    doc.stamp=(batch==='pickup'?'Day 1 · Pickup families · ':'Day 2 · Toy sorting · ')+stamp;
+    const per=Math.max(1,s.settings.kidsPerBag);
+    for(const f of families){
+      const bag=plan.bags.get(f.id)!;
+      const count=bags(f,s.settings);
+      doc.newPage(bag.title);
+      doc.small('OPERATION SANTA    /    '+day);
+      doc.heading(bag.title,24);
+      doc.text(`On each bag write "${bag.mark} · Bag _ of ${count}". Check off each child as you pack.`,12);
+      doc.text('Use the choices first. Letter mentions are clues. Ask the lead about missing details.',11);
+      const cols=[{title:'Child',w:40},{title:'Age',w:56},{title:'First choice',w:104},{title:'Second choice',w:104},{title:'Letter mentions',w:124},{title:'Done',w:40}];
+      for(let b=0;b<count;b++){
+        doc.room(150);
+        doc.heading('Bag '+(b+1)+' of '+count,15);
+        doc.table(cols,f.children.slice(b*per,(b+1)*per).map((c,i)=>{
+          const w=wish(c);
+          return [String(b*per+i+1),w.age,w.first,w.second,w.mentions,''];
+        }),11,true);
+        doc.text('QA initials  ________',11,{gap:8});
+      }
+    }
+  }else throw Error('Choose a print format.');
+  return {bytes:doc.finish(),pages:doc.pages};
+}

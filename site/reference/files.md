@@ -30,6 +30,7 @@ The Airtable sign-ups table, downloaded with the view's **Download CSV**, or an 
 |---|---|
 | Family | Family Name, Contact Phone Number, Contact Email, Created On |
 | Address | House Number, Ordinal, Street Name, Suffix, Apartment/Unit, City & State, Zip Code, Gate Code / Additional Address Info (or a single Full Address column) |
+| Toy sorting (optional) | [Priority]({{ '/printing/toy-sorting/' | relative_url }}) accepts 1, 2 or 3. Print unassigned families separately. |
 | Map position (optional) | Latitude, Longitude |
 | Questions | Below the Poverty Level? (printed as Rudolph Route), Pick-Up Event? and Eaton Fire Impact (2025: the hardship question ending in "Eaton Fire / Hardship", any year; Eaton Fire Impact prints as Eaton Status), Previous Participation, How did you hear about us?, Other Open Answer |
 | Notes | Jaycee Notes, Additional Information, Special Requests Notes |
