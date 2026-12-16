@@ -1,0 +1,216 @@
+import {expect,it} from 'vitest';
+import {getDocument} from 'pdfjs-dist/legacy/build/pdf.mjs';
+import {demoSeason,emptySeason,blankChild,snapshot,attachmentFrom,routeStats,issues} from './model';
+import {parseRows,parseImport,mergeImport} from './importer';
+import {priority,sortingPlan,wish,demand,stopTitle} from './sorting';
+import {sortingPdf,combined,pickupPacket} from './printing';
+import {demo} from './solver';
+import {purge} from './workflow';
+
+async function read(bytes:ArrayBuffer){
+  const pdf=await getDocument({data:new Uint8Array(bytes),useSystemFonts:false}).promise;
+  try{
+    const pages:string[]=[];
+    for(let i=1;i<=pdf.numPages;i++){
+      const page=await pdf.getPage(i);
+      const content=await page.getTextContent();
+      pages.push(content.items.map(x=>'str' in x?x.str:'').join(' ').replace(/\s+/g,' '));
+    }
+    return pages;
+  }finally{await pdf.destroy()}
+}
+const approve=(s:ReturnType<typeof demoSeason>)=>{for(const f of s.families)for(const c of f.children)c.state='approved';};
+
+it('imports optional Priority from CSV and sync, then follows edits and clears without guessing from need',async()=>{
+  const s=emptySeason();
+  const csv='Entry ID,Family Name,Child #1: Name,Priority\n10,Example,Sample, 3 \n2,Second,Sample,1\n4,Third,Sample,1\n7,Fourth,Sample,2';
+  mergeImport(s,await parseImport(new File([csv],'test.csv')),'');
+  // Imports mutate in place; a new array refreshes the family index, as the app's state updates do.
+  s.families=[...s.families];
+  s.routes=[{number:1,label:'Route 1',ids:s.families.map(f=>f.id),kind:'normal',team:'',pinned:[],locked:false}];
+  expect(sortingPlan(s).batches.assigned.map(f=>f.id)).toEqual(['2','4','7','10']);
+  const row={'Entry ID':'10','Family Name':'Example','Child #1: Name':'Sample'};
+  mergeImport(s,parseRows([{...row,Priority:1}],'Sync','h',[],{api:true}),'');
+  expect(priority(s.families[0])).toBe('1');
+  mergeImport(s,parseRows([row],'Sync','h2',[],{api:true}),'');
+  expect(priority(s.families[0])).toBe('unassigned');
+  for(const value of ['0','11','1, 2','3rd','','4','yes','01']){
+    expect(priority({...s.families[0],raw:{Priority:value},rudolph:'yes'})).toBe('unassigned');
+  }
+});
+
+it('packs pickup families as their own Day 1 batch and holds deliveries until they are routed',async()=>{
+  const s=demoSeason(10);
+  approve(s);
+  const [pickup,held,childHold,flag,missing,cancelled,review,upload,none,plain]=s.families;
+  expect(pickup.mode).toBe('pickup');
+  pickup.raw.Priority='1';
+  held.flags=['do_not_share_with_volunteers'];
+  childHold.children[1].state='do_not_print';
+  flag.airtableFlags='Issue';
+  missing.missing=true;
+  cancelled.status='cancelled';
+  review.children[0].state='flagged';
+  upload.children[0].files=[attachmentFrom('a','bad.pdf','fake','')];
+  none.children=[];
+  let plan=sortingPlan(s);
+  expect(plan.batches.pickup).toEqual([pickup]);
+  expect(plan.batches.assigned).toEqual([]);
+  expect(plan.batches.unassigned).toEqual([]);
+  expect(plan.waiting).toEqual([plain]);
+  // Families still in Letter review keep their toy choices, so they count toward demand.
+  expect(plan.wishing).toEqual([pickup,review,upload,plain]);
+  expect(plan.uncounted).toBe(5);
+  expect(plan.skipped).toHaveLength(7);
+  expect(plan.bags.get(pickup.id)).toEqual({title:`Pickup – #${pickup.id}`,mark:`Pickup #${pickup.id}`,letter:`Pickup · ${pickup.name}`});
+  s.routes=[{number:4,label:'Route 4',ids:[plain.id,pickup.id],kind:'normal',team:'',pinned:[],locked:false}];
+  plan=sortingPlan(s);
+  // A pickup family stays a pickup even if it slipped onto a route.
+  expect(plan.batches.pickup).toEqual([pickup]);
+  expect(plan.batches.unassigned).toEqual([plain]);
+  expect(plan.batches.assigned).toEqual([plain]);
+  expect(plan.bags.get(plain.id)?.mark).toMatch(/^R4 S\d+$/);
+  await expect(sortingPdf(s,'2','letters')).rejects.toThrow('No families');
+  purge(s);
+  expect(sortingPlan(s).wishing).toHaveLength(0);
+});
+
+it('names each bag exactly like its delivery label and pickup label, bag for bag',async()=>{
+  const s=demo();
+  approve(s as never);
+  s.settings.kidsPerBag=2;
+  const r=s.routes.find(r=>!issues(r,s).length&&r.ids.some(id=>s.families.find(f=>f.id===id)!.children.length>2))!;
+  expect(r).toBeTruthy();
+  for(const f of s.families)f.raw.Priority='1';
+  const labels=(await read((await combined([r],s)).bytes)).filter(p=>p.includes('Bag labels'));
+  const wishes=await read((await sortingPdf(s,'1','volunteers')).bytes);
+  const plan=sortingPlan(s);
+  for(const {f,stopLabel} of routeStats(r,s).stops){
+    const title=stopTitle(r.number,stopLabel);
+    expect(plan.bags.get(f.id)?.title).toBe(title);
+    const n=Math.ceil(f.children.length/2);
+    expect(labels.join(' ')).toContain(`${title} Entry ID: ${f.id} · Bag ${n} of ${n}`);
+    expect(wishes.find(p=>p.includes(title+' '))).toContain(`Bag ${n} of ${n}`);
+  }
+  const pickups=s.families.filter(f=>f.mode==='pickup'&&plan.batches.pickup.includes(f));
+  expect(pickups.length).toBeGreaterThan(0);
+  {
+    const packet=(await read((await pickupPacket(s)).bytes)).join(' ');
+    for(const f of pickups)expect(packet).toContain(`${plan.bags.get(f.id)!.title} Entry ID: ${f.id}`);
+  }
+},30000);
+
+it('holds a family whose stop moved after its route printed until the route is reprinted',()=>{
+  const s=demo();
+  approve(s as never);
+  const r=s.routes.find(r=>r.ids.length>2)!;
+  s.prints.push({id:'p',route:r.number,version:1,at:'now',snapshot:snapshot(r,s)});
+  const [first,...rest]=r.ids;
+  expect(sortingPlan(s).skipped.some(x=>r.ids.includes(x.family.id))).toBe(false);
+  r.ids=[...rest,first];
+  const moved=sortingPlan(s).skipped.filter(x=>r.ids.includes(x.family.id));
+  expect(moved.length).toBeGreaterThan(0);
+  expect(moved[0].reason).toBe(`Stop moved since ${r.label} printed. Reprint it so the labels match.`);
+  s.prints.push({id:'p2',route:r.number,version:2,at:'now',snapshot:snapshot(r,s)});
+  expect(sortingPlan(s).skipped.some(x=>r.ids.includes(x.family.id))).toBe(false);
+});
+
+it('uses constant categories, including Spanish, and never copies unrecognized free text',()=>{
+  const child={...blankChild('id'),age:'12 months',first:'Muñeca para Ana',second:'private',letter:'Quiero una bicicleta y un libro'};
+  expect(wish(child)).toEqual({age:'Under 3',first:'Dolls',second:'Ask lead',mentions:'Books, Bike'});
+  expect(wish({...child,age:'555-0133',state:'approved',clean:'Juegos de mesa'})).toMatchObject({age:'Ask lead',mentions:'Games or puzzles'});
+});
+
+it('recognizes every 2026 form toy choice and age choice',()=>{
+  // The Toys table's 15 choices, English and Spanish, and the form's age options.
+  const choices=[['🫟 Play-Doh or Slime','Play-Doh o Slime','Play-Doh or slime'],['💃 Dolls or Barbies','Muñecas o Barbies','Dolls'],['🍏 Food or Kitchen Toys','Comida o Juguetes de Cocina','Kitchen or food toys'],
+    ['🎩 Dress Up','Disfraces','Dress up'],['📘 Books','Libros','Books'],['⚽ Balls or Sports Equipment','Pelotas o Equipo Deportivo','Sports gear'],['🎒 Backpack','Mochila','Backpack'],
+    ['🧩 Games or Puzzles','Juegos o Rompecabezas','Games or puzzles'],['🚧 Blocks or Construction Toys','Bloques o Juguetes de Construcción','Building sets'],['🎵 Music','Música','Music toys'],
+    ['🔬 Science','Ciencia','Science kit'],['🧸 Plushes or Stuffed Animals','Peluches o Animales de Peluche','Stuffed animals'],['🚗 Cars or Vehicle Toys',' Autos o Juguetes de Vehículos','Cars or trucks'],
+    ['🦸 Action Figures','Figuras de Acción','Action figures'],['🎨 Art Supplies','Materiales de Arte','Art supplies']];
+  for(const [en,es,label] of choices){
+    expect(wish({...blankChild('x'),first:en}).first).toBe(label);
+    expect(wish({...blankChild('x'),first:es}).first).toBe(label);
+  }
+  const age=(a:string)=>wish({...blankChild('x'),age:a}).age;
+  expect(age('Infant (Infante or 婴儿)')).toBe('Under 3');
+  expect(age('2')).toBe('Under 3');
+  expect(age('13')).toBe('13–18');
+  expect(age('14+')).toBe('13–18');
+  expect(age('Teen')).toBe('Ask lead');
+});
+
+it('pulls donor toy tags and special purchases out of the volunteer stacks',()=>{
+  const s=demoSeason(3);
+  approve(s);
+  s.routes=[{number:1,label:'Route 1',ids:s.families.filter(f=>f.mode!=='pickup').map(f=>f.id),kind:'normal',team:'',pinned:[],locked:false}];
+  const [,tag,special]=s.families;
+  tag.raw['Toy Tag']='checked';
+  special.raw['Special Purchase']=true as never;
+  const plan=sortingPlan(s);
+  expect(plan.skipped.map(x=>[x.family.id,x.reason])).toEqual([[tag.id,'Toy tag: a donor is covering these gifts'],[special.id,'Special purchase: the committee packs this family']]);
+  expect(plan.wishing).not.toContain(tag);
+  tag.raw['Toy Tag']='';
+  expect(sortingPlan(s).skipped.map(x=>x.family.id)).toEqual([special.id]);
+});
+
+it('counts children per toy and age band for Day 1 inventory and the supply run',async()=>{
+  const s=demoSeason(1);
+  const f=s.families[0];
+  f.children=[
+    {...blankChild('a'),age:'4',first:'Muñeca',second:'Legos y libros'},
+    {...blankChild('b'),age:'5 años',first:'una muñeca',second:''},
+    {...blankChild('c'),age:'11',first:'something private',second:'Bicicleta'},
+    {...blankChild('d'),age:'',first:'',second:'bike'},
+  ];
+  const d=demand([f]);
+  expect(d.children).toBe(4);
+  expect(d.blankFirst).toBe(1);
+  expect(d.first).toEqual([
+    {label:'Dolls',cells:[0,2,0,0,0,0],total:2},
+    {label:'Ask lead',cells:[0,0,0,1,0,0],total:1},
+  ]);
+  expect(d.second).toEqual([
+    {label:'Building sets',cells:[0,1,0,0,0,0],total:1},
+    {label:'Books',cells:[0,1,0,0,0,0],total:1},
+    {label:'Bike',cells:[0,0,0,1,0,1],total:2},
+  ]);
+  for(const c of f.children)c.state='approved';
+  const pdf=(await read((await sortingPdf(s,'assigned','demand')).bytes)).join(' ');
+  expect(pdf).toContain('4 children in 1 family');
+  expect(pdf).toContain('Dolls');
+  expect(pdf).not.toContain('private');
+  expect(pdf).not.toContain(f.name);
+});
+
+it('prints Day 2 wish lists in priority order without identifying data',async()=>{
+  const s=demoSeason(4);
+  approve(s);
+  const [,a,b,c]=s.families;
+  a.raw.Priority='3';b.raw.Priority='1';c.raw.Priority='2';
+  s.routes=[{number:1,label:'HiddenRoute',ids:[c.id,b.id,a.id],kind:'normal',team:'',pinned:[],locked:false}];
+  s.settings.kidsPerBag=1;
+  b.name='PrivateSurname';b.street='HiddenStreet';b.access='SecretGate';b.additional='HiddenNote';
+  Object.assign(b.children[0],{name:'HiddenChild',clean:'Ask HiddenChild for a scooter',translation:'HiddenTranslation',first:'Books for HiddenChild',second:'HiddenWish 626-555-0101',age:'HiddenAge'});
+  const before=snapshot(s.routes[0],s);
+  const plan=sortingPlan(s);
+  const volunteers=await read((await sortingPdf(s,'assigned','volunteers')).bytes);
+  const letters=await read((await sortingPdf(s,'assigned','letters')).bytes);
+  expect(letters.join(' ')).toContain('PrivateSurname');
+  const order=[b,c,a].map(f=>plan.bags.get(f.id)!.title);
+  // Priority 1, then 2, then 3, whatever the stop order.
+  expect(order.map(t=>volunteers.findIndex(p=>p.includes(t+' ')))).toEqual([0,1,2]);
+  for(const f of [a,b,c]){
+    expect(volunteers.join(' ')).not.toContain('#'+f.id);
+    // Private letters carry the packet letter's heading, so each matches its packet page.
+    expect(plan.bags.get(f.id)!.letter).toMatch(/^HiddenRoute · Stop \d+$/);
+    expect(letters.find(x=>x.includes(plan.bags.get(f.id)!.letter+' '))).toContain(f.name);
+  }
+  expect(volunteers.join(' ')).toContain('Scooter');
+  expect(volunteers.join(' ')).toContain('QA initials');
+  expect(volunteers.join(' ')).toMatch(/On each bag write "R1 S\d+ · Bag _ of \d+"/);
+  expect(volunteers.join(' ')).not.toMatch(/Hidden|PrivateSurname|SecretGate|555-01|Priority|Rudolph|Eaton|Maple|Entry ID|example.invalid/i);
+  b.raw.Priority='3';
+  expect(snapshot(s.routes[0],s)).toEqual(before);
+  expect(s.prints).toHaveLength(0);
+},20000);

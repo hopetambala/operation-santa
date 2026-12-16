@@ -47,7 +47,11 @@ export function MergePage({f,title,right,look=0}:{f:Family;title:string;right:st
 
 // Step 3 (Hope, 2026-12-03): the landing page is what the mail merge will look like. Routes are already planned, so each
 // family's page shows in its route's stop order; printing happens here. Letter review is the step's second tab.
-export function MailMerge({ctx}:{ctx:Ctx}){const {s,update,setError,setToast,busy,setBusy}=ctx;const [duplex,setDuplex]=useState(false);const [includeManifest,setIncludeManifest]=useState(false);
+import {ToySorting} from './ToySorting';
+export function MailMerge({ctx,sorting=false}:{ctx:Ctx;sorting?:boolean}){
+  return sorting?<ToySorting ctx={ctx}/>:<RoutePackets ctx={ctx}/>;
+}
+function RoutePackets({ctx}:{ctx:Ctx}){const {s,update,setError,setToast,busy,setBusy}=ctx;const [duplex,setDuplex]=useState(false);const [includeManifest,setIncludeManifest]=useState(false);
  const [batchGuide,setBatchGuide]=useState<{file:string;format:string;stickers:string;plain:string;duplex:boolean}|null>(null);
  const [nav,setNav]=useState<Route|null>(null);const [show,setShow]=useState(false);const [pickupNote,setPickupNote]=useState('');
  // The checks depend only on the season; at 740 families / 50 routes they took 257ms, so a toggle here doesn't re-run them.

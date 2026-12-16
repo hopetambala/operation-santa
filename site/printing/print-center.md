@@ -9,7 +9,9 @@ description: "Fix what blocks printing, then print one complete packet per Santa
 {: .no_toc }
 
 **Who:** print lead, with the coordinator for anything that blocks printing.
-**When:** about December 19, after the plan is frozen.
+**When:** the evening of December 20, after letters close at 5pm and the plan is frozen.
+
+For toy demand counts, letters in priority order or toy-sorting wish lists, go to [Toy sorting]({{ '/printing/toy-sorting/' | relative_url }}).
 
 1. TOC
 {:toc}

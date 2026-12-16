@@ -9,7 +9,7 @@ description: "See exactly what changed on a printed route, reprint only those pa
 {: .no_toc }
 
 **Who:** coordinator and print lead.
-**When:** after any change to a route that has been printed, from December 19 to the morning of December 24.
+**When:** after any change to a route that has been printed, from December 20 to the morning of December 24.
 
 1. TOC
 {:toc}

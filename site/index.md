@@ -34,7 +34,7 @@ Earlier guide screenshots show version 0.4.5. The routing guide describes the 0.
 | Before November | Install the app, create the season file | Coordinator | [Start here]({{ '/start-here/' | relative_url }}) |
 | November | Sign-ups come in. Import them, check addresses, read letters | Coordinator, route planner, letter cleaners | [1. Import]({{ '/sign-ups/' | relative_url }}) |
 | From December 1 | Draft routes, add Santa teams, fit in late sign-ups | Route planner, coordinator | [2. Routes]({{ '/routing/' | relative_url }}) |
-| About December 19 | Freeze the plan, check, print team packets | Print lead, coordinator | [3. Mail merge]({{ '/mail-merge/' | relative_url }}) |
-| December 20–23 | Late changes, replacement pages, calls to team leads | Coordinator, print lead | [Reprints and the call list]({{ '/printing/reprints/' | relative_url }}) |
+| December 20 | Toy sorting Day 1. After letters close at 5pm: final import, freeze the plan, check, print team packets | Print lead, coordinator | [3. Mail merge]({{ '/mail-merge/' | relative_url }}) |
+| December 21–23 | Pickup event, late changes, replacement pages, calls to team leads, toy sorting Day 2 (Dec 23) | Coordinator, print lead, toy sorting lead | [Reprints and the call list]({{ '/printing/reprints/' | relative_url }}) |
 | December 24 | Pick up team packets and check departure times | Santa team leads | [Christmas Eve]({{ '/christmas-eve/' | relative_url }}) |
 | By January 31 | Purge children's and families' details | Coordinator | [After the season]({{ '/after-the-season/purge/' | relative_url }}) |

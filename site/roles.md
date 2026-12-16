@@ -26,6 +26,10 @@ Owns the season file and its passphrase, imports sign-ups, decides on late chang
 12. [Purge at season end]({{ '/after-the-season/purge/' | relative_url }})
 13. [Settings]({{ '/reference/settings/' | relative_url }}) and [Change log]({{ '/reference/change-log/' | relative_url }})
 
+## Toy sorting lead
+
+[Count toy demand, pack pickup families on Day 1 and prepare the Day 2 tables]({{ '/printing/toy-sorting/' | relative_url }}). Hand out wish lists named by route and stop, and keep full letters and labels with the committee.
+
 ## Route planner
 
 Checks addresses, builds and balances the routes, and fits in late sign-ups. Works on the coordinator's computer or a copy of the season file the coordinator hands over.
