@@ -9,12 +9,14 @@ description: "Plan balanced routes that fit the evening, then adjust them with l
 {: .no_toc }
 
 **Who:** route planner.
-**When:** first draft from about December 1, again whenever sign-ups change, and a final re-plan before the freeze.
+**When:** draft when sign-ups are ready, revise as needed and finalize routes on December 22.
 
 1. TOC
 {:toc}
 
 ## Before you start
+
+For **December 24, 2026**, teams leave at **4 PM**, begin deliveries at **4:30 PM** and return at **7:30 PM**. Check [Route timing](#route-timing) before planning. Set the departure to 4 PM and the window end to 7:30 PM. The app reserves a 15-minute buffer, so the hard limit is at most 195 minutes. Check early stops separately because the app estimates travel from departure and does not wait for the first delivery time.
 
 - Click **Look up N addresses**, and clear the **Addresses** tab in [Address review]({{ '/sign-ups/address-review/' | relative_url }}). Families without a confirmed address can't be routed.
 - Check the North Pole address in [Settings]({{ '/reference/settings/' | relative_url }}), and the times in [Route timing](#route-timing).
@@ -57,7 +59,7 @@ If there aren't enough teams, a yellow note stays under the controls: "12 famili
 
 - choose **As few as fit** and plan again to see how many teams you need, then recruit to that number;
 - add teams and re-plan; or
-- if more teams are unavailable, extend the delivery window only as needed, up to 8:45 PM. Update both **Delivery window ends** and **Hard limit (minutes)** in [Route timing](#route-timing).
+- if more teams are unavailable, review the stop assignments with the coordinator before finalizing the plan.
 
 ### What re-planning keeps
 
@@ -126,7 +128,9 @@ Out-of-area families can only go on special routes, unless they're marked **Incl
 
 **Route timing** is a folded panel below the routes; **Change timing**, under TARGET · LIMIT, opens it. Its summary line says what's set, for example "Teams leave at 4:30 PM and must be back by 8:15 PM. Each stop counts 12 min at the door plus 4 min parking." Open it to change the times, then click **Save route timing**; every route's times update at once. A stop is never counted as less than 5 or more than 25 minutes.
 
-**When teams go out**
+**App defaults**
+
+Use the [2026 schedule](#before-you-start) for this season. Older seasons and screenshots may show different times.
 
 | Setting | Default | What it does |
 |---|---|---|

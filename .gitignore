@@ -20,3 +20,6 @@ docs/
 
 # Walkthrough videos stay on the Desktop, not in git
 walkthroughs/*.mp4
+
+# Browser demo generated before the Pages build
+site/assets/home/live/

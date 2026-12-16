@@ -9,7 +9,7 @@ description: "Fix what blocks printing, then print one complete packet per Santa
 {: .no_toc }
 
 **Who:** print lead, with the coordinator for anything that blocks printing.
-**When:** the evening of December 20, after letters close at 5pm and the plan is frozen.
+**When:** on Routing Day, December 22, after finalizing route sheets and freezing the plan.
 
 For toy demand counts, letters in priority order or toy-sorting wish lists, go to [Toy sorting]({{ '/printing/toy-sorting/' | relative_url }}).
 

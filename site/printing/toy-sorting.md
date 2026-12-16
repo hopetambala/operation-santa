@@ -16,10 +16,12 @@ Open **Mail merge → Toy sorting** after importing sign-ups. Each bag is named 
 
 | When | What | Print for · Batch |
 |---|---|---|
-| Dec 20, morning | Set up sorting tables and take toy inventory | **Committee · Toy demand counts** |
-| Dec 20, afternoon | Pack bags for pickup families before the Dec 21 pickup event | **Volunteers · Wish lists** or **Coordinator · Private letters** · **Pickup families · Day 1** |
-| Dec 20, after letters close at 5pm | Import one last time, plan routes, [freeze]({{ '/routing/late-changes/' | relative_url }}#freeze-the-plan) and [print route packets]({{ '/printing/print-center/' | relative_url }}) | Mail merge → Letter pages |
-| Dec 23 | Day 2: pack and check delivery bags, priority 1 first | **Volunteers · Wish lists** · **Priority 1 → 2 → 3, then unassigned** |
+| Dec 18 | Receive the bulk toy delivery | — |
+| Dec 20, 8 AM | Set up sorting tables and take toy inventory | **Committee · Toy demand counts** |
+| Dec 20, 1–5 PM | Sort toys and pack bags for pickup families before the Dec 21 pickup event | **Volunteers · Wish lists** or **Coordinator · Private letters** · **Pickup families · Day 1** |
+| Dec 21 | Set up at 4:30 PM. Families check in at 5 PM for visits from 5:30 to 7:30 PM | [Pickup packet]({{ '/printing/pickup-event/' | relative_url }}) |
+| Dec 22, Routing Day | Check the final import, finalize routes and route sheets, [freeze]({{ '/routing/late-changes/' | relative_url }}#freeze-the-plan) and [print route packets]({{ '/printing/print-center/' | relative_url }}) | Mail merge → Letter pages |
+| Dec 23, 12:30–7 PM | Day 2 committee setup at 12:30 PM. Volunteers pack, label and check delivery bags from 1 to 7 PM, priority 1 first | **Volunteers · Wish lists** · **Priority 1 → 2 → 3, then unassigned** |
 
 ## Count toy demand (Day 1)
 
@@ -33,7 +35,7 @@ Pickup families come to the Dec 21 pickup event, before Day 2, so their bags are
 
 ## Print the highest priority first (Day 2)
 
-Delivery wish lists can print once routes are planned. Plan and print the routes on the evening of Dec 20, after letters close.
+Delivery wish lists can print once routes are planned. Finalize and print the routes on Dec 22, ready for the Dec 23 sorting shift.
 
 1. In Airtable, add **Priority** to the Letters table as a single select with options **1**, **2** and **3**, or use a number field with those values. Include the column in the export view, then import or sync again.
 2. Choose **Priority 1 → 2 → 3, then unassigned** for one PDF. To print in stages, choose **Priority 1**, **Priority 2**, **Priority 3** and **Unassigned** in turn. Within each group the app sorts by Entry ID. Pick one approach so no family prints twice.

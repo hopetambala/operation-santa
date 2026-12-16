@@ -45,7 +45,7 @@ MyRouteOnline’s [Import a file guide](https://www.myrouteonline.com/user-guide
    - Map **Service Time** to the column of planned minutes.
    - Click **Import Now**.
 4. Fix any address shown in **red** before planning: MyRouteOnline couldn't find it on the map. Correct the text or place the pin by hand.
-5. Set the North Pole as both start and end, and set the departure time to 4:30 PM. Review the imported service times before planning.
+5. Set the North Pole as both start and end, and set the departure time to 4 PM for 2026. Review the imported service times before planning.
 6. Set the number of routes and generate them.
 7. Print or export each route.
 
