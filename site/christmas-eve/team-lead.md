@@ -9,7 +9,7 @@ description: "For Santa team leads: how to load the car, find each house, and wh
 {: .no_toc }
 
 **Who:** Santa team leads. You don't need the app or a computer.
-**When:** December 24, before you leave the North Pole.
+**When:** December 24, 2026. Check in from 11 AM and collect your route by 12:30 PM. Instructions start at 3:40 PM. Leave at 4 PM, start visits at 4:30 PM and return at 7:30 PM.
 
 1. TOC
 {:toc}

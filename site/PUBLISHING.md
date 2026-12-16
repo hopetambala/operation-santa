@@ -96,9 +96,14 @@ jobs:
 
 ## Preview locally
 
-Needs Ruby and Bundler.
+The home layout lives in `_layouts/volunteer-home.html`. Its live sample imports the desktop planner, map and sorting functions from a separate browser entry point. The Pages workflow generates `assets/home/live/` before Jekyll runs. Rebuild it after changing those functions. The demo uses only fictional sign-ups.
+
+From the repository root with Node.js, Ruby and Bundler installed, run the following commands.
 
 ```bash
+npm ci --ignore-scripts
+npx tsc -p site/_demo
+npx vite build --config site/_demo/vite.config.ts
 cd site
 bundle install
 bundle exec jekyll serve --baseurl /operation-santa

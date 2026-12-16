@@ -9,7 +9,7 @@ description: "Print the check-in sheet, letters and labels for pickup families, 
 {: .no_toc }
 
 **Who:** coordinator, print lead.
-**When:** before the pickup event, and with the main print run.
+**When:** print the pickup packet before December 21 check-in. Setup starts at 4:30 PM, families check in at 5 PM and visits with Santa run from 5:30 to 7:30 PM. Print coordinator holds with the main route packets on December 22.
 
 1. TOC
 {:toc}
