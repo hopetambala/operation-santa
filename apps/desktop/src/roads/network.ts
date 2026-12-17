@@ -1,9 +1,11 @@
 // The only input asset is public road topology. Family pins and shortest-path
 // caches stay in process memory. Selected legs are saved in the encrypted season.
 import * as bundled from './pasadena';
-export {version as roadVersion} from './pasadena';
+export const previousRoadVersion=bundled.version+'-street-v2';
+export const roadVersion=bundled.version+'-frontage-v3';
+export const legacyRoadVersion=(v:string)=>v===bundled.version||v===previousRoadVersion;
 
-export type Point = {lat:number;lon:number};
+export type Point = {lat:number;lon:number;streetHint?:string};
 export type RoadLeg = {minutes:number;miles:number;geometry:Point[]};
 export type RoadRoute = {provider:string;created:string;key:string;legs:RoadLeg[]};
 export interface DirectedRoadProvider {
@@ -12,8 +14,33 @@ export interface DirectedRoadProvider {
   path(a:Point,b:Point):RoadLeg;
 }
 export type RoadMatrix = {version:string;keys:string[];minutes:Float64Array;miles:Float64Array};
-export const coordinateKey=(p:Point)=>[p.lat,p.lon].join(',');
-type Data={version:string;points:number[];arcs:number[]};
+export const coordinateKey=(p:Point)=>[p.lat,p.lon].join(',')+(p.streetHint?'@'+p.streetHint:'');
+type Data={version:string;points:number[];arcs:number[];streetNames?:string[];streetRuns?:number[]};
+
+const suffixes:Record<string,string>={
+  avenue:'ave',av:'ave',boulevard:'blvd',street:'st',drive:'dr',road:'rd',place:'pl',
+  court:'ct',lane:'ln',circle:'cir',terrace:'ter',parkway:'pkwy',highway:'hwy',square:'sq',
+  canyon:'cyn',heights:'hts',trail:'trl',crescent:'cres',plaza:'plz'
+};
+// Compare the street itself. Keep suffixes distinct (Oak St and Oak Ave)
+// and use the location to distinguish different sections of the same road.
+export function streetHint(street:string){
+  const words=street.toLowerCase().replace(/[.']/g,'')
+    .replace(/^\s*\d+[a-z]?\s+(?:1\/2\s+)?/,'')
+    .replace(/(?:#|,|\b(?:apt|apartment|unit|suite|ste)\b).*$/,'')
+    .trim().replace(/^(?:n|s|e|w|north|south|east|west)\s+/,'').split(/\s+/);
+  const last=words.length-1;
+  if(Object.hasOwn(suffixes,words[last]))words[last]=suffixes[words[last]];
+  return words.join('').replace(/[^a-z0-9]/g,'');
+}
+export function deliveryPoint(f:{lat:number|null;lon:number|null;street:string;geo:string}):Point{
+  // A coordinator's manually placed entrance takes precedence over a name.
+  const hint=f.geo==='manual'?'':streetHint(f.street);
+  return {lat:f.lat!,lon:f.lon!,...(hint?{streetHint:hint}:{})};
+}
+// Graph distances are decimetres and time is in deciseconds.
+type Access={node:number;ds:number;dm:number};
+type Snap={point:Point;start:number;end:number;offset:number;depart:Access[];arrive:Access[]};
 type Tree={times:Float64Array;metres:Float64Array;parent:Int32Array};
 
 class Heap {
@@ -43,27 +70,97 @@ export class RegionalRoads implements DirectedRoadProvider{
   private arcs:Int32Array;
   private next:Int32Array;
   private cells=new Map<string,number[]>();
-  private snaps=new Map<string,number>();
-  private trees=new Map<number,Tree>();
-  constructor(data:Data){
+  private snaps=new Map<string,Snap>();
+  private names:string[];
+  private streetIds:Uint32Array;
+  constructor(data:Data,private readonly cityDriving=false){
     this.version=data.version;this.points=Int32Array.from(data.points);
     this.arcs=Int32Array.from(data.arcs);this.first=new Int32Array(this.points.length/3).fill(-1);
     this.next=new Int32Array(this.arcs.length/4);
-    for(let i=0;i<this.next.length;i++){const from=this.arcs[i*4];this.next[i]=this.first[from];this.first[from]=i;}
-    for(let i=0;i<this.first.length;i++){if(!this.points[i*3+2]||this.first[i]<0)continue;
-      const cell=this.cell(this.point(i)),key=cell.join(',');
-      const bucket=this.cells.get(key);if(bucket)bucket.push(i);else this.cells.set(key,[i]);}
+    this.names=(data.streetNames??[]).map(streetHint);
+    this.streetIds=new Uint32Array(this.next.length);
+    const runs=data.streetRuns??[];
+    for(let i=0;i<runs.length;i+=2)this.streetIds.fill(runs[i+1],runs[i],runs[i+2]??this.next.length);
+    for(let i=0;i<this.next.length;i++){
+      const k=i*4,from=this.arcs[k],to=this.arcs[k+1];
+      this.next[i]=this.first[from];this.first[from]=i;
+      if(cityDriving){
+        // The packed speeds are cruising speeds. Allow for urban signals
+        // and junctions on surface streets, with less delay on freeways.
+        const dm=this.arcs[k+2],ds=this.arcs[k+3];
+        this.arcs[k+3]=Math.round(ds*(dm>ds*35*.44704?1.1:1.25));
+      }
+      // Index every cell a block crosses. Both ends must be eligible for
+      // snapping: never create a shortcut through a restricted junction.
+      if(!this.points[from*3+2]||!this.points[to*3+2]||!this.arcs[k+2])continue;
+      const [x,y]=this.cell(this.point(from)),[u,v]=this.cell(this.point(to));
+      for(let a=Math.min(x,u);a<=Math.max(x,u);a++)
+        for(let b=Math.min(y,v);b<=Math.max(y,v);b++)this.index(a,b,i);
+    }
+    // An eligible vertex can border only restricted segments. Keep those
+    // vertices available too. Negative entries distinguish them from arcs.
+    for(let i=0;i<this.first.length;i++){
+      if(!this.points[i*3+2]||this.first[i]<0)continue;
+      const [x,y]=this.cell(this.point(i));this.index(x,y,~i);
+    }
+  }
+  private index(x:number,y:number,entry:number){
+    const key=x+','+y,bucket=this.cells.get(key);
+    if(bucket)bucket.push(entry);else this.cells.set(key,[entry]);
   }
   private point(i:number){return {lat:this.points[i*3+1]/1e6,lon:this.points[i*3]/1e6};}
   private cell(p:Point){return [Math.floor(p.lat*200),Math.floor(p.lon*200)];}
-  private snap(p:Point){
-    const key=coordinateKey(p),known=this.snaps.get(key);if(known!==undefined)return known;
-    const [x,y]=this.cell(p);let best=-1,distance=300;
-    for(let i=x-1;i<=x+1;i++)for(let j=y-1;j<=y+1;j++)for(const id of this.cells.get([i,j].join(','))??[]){
-      const q=this.point(id),d=Math.hypot((p.lat-q.lat)*111200,(p.lon-q.lon)*92100);
-      if(d<distance){best=id;distance=d;}}
-    if(best<0)throw Error('A delivery pin is more than 300 metres from a mapped public road. Review its location before planning.');
-    this.snaps.set(key,best);return best;
+  private snap(p:Point):Snap{
+    const key=coordinateKey(p),known=this.snaps.get(key);if(known)return known;
+    const [x,y]=this.cell(p);
+    let start=-1,end=-1,offset=0,nearest=300;
+    // A building pin may be closer to a rear alley or cross street. Prefer
+    // the addressed street only within a short walk of the closest road.
+    let named:{start:number;end:number;offset:number;distance:number}|undefined;
+    for(let i=x-1;i<=x+1;i++)for(let j=y-1;j<=y+1;j++){
+      for(const entry of this.cells.get(i+','+j)??[]){
+        const a=entry<0?~entry:this.arcs[4*entry],b=entry<0?a:this.arcs[4*entry+1];
+        const u=this.point(a),v=this.point(b);
+        const px=(p.lon-u.lon)*92100,py=(p.lat-u.lat)*111200;
+        const dx=(v.lon-u.lon)*92100,dy=(v.lat-u.lat)*111200;
+        const lengthSquared=dx*dx+dy*dy;
+        const t=lengthSquared===0?0:Math.max(0,Math.min(1,(px*dx+py*dy)/lengthSquared));
+        const d=Math.hypot(px-t*dx,py-t*dy);
+        const match=p.streetHint&&entry>=0&&this.names[this.streetIds[entry]]===p.streetHint;
+        if(d>=nearest&&(!match||d>=(named?.distance??75)))continue;
+        const first=t===0?a:t===1?b:Math.min(a,b);
+        const last=t===0?a:t===1?b:Math.max(a,b);
+        const fraction=first===last?0:a===first?t:1-t;
+        if(d<nearest){start=first;end=last;offset=fraction;nearest=d;}
+        if(match&&d<(named?.distance??75))named={start:first,end:last,offset:fraction,distance:d};
+      }
+    }
+    if(start<0)throw Error('A delivery pin is more than 300 metres from a mapped public road. Review its location before planning.');
+    if(named&&named.distance<=nearest+40){
+      start=named.start;end=named.end;offset=named.offset;
+    }
+    const u=this.point(start),v=this.point(end);
+    const snap:Snap={
+      point:{lat:u.lat+(v.lat-u.lat)*offset,lon:u.lon+(v.lon-u.lon)*offset},
+      start,end,offset,depart:[],arrive:[]
+    };
+    if(start===end){
+      snap.depart.push({node:start,ds:0,dm:0});snap.arrive=snap.depart;
+    }else{
+      // Between intersections the two directions are independent. Leave
+      // toward the head of an arc and arrive from its tail, paying only
+      // the fraction of that block actually travelled.
+      for(const from of [start,end]){
+        const to=from===start?end:start,t=from===start?offset:1-offset;
+        for(let i=this.first[from];i>=0;i=this.next[i]){
+          if(this.arcs[4*i+1]!==to)continue;
+          const dm=this.arcs[4*i+2],ds=this.arcs[4*i+3];
+          snap.depart.push({node:to,dm:dm*(1-t),ds:ds*(1-t)});
+          snap.arrive.push({node:from,dm:dm*t,ds:ds*t});
+        }
+      }
+    }
+    this.snaps.set(key,snap);return snap;
   }
   // Stream visible public roads into the print canvas without materializing a second graph.
   drawStreets(south:number,north:number,west:number,east:number,draw:(from:Point,to:Point)=>void) {
@@ -78,34 +175,76 @@ export class RegionalRoads implements DirectedRoadProvider{
     }
     return count;
   }
-  private tree(start:number,targets?:Set<number>):Tree{
-    const cached=this.trees.get(start);if(cached)return cached;
+  private tree(start:Snap,targets:Set<number>):Tree{
     const times=new Float64Array(this.first.length).fill(Infinity),metres=new Float64Array(times.length);
     const parent=new Int32Array(times.length).fill(-1),done=new Uint8Array(times.length),heap=new Heap();
-    times[start]=0;heap.add(start,0);
+    for(const {node,ds,dm} of start.depart){
+      if(ds>=times[node])continue;
+      times[node]=ds;metres[node]=dm;heap.add(node,ds);
+    }
     while(heap.nodes.length){const at=heap.pop();if(done[at])continue;done[at]=1;
-      if(targets?.delete(at)&&!targets.size)break;
+      if(targets.delete(at)&&!targets.size)break;
       for(let i=this.first[at];i>=0;i=this.next[i]){const k=i*4,to=this.arcs[k+1],cost=times[at]+this.arcs[k+3];
         if(cost>=times[to])continue;times[to]=cost;metres[to]=metres[at]+this.arcs[k+2];parent[to]=at;heap.add(to,cost);}
     }
-    const tree={times,metres,parent};
-    if(!targets){if(this.trees.size>=4)this.trees.delete(this.trees.keys().next().value!);this.trees.set(start,tree);}
-    return tree;
+    return {times,metres,parent};
   }
-  private check(t:Tree,to:number){
-    if(!Number.isFinite(t.times[to]))throw Error('Two delivery pins have no connected driving route in the regional road data. Review the pins before planning.');
+  private finish(t:Tree,from:Snap,to:Snap){
+    let ds=Infinity,dm=0,last=-1;
+    // Two pins on the same directed segment can connect directly, without
+    // first driving to a junction. Against a one-way, use the graph instead.
+    if(from.start===to.start&&from.end===to.end){
+      const delta=to.offset-from.offset;
+      if(!delta)ds=0;
+      else for(const exit of from.depart){
+        if(exit.node!==(delta>0?from.end:from.start))continue;
+        const fraction=delta>0?delta/(1-from.offset):-delta/from.offset;
+        if(exit.ds*fraction<ds){ds=exit.ds*fraction;dm=exit.dm*fraction;}
+      }
+    }
+    for(const entry of to.arrive){
+      const cost=t.times[entry.node]+entry.ds;
+      if(cost<ds){ds=cost;dm=t.metres[entry.node]+entry.dm;last=entry.node;}
+    }
+    if(!Number.isFinite(ds))throw Error('Two delivery pins have no connected driving route in the regional road data. Review the pins before planning.');
+    // Allow time to pull out, turn and approach the next stop. Charge
+    // this once per trip leg, tapering below 90 m. Parking is separate.
+    const seconds=ds/10+(this.cityDriving?Math.min(30,dm/30):0);
+    return {minutes:seconds/60,miles:dm/16093.44,last};
   }
   costs(points:Point[]):RoadMatrix{
     const nodes=points.map(p=>this.snap(p)),n=nodes.length;
     const minutes=new Float64Array(n*n),miles=new Float64Array(n*n);
-    nodes.forEach((from,i)=>{const t=this.tree(from,new Set(nodes));
-      nodes.forEach((to,j)=>{this.check(t,to);minutes[i*n+j]=t.times[to]/600;miles[i*n+j]=t.metres[to]/16093.44;});});
+    const targets=new Set(nodes.flatMap(s=>s.arrive.map(a=>a.node)));
+    nodes.forEach((from,i)=>{const t=this.tree(from,new Set(targets));
+      nodes.forEach((to,j)=>{
+        const leg=this.finish(t,from,to);
+        minutes[i*n+j]=leg.minutes;miles[i*n+j]=leg.miles;
+      });
+    });
     return {version:this.version,keys:points.map(coordinateKey),minutes,miles};
   }
+  // A rooftop and the address street can suggest different entrances.
+  // Only build the second matrix for a team with conflicting approaches.
+  nearestCosts(points:Point[]){
+    const pins=points.map(({lat,lon})=>({lat,lon}));
+    if(!points.some((p,i)=>{
+      if(!p.streetHint)return false;
+      const named=this.snap(p),nearest=this.snap(pins[i]);
+      return named.start!==nearest.start||named.end!==nearest.end||named.offset!==nearest.offset;
+    }))return;
+    return this.costs(pins);
+  }
   path(a:Point,b:Point):RoadLeg{
-    const from=this.snap(a),to=this.snap(b),t=this.tree(from,new Set([to]));this.check(t,to);
-    const geometry:Point[]=[];for(let i=to;i>=0;i=t.parent[i])geometry.push(this.point(i));
-    return {minutes:t.times[to]/600,miles:t.metres[to]/16093.44,geometry:geometry.reverse()};
+    const from=this.snap(a),to=this.snap(b);
+    const t=this.tree(from,new Set(to.arrive.map(a=>a.node)));
+    const {last,minutes,miles}=this.finish(t,from,to);
+    const geometry:Point[]=[];
+    for(let i=last;i>=0;i=t.parent[i])geometry.push(this.point(i));
+    geometry.reverse();
+    if(!geometry.length||from.start!==from.end)geometry.unshift(from.point);
+    if(last<0||to.start!==to.end)geometry.push(to.point);
+    return {minutes,miles,geometry};
   }
 }
 let graph:RegionalRoads|undefined;
@@ -119,7 +258,10 @@ function unpack(encoded:string,width:number){
   }
   return values;
 }
-export const roads=()=>graph??=new RegionalRoads({version:bundled.version,points:unpack(bundled.points,3),arcs:unpack(bundled.arcs,4)});
+export const roads=()=>graph??=new RegionalRoads({
+  version:roadVersion,points:unpack(bundled.points,3),arcs:unpack(bundled.arcs,4),
+  streetNames:bundled.streetNames,streetRuns:unpack(bundled.streetRuns,2)
+},true);
 
 // The solver worker installs one validated matrix per job. Manual edits use
 // the same graph and profile, caching only a bounded number of directed legs.

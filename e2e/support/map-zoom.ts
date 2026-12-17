@@ -18,14 +18,58 @@ export async function checkRouteZoom(capture?: (name: string) => Promise<unknown
       const x = Number(marker.getAttribute('cx')), y = Number(marker.getAttribute('cy'));
       return x >= box.x && x <= box.x+box.width && y >= box.y && y <= box.y+box.height;
     }).map(title => title.textContent);
-    return {box:[box.x,box.y,box.width,box.height], world, stops};
+    return {box:[box.x,box.y,box.width,box.height], world, stops,
+      route:document.querySelector('.planner-detail h2')?.textContent,
+      lines:svg.querySelectorAll('polyline').length};
   });
   const initial = await state();
   assert.ok(initial.world && initial.stops.length, 'fitted route has tiles and numbered stops');
+  assert.equal(initial.lines,1,'only the active route can receive map clicks');
+  // A double-click fires clicks on the line before the zoom event.
+  await browser.execute(()=>{
+    const line=document.querySelector('.route-map polyline')!;
+    const rect=line.getBoundingClientRect();
+    for(const type of ['click','click','dblclick']){
+      line.dispatchEvent(new MouseEvent(type,{bubbles:true,clientX:rect.x+rect.width/2,clientY:rect.y+rect.height/2}));
+    }
+  });
+  const doubled=await state();
+  assert.equal(doubled.route,initial.route);
+  assert.ok(doubled.box[2]<initial.box[2],'double click zooms the map');
+  // Distinguish page movement by the driver from the map command itself.
+  const scroll=await browser.execute(()=>{
+    const y=window.scrollY;
+    const fit=[...document.querySelectorAll<HTMLButtonElement>('.map-fit button')].find(b=>b.textContent==='Fit stops')!;
+    fit.click();
+    return y;
+  });
+  assert.deepEqual((await state()).box,initial.box);
+  assert.equal(await browser.execute(()=>window.scrollY),scroll);
+  await browser.execute(()=>{
+    const svg=document.querySelector<SVGSVGElement>('.route-map > svg')!;
+    const rect=svg.getBoundingClientRect();
+    const point={clientX:rect.x+rect.width/2,clientY:rect.y+rect.height/2,bubbles:true};
+    svg.dispatchEvent(new WheelEvent('wheel',{...point,ctrlKey:true,deltaY:-60,cancelable:true}));
+  });
+  const pinched=await state();
+  assert.ok(pinched.box[2]<initial.box[2]);
+  await browser.execute(()=>{
+    const svg=document.querySelector<SVGSVGElement>('.route-map > svg')!;
+    const rect=svg.getBoundingClientRect();
+    const point={clientX:rect.x+rect.width/2,clientY:rect.y+rect.height/2,bubbles:true};
+    svg.dispatchEvent(new PointerEvent('pointerdown',{...point,pointerId:1}));
+    svg.dispatchEvent(new PointerEvent('pointermove',{...point,pointerId:1,clientX:point.clientX+30}));
+    svg.dispatchEvent(new PointerEvent('pointerup',{...point,pointerId:1,clientX:point.clientX+30}));
+  });
+  const panned=await state();
+  assert.equal(panned.route,initial.route);
+  assert.notEqual(panned.box[0],pinched.box[0]);
+  await $('button=Fit stops').click();
   const zoomIn = $('button[aria-label="Zoom in"]');
   for (let clicks=0; clicks<20 && await zoomIn.isEnabled(); clicks++) await zoomIn.click();
   assert.equal(await zoomIn.isEnabled(), false);
   const close = await state();
+  assert.equal(close.route,initial.route);
   // Convert Mercator world units to metres at the synthetic Pasadena depot.
   const metres = close.box[2]/initial.world*40075016*Math.cos(34.15*Math.PI/180);
   assert.ok(metres >= 78 && metres <= 82, `closest view spans ${metres} metres`);
@@ -34,7 +78,12 @@ export async function checkRouteZoom(capture?: (name: string) => Promise<unknown
   await $('button[aria-label="Zoom out"]').click();
   assert.ok((await state()).box[2] > close.box[2]);
   await capture?.('zoom-out');
-  await $('button[aria-label="Fit route"]').click();
+  await $('button=Fit stops').click();
   assert.deepEqual((await state()).box, initial.box);
+  await capture?.('fit-stops');
+  await $('button=Fit round trip').click();
+  const roundTrip=await state();
+  assert.equal(roundTrip.route,initial.route);
+  assert.ok(roundTrip.box[2]>=initial.box[2]);
   await capture?.('fit-route');
 }

@@ -16,6 +16,7 @@ speeds = dict(motorway=55, trunk=40, primary=28, secondary=25, tertiary=22,
 for kind in ('motorway', 'trunk', 'primary', 'secondary', 'tertiary'):
     speeds[kind + '_link'] = 18
 coords, edges, blocked, snap = {}, [], set(), set()
+street_names = {}
 restrictions = []
 
 
@@ -32,6 +33,8 @@ class Network(osmium.SimpleHandler):
         access = next((t[k] for k in ('motorcar', 'motor_vehicle', 'vehicle', 'access') if k in t), '')
         if access in ('no', 'private', 'agricultural', 'forestry', 'emergency'):
             return
+        if kind not in ('motorway','motorway_link','trunk','trunk_link') and t.get('name'):
+            street_names[w.id] = t['name']
         direction = t.get('oneway', 'yes' if t.get('junction') == 'roundabout' or kind == 'motorway' else 'no')
         nodes = [(n.ref, round(n.lon*1e6), round(n.lat*1e6)) for n in w.nodes]
         for node, x, y in nodes:
@@ -76,13 +79,23 @@ for node, origin, dest, rule in restrictions:
     rules.setdefault(node, []).append((origin,dest,rule))
 incoming, outgoing = {}, {}
 arcs = []
+# Ways are contiguous in the packed graph. Store only the arc index where
+# a name changes. Zero means unnamed or ineligible for address matching.
+names = [''] + sorted(set(street_names.values()))
+name_ids = {name: i for i, name in enumerate(names)}
+name_runs = []
 for a,b,dm,ds,w in edges:
+    name_id = name_ids[street_names.get(w, '')]
+    if not name_runs or name_runs[-1][1] != name_id:
+        name_runs.append([len(arcs)//4, name_id])
     if a in rules:
         outgoing.setdefault(a,set()).add(w)
     if b in rules:
         incoming.setdefault(b,set()).add(w)
     arcs.extend([vertex(a,1,w) if a in rules else vertex(a),
                  vertex(b,-1,w) if b in rules else vertex(b),dm,ds])
+if name_runs and name_runs[-1][1]:
+    name_runs.append([len(arcs)//4, 0])
 for n in rules:
     for origin in incoming.get(n,()):
         for dest in outgoing.get(n,()):
@@ -133,4 +146,6 @@ with open(target,'w') as f:
     f.write('// Generated public road data © OpenStreetMap contributors, ODbL 1.0. See README.md.\n')
     for name,value in [('version',version),('points',pack(points)),('arcs',pack([arcs[i:i+4] for i in range(0,len(arcs),4)]))]:
         f.write('export const '+name+':string='+json.dumps(value)+';\n')
+    f.write('export const streetNames:string[]='+json.dumps(names,separators=(',',':'))+';\n')
+    f.write('export const streetRuns:string='+json.dumps(pack(name_runs))+';\n')
 print(len(points),'vertices;',len(arcs)//4,'directed edges')

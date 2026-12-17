@@ -98,11 +98,11 @@ Features cut on 2026-10-30 aren't listed and aren't documented anywhere on the s
 | **Plan routes** / **Re-plan unlocked routes**, shown only before the freeze (keeps locked and special routes, pinned families, route numbers and teams) | planner | `planner.tsx` `rebalance`, `solver.ts` (neighbourhood build since 0.4.6), `solver.worker.ts` | RP | `journey.e2e.ts`, `planning-and-pickup.e2e.ts`, unit | `routing/how-routes-are-planned.md`, `routing/route-planner.md` |
 | "Families don't fit" note | planner | `planner.tsx`, `model.ts` `seasonWarnings` | RP | `airtable-export.e2e.ts` | `routing/route-planner.md` |
 | Route list cards (stops, children, miles, duration bar, team, finish) | planner | `planner.tsx` | RP | none | `routing/route-planner.md` |
-| Route detail: blocking checks, notes ("No team yet" is a note, not a blocker, since 0.4.6), zoomable map down to house level (Zoom in / Zoom out / Fit route, pinch, double-click), stop list with ETAs, Start time, back-by check | planner | `planner.tsx` | RP | `journey.e2e.ts` | `routing/route-planner.md` |
+| Route detail: blocking checks, notes ("No team yet" is a note, not a blocker, since 0.4.6), zoomable map down to house level (Zoom in / Zoom out / Fit stops / Fit round trip, pinch, double-click), stop list with ETAs, Start time, back-by check | planner | `planner.tsx` | RP | `journey.e2e.ts` | `routing/route-planner.md` |
 | Move a stop earlier/later (whole building moves together) | stop arrows | `planner.tsx`, `model.ts` `shiftStop` | RP | unit | `routing/route-planner.md` |
 | Move a stop to another route / **Remove from route** | stop's route menu | `planner.tsx`, `model.ts` `moveGroup`/`removeStop` | RP | unit | `routing/route-planner.md` |
 | Pin a family to its route | stop pin icon | `planner.tsx` | RP | unit | `routing/route-planner.md` |
-| **Re-sequence** one route | route detail | `planner.tsx`, `solver.ts` `resequence` | RP | unit | `routing/route-planner.md` |
+| **Optimize stop order** on one route | route detail | `planner.tsx`, `solver.ts` `resequence` | RP | unit | `routing/route-planner.md` |
 | **Lock** / **Unlock** a route | route detail | `planner.tsx` | RP | `planning-and-pickup.e2e.ts`, unit | `routing/route-planner.md` |
 | **Delete** an empty route | route detail | `planner.tsx` | RP | none | `routing/route-planner.md` |
 | **Special route** ("New special route", **Create route**) | planner | `planner.tsx` | RP | unit (special routes kept) | `routing/route-planner.md` |

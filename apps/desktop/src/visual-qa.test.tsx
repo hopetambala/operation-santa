@@ -27,6 +27,7 @@ describe('Planner map',()=>{
  });
  it('puts the North Pole name on a side with no stop under it',()=>{
   expect(poleLabel([400,250],[],1)).toEqual([418,236]);// right, when free
+  expect(poleLabel([400,250],[],1,undefined,[[400,250],[550,250]])[0]).toBeLessThan(400);
   const [x,y]=poleLabel([400,250],[[440,250]],1);expect(x<=440&&440<=x+88&&y<=250&&250<=y+28).toBe(false);
   expect(poleLabel([790,250],[],1)[0]+88).toBeLessThanOrEqual(800);// and inside the drawing
  });
