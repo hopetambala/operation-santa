@@ -1,6 +1,6 @@
 # Operation Santa
 
-Local desktop season and Christmas Eve delivery planning for the Pasadena Jaycees. Built with Tauri, React, TypeScript, and Rust. This checkout is Operation Santa 0.4.12. Releases use the production build identity; agents build and run the Dev identity.
+Local desktop season and Christmas Eve delivery planning for the Pasadena Jaycees. Built with Tauri, React, TypeScript, and Rust. This checkout is Operation Santa 0.4.13. Releases use the production build identity; agents build and run the Dev identity.
 
 ## Walkthrough · 0.4.11 Dev · 1:50
 
@@ -77,7 +77,7 @@ The desktop app uses a bundled Pasadena-area OpenStreetMap car network to estima
 
 When an existing route keeps the same families, both re-planning and **Optimize stop order** compare the new order with the old one under the current road profile. For an on-target route, a change must save at least 15 seconds and 5% of the driving time on the changed legs. When the closest road differs from the address street, the saving must hold using either approach. This stability check leaves the exact search for a new route and the capacity checks intact.
 
-Locked and special routes, pinned families, route numbers and teams carry over a re-plan. New plans use directed road travel times plus parking and door time. The planner and packet maps draw the selected road legs, including the return to the North Pole. Older saved routes retain their original estimates until replanned. Pins that cannot reach the regional network require review. The [offline driving profile](apps/desktop/src/roads/README.md) uses the address street for nearby automatically placed pins and includes partial blocks, junction delays and slowing down at stops. It excludes live traffic.
+Locked and special routes, pinned families, route numbers and teams carry over a re-plan. New plans use directed road travel times plus parking and door time. The planner and packet maps draw the selected road legs, including the return to the North Pole. Older saved routes retain their original estimates until replanned. Pins that cannot reach the regional network require review. The [offline driving profile](apps/desktop/src/roads/README.md) uses the address street for nearby automatically placed pins and includes partial blocks, junction delays and slowing down at stops. For a pin near a private road with a single mapped public entrance, the planner can route to that entrance. It excludes live traffic and walking time inside a gated complex.
 
 **Why (0.4.6, Dec 2026).** The earlier build cut the map into pie slices around the North Pole and weighted evenness at 0.4 instead of 0.05, so it traded several minutes of driving for a minute of evenness. Coordinators comparing it with MyRouteOnline said the routes "seem random". The following historical measurements compare the two neighbourhood-building strategies on synthetic seasons using the earlier straight-line travel estimates (old → new).
 
