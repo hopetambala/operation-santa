@@ -5,7 +5,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {unrouted,uid,addressReady,type Season} from './model';
 import {demo,solve,applySolve} from './solver';
 import {Planner,nextAfterPlan} from './planner';
-import {MapView,mapProjection,mapTiles} from './ui';
+import {MapView,mapProjection,mapTiles,fitRoute} from './ui';
 import type {Ctx} from './ui';
 // Hope's Routes recording (Dec 3): what the screen got wrong, pinned so undoing a fix fails here.
 const read=(f:string)=>readFileSync(new URL(f,import.meta.url),'utf8');
@@ -46,6 +46,32 @@ describe('The step bar',()=>{
 });
 
 describe('The map',()=>{
+ it('draws only the selected route and explains its duration in the detail pane',()=>{
+  const s=demo(),selected=s.routes[1];
+  const page=planner(s,{selectedRoute:selected.number});
+  const map=renderToStaticMarkup(<MapView s={s} selected={selected.number}/>);
+  expect(map.match(/<polyline /g)).toHaveLength(1);
+  expect(page).toContain('Street map of '+selected.label);
+  expect(page).toContain('Optimize stop order');
+  expect(page).toContain('min travel and parking');
+  expect(page).toContain('min at doors');
+ });
+ it('uses the actual window less the return buffer even when the configured maximum is higher',()=>{
+  const s=placed();s.settings.end='19:30';
+  expect(planner(s)).toContain('2h 45m per route');
+  s.routes=solve(s).routes;
+  expect(planner(s)).toContain('2h 45m · 2h 45m');
+  s.settings.end='16:45';
+  expect(()=>solve(s)).toThrow('15 minutes');
+ });
+ it('fits a tight group even when distant families make the season very wide',()=>{
+  const view=fitRoute([[400,250],[404,251]],800,250,.2);
+  expect(view.w).toBeLessThan(8);
+  expect(view.x).toBeLessThan(400);
+  expect(view.x+view.w).toBeGreaterThan(404);
+  expect(view.y).toBeLessThan(250);
+  expect(view.y+view.h).toBeGreaterThan(251);
+ });
  it('shows OpenStreetMap streets under the routes, with the credit OpenStreetMap asks for',()=>{
   const s=placed();s.routes=solve(s).routes;const html=renderToStaticMarkup(React.createElement(MapView,{s,selected:s.routes[0].number,large:true}));
   expect(html).toMatch(/<image[^>]+href="https:\/\/tile\.openstreetmap\.org\/\d+\/\d+\/\d+\.png"/);

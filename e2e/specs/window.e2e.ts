@@ -63,7 +63,12 @@ describe('The workspace behaves like a Mac window',()=>{
  });
  it('the page title and its tabs share a row',async function(){if(!await size([1280,800]))return this.skip();for(const p of ['Route planner','Address review']){await nav(p);await top();const h=(await box('h1'))!,t=(await box('.workspace-sections'))!;assert.ok(Math.abs((h.y+h.h/2)-(t.y+t.h/2))<16,JSON.stringify({h,t}));}});
  it('work screens use a wide window; forms stay readable',async function(){
-  if(!await size([1700,900]))return this.skip();for(const [page,sel] of [['Route planner','.planner-grid'],['Address review','.split-view'],['Families','.table-wrap'],['Mail merge','.merge-grid']] as const){await nav(page);const b=(await box(sel))!;assert.ok(b.w>=1600,`${page} uses ${Math.round(b.w)} of 1700`);}
+  if(!await size([1700,900]))return this.skip();
+  // Only the space beside the fixed season sidebar belongs to the work screen.
+  const sidebar=(await box('.sidebar'))!;
+  const available=(await inner()).w-sidebar.right;
+  for(const [page,sel] of [['Route planner','.planner-grid'],['Address review','.split-view'],['Families','.table-wrap'],['Mail merge','.merge-grid']] as const){await nav(page);const b=(await box(sel))!;assert.ok(b.x>=sidebar.right&&b.w>=available-100&&b.right<=sidebar.right+available,
+    `${page} uses ${Math.round(b.w)} of ${available} beside the sidebar`);}
   await nav('Settings');assert.ok((await box('main .panel'))!.w<=1440,'Settings keeps a readable width');
   await nav('Letter review');await click('All letters');const p=(await box('.letter-original p'))!;assert.ok(p.w<=760,`the letter's lines are ${Math.round(p.w)}px wide`);
  });

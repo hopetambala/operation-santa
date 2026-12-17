@@ -80,12 +80,14 @@ Click a route on the left. The card shows its duration, return time, team, and b
 
 The right side shows, from the top:
 
-- the route's name, like "Route 3" (its stops, time and finish are on its card), and the blocking checks, listed first with a button to fix each one;
+- the route name, minutes for travel and parking, minutes at doors, and estimated return time. Any checks that block printing appear here too.
 - the **Team** dropdown and **Start** time for this route;
 - the route on a map, with one numbered marker per stop;
 - the stops in order, each with its family, address, gate code and estimated arrival time.
 
-The map zooms from the whole season down to single houses: use **Zoom in**, **Zoom out** and **Fit route**, pinch, double-click a spot, or drag to pan. Click a numbered marker to jump to that stop. Hover over a stop's pin to see what it does: a pinned family stays on this route when you re-plan. Families in the same building move together.
+The map opens on the selected route’s stops. Use **Fit round trip** to see the drive out from the North Pole and back. **Fit stops** brings the neighbourhood back into view. You can also pinch, double-click to zoom, use the zoom buttons or drag to pan. Choose another route from the list.
+
+Click a numbered marker to jump to that stop. When nearby numbers would overlap, a dashed line connects a number to its pin. Hover over a stop's pin to see what it does: a pinned family stays on this route when you re-plan. Families in the same building move together.
 
 Click a family's name to open their card.
 
@@ -99,7 +101,7 @@ Local knowledge beats the map. All of these work on a whole building at a time.
 | Move a stop to another route | Choose the route from the menu at the right of the stop. |
 | Take a stop off its route | Choose **Remove from route** from that menu. |
 | Put an unrouted family on a route | In the "home deliveries without a route" table below the routes, choose a route under "Add to route". |
-| Re-order one route for the shortest drive | Click **Re-sequence**. Only that route changes. |
+| Check for a faster round trip | Click **Optimize stop order**. Only this route can change. The app reports the estimated time saved or keeps the current order when the saving is too small to rely on. |
 | Keep a family on this route through re-plans | Click the **pin** icon next to the stop. Click again to unpin. |
 | Keep a whole route exactly as it is | Click **Lock**. **Unlock** to allow changes again. |
 | Remove a route with no stops | Click **Delete**. Only empty routes show this button. |

@@ -1,4 +1,4 @@
-import {coordinateKey,roadCost,roadPath,roadVersion,type RoadRoute,type Point} from './roads/network';
+import {coordinateKey,roadCost,roadPath,roadVersion,legacyRoadVersion,deliveryPoint,type RoadRoute,type Point} from './roads/network';
 export type Mode = 'home'|'pickup'|'special';
 export type Status = 'new'|'verified'|'routed'|'cancelled';
 export const statuses:Status[]=['new','verified','routed','cancelled'];
@@ -108,25 +108,29 @@ function itinerary(r:Route,s:Season){
     const f=family(s,id);if(!f)continue;
     const key=building(f);if(key===previous)continue;previous=key;
     if(f.lat===null||f.lon===null)throw Error('Review the missing delivery pin before planning.');
-    points.push({lat:f.lat,lon:f.lon});
+    points.push(deliveryPoint(f));
   }
   if(points.length>1)points.push(points[0]);
   return points;
 }
 function roadKey(points:Point[]){return points.map(coordinateKey).join('>');}
+// Keep unchanged routes in saved seasons reproducible until their next replan.
+function matchesItinerary(road:RoadRoute,points:Point[]){
+  if(road.provider===roadVersion)return road.key===roadKey(points);
+  return legacyRoadVersion(road.provider)&&road.key===points.map(p=>[p.lat,p.lon].join(',')).join('>');
+}
 export function retainRoadRoute(r:Route,s:Season){
   if(s.settings.travelMode!=='roads')return;
-  const points=itinerary(r,s),key=roadKey(points),provider=roadVersion;
-  if(r.road?.key===key&&r.road.provider===provider)return;
-  r.road={key,provider,created:new Date().toISOString(),legs:points.slice(1).map((p,i)=>roadPath(points[i],p))};
+  const points=itinerary(r,s);
+  if(r.road&&matchesItinerary(r.road,points))return;
+  r.road={key:roadKey(points),provider:roadVersion,created:new Date().toISOString(),legs:points.slice(1).map((p,i)=>roadPath(points[i],p))};
 }
 export function currentRoadRoute(r:Route,s:Season){
   if(!r.road||s.settings.travelMode!=='roads')return;
-  try{if(r.road.provider===roadVersion&&r.road.key===roadKey(itinerary(r,s)))return r.road;}catch{/* pin awaits review */}
+  try{if(matchesItinerary(r.road,itinerary(r,s)))return r.road;}catch{/* pin awaits review */}
 }
-// The road line to draw, on screen and on the printed map. A saved leg runs between the street vertices the pins snap
-// to (roads/README.md), so on its own it stops short of each door: about 25 m at house-level zoom (issue 39 follow-up).
-// Each leg is joined to its own pins here. Costs and the saved legs stay vertex to vertex.
+// The map connects the saved street geometry to each door. The driveway
+// connectors are visual only and do not change the saved driving costs.
 export function roadLine(r:Route,s:Season):Point[]|undefined{
   const road=currentRoadRoute(r,s);if(!road)return;
   const points=itinerary(r,s);
@@ -160,7 +164,7 @@ export function routeStats(r:Route,season:Season) {
   const stops = families.map(f => {
     const key = building(f);
     const stop = buildings.get(key)!;
-    const points = {lat:f.lat ?? prev.lat,lon:f.lon ?? prev.lon};
+    const points = f.lat!==null&&f.lon!==null ? deliveryPoint(f) : {lat:f.lat ?? prev.lat,lon:f.lon ?? prev.lon};
     const trip = previousBuilding===key ? {min:.5,miles:0} : tripTo(prev,points);
     drive += trip.min;
     miles += trip.miles;
@@ -233,6 +237,17 @@ export type RouteCheck={errors:string[];warnings:string[];repairs:Map<string,Rep
 function buildingOwners(s:Season){const owners=new Map<string,Set<number>>();for(const r of s.routes)for(const id of r.ids){const f=family(s,id);if(!f)continue;const b=building(f);let set=owners.get(b);if(!set){set=new Set();owners.set(b,set);}set.add(r.number);}return owners;}
 export const NO_TEAM='No team yet. The cover prints blank lines to write the team on.';
 function checksWith(r:Route,s:Season,owners:Map<string,Set<number>>):RouteCheck{const repairs=new Map<string,RepairPage>();const warnings:string[]=[];const st=s.settings;const stats=routeStats(r,s);if(stats.roadError)repairs.set(stats.roadError,'Address review');else if(st.travelMode==='roads'&&r.ids.length&&!currentRoadRoute(r,s))repairs.set('Plan routes again to update the driving map before printing.','Route planner');const team=s.teams.find(t=>t.id===r.team);/* Hope (Dec 11): a coordinator can write a team on the packet in marker, so a missing team is a note, not a print blocker. */if(!team&&r.ids.length)warnings.push(NO_TEAM);if(!r.ids.length)repairs.set('Route has no stops.','Route planner');
+// A shared street access point is plausible for different buildings on
+// the same property. Ask the coordinator to check it without blocking print.
+if(st.travelMode==='roads'&&!stats.roadError){
+  let previous='';
+  for(const stop of stats.stops){
+    if(!stop.firstAtBuilding)continue;
+    const label=stop.stopLabel.replace(/[a-z]+$/i,'');
+    if(previous&&stop.legMiles===0)warnings.push(`Stops ${previous} and ${label} share a road access point. Check both pins before dispatch.`);
+    previous=label;
+  }
+}
 if(stats.stops.some(({f,firstAtBuilding},i)=>!firstAtBuilding&&building(f)!==building(stats.stops[i-1].f)))repairs.set('Re-sequence the route to keep families at the same building together.','Route planner');if(stats.total>st.max||stats.finish>mins(st.end)-15)repairs.set('Route exceeds the delivery limit.','Route planner');if(team?.backBy&&stats.finish>mins(team.backBy))repairs.set(`${team.name} must be back by ${clock(mins(team.backBy))}, but this route gets back at ${clock(stats.finish)}. Choose another team, or move stops off this route.`,'Route planner');else if(stats.total>st.target)warnings.push(`Route runs ${Math.round(stats.total-st.target)} min over the target.`);if(r.kind==='normal'&&r.ids.length&&r.ids.length<6)warnings.push('Fewer than 6 stops: candidate to merge.');if(stats.longLeg>3)warnings.push(`A ${stats.longLeg.toFixed(1)} mi leg: likely outlier.`);for(const {f} of stats.stops){const c=familyChecks(f,s);for(const [message,page] of c.repairs)repairs.set(message,page);warnings.push(...c.warnings);if(notReady(f))warnings.push(`#${f.id}: ${notReadyText(f)}. Take it off this route, or clear it in Airtable and import again.`);if(r.kind==='normal'&&f.mode==='home'&&outOfArea(f,st))repairs.set(`#${f.id}: outside the service area. Review the ZIP or move the family to a special route.`,'Address review');if(f.flags.includes('spanish_speaker')&&team&&!team.spanish)warnings.push(`#${f.id}: Spanish-speaking family on a team without a Spanish speaker.`);const who=owners.get(building(f));if(who&&who.size>1)repairs.set(`#${f.id}: building is split across routes.`,'Route planner');}return {errors:[...repairs.keys()],warnings:[...new Set(warnings)],repairs};}
 export function checkRoutes(s:Season,routes:Route[]){const owners=buildingOwners(s);const out=new Map<number,RouteCheck>();for(const r of routes)out.set(r.number,checksWith(r,s,owners));return out;}
 export function checks(r:Route,s:Season){return checksWith(r,s,buildingOwners(s));}

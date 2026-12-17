@@ -347,6 +347,8 @@ td.flags .proposed { background: var(--tk-dlite-semantic-color-feedback-warning-
 /* The plot's viewBox is 800×500. The box keeps that ratio instead of a fixed height, so a narrow window does not letterbox or overflow. */
 .route-map { position: relative; display: flex; flex-direction: column; background: var(--tk-dlite-semantic-color-map-ground); min-width: 0; }
 .route-map > svg { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; }
+.map-footer { position: relative; }
+.map-fit { display: flex; gap: var(--tk-dlite-semantic-spacing-300); margin-right: auto; }
 .map-key {
   display: flex;
   align-items: center;
@@ -357,7 +359,6 @@ td.flags .proposed { background: var(--tk-dlite-semantic-color-feedback-warning-
   color: var(--tk-dlite-semantic-color-text-secondary);
   font-size: var(--tk-dlite-semantic-typography-size-300);
 }
-.live-dot { display: inline-block; width: var(--tk-dlite-semantic-spacing-200); height: var(--tk-dlite-semantic-spacing-200); border-radius: var(--tk-dlite-semantic-border-radius-full); background: var(--tk-dlite-semantic-color-text-link); }
 
 /* 1.3fr is the map beside the address queue. 2fr is the planner detail beside a route list that is already at least modal-width-narrow. The token scale has no column tracks. */
 .split-view, .planner-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--gap-panels); }
@@ -851,7 +852,6 @@ details[open] > summary::before { transform: rotate(90deg); }
 .route-checks { list-style: none; margin: 0 0 var(--tk-dlite-semantic-spacing-300); padding: 0; display: grid; gap: var(--tk-dlite-semantic-spacing-200); }
 .route-checks li { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; text-align: start; gap: var(--tk-dlite-semantic-spacing-200); padding: var(--tk-dlite-semantic-spacing-200) var(--tk-dlite-semantic-spacing-300); background: var(--tk-dlite-semantic-color-feedback-warning-bg); color: var(--tk-dlite-semantic-color-feedback-warning-fg); border-radius: var(--tk-dlite-semantic-border-radius-md); }
 .route-checks li > span { flex: 1 1 14rem; }
-.route-ok { display: flex; align-items: center; gap: var(--tk-dlite-semantic-spacing-200); margin: 0 0 var(--tk-dlite-semantic-spacing-300); padding: var(--tk-dlite-semantic-spacing-200) var(--tk-dlite-semantic-spacing-300); background: var(--tk-dlite-semantic-color-feedback-success-bg); border-radius: var(--tk-dlite-semantic-border-radius-md); }
 .route-notes { margin: 0 0 var(--tk-dlite-semantic-spacing-300); padding-inline: var(--tk-dlite-semantic-spacing-300); font-size: var(--tk-dlite-semantic-typography-size-300); }
 .route-notes > summary { cursor: pointer; min-height: var(--tk-dlite-semantic-sizing-target-min); display: flex; align-items: center; }
 .route-team { display: flex; flex-wrap: wrap; align-items: end; gap: var(--tk-dlite-semantic-spacing-300); margin-bottom: var(--tk-dlite-semantic-spacing-300); }
@@ -862,8 +862,8 @@ details[open] > summary::before { transform: rotate(90deg); }
 .map-zoom { position: absolute; top: var(--tk-dlite-semantic-spacing-200); right: var(--tk-dlite-semantic-spacing-200); z-index: 1; display: flex; flex-direction: column; gap: var(--tk-dlite-semantic-spacing-xxs); padding: var(--tk-dlite-semantic-spacing-xxs); background: var(--tk-dlite-semantic-color-surface-base); border-radius: var(--tk-dlite-semantic-border-radius-md); box-shadow: var(--tk-dlite-semantic-elevation-low); }
 .route-map > svg { touch-action: none; cursor: grab; }
 /* OpenStreetMap asks for its credit on the map. Bottom left, clear of the zoom buttons. */
-.map-credit { position: absolute; left: var(--tk-dlite-semantic-spacing-200); bottom: calc(var(--tk-dlite-semantic-spacing-200) + var(--map-key-height, 0px)); z-index: 1; margin: 0; padding: 0 var(--tk-dlite-semantic-spacing-100); background: var(--tk-dlite-semantic-color-surface-base); color: var(--tk-dlite-semantic-color-text-secondary); border-radius: var(--tk-dlite-semantic-border-radius-sm); font-size: var(--tk-dlite-semantic-typography-size-200); pointer-events: none; }
-.route-map:has(> .map-key) { --map-key-height: 2.25rem; }
+.map-credit { position: absolute; left: var(--tk-dlite-semantic-spacing-200); bottom: calc(100% + var(--tk-dlite-semantic-spacing-200)); z-index: 1; margin: 0; padding: 0 var(--tk-dlite-semantic-spacing-100); background: var(--tk-dlite-semantic-color-surface-base); color: var(--tk-dlite-semantic-color-text-secondary); border-radius: var(--tk-dlite-semantic-border-radius-sm); font-size: var(--tk-dlite-semantic-typography-size-200); pointer-events: none; }
+
 /* The tiles are drawn light; in Dark Mode they turn dark with the window instead of a bright block in it. */
 /* An SVG filter (defined in MapView): the Mac's WebKit ignores CSS filter functions on SVG elements. Same as invert, hue-rotate 180°, brightness 0.85, contrast 0.9. */
 @media (prefers-color-scheme: dark) { .map-tiles { filter: url(#map-dark); } }
