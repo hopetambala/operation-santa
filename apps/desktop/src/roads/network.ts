@@ -2,7 +2,8 @@
 // caches stay in process memory. Selected legs are saved in the encrypted season.
 import * as bundled from './pasadena';
 export const previousRoadVersion=bundled.version+'-street-v2';
-export const roadVersion=bundled.version+'-frontage-v3';
+export const frontageVersion=bundled.version+'-frontage-v3';
+export const roadVersion=bundled.version+'-entrances-v4';
 export const legacyRoadVersion=(v:string)=>v===bundled.version||v===previousRoadVersion;
 
 export type Point = {lat:number;lon:number;streetHint?:string};
@@ -15,7 +16,7 @@ export interface DirectedRoadProvider {
 }
 export type RoadMatrix = {version:string;keys:string[];minutes:Float64Array;miles:Float64Array};
 export const coordinateKey=(p:Point)=>[p.lat,p.lon].join(',')+(p.streetHint?'@'+p.streetHint:'');
-type Data={version:string;points:number[];arcs:number[];streetNames?:string[];streetRuns?:number[]};
+type Data={version:string;points:number[];arcs:number[];streetNames?:string[];streetRuns?:number[];entrances?:number[]};
 
 const suffixes:Record<string,string>={
   avenue:'ave',av:'ave',boulevard:'blvd',street:'st',drive:'dr',road:'rd',place:'pl',
@@ -40,7 +41,7 @@ export function deliveryPoint(f:{lat:number|null;lon:number|null;street:string;g
 }
 // Graph distances are decimetres and time is in deciseconds.
 type Access={node:number;ds:number;dm:number};
-type Snap={point:Point;start:number;end:number;offset:number;depart:Access[];arrive:Access[]};
+type Snap={point:Point;entrance?:boolean;start:number;end:number;offset:number;depart:Access[];arrive:Access[]};
 type Tree={times:Float64Array;metres:Float64Array;parent:Int32Array};
 
 class Heap {
@@ -70,6 +71,8 @@ export class RegionalRoads implements DirectedRoadProvider{
   private arcs:Int32Array;
   private next:Int32Array;
   private cells=new Map<string,number[]>();
+  private entrances:Int32Array;
+  private entranceCells=new Map<string,number[]>();
   private snaps=new Map<string,Snap>();
   private names:string[];
   private streetIds:Uint32Array;
@@ -77,6 +80,16 @@ export class RegionalRoads implements DirectedRoadProvider{
     this.version=data.version;this.points=Int32Array.from(data.points);
     this.arcs=Int32Array.from(data.arcs);this.first=new Int32Array(this.points.length/3).fill(-1);
     this.next=new Int32Array(this.arcs.length/4);
+    // Non-drivable geometry has its own index and never enters the
+    // shortest-path graph. Each row ends with its public entry node.
+    this.entrances=Int32Array.from(data.entrances??[]);
+    for(let i=0;i<this.entrances.length;i+=5){
+      const e=this.entrances;
+      const x=Math.floor(e[i+1]/5000),y=Math.floor(e[i]/5000);
+      const u=Math.floor(e[i+3]/5000),v=Math.floor(e[i+2]/5000);
+      for(let a=Math.min(x,u);a<=Math.max(x,u);a++)
+        for(let b=Math.min(y,v);b<=Math.max(y,v);b++)this.index(a,b,i,this.entranceCells);
+    }
     this.names=(data.streetNames??[]).map(streetHint);
     this.streetIds=new Uint32Array(this.next.length);
     const runs=data.streetRuns??[];
@@ -104,12 +117,32 @@ export class RegionalRoads implements DirectedRoadProvider{
       const [x,y]=this.cell(this.point(i));this.index(x,y,~i);
     }
   }
-  private index(x:number,y:number,entry:number){
-    const key=x+','+y,bucket=this.cells.get(key);
-    if(bucket)bucket.push(entry);else this.cells.set(key,[entry]);
+  private index(x:number,y:number,entry:number,cells=this.cells){
+    const key=x+','+y,bucket=cells.get(key);
+    if(bucket)bucket.push(entry);else cells.set(key,[entry]);
   }
   private point(i:number){return {lat:this.points[i*3+1]/1e6,lon:this.points[i*3]/1e6};}
   private cell(p:Point){return [Math.floor(p.lat*200),Math.floor(p.lon*200)];}
+  // A pin beside a private spur can be closer to the street behind a
+  // fence than to its entrance. Require a close match to the spur itself,
+  // closer than any public road, with one public entrance in range.
+  private entrance(p:Point,nearest:number){
+    const [x,y]=this.cell(p),e=this.entrances;
+    let best=-1,limit=Math.min(20,nearest);
+    for(let i=x-1;i<=x+1;i++)for(let j=y-1;j<=y+1;j++){
+      for(const k of this.entranceCells.get(i+','+j)??[]){
+        const px=(p.lon*1e6-e[k])*.0921,py=(p.lat*1e6-e[k+1])*.1112;
+        const dx=(e[k+2]-e[k])*.0921,dy=(e[k+3]-e[k+1])*.1112;
+        const t=Math.max(0,Math.min(1,(px*dx+py*dy)/(dx*dx+dy*dy||1)));
+        const d=Math.hypot(px-t*dx,py-t*dy);
+        if(d<limit){limit=d;best=e[k+4];}
+        else if(d===limit&&e[k+4]!==best)best=-1;
+      }
+    }
+    if(best<0||!this.points[3*best+2])return -1;
+    const q=this.point(best);
+    return Math.hypot((p.lon-q.lon)*92100,(p.lat-q.lat)*111200)<300?best:-1;
+  }
   private snap(p:Point):Snap{
     const key=coordinateKey(p),known=this.snaps.get(key);if(known)return known;
     const [x,y]=this.cell(p);
@@ -136,13 +169,16 @@ export class RegionalRoads implements DirectedRoadProvider{
       }
     }
     if(start<0)throw Error('A delivery pin is more than 300 metres from a mapped public road. Review its location before planning.');
-    if(named&&named.distance<=nearest+40){
+    const entry=p.streetHint?this.entrance(p,nearest):-1;
+    if(entry>=0){
+      start=end=entry;offset=0;
+    }else if(named&&named.distance<=nearest+40){
       start=named.start;end=named.end;offset=named.offset;
     }
     const u=this.point(start),v=this.point(end);
     const snap:Snap={
       point:{lat:u.lat+(v.lat-u.lat)*offset,lon:u.lon+(v.lon-u.lon)*offset},
-      start,end,offset,depart:[],arrive:[]
+      start,end,offset,entrance:entry>=0,depart:[],arrive:[]
     };
     if(start===end){
       snap.depart.push({node:start,ds:0,dm:0});snap.arrive=snap.depart;
@@ -227,7 +263,9 @@ export class RegionalRoads implements DirectedRoadProvider{
   // A rooftop and the address street can suggest different entrances.
   // Only build the second matrix for a team with conflicting approaches.
   nearestCosts(points:Point[]){
-    const pins=points.map(({lat,lon})=>({lat,lon}));
+    // Both estimates respect the same single entrance. Vary only the
+    // choice between a street-name match and the closest public street.
+    const pins=points.map(p=>this.snap(p).entrance?p:{lat:p.lat,lon:p.lon});
     if(!points.some((p,i)=>{
       if(!p.streetHint)return false;
       const named=this.snap(p),nearest=this.snap(pins[i]);
@@ -260,7 +298,7 @@ function unpack(encoded:string,width:number){
 }
 export const roads=()=>graph??=new RegionalRoads({
   version:roadVersion,points:unpack(bundled.points,3),arcs:unpack(bundled.arcs,4),
-  streetNames:bundled.streetNames,streetRuns:unpack(bundled.streetRuns,2)
+  streetNames:bundled.streetNames,streetRuns:unpack(bundled.streetRuns,2),entrances:unpack(bundled.entrances,5)
 },true);
 
 // The solver worker installs one validated matrix per job. Manual edits use
