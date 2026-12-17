@@ -13,17 +13,21 @@ export async function checkRouteZoom(capture?: (name: string) => Promise<unknown
     const next = tiles.find(t => t.x === first.x + 1 && t.y === first.y)
       ?? tiles.find(t => t.y === first.y + 1 && t.x === first.x);
     const world = next && Math.max(next.left-first.left, next.top-first.top)*2**first.z;
+    // A short pane shows extra map on either side of the SVG viewBox.
+    // Measure the rendered marker against the actual clip rectangle.
+    const pane = svg.getBoundingClientRect();
     const stops = [...svg.querySelectorAll('g > title')].filter(title => {
-      const marker = title.parentElement!.querySelector('circle')!;
-      const x = Number(marker.getAttribute('cx')), y = Number(marker.getAttribute('cy'));
-      return x >= box.x && x <= box.x+box.width && y >= box.y && y <= box.y+box.height;
+      const marker = title.parentElement!.querySelector('circle')!.getBoundingClientRect();
+      const x = marker.left + marker.width/2, y = marker.top + marker.height/2;
+      return marker.width > 0 && x >= pane.left && x <= pane.right && y >= pane.top && y <= pane.bottom;
     }).map(title => title.textContent);
-    return {box:[box.x,box.y,box.width,box.height], world, stops,
+    return {markers:svg.querySelectorAll('g > title').length,box:[box.x,box.y,box.width,box.height], world, stops,
       route:document.querySelector('.planner-detail h2')?.textContent,
       lines:svg.querySelectorAll('polyline').length};
   });
   const initial = await state();
   assert.ok(initial.world && initial.stops.length, 'fitted route has tiles and numbered stops');
+  assert.equal(initial.stops.length,initial.markers,'every numbered stop is visible after fitting');
   assert.equal(initial.lines,1,'only the active route can receive map clicks');
   // A double-click fires clicks on the line before the zoom event.
   await browser.execute(()=>{
