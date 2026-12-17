@@ -2,11 +2,13 @@
 
 Local desktop season and Christmas Eve delivery planning for the Pasadena Jaycees. Built with Tauri, React, TypeScript, and Rust. This checkout is Operation Santa 0.4.11. Releases use the production build identity; agents build and run the Dev identity.
 
-## Walkthrough · 0.4.8 Dev candidate · 1:11
+## Walkthrough · 0.4.11 Dev · 1:50
 
-[![Operation Santa Dev walkthrough](site/assets/videos/walkthrough-0.4.8-dev-poster.jpg)](site/assets/videos/walkthrough-0.4.8-dev.mp4)
+[![From wish lists to packed bags](site/assets/videos/walkthrough-0.4.11-dev-poster.jpg)](site/assets/videos/walkthrough-0.4.11-dev.mp4)
 
-Follow synthetic sign-ups through import, regional road planning, house-level zoom, Mail merge and a saved route packet. This recording shows the local candidate pending coordinator acceptance. [Open the MP4](site/assets/videos/walkthrough-0.4.8-dev.mp4) · [Timed captions](site/assets/videos/walkthrough-0.4.8-dev.vtt) · [Cue sheet](walkthroughs/CUE-SHEET.md)
+Follow nine fictional families through toy sorting, pickup bags and team packet printing. The silent walkthrough shows how to match a wish list to its bag label and which pages to print on sticker sheets.
+
+[Watch the tour](https://hopetambala.github.io/operation-santa/#watch) · [Open the MP4](site/assets/videos/walkthrough-0.4.11-dev.mp4) · [English captions](site/assets/videos/walkthrough-0.4.11-dev.vtt) · [Transcript and timestamps](walkthroughs/CUE-SHEET.md)
 
 ## Run locally
 

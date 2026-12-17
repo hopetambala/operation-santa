@@ -1,33 +1,31 @@
-# Walkthrough cue sheet / narration script
+# Walkthrough cue sheet
 
-## 0.4.8 Dev candidate recording
+## From wish lists to packed bags · 0.4.11 Dev
 
-This 1:11 silent tour uses the native Dev app and synthetic sign-ups. The map shows regional road times. The cover frame comes from the PDF saved by Mail merge. Captions use the encoded screenshot durations. Coordinator acceptance is pending.
+This [silent walkthrough](../site/assets/videos/walkthrough-0.4.11-dev.mp4) runs for 1:50. It uses the Dev app, nine fictional families and the PDFs saved by Mail merge. The page numbers apply to these examples. For each print job, read the ranges on its cover or first check-in sheet.
 
-| Time in the video | Screen or action |
+[English captions](../site/assets/videos/walkthrough-0.4.11-dev.vtt)
+
+| Time | What to do |
 |---|---|
-| 00:00.000 | Open Operation Santa Dev |
-| 00:04.320 | Create an encrypted season |
-| 00:08.000 | Check the import before accepting it |
-| 00:11.840 | Check the imported families |
-| 00:16.960 | Review the family list |
-| 00:18.960 | Review address matches |
-| 00:20.960 | Confirm the remaining pins |
-| 00:24.600 | Add Santa teams |
-| 00:26.600 | Plan the routes |
-| 00:31.800 | Select a route |
-| 00:33.800 | Zoom in to house level and keep a numbered stop in view |
-| 00:35.800 | Zoom out one level |
-| 00:37.800 | Fit the selected route |
-| 00:39.800 | Review flagged letters |
-| 00:41.800 | Export a cleanup packet |
-| 00:46.160 | Review letters in Mail merge |
-| 00:52.720 | Save the route packet as a PDF |
-| 00:54.720 | Read the saved route packet cover |
-| 00:56.720 | Check the printed route |
-| 00:58.720 | Review season changes |
-| 01:02.880 | Check season settings |
-| 01:08.040 | Lock the season |
+| 00:00 | Operation Santa, from wish lists to packed bags. Fictional families in 0.4.11 Dev. |
+| 00:04 | Review the import totals before you accept. One of these nine families chose pickup. |
+| 00:09 | Confirm addresses. In Letter review, resolve flags before printing wish lists. |
+| 00:14 | In Mail merge, open Toy sorting. Choose the committee counts and save the toy demand PDF. |
+| 00:20 | Read each toy row by age. Three children aged 6–8 picked art supplies first. Second choices are counted separately. |
+| 00:27 | Choose Volunteers · Wish lists, then Pickup families · Day 1. Save the wish lists for the sorting tables. |
+| 00:33 | Write Pickup #26005 on both bags. Bag 1 of 2 holds gifts for three children. Bag 2 of 2 holds gifts for one. |
+| 00:41 | Pickup labels need a draft route. Check the team count and times, then draft the routes. |
+| 00:46 | Open Mail merge → Print options. Print the alignment test on plain US Letter at 100% and compare it with a label sheet. |
+| 00:53 | Choose Pickup event, then Print pickup packet. Save the PDF for the December 21 check-in team. |
+| 00:59 | Read the first check-in page. In this packet, pages 1–2 go on plain paper and page 3 goes on label stock. |
+| 01:05 | The committee matches each label to the pickup number and bag number. Keep labels and private letters off volunteer tables. |
+| 01:11 | After the final import, check every stop. In Routes, freeze the plan and open Mail merge. |
+| 01:16 | Clear any blockers. Select Route 01 and choose Print full route packet to save its PDF. |
+| 01:22 | Follow the cover. Print page 3 on Avery 5163 labels at 100%, single-sided. Print pages 1–2 and 4–8 on plain paper. |
+| 01:29 | Return to Toy sorting. Save one volunteer PDF in priority order, with unassigned families last. Print it single-sided. |
+| 01:36 | Write “R1 S1 · Bag 1 of 1” on the bag. Tick each child as you pack. At QA, check the contents and initial the sheet. |
+| 01:44 | Match Route 1, Stop 1 and Bag 1 of 1. Apply the label and place the bag with the rest of Route 1. |
 
 ## Recorded runs (2026-12-03, both on ~/Desktop)
 
