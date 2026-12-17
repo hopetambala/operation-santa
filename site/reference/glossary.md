@@ -8,7 +8,7 @@ description: "Words the app and the committee use."
 # Glossary
 
 **Avatar**
-: The round button at the top right with your initial. Opens "Your season".
+: The round button at the bottom of the sidebar with your initial. Opens "Your season".
 
 **Building**
 : Every family at one street address, whatever their unit. A building always stays together on one route.
@@ -26,7 +26,7 @@ description: "Words the app and the committee use."
 : The sign-up form's five-digit number for each family. Families added by hand start at 90001.
 
 **Flag**
-: A label on a family: Spanish speaker, Extra toys, Adopt a family, Do not share with volunteers, Duplicate address ok, Eaton impacted, Paper letter, Include out of area.
+: A label on a family: Spanish speaker, Extra toys, Adopt a family, Do not share with volunteers, Duplicate address ok, Eaton impacted, Paper letter, Include out of area, Off routes.
 
 **Freeze**
 : Locking the whole plan before printing. No re-planning. Changes still work; they ask for a reason once their route is printed.
@@ -51,6 +51,9 @@ description: "Words the app and the committee use."
 
 **Pin (to a route)**
 : Keeping one family on its route through re-plans.
+
+**Priority**
+: An optional Airtable field that orders [Day 2 wish lists]({{ '/printing/toy-sorting/' | relative_url }}). Groups 1, 2 and 3 come first, followed by families without an assigned group.
 
 **Proposed flag**
 : A flag the app suggests from the sign-up notes, off by default (Settings ▸ Advanced). Nothing changes until a person accepts it.
@@ -81,6 +84,9 @@ description: "Words the app and the committee use."
 
 **Team packet**
 : The printed set a Santa team takes on Christmas Eve: cover, route sheet, bag labels, optional packing manifest and letters.
+
+**Wish list**
+: A toy sorting sheet with a bag label heading, age bands and toy choices. Keep private letters with the committee.
 
 **Version**
 : The number on a printed packet. It goes up each time that route is printed.

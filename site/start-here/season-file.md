@@ -16,7 +16,7 @@ The coordinator’s encrypted season file holds the sign-ups, letters and routes
 ## Create the season
 
 1. Open Operation Santa. A small **welcome window** opens, with **New season…**, **Open season…** and **Open the guide** on the left and your recent seasons on the right.
-2. Click **New season…** (or choose **File ▸ New Season…**, ⌘N). If another season is already open, click your initial at the top right to find this command.
+2. Click **New season…** (or choose **File ▸ New Season…**, ⌘N). If another season is already open, click your initial at the bottom of the sidebar to find this command.
 3. Keep the suggested "Season name" (for example `Operation Santa 2026`) or change it.
 4. In "Season passphrase", type a passphrase of at least 10 characters, then type it again in "Type it again". A short sentence is easiest to type and hard to guess.
 5. Optional: tick "Remember on this computer (system keychain)". Do this only on the coordinator's own computer.
@@ -39,7 +39,7 @@ If a remembered passphrase no longer works (someone changed the file on another 
 
 ## Saving
 
-There's no Save button. Every change is saved within a moment, and the top right shows "Saving…" and then "Encrypted · saved on this device".
+There's no Save button. Every change is saved within a moment, and the bottom of the sidebar shows "Saving…" and then "Encrypted · saved on this device".
 
 {: .note }
 If you ever see a red "Saving failed" message, don't close the app: your changes are still in the window. Check free disk space, then choose **Try saving again** on that message. If it keeps failing, tell the coordinator.

@@ -44,53 +44,30 @@ select("#watch").onclick = () => {
 };
 tour.onclose = () => video.pause();
 
-const guideTopics = [
-  ["Set up the app", "start-here/"],
-  ["Install and update", "start-here/install/"],
-  ["Season files and passphrases", "start-here/season-file/"],
-  ["A tour of the app", "start-here/tour/"],
-  ["Guides by role", "roles/"],
-  ["Import family sign-ups", "sign-ups/"],
-  ["Import the Airtable CSV", "sign-ups/import-csv/"],
-  ["Sync from Airtable", "sign-ups/airtable-sync/"],
-  ["Families", "sign-ups/families/"],
-  ["Address review", "sign-ups/address-review/"],
-  ["Cleanup packets", "sign-ups/cleanup-packets/"],
-  ["Letter review", "sign-ups/letter-cleanup/"],
-  ["Routes and Santa teams", "routing/teams/"],
-  ["Route planner", "routing/route-planner/"],
-  ["How routes are planned", "routing/how-routes-are-planned/"],
-  ["Late changes and freezing routes", "routing/late-changes/"],
-  ["Mail merge", "mail-merge/"],
-  ["Toy sorting and wish lists", "printing/toy-sorting/"],
-  ["Print team packets", "printing/print-center/"],
-  ["Bag labels", "printing/labels/"],
-  ["Reprints and the call list", "printing/reprints/"],
-  ["Pickup event", "printing/pickup-event/"],
-  ["MyRouteOnline fallback", "printing/myrouteonline-fallback/"],
-  ["Christmas Eve at the North Pole", "christmas-eve/north-pole/"],
-  ["Your team packet", "christmas-eve/team-lead/"],
-  ["After the season and purging family details", "after-the-season/purge/"],
-  ["Settings", "reference/settings/"],
-  ["Change log", "reference/change-log/"],
-  ["Files and formats", "reference/files/"],
-  ["Privacy", "reference/privacy/"],
-  ["Troubleshooting", "reference/troubleshooting/"],
-  ["Glossary", "reference/glossary/"],
-  ["Brand", "reference/brand/"],
-];
+// Jekyll renders each published guide once, including new pages and their descriptions.
 const search = select("#finder input");
 const results = select("#results");
+const topics = Array.from(results.querySelectorAll("a"));
+const normalize = (text) =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 search.oninput = () => {
-  results.replaceChildren();
-  for (const [name, path] of guideTopics) {
-    if (!name.toLowerCase().includes(search.value.trim().toLowerCase())) continue;
-    const link = document.createElement("a");
-    link.href = document.body.dataset.base + "/" + path;
-    link.textContent = name;
-    results.append(link);
-  }
-  if (!results.childElementCount) results.textContent = "No matching topics. Try “routes” or “letters”.";
+  const words = normalize(search.value).split(" ");
+  const matches = topics
+    .map((link) => {
+      const title = normalize(link.textContent);
+      const text = title + " " + normalize(link.dataset.description);
+      return {
+        link,
+        score: words.every((w) => title.includes(w)) ? 2 : words.every((w) => text.includes(w)) ? 1 : 0,
+      };
+    })
+    .filter((item) => item.score)
+    .sort((a, b) => b.score - a.score);
+  results.replaceChildren(...matches.map((item) => item.link));
+  if (!matches.length) results.textContent = "No matching topics. Try “routes” or “letter”.";
   results.scrollTop = 0;
 };
 search.onkeydown = (event) => {
@@ -290,8 +267,9 @@ function focusDemo(panel) {
   panel.focus({ preventScroll: true });
   panel.scrollIntoView({ block: "start" });
 }
-async function tryDemo() {
+async function tryDemo(scene) {
   if (!practice.hidden) return focusDemo(practice);
+  select("#try").setAttribute("aria-expanded", "true");
   preview.hidden = true;
   practice.hidden = false;
   syncPlayback();
@@ -300,18 +278,20 @@ async function tryDemo() {
   const close = () => {
     practice.hidden = true;
     preview.hidden = false;
-    select("#try").focus({ preventScroll: true });
-    select("#try").scrollIntoView({ block: "center" });
+    select("#try").setAttribute("aria-expanded", "false");
+    const trigger = scene ? stage : select("#try");
+    trigger.focus({ preventScroll: true });
+    trigger.scrollIntoView({ block: "center" });
     syncPlayback();
   };
   try {
     const { start } = await import("./live/demo.js");
-    start(practice, close);
+    start(practice, close, scene);
   } catch {
     practice.innerHTML =
       '<p role="alert">The demo could not load. Refresh the page or watch the tour.</p><button>Back to preview</button>';
     practice.querySelector("button").onclick = close;
   }
 }
-select("#try").onclick = tryDemo;
-select(".stage").onclick = tryDemo;
+select("#try").onclick = () => tryDemo();
+stage.onclick = () => tryDemo(scenes[current].id);

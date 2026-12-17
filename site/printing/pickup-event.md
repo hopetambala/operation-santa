@@ -1,7 +1,7 @@
 ---
 title: Pickup event packet and coordinator holds
 parent: "3. Mail merge"
-nav_order: 5
+nav_order: 6
 description: "Print the check-in sheet, letters and labels for pickup families, and the letters the coordinator is holding back."
 ---
 
@@ -18,10 +18,10 @@ description: "Print the check-in sheet, letters and labels for pickup families, 
 
 A family is on the pickup list when their "Delivery" is **Pickup**. The import sets it from their own answer to "Pick-Up Event?" (Santa can't visit their home), and you can change it in [Families]({{ '/sign-ups/families/' | relative_url }}). Pickup families skip Address review and the routes; they only need their letters looked at and this packet. Track each family's "Pickup RSVP" (**Waiting**, **Confirmed** or **Confirmed no kids**) on their card.
 
-To print:
+For [Day 1 wish lists]({{ '/printing/toy-sorting/' | relative_url }}#pack-pickup-families-day-1), open **Mail merge ▸ Toy sorting** immediately after import. For the pickup packet and labels, first [plan a draft]({{ '/routing/route-planner/' | relative_url }}#plan-the-routes). Letter pages needs at least one route. You can still revise the draft on Routing Day.
 
 1. Look at any of their letters the app flags in [Letter review]({{ '/sign-ups/letter-cleanup/' | relative_url }}).
-2. Open **3 Mail merge** and click **Pickup event** at the bottom of the route list. Each pickup family's letter page shows on the right, by family name.
+2. Open **3 Mail merge ▸ Letter pages** and click **Pickup event** at the bottom of the route list. Each pickup family's letter page shows on the right, by family name.
 3. Click **Print pickup packet…**. Save the PDF (`Pickup event - v1.pdf`).
 
 Families who aren't ready yet (a letter still to look at, an upload still downloading, a hold in Airtable) are left out of the packet. They're listed on the check-in sheet under "Not in this packet", with the reason, and next to the button. Print the packet again once they're sorted out.
@@ -40,8 +40,8 @@ Some letters shouldn't go out with the Santa teams: a single letter marked **Don
 
 The coordinator keeps the full letters in a separate PDF. It is one of the extra printouts.
 
-1. Turn on **Settings** ▸ **Advanced** ▸ **Extra printouts in Mail merge** and click **Save settings**. An "Extra printouts" section then appears at the bottom of Mail merge, once there is a route or a pickup family.
-2. Under "Extra printouts", click **Coordinator holds (N)**. Save the PDF (`Coordinator holds - 2026-12-19 1430.pdf`).
+1. Turn on **Settings** ▸ **Advanced** ▸ **Extra printouts in Mail merge** and click **Save settings**. An "Extra printouts" section then appears at the bottom of **Mail merge ▸ Letter pages** once you have a draft route.
+2. Under "Extra printouts", click **Coordinator holds (N)**. Save the PDF (`Coordinator holds - 2026-12-22 1430.pdf`).
 
 It has one letter page per held family, by Entry ID. Keep it with the coordinator at the North Pole.
 

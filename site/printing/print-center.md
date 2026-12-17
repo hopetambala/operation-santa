@@ -78,8 +78,8 @@ Open **Print options** under the banner to set how the packets print:
 
 Then choose one:
 
-- **Print all routes…** (top right): every route in a single PDF, named like `ALL ROUTES - 2026-12-19 1430.pdf`. Easiest for one big print run.
-- **One PDF per route…** (in Print options): choose a folder, and the app saves one file per route, named like `Route 3 - v1 - 2026-12-19 1430.pdf`.
+- **Print all routes…** (top right): every route in a single PDF, named like `ALL ROUTES - 2026-12-22 1430.pdf`. Easiest for one big print run.
+- **One PDF per route…** (in Print options): choose a folder, and the app saves one file per route, named like `Route 3 - v1 - 2026-12-22 1430.pdf`.
 - **Print full route packet…** in a route's header: just that route.
 
 **Print all routes…** and **One PDF per route…** stay greyed out while anything blocks printing. **Print full route packet…** is greyed out only while that route has a problem of its own.

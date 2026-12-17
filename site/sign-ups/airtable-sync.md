@@ -54,6 +54,8 @@ The token goes into this computer's keychain only, never into the season file. T
 2. Click **Sync Airtable**. A message counts records as they're read: "Reading Airtable… 300 records".
 3. The "Review your import" box opens. Review and click **Accept import**, as for a [CSV import]({{ '/sign-ups/import-csv/' | relative_url }}#review-the-import).
 
+Sync also reads **Priority**, **Toy Tag** and **Special Purchase** for [toy sorting]({{ '/printing/toy-sorting/' | relative_url }}). Sync again after the committee changes these fields.
+
 ## Differences from a CSV import
 
 - **No missing-column warning.** Airtable leaves empty fields out of what it sends, so the app can't tell a hidden column from an empty one.

@@ -79,7 +79,7 @@ One family after another, in stop order. Each family's first page has a green ba
 - **"Letter held by coordinator. Ask the North Pole before delivering this family's gifts."** Call the North Pole before you go to the door.
 - **Nobody's home.** Gifts aren't left at the door. Call the North Pole and tell them which stop you missed, then carry on.
 - **Address or gate code doesn't work.** Call the family's number from the route sheet, then the North Pole.
-- **You got replacement pages.** Throw away the old route sheet, manifest and labels. Keep the old letters for families who are still on your route, and use the new pages for everyone else.
+- **You got replacement pages.** Use the new cover, route sheet, labels and any replacement letters or manifest. Keep only unchanged letters for families still on your route. Return superseded pages to the coordinator for shredding.
 
 ## After your route
 

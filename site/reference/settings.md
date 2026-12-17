@@ -56,13 +56,15 @@ Leave these as they are unless you know why.
 | Stops per Google Maps link (max 9) | 9 | How many stops each phone link and QR code covers. |
 | Flag letters longer than (characters) | 1500 | Letters longer than this need a look in Letter review. |
 
-Three switches for features that could be useful but haven't been tried in a real season yet. All start **off**, and while a switch is off its buttons don't appear anywhere. Tick one and click **Save settings** to turn it on.
+The five optional features below start **off**. Tick a switch and click **Save settings** to show its controls.
 
 | Switch | Default | What it adds |
 |---|---|---|
 | Airtable Sync | off | **Sync Airtable** on Families, the "Airtable (read-only)" settings below, the "Airtable connection" token panel, and fresh links for expired drawings. See [Sync from Airtable]({{ '/sign-ups/airtable-sync/' | relative_url }}). |
 | Send letters to helpers | off | **Cleanup packet** and **Import returned packet** on Letter review. See [Cleanup packets]({{ '/sign-ups/cleanup-packets/' | relative_url }}). |
-| Assignment sheet | off | A team assignment CSV you can download from the [Route planner]({{ '/routing/route-planner/' | relative_url }}). It has Route, Area, Stops, Families, Children, Bags, Spanish-speaking families, Rudolph families, Leaves, Back, Team and Team lead, and no street names. |
+| Assignment sheet for the volunteer lead | off | A team assignment CSV you can download from the [Route planner]({{ '/routing/route-planner/' | relative_url }}). It has Route, Area, Stops, Families, Children, Bags, Spanish-speaking families, Rudolph families, Leaves, Back, Team and Team lead, and no street names. |
+| Extra printouts in Mail merge | off | [Coordinator holds]({{ '/printing/pickup-event/' | relative_url }}#coordinator-holds) and the [MyRouteOnline CSV]({{ '/printing/myrouteonline-fallback/' | relative_url }}) under Letter pages. |
+| Proposed flags from Jaycee Notes | off | Suggestions from sign-up notes and answers to review in [Address review]({{ '/sign-ups/address-review/' | relative_url }}#proposed-flags-off-by-default). |
 
 ## Airtable (read-only)
 

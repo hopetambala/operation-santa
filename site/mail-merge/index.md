@@ -8,20 +8,22 @@ description: "Look at flagged letters, page through each route as it will print,
 
 # 3. Mail merge
 
-**Mail merge** is the last step in the sidebar. It opens on **Letter pages**: every family's letter page, route by route, in stop order, laid out the way it will print. Printing happens on the same page. Its second tab, **Letter review**, holds the letters the app flags.
+Open **Mail merge** after importing sign-ups. Choose a tab for the job at hand.
 
-![Mail merge on the demo season: the route list on the left, a route's letter pages on the right]({{ '/assets/images/mail-merge.png' | relative_url }})
+- **Letter pages** previews letters in stop order and prints team and pickup packets once you have a draft route.
+- **Letter review** shows [flagged letters and uploads]({{ '/sign-ups/letter-cleanup/' | relative_url }}).
+- **Toy sorting** prepares [toy counts, private letters and volunteer wish lists]({{ '/printing/toy-sorting/' | relative_url }}). You can count toys and prepare pickup bags before planning routes.
 
-For [toy demand, priority letters and toy sorting]({{ '/printing/toy-sorting/' | relative_url }}), use the **Toy sorting** tab. It works as soon as sign-ups are imported.
+![Mail merge with the three tabs, the route list and a sample letter page]({{ '/assets/images/mail-merge.png' | relative_url }})
 
-Before there are any routes, Mail merge shows what the step is for and a button to the step that comes first.
+## What to print and when
 
-1. [Look at the flagged letters]({{ '/sign-ups/letter-cleanup/' | relative_url }}) in Letter review. Everything else prints as written.
-2. [Freeze the plan]({{ '/routing/late-changes/' | relative_url }}#freeze-the-plan).
-3. Line up the [bag labels]({{ '/printing/labels/' | relative_url }}) with a test page on plain paper.
-4. [Check and print team packets]({{ '/printing/print-center/' | relative_url }}).
-5. Print the [pickup event packet]({{ '/printing/pickup-event/' | relative_url }}).
-6. After any late change, print [replacement pages and call the team]({{ '/printing/reprints/' | relative_url }}).
+1. **December 20** — Check flagged letters, count toys and pack pickup bags using the **Pickup families · Day 1** batch.
+2. **Before December 21 check-in** — [Plan a draft]({{ '/routing/route-planner/' | relative_url }}#plan-the-routes), test the [bag label alignment]({{ '/printing/labels/' | relative_url }}) and print the [pickup event packet]({{ '/printing/pickup-event/' | relative_url }}).
+3. **December 22** — Finalize the route sheets, [freeze the plan]({{ '/routing/late-changes/' | relative_url }}#freeze-the-plan) and [print team packets]({{ '/printing/print-center/' | relative_url }}).
+4. **December 23** — Give sorters the Day 2 wish lists in priority order. Match the packed bags to the labels from each route packet.
+
+After a late change, [replace changed pages and call the team]({{ '/printing/reprints/' | relative_url }}).
 
 Helpers can review letters on their own computer with a [cleanup packet]({{ '/sign-ups/cleanup-packets/' | relative_url }}). If you need to route outside the app, use the [MyRouteOnline fallback]({{ '/printing/myrouteonline-fallback/' | relative_url }}).
 

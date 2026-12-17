@@ -20,11 +20,12 @@ Owns the season file and its passphrase, imports sign-ups, decides on late chang
 6. [Address review]({{ '/sign-ups/address-review/' | relative_url }}): duplicates, out of area
 7. [Cleanup packets]({{ '/sign-ups/cleanup-packets/' | relative_url }}): sending letters out to cleaners and merging them back
 8. [Santa teams]({{ '/routing/teams/' | relative_url }})
-9. [Late changes and the freeze]({{ '/routing/late-changes/' | relative_url }})
-10. [Reprints and the call list]({{ '/printing/reprints/' | relative_url }})
-11. [The North Pole on Christmas Eve]({{ '/christmas-eve/north-pole/' | relative_url }})
-12. [Purge at season end]({{ '/after-the-season/purge/' | relative_url }})
-13. [Settings]({{ '/reference/settings/' | relative_url }}) and [Change log]({{ '/reference/change-log/' | relative_url }})
+9. [Prepare toy counts, pickup bags and delivery wish lists]({{ '/printing/toy-sorting/' | relative_url }})
+10. [Late changes and the freeze]({{ '/routing/late-changes/' | relative_url }})
+11. [Reprints and the call list]({{ '/printing/reprints/' | relative_url }})
+12. [The North Pole on Christmas Eve]({{ '/christmas-eve/north-pole/' | relative_url }})
+13. [Purge at season end]({{ '/after-the-season/purge/' | relative_url }})
+14. [Settings]({{ '/reference/settings/' | relative_url }}) and [Change log]({{ '/reference/change-log/' | relative_url }})
 
 ## Toy sorting lead
 

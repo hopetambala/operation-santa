@@ -14,7 +14,7 @@ site/
   sign-ups/              November: import, Airtable sync, families, address review, letter review, cleanup packets
   routing/               December: teams, route planner, late changes and the freeze
   mail-merge/            3. Mail merge section page (its pages live in sign-ups/ and printing/, so old links keep working)
-  printing/              Dec 20: check and print, labels, reprints, pickup packet and holds, MyRouteOnline fallback
+  printing/              Dec 20–23 toy sorting, pickup, route packets, labels, reprints, holds and MyRouteOnline fallback
   letters/, printing/index.md  'moved' stubs for the old 3. Letters and 4. Print pages
   christmas-eve/         team lead packet guide, the North Pole
   after-the-season/      purge
@@ -96,7 +96,7 @@ jobs:
 
 ## Preview locally
 
-The home layout lives in `_layouts/volunteer-home.html`. Its live sample imports the desktop planner, map and sorting functions from a separate browser entry point. The Pages workflow generates `assets/home/live/` before Jekyll runs. Rebuild it after changing those functions. The demo uses only fictional sign-ups.
+The home layout lives in `_layouts/volunteer-home.html`. Its live sample imports the desktop import, planner, map, sorting and PDF functions from a separate browser entry point. The Pages workflow generates `assets/home/live/` before Jekyll runs. Rebuild it after changing those functions. The demo uses only fictional sign-ups. Its browser adapter replaces the native bridge. The PDF renderer and Latin sample font load only when requested. Check the demo from import to the final packed gift and test each preview shortcut before publishing.
 
 From the repository root with Node.js, Ruby and Bundler installed, run the following commands.
 

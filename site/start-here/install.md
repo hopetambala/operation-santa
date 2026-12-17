@@ -27,25 +27,25 @@ TestFlight updates the app for you. TestFlight builds expire after 90 days, so t
 
 ### From the download (DMG)
 
-1. Open the [latest release](https://github.com/hopetambala/operation-santa/releases/latest) page.
+1. Open [GitHub Releases](https://github.com/hopetambala/operation-santa/releases) and find the version marked **Latest**.
 2. Under **Assets**, click the file ending in `.dmg`.
 3. Open the downloaded file. A window shows the Operation Santa icon and an Applications folder.
 4. Drag **Operation Santa** onto **Applications**.
-5. Open **Applications** and double-click **Operation Santa**. If the Mac asks whether you're sure you want to open an app downloaded from the internet, click **Open**.
+5. Eject the Operation Santa disk in Finder. Open **Applications** and double-click **Operation Santa**. If the Mac asks whether you're sure you want to open an app downloaded from the internet, click **Open**.
 
 ## Windows
 
-1. Open the [latest release](https://github.com/hopetambala/operation-santa/releases/latest) page.
+1. Open [GitHub Releases](https://github.com/hopetambala/operation-santa/releases) and find the version marked **Latest**.
 2. Under **Assets**, click the file ending in `-setup.exe`.
 3. Open the downloaded file.
-4. Windows shows a blue box saying it "protected your PC". This is expected: the 2026 Windows installer isn't signed. Click **More info**, then **Run anyway**.
+4. Windows may show a blue box saying it "protected your PC". This is expected: the 2026 Windows installer isn't signed. Click **More info**, then **Run anyway**.
 5. Follow the installer. It installs for your Windows account only, so it doesn't ask for an administrator password.
 
 ## The first time you open it
 
 The app opens on a small welcome window. To begin, [create a season file]({{ '/start-here/season-file/' | relative_url }}).
 
-If you installed from the download and opened the app straight from the disk image or your Downloads folder, it asks **"Move Operation Santa to the Applications folder?"** Click **Move and Restart**. An app left outside Applications can't update itself.
+On a Mac, if you installed from the download and opened the app straight from the disk image or your Downloads folder, it asks **"Move Operation Santa to the Applications folder?"** Click **Move and Restart**. An app left outside Applications can't update itself.
 
 ## Updates
 

@@ -38,7 +38,7 @@ An empty Teams page says the team count is enough to plan a draft; add each team
 
 ## Import teams from a spreadsheet
 
-If the volunteer sign-up sheet is a spreadsheet, save it as CSV or Excel with these column headings. Use them exactly, in this order: the app matches headings by the words in them, so a heading like "Team lead" before "Team" can land in the wrong field.
+If the volunteer sign-up sheet is a spreadsheet, save it as CSV or Excel with these column headings. Column order doesn’t matter. Use the headings below so the app can match each field.
 
 | Team | Lead | Phone | Spanish | Notes |
 |---|---|---|---|---|

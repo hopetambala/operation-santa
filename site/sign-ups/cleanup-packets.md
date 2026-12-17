@@ -1,7 +1,7 @@
 ---
 title: Cleanup packets
 parent: "3. Mail merge"
-nav_order: 6
+nav_order: 7
 description: "Share batches of letters with volunteer cleaners as small encrypted files, and merge their work back."
 ---
 

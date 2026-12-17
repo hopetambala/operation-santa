@@ -30,11 +30,13 @@ Import it into the app **within a few hours**. The links to children's drawings 
 {: .tip }
 Use a view that shows **every** field. If the view hides a column, the app imports that field blank and warns you about it.
 
-The app also reads three things the team adds in Airtable:
+Include these fields when the team uses them in Airtable.
 
 - **Spanish to English translations** of the letters (children 1 to 6), the gate code and the additional information. They print under the original.
 - **Status** and **Flags**. A family whose Status is "Issue, Investigating", or whose Flags field has anything in it (Address problem, Maybe out of area, Possible duplicate, Home visit or pick-up?, No longer available), is **not ready in Airtable**. It still comes in, and the import preview, Address review ▸ **Not ready in Airtable** and Families list it with Airtable's reason. No route or pickup packet takes it, so it never holds up anyone else's route.
-- When the team sets Status to Checked and clears Flags, import again. The family can then be routed: **Plan routes** places it, or after the freeze **Insert new families** adds it as added late.
+- **Priority**, **Toy Tag** and **Special Purchase** for [toy sorting]({{ '/printing/toy-sorting/' | relative_url }}). Check the view includes both checkboxes so gifts covered by donors or the committee are left off volunteer lists.
+
+When the team sets Status to Checked and clears Flags, import again. The family can then be routed: **Plan routes** places it, or after the freeze **Insert new families** adds it as added late.
 
 ## 2. Import it
 

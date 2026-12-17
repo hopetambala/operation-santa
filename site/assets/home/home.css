@@ -98,7 +98,7 @@ header {
   padding: 13px 16px;
   position: relative;
   z-index: 1;
-  gap: clamp(28px, 5vw, 82px);
+  gap: clamp(24px, 3.5vw, 58px);
   font-weight: 600;
   letter-spacing: -0.015em;
   font-size: 15px;
@@ -216,7 +216,7 @@ kbd {
 }
 .hero {
   text-align: center;
-  padding: clamp(56px, 4.6vw, 76px) 12px 32px;
+  padding: clamp(40px, 4vw, 64px) 12px 28px;
 }
 .edition {
   display: inline-flex;
@@ -330,7 +330,7 @@ h1 .gifts {
 .shortcut a {
   display: inline-flex;
   min-height: 44px;
-  gap: 4px;
+  gap: 6px;
   justify-content: center;
   flex-wrap: wrap;
   align-content: center;
@@ -355,7 +355,7 @@ footer a:hover {
 footer {
   max-width: 1060px;
   width: 90%;
-  margin: 108px auto;
+  margin: clamp(64px, 6vw, 90px) auto;
 }
 .heading,
 footer,
@@ -413,7 +413,7 @@ footer,
   color: var(--gray);
 }
 .dates strong {
-  min-width: 26%;
+  flex: 0 0 26%;
   color: var(--ink);
 }
 .dates svg {
@@ -512,7 +512,7 @@ dialog p {
   }
 
   .hero {
-    padding-block: 70px 44px;
+    padding-block: 48px 32px;
   }
 }
 @media (max-width: 960px) {
@@ -574,7 +574,7 @@ dialog p {
     padding: 40px 10px 20px;
   }
   h1 {
-    font-size: 7.15vw;
+    font-size: 6.9vw;
   }
   .hero p {
     max-width: 480px;
@@ -663,7 +663,7 @@ dialog p {
     display: none;
   }
   h1 {
-    font-size: 9.1vw;
+    font-size: 8.8vw;
     margin: 20px 0;
     line-height: 1.18;
     letter-spacing: -0.042em;
@@ -884,7 +884,7 @@ dialog p {
   }
 }
 .setup {
-  margin-top: 15px;
+  margin-top: 12px;
 }
 .setup a,
 .map-credit a {
@@ -893,9 +893,10 @@ dialog p {
 }
 #practice {
   width: min(94%, 1030px);
+  scroll-margin-top: 0;
   text-align: left;
   font-size: 15px;
-  letter-spacing: -0.015em;
+  letter-spacing: normal;
 }
 #practice > p,
 #practice > button {
@@ -931,7 +932,7 @@ dialog p {
 }
 #practice select,
 .stop-tools button {
-  border: 1px solid #b1b7b2;
+  border: 1px solid #bdc4be;
   background: white;
 }
 .sample-heading,
@@ -948,7 +949,7 @@ dialog p {
 }
 .sample-heading,
 .sample-tools {
-  padding: 9px 22px;
+  padding: 12px 22px;
   border-bottom: 1px solid var(--line);
 }
 .sample-heading strong {
@@ -1009,7 +1010,7 @@ dialog p {
   font-weight: 500;
 }
 .sample-main {
-  padding: 18px 24px;
+  padding: 22px 24px;
   min-width: 0;
 }
 .sample-info strong {
@@ -1023,11 +1024,15 @@ dialog p {
   border-radius: 12px;
   border: 1px solid var(--line);
 }
+.address-map {
+  max-width: 620px;
+  margin: 18px auto 0;
+}
 .map-credit {
   font-size: 13px;
 }
 .stop-tools {
-  margin: 16px 0 10px;
+  margin: 18px 0 0;
 }
 #practice .next {
   background: var(--green);
@@ -1055,7 +1060,7 @@ dialog p {
 }
 .sheet section,
 .sheet label {
-  margin: 14px 0;
+  margin: 16px 0 0;
   padding-top: 12px;
   border-top: 1px solid #dadbd5;
 }
@@ -1076,30 +1081,168 @@ dialog p {
     serif;
   margin-top: 5px;
 }
-@media (max-width: 850px) {
+
+dialog a {
+  text-decoration: underline;
+  color: var(--green);
+}
+#practice .sample-body:focus {
+  outline: none;
+}
+.stop-arrows {
+  display: flex;
+  gap: 6px;
+}
+.route-picker {
+  display: none;
+}
+.sheet > section:first-child {
+  padding-top: 0;
+  margin-top: 0;
+  border-top: 0;
+}
+.sample-tools > div {
+  display: flex;
+  gap: 6px;
+  border-radius: 13px;
+  padding: 4px;
+  background: var(--soft);
+}
+#practice .sample-tools button[aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 1px 4px #142c1e26;
+}
+#practice .sample-tools button:disabled {
+  color: var(--gray);
+  opacity: 1;
+  font-weight: 500;
+}
+#practice button,
+#practice select {
+  min-width: 44px;
+  max-width: 100%;
+}
+#practice button:focus-visible,
+#practice select:focus-visible,
+#practice input:focus-visible {
+  outline-offset: 1px;
+}
+.sample-main > h2 {
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+.sample-main > p {
+  margin-top: 8px;
+  color: var(--gray);
+}
+.stop-tools:first-child {
+  margin-top: 0;
+  margin-bottom: 14px;
+}
+.sample-main > .sheet,
+.sample-info {
+  margin-top: 18px;
+}
+.sample-main input[type="search"] {
+  display: block;
+  margin: 18px 0 10px;
+  width: min(100%, 390px);
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #bdc4be;
+}
+.family-list,
+.counts {
+  overflow: auto;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.family-list {
+  max-height: clamp(160px, 29vh, 280px);
+}
+.family-list > * {
+  display: grid;
+  grid-template-columns: 1fr 2fr auto;
+  align-items: center;
+  padding: 12px 16px;
+  gap: 12px;
+}
+.family-list > * + * {
+  border-top: 1px solid var(--line);
+}
+.family-list small {
+  font-weight: 500;
+  color: var(--gray);
+}
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 22px;
+}
+.compare section {
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--soft);
+}
+.compare section + section {
+  background: #eff6f0;
+}
+.compare p {
+  margin-top: 8px;
+}
+.counts {
+  margin-top: 16px;
+}
+.counts table {
+  width: 100%;
+  border-spacing: 0;
+  font-size: 14px;
+  white-space: nowrap;
+  text-align: center;
+}
+.counts caption,
+.counts th,
+.counts td {
+  padding: 8px 12px;
+}
+.counts caption,
+.counts th:first-child {
+  text-align: left;
+}
+.counts caption {
+  font-weight: 700;
+  background: var(--soft);
+}
+.counts td,
+.counts tbody th {
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 940px) {
   .sample-grid {
     display: block;
   }
   .sample-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
+    flex-direction: row;
+    overflow-x: auto;
     border-right: none;
     border-bottom: 1px solid var(--line);
-    padding: 6px;
+    padding: 8px;
   }
   #practice .sample-list button {
-    padding: 8px 4px;
+    flex: 1 0 max-content;
+    padding: 8px;
   }
   .sample-list span {
     font-size: 13px;
   }
   .sample-main {
-    padding: 14px;
+    padding: 18px;
   }
   .sample-heading,
   .sample-tools {
-    padding: 6px 12px;
-    gap: 5px;
+    padding: 8px 14px;
   }
   .sample-heading span {
     order: 4;
@@ -1109,20 +1252,45 @@ dialog p {
   #practice button,
   #practice select {
     font-size: 14px;
-    padding: 0 9px;
+    padding: 0 10px;
   }
-  .sample-info {
-    font-size: 14px;
+  #practice select,
+  #practice input[type="search"] {
+    font-size: 16px;
   }
 }
-@media (max-width: 600px) {
+@media (max-width: 780px) {
+  .sample-list {
+    display: none;
+  }
+  .route-picker {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 650;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .sample-tools > div + div {
+    background: transparent;
+  }
+  #practice .sample-tools > div + div button[aria-pressed="true"] {
+    background: #e5efe8;
+    box-shadow: none;
+  }
   #practice {
     width: 100%;
   }
   .sample-tools > div {
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
     width: 100%;
+    gap: 3px;
+  }
+  #practice .sample-tools button {
+    font-size: 13px;
+    line-height: 1.3;
+    padding: 4px;
   }
   .sample-tools label {
     width: 100%;
@@ -1133,13 +1301,36 @@ dialog p {
     font-size: 16px;
   }
   .sample-heading,
-  .sample-tools,
+  .sample-tools {
+    padding: 8px 12px;
+    gap: 4px;
+  }
   .sample-main {
-    padding: 9px;
+    padding: 16px 14px;
+  }
+  .sample-main > h2 {
+    font-size: 19px;
   }
   .stop-tools,
   .stop-tools label {
-    gap: 6px;
+    gap: 8px;
+  }
+  .stop-tools label {
+    max-width: 100%;
+    min-width: 0;
+    flex-wrap: nowrap;
+    flex: 1 1 auto;
+  }
+  .stop-tools select {
+    min-width: 0;
+    flex: 1;
+  }
+  #practice .stop-tools label:has(+ .stop-arrows) {
+    flex-basis: 0;
+  }
+  .stop-tools .stop-arrows button {
+    padding: 0;
+    width: 44px;
   }
   .stop-tools button {
     min-width: 44px;
@@ -1147,7 +1338,23 @@ dialog p {
   .stop-tools .next {
     width: 100%;
   }
-  .sheet {
+  .sheet,
+  .compare section {
+    padding: 14px;
+  }
+  .compare {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .family-list > * {
+    grid-template-columns: 1fr auto;
+    gap: 4px;
     padding: 10px;
+    font-size: 14px;
+  }
+  .family-list span:first-of-type {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    color: var(--gray);
   }
 }

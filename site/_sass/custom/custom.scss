@@ -103,3 +103,133 @@ input:focus-visible {
   font-weight: 600;
   color: #5f5c55;
 }
+
+// Keep the name and mark inside the theme's fixed-height header at every width.
+.site-header .site-title {
+  font-size: 1.0625rem !important;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  padding-right: 0.5rem;
+}
+.site-title small {
+  display: block;
+  font-size: 0.8125rem;
+  letter-spacing: normal;
+  margin-top: 0.125rem;
+}
+.site-header .site-title:focus-visible {
+  outline-offset: -3px;
+}
+@media (min-width: 50rem) {
+  .site-nav {
+    padding-top: 1.25rem;
+  }
+}
+.site-nav .nav-list .nav-list-item > .nav-list-link {
+  padding-block: 0.4rem;
+  line-height: 1.5;
+}
+.main-content {
+  overflow-wrap: anywhere;
+}
+.main-content h1,
+.main-content h2,
+.main-content h3 {
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.main-content h1 {
+  font-size: clamp(1.7rem, 4vw, 2.15rem) !important;
+  margin-bottom: 1rem;
+}
+.main-content h2 {
+  font-size: 1.375rem !important;
+  margin-top: 2.25rem;
+  margin-bottom: 0.75rem;
+}
+.main-content h3 {
+  font-size: 1.125rem !important;
+}
+.main-content p > img {
+  display: block;
+  margin: 1.25rem auto 1.75rem;
+  border-radius: 0.55rem;
+  border: 1px solid #ebe8e0;
+}
+.main-content .table-wrapper {
+  margin: 1rem 0 1.75rem;
+  box-shadow: none;
+  border: 1px solid #e4e1d9;
+}
+.main-content table {
+  border-spacing: 0;
+  font-size: 0.9375rem !important;
+  line-height: 1.5;
+}
+.main-content th,
+.main-content td {
+  text-align: left;
+  padding: 0.7rem 0.8rem;
+  vertical-align: top;
+  overflow-wrap: normal;
+  font-size: 0.9375rem !important;
+}
+.main-content th {
+  background-color: #f7f6f2;
+}
+.main-content td code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 35rem) {
+  .main-content {
+    font-size: 1.125rem;
+  }
+  .main-content th,
+  .main-content td {
+    font-size: 1rem !important;
+    min-width: 7rem;
+    padding: 0.6rem;
+  }
+}
+.column-label {
+  display: none;
+}
+@media screen and (max-width: 35rem) {
+  .main-content .stack-on-phone {
+    display: block;
+    min-width: 0;
+    thead {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+    tbody, tr, td {
+      display: block;
+    }
+    td {
+      overflow-wrap: anywhere;
+      border: 0;
+      padding: 0.45rem 0.9rem;
+    }
+    td:first-child {
+      background: #f7f6f2;
+      padding-block: 0.7rem;
+      margin-bottom: 0.3rem;
+    }
+    td:last-child {
+      padding-bottom: 1rem;
+    }
+    .column-label {
+      display: block;
+      color: #5f5c55;
+      font-size: 0.875rem;
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+    }
+  }
+}

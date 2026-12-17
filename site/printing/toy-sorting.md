@@ -1,7 +1,7 @@
 ---
 title: Priority letters and toy sorting
 parent: "3. Mail merge"
-nav_order: 2
+nav_order: 3
 description: "Count toy demand, pack pickup families on Day 1, and give Day 2 sorters wish lists named by route and stop."
 ---
 
@@ -14,24 +14,21 @@ Open **Mail merge → Toy sorting** after importing sign-ups. Each bag is named 
 
 ## The week at a glance
 
-| When | What | Print for · Batch |
-|---|---|---|
-| Dec 18 | Receive the bulk toy delivery | — |
-| Dec 20, 8 AM | Set up sorting tables and take toy inventory | **Committee · Toy demand counts** |
-| Dec 20, 1–5 PM | Sort toys and pack bags for pickup families before the Dec 21 pickup event | **Volunteers · Wish lists** or **Coordinator · Private letters** · **Pickup families · Day 1** |
-| Dec 21 | Set up at 4:30 PM. Families check in at 5 PM for visits from 5:30 to 7:30 PM | [Pickup packet]({{ '/printing/pickup-event/' | relative_url }}) |
-| Dec 22, Routing Day | Check the final import, finalize routes and route sheets, [freeze]({{ '/routing/late-changes/' | relative_url }}#freeze-the-plan) and [print route packets]({{ '/printing/print-center/' | relative_url }}) | Mail merge → Letter pages |
-| Dec 23, 12:30–7 PM | Day 2 committee setup at 12:30 PM. Volunteers pack, label and check delivery bags from 1 to 7 PM, priority 1 first | **Volunteers · Wish lists** · **Priority 1 → 2 → 3, then unassigned** |
+- **December 18** — Receive the bulk toy delivery.
+- **December 20** — Set up and [count toys](#count-toy-demand-day-1) at 8 AM. Volunteers [pack pickup bags](#pack-pickup-families-day-1) from 1 to 5 PM.
+- **December 21** — Bring the [pickup packet]({{ '/printing/pickup-event/' | relative_url }}). Setup starts at 4:30 PM, check-in at 5 PM and visits run from 5:30 to 7:30 PM.
+- **December 22** — Check the final import, [freeze the routes]({{ '/routing/late-changes/' | relative_url }}#freeze-the-plan) and [print team packets]({{ '/printing/print-center/' | relative_url }}).
+- **December 23** — Set up at 12:30 PM. Volunteers pack, label and check delivery bags from 1 to 7 PM, starting with Priority 1.
 
 ## Count toy demand (Day 1)
 
-Before routes exist, Toy sorting opens on **Committee · Toy demand counts**. Click **Save toy demand**. The page counts children by toy and age band, using the same words as the wish lists. First and second choices are separate tables. Use it to label the sorting tables, check the inventory and plan the Dec 23 supply run. It counts every family that needs toys, routed or not, including families still in Letter review, because review doesn't change a child's choices. Families on hold, not ready in Airtable, with a toy tag or with a special purchase are not counted, and the page says how many.
+Before routes exist, Toy sorting opens on **Committee · Toy demand counts**. If you have a draft, select that option under **Print for**. Click **Save toy demand**. The page counts children by toy and age band, using the same words as the wish lists. First and second choices are separate tables. Use it to label the sorting tables, check the inventory and plan the Dec 23 supply run. It counts every family that needs toys, routed or not, including families still in Letter review, because review doesn't change a child's choices. Families on hold, not ready in Airtable, with a toy tag or with a special purchase are not counted, and the page says how many.
 
 A choice that names two toys counts in both rows. **Ask lead** means the app could not recognize the toy or the age.
 
 ## Pack pickup families (Day 1)
 
-Pickup families come to the Dec 21 pickup event, before Day 2, so their bags are packed on Dec 20. Choose **Pickup families · Day 1**. The batch is sorted by family name, the same order as the pickup packet's check-in sheet. Save wish lists for volunteers, or private letters for the committee. When a bag is done, put on its label from the [pickup packet]({{ '/printing/pickup-event/' | relative_url }}).
+Pickup families come to the Dec 21 pickup event, before Day 2, so their bags are packed on Dec 20. Under **Print for**, choose **Volunteers · Wish lists** or **Coordinator · Private letters** to enable the **Batch** menu. Choose **Pickup families · Day 1**. The batch is sorted by family name, the same order as the pickup packet's check-in sheet. Click **Save wish lists** for volunteers or **Save private letters** for the committee. To get the matching labels, plan a draft route first, then print the [pickup packet]({{ '/printing/pickup-event/' | relative_url }}).
 
 ## Print the highest priority first (Day 2)
 

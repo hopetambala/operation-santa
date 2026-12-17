@@ -1,7 +1,7 @@
 ---
 title: MyRouteOnline fallback
 parent: "3. Mail merge"
-nav_order: 7
+nav_order: 8
 description: "If the app's routes can't be used, export the addresses for MyRouteOnline, the way 2025 was routed."
 ---
 
@@ -18,7 +18,7 @@ If you need to plan routes in MyRouteOnline, start with the checked addresses fr
 
 ## Export the address list
 
-Turn on **Settings** ▸ **Advanced** ▸ **Extra printouts in Mail merge** and click **Save settings**. An "Extra printouts" section then appears at the bottom of Mail merge, once there is a route or a pickup family. Under "Extra printouts", click **MyRouteOnline CSV**. It saves `MyRouteOnline.csv`, with three columns:
+Turn on **Settings** ▸ **Advanced** ▸ **Extra printouts in Mail merge** and click **Save settings**. An "Extra printouts" section then appears at the bottom of **Mail merge ▸ Letter pages** once you have a draft route. Under "Extra printouts", click **MyRouteOnline CSV**. It saves `MyRouteOnline.csv`, with three columns:
 
 | Title | Address | Service Time |
 |---|---|---|
@@ -26,7 +26,7 @@ Turn on **Settings** ▸ **Advanced** ▸ **Extra printouts in Mail merge** and 
 | 26002 | 124 Oak Ave, Pasadena, CA, 91101 | 12 |
 
 - "Title" is the Entry ID, so each stop in MyRouteOnline links back to a letter.
-- It holds the same families the app would route: home deliveries that aren't cancelled, have a checked address, and are in the service area (or marked to include anyway).
+- It holds the same families the app would route: home deliveries that are ready in Airtable, haven't been cancelled, have a checked address, and are in the service area (or marked to include anyway).
 - "Service Time" is the app's planned minutes at the door for that family.
 - No names, phone numbers or letters are in the file.
 
@@ -50,7 +50,7 @@ MyRouteOnline’s [Import a file guide](https://www.myrouteonline.com/user-guide
 7. Print or export each route.
 
 {: .note }
-MyRouteOnline charges per unique address: one address uses one credit, and it can be reused for 30 days at no extra cost. Routing in 2025 used about 635 credits, so check the account has enough before December 19. Its 500-credit plan wouldn't cover a season; the 1,200-credit plan would. Nonprofits get 50% extra credits on any plan, so ask.
+Before Routing Day on December 22, check that the club’s account has enough credits for this year’s addresses.
 
 ## What you lose
 

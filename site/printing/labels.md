@@ -1,7 +1,7 @@
 ---
 title: Bag labels and the alignment test
 parent: "3. Mail merge"
-nav_order: 3
+nav_order: 4
 description: "Choose the Avery label sheet and line it up with a test page."
 ---
 

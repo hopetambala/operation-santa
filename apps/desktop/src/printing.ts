@@ -3,7 +3,7 @@ export {routeMap,routeMapFont} from './packet-map';
 import {jsPDF} from 'jspdf';
 import QRCode from 'qrcode';
 import {currentRoadRoute,type Season,type Route,type Family,noLetter,routeStats,addressLines,navAddress,clock,duration,checks,familyChecks,bags,held,letterOf,diffSincePrint,phoneDisplay,printCheck,notReady,notReadyText,plural} from './model';
-import {assetData} from './native';
+import {assetData,packetFontUrl} from './native';
 // US Letter in points, 1" margins (R-MRG-1).
 const W=612,H=792,M=72,CW=W-2*M,BOTTOM=H-54;
 const GREEN='#214c3e';
@@ -16,7 +16,7 @@ async function loadFont() {
   if (font) return font;
   let bytes: Uint8Array;
   if (typeof window !== 'undefined' && typeof process === 'undefined') {
-    const response = await fetch('/fonts/OperationSantaPacket.ttf');
+    const response = await fetch(packetFontUrl);
     if (!response.ok) throw Error('Bundled print font missing.');
     bytes = new Uint8Array(await response.arrayBuffer());
   } else {

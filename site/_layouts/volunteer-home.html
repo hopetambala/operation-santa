@@ -14,7 +14,7 @@
     <link rel="preload" as="image" data-frame="routes" href="{{ '/assets/home/demo/routes.webp' | relative_url }}" />
     <link rel="preload" as="image" data-frame="sorting" href="{{ '/assets/home/demo/sorting.webp' | relative_url }}" />
   </head>
-  <body id="top" data-base="{{ site.baseurl }}">
+  <body id="top">
     <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
       <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></symbol>
       <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
@@ -82,7 +82,7 @@
         <button id="find" aria-label="Search guides">
           <svg><use href="#search" /></svg><span>Search</span><kbd>⌘ K</kbd>
         </button>
-        <a class="download" href="https://github.com/hopetambala/operation-santa/releases/latest"
+        <a class="download" href="https://github.com/hopetambala/operation-santa/releases"
           ><svg><use href="#download" /></svg>Download<span> the app</span></a
         >
         <button id="toggle" aria-label="Menu" aria-expanded="false" aria-controls="navigation">
@@ -103,11 +103,11 @@
             at every door.</span
           >
         </h1>
-        <p>Plan Christmas Eve deliveries in Pasadena. Try it with sample families.</p>
+        <p>Plan Christmas Eve deliveries in Pasadena. Practice with fictional families.</p>
         <div class="actions">
-          <button class="primary" id="try" aria-controls="practice">Try the app <svg><use href="#arrow"/></svg></button>
+          <button class="primary" id="try" aria-controls="practice" aria-expanded="false">Try the app <svg><use href="#arrow"/></svg></button>
           <button id="watch">
-            <svg><use href="#play" /></svg>Watch full tour <span>1:11</span>
+            <svg><use href="#play" /></svg>Watch the tour <span>1:11</span>
           </button>
         </div>
         <div class="shortcut">
@@ -123,8 +123,7 @@
         <div class="window" id="preview">
           <div class="titlebar">
             <strong
-              ><img src="{{ '/assets/images/opsanta-mark.svg' | relative_url }}" width="22" height="22" alt="" />App
-              demo</strong
+              ><img src="{{ '/assets/images/opsanta-mark.svg' | relative_url }}" width="22" height="22" alt="" />App preview</strong
             >
             <span id="caption">Compare team routes</span>
             <div class="transport">
@@ -140,7 +139,7 @@
             </div>
           </div>
           <div id="chapters" role="group" aria-label="Choose a demo step"></div>
-          <button class="stage" aria-label="Try the app with sample families" aria-controls="practice">
+          <button class="stage" aria-label="Try this step with sample families" aria-controls="practice">
             <img class="screen" src="{{ '/assets/home/demo/routes.webp' | relative_url }}" alt="Route 01 and six numbered stops on the map" />
             <svg id="pointer" viewBox="0 0 32 36" aria-hidden="true">
               <path d="M3 2L28 20L16 21L10 32Z" fill="#191a19" stroke="white" stroke-width="2.2" />
@@ -148,7 +147,7 @@
             <span id="click"></span>
           </button>
         </div>
-        <div class="window" id="practice" tabindex="-1" hidden></div>
+        <div class="window" id="practice" role="region" aria-label="Interactive sample season" tabindex="-1" hidden></div>
       </section>
 
       <section class="content" id="guides">
@@ -173,7 +172,7 @@
           <a href="{{ '/mail-merge/' | relative_url }}"
             ><strong
               >3. Mail merge <svg><use href="#arrow" /></svg></strong
-            >Review flagged letters and print packets for each route.</a
+            >Check letters, prepare toy lists and print team packets.</a
           >
         </div>
       </section>
@@ -209,7 +208,7 @@
         />
       </video>
       <p>
-        This tour shows version 0.4.8 Dev with fictional families. For this year’s times, see the 2026 season calendar.
+        Recorded in 0.4.8 Dev with fictional families. See the <a href="{{ '/printing/toy-sorting/' | relative_url }}">toy sorting guide</a> for the new 0.4.11 workflow.
       </p>
     </dialog>
     <dialog id="finder" aria-label="Search guide topics">
@@ -224,7 +223,14 @@
           <svg><use href="#close" /></svg>
         </button>
       </div>
-      <div id="results"></div>
+      <div id="results">
+        {% assign topics = site.pages | sort: 'title' %}
+        {% for topic in topics %}
+          {% if topic.title and topic.url != '/' and topic.search_exclude != true and topic.path contains '.md' %}
+            <a href="{{ topic.url | relative_url }}" data-description="{{ topic.description | escape }}">{{ topic.title | escape }}</a>
+          {% endif %}
+        {% endfor %}
+      </div>
     </dialog>
   </body>
 </html>
