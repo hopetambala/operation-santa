@@ -1,4 +1,4 @@
-import {coordinateKey,roadCost,roadPath,roadVersion,legacyRoadVersion,deliveryPoint,type RoadRoute,type Point} from './roads/network';
+import {coordinateKey,roadCost,roadPath,roadVersion,frontageVersion,legacyRoadVersion,deliveryPoint,type RoadRoute,type Point} from './roads/network';
 export type Mode = 'home'|'pickup'|'special';
 export type Status = 'new'|'verified'|'routed'|'cancelled';
 export const statuses:Status[]=['new','verified','routed','cancelled'];
@@ -116,7 +116,7 @@ function itinerary(r:Route,s:Season){
 function roadKey(points:Point[]){return points.map(coordinateKey).join('>');}
 // Keep unchanged routes in saved seasons reproducible until their next replan.
 function matchesItinerary(road:RoadRoute,points:Point[]){
-  if(road.provider===roadVersion)return road.key===roadKey(points);
+  if(road.provider===roadVersion||road.provider===frontageVersion)return road.key===roadKey(points);
   return legacyRoadVersion(road.provider)&&road.key===points.map(p=>[p.lat,p.lon].join(',')).join('>');
 }
 export function retainRoadRoute(r:Route,s:Season){

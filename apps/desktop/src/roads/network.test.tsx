@@ -7,7 +7,7 @@ import {MapView,mapProjection} from '../ui';
 import {demo,solve,applySolve,resequence,insertNew,reversalDelta} from '../solver';
 import {clearDrivingGain,reliableOrder} from '../stop-order';
 import {prepareRoadCosts} from './planning';
-import {coordinateKey,deliveryPoint,installCosts,RegionalRoads,roadPath,previousRoadVersion,roadVersion,streetHint} from './network';
+import {coordinateKey,deliveryPoint,installCosts,RegionalRoads,roadPath,previousRoadVersion,frontageVersion,roadVersion,streetHint} from './network';
 import {solveRoadJob} from './worker-job';
 import {solveInWorker} from '../solver-client';
 
@@ -23,6 +23,39 @@ function fixture(){
   return s;
 }
 describe('directed regional driving',()=>{
+  it('uses the public end of a private spur without driving through a barrier',()=>{
+    // A public U wraps around a private spur. Its tip stops just short
+    // of North St. The only entrance is on the south side of the block.
+    const graph=new RegionalRoads({version:'entrance',
+      points:[0,0,1,1000,0,1,1000,1500,1,0,1500,1],
+      arcs:[0,1,1000,600,1,0,1000,600,1,2,1500,900,2,1,1500,900,2,3,1000,600,3,2,1000,600],
+      streetNames:['','North Street'],streetRuns:[0,0,4,1],
+      entrances:[0,0,0,1400,0]});
+    const start=point(0,1500),entry=point(0,0);
+    const f={...point(50,1350),street:'21 North St',geo:'ok'};
+    const near=deliveryPoint(f),other=deliveryPoint({...f,...point(60,700)});
+    const pin=deliveryPoint({...f,geo:'manual'});
+    const path=graph.path(start,near);
+    expect(path.geometry).toEqual([start,point(1000,1500),point(1000,0),entry]);
+    expect(path.minutes).toBeCloseTo(3.5);
+    expect(graph.path(near,other).minutes).toBe(0);
+    expect(graph.path(start,pin).minutes).toBeLessThan(.1);
+    expect(graph.nearestCosts([start,near,other])).toBeUndefined();
+    const matrix=graph.costs([start,near,other]);
+    expect(matrix.minutes[1]).toBeCloseTo(path.minutes);
+    expect(matrix.minutes[5]).toBe(0);
+    // Both automatic and manual pins stay on the public street if closer.
+    expect(graph.path(start,{...near,...point(50,1490)}).minutes).toBeLessThan(.1);
+    // A remote spur is insufficient evidence even if no street is close.
+    expect(graph.path(start,{...near,...point(300,1100)}).minutes).toBeCloseTo(.3);
+  });
+  it('keeps the nearest street when two private approaches are equally close',()=>{
+    const graph=new RegionalRoads({version:'ambiguous',points:[0,0,1,1000,0,1],
+      arcs:[0,1,1000,600,1,0,1000,600],
+      entrances:[400,200,400,900,0,600,200,600,900,1]});
+    const p={...point(500,800),streetHint:'test'};
+    expect(graph.path(point(0,0),p).minutes).toBeCloseTo(.5);
+  });
   it('routes a rooftop to its addressed street while respecting a manually chosen entrance',()=>{
     // A one-way loop with Oak Street on the south edge and Oak Avenue
     // on the north. The pin lies nearer Oak Avenue.
@@ -131,11 +164,15 @@ describe('directed regional driving',()=>{
     installCosts(matrix);
     const r=solve(s,{fleet:1}).routes[0];
     expect(currentRoadRoute(r,s)?.key).toContain('@oakave');
+    const previous=r.road!;
+    previous.provider=frontageVersion;
     a.street='1 Oak Ave.';
-    expect(currentRoadRoute(r,s)).toBeDefined();
+    retainRoadRoute(r,s);
+    expect(currentRoadRoute(r,s)).toBe(previous);
     a.street='1 Elm Ave';
     expect(currentRoadRoute(r,s)).toBeUndefined();
     retainRoadRoute(r,s);
+    expect(r.road?.provider).toBe(roadVersion);
     expect(r.road?.key).toContain('@elmave');
     // Older printed packets stored only coordinates in the key.
     const saved=r.road!;
@@ -271,11 +308,11 @@ describe('round-trip stop order',()=>{
     expect(clearDrivingGain(from,from,travel(20))).toBe(false);
   });
   it('keeps a workable order on a near tie but uses the faster direction to meet a deadline',()=>{
-    // Four synthetic pins with two nearly equal directions.
+    // Four synthetic pins on public approaches, away from gated spurs.
     const s=emptySeason();
     Object.assign(s.settings,{fleet:1,travelMode:'roads'});
     const pins=[[34.143112,-118.113855],[34.154288,-118.14185],
-      [34.151604,-118.112315],[34.157104,-118.134205]];
+      [34.150704,-118.112315],[34.157104,-118.134505]];
     s.families=pins.map(([lat,lon],i)=>({...blankFamily(String(i)),lat,lon,
       street:i+' Test St',zip:'91101',geo:'manual',status:'verified'}));
     installCosts(prepareRoadCosts(s));
