@@ -1,4 +1,4 @@
-import {type Child,type Family,type Route,type Season,held,notReady,needsLook,letterOf,routeStats,printedStopLabels} from './model';
+import {paperEntryId,type Child,type Family,type Route,type Season,held,notReady,needsLook,letterOf,routeStats,printedStopLabels} from './model';
 
 // CSV, workbook and Airtable sync all preserve the source columns in raw.
 // Older seasons can use a Priority field even if it predates this feature.
@@ -18,10 +18,11 @@ export function priority(f:Family):Group {
 // The bag's name is the heading of its gift-bag label, so a packed bag matches its label with no lookup.
 // Route packets and the pickup packet print their labels from these same two functions.
 export const stopTitle=(route:number,stop:string)=>`Route ${route} – Stop ${stop}`;
-export const pickupTitle=(f:Family)=>`Pickup – #${f.id}`;
+export const pickupTitle=(f:Family)=>`Pickup – #${paperEntryId(f)}`;
 // title: the label heading the bag is matched to. letter: the heading of the same family's packet letter page,
 // used on the coordinator's private letters so each matches its packet page.
 export type Bag={title:string;mark:string;letter:string};
+export const bagMark=(bag:Bag,count:number)=>`${bag.mark} · Bag ${count===1?'1':'_'} of ${count}`;
 
 // Airtable checkboxes the Letters table uses for toy sorting (2026 base field notes): a donor took the family's toy tag,
 // or the committee is buying a specific gift. Both come out of the volunteer stacks so no one fills them twice.
@@ -68,7 +69,7 @@ export function sortingPlan(s:Season){
     const later=notYet(family,s);
     if(later){skipped.push({family,reason:later,counted:true});continue;}
     if(family.mode==='pickup'){
-      bags.set(family.id,{title:pickupTitle(family),mark:`Pickup #${family.id}`,letter:`Pickup · ${family.name}`});
+      bags.set(family.id,{title:pickupTitle(family),mark:`Pickup #${paperEntryId(family)}`,letter:`Pickup · ${family.name}`});
       ready.pickup.push(family);
       continue;
     }

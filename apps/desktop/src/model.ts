@@ -191,8 +191,16 @@ export function routeStats(r:Route,season:Season) {
     bags:families.reduce((n,f)=>n+bags(f,st),0),
   };
 }
+// Keep the primary ID for matching. Never copy free text from the optional column into a volunteer handout.
+export function paperEntryId(f:Pick<Family,'id'|'raw'>){
+  const column=Object.keys(f.raw??{}).find(k=>k.trim().toLowerCase()==='entry id (no prefix)');
+  const value=column?String(f.raw[column]).trim():'';
+  if(/^\d+$/.test(value))return value;
+  // Older exports omit the formula column. Preserve leading zeros and already-short IDs.
+  return f.id.replace(/^26(\d{3,4})$/,'$1');
+}
 // Only the fields that appear on paper. A change to any of them makes the route's packet stale.
-export function printed(f:Family){return {id:f.id,name:f.name,phone:f.phone,address:addressLines(f),access:f.access,accessTranslation:f.accessTranslation,additionalTranslation:f.additionalTranslation,flags:f.flags,rudolph:f.rudolph,hardship:f.hardship,additional:f.additional,requests:f.requests,held:held(f),children:f.children.map(c=>({name:c.name,age:c.age,gender:c.gender,first:c.first,second:c.second,held:c.state==='do_not_print',text:letterOf(c),translation:c.translation,renders:c.files.flatMap(a=>a.renders)}))};}
+export function printed(f:Family){const number=paperEntryId(f);return {id:f.id,entryId:number===f.id?undefined:number,name:f.name,phone:f.phone,address:addressLines(f),access:f.access,accessTranslation:f.accessTranslation,additionalTranslation:f.additionalTranslation,flags:f.flags,rudolph:f.rudolph,hardship:f.hardship,additional:f.additional,requests:f.requests,held:held(f),children:f.children.map(c=>({name:c.name,age:c.age,gender:c.gender,first:c.first,second:c.second,held:c.state==='do_not_print',text:letterOf(c),translation:c.translation,renders:c.files.flatMap(a=>a.renders)}))};}
 // Every setting that reaches a packet: the stop and travel times behind each ETA, the North Pole on the cover and map, the phone links and the labels. A change to one makes every printed route stale and, after printing, asks for a reason.
 export const paperSettings:(keyof Settings)[]=['base','extra','apartment','gate','toys','discount','speed','circuity','parking','depot','depotPhone','lat','lon','legSize','labelFormat','labelAddress','kidsPerBag'];
 function printedStops(r:Route,s:Season) {
@@ -233,6 +241,11 @@ else if(!addressReady(f))repairs.set(`#${f.id}: review the address.`,'Address re
   const looks=f.children.map((c,i)=>needsLook(c,s.settings.letterLimit)?i:-1).filter(i=>i>=0);if(looks.length===1)repairs.set(`#${f.id}: child ${looks[0]+1}'s letter needs a look.`,'Letter review');else if(looks.length>1)repairs.set(`#${f.id}: ${looks.length} letters need a look.`,'Letter review');
   f.children.forEach((c,i)=>{const who=`child ${i+1}`;if(c.state==='do_not_print')return;if(!letterOf(c).trim()&&!c.files.length&&!noLetter(c))repairs.set(`#${f.id}: ${who}'s letter is empty and has no upload.`,'Letter review');for(const a of c.files){if(a.state==='pending'||a.state==='downloaded')repairs.set(`#${f.id}: ${who}'s upload is still downloading.`,'Letter review');if(a.state==='failed')repairs.set(`#${f.id}: ${who}'s upload failed to download (${a.error||'retry or skip it in Letter review'}).`,'Letter review');}// A letter still to look at already says so above; warn here only about one someone has looked at.
    if(!needsLook(c,s.settings.letterLimit)&&(contact.test(letterOf(c))||contact.test(c.translation??'')))warnings.push(`#${f.id}: ${who}'s letter contains a phone number, email, or link.`);});const chars=f.children.reduce((n,c)=>n+letterOf(c).length+(c.translation?.length??0),0),images=f.children.reduce((n,c)=>n+c.files.reduce((m,a)=>m+a.renders.length,0),0);if(1+chars/2600+images/2>3)warnings.push(`#${f.id}: letters likely run past 3 pages.`);return {errors:[...repairs.keys()],warnings,repairs};}
+// Pickup never requires a delivery address. Preview and print must agree on who is ready.
+export function pickupErrors(f:Family,s:Season){
+  if(notReady(f))return [`#${f.id}: ${notReadyText(f)}`];
+  return familyChecks({...f,mode:'home',geo:'manual',lat:0,lon:0},s).errors.filter(e=>!/address|placeholder/.test(e));
+}
 export type RouteCheck={errors:string[];warnings:string[];repairs:Map<string,RepairPage>};
 // Built once per checkRoutes call. The old per-stop scan walked every other route's families and re-ran building() each time: 255ms to check all routes of a 740-family / 50-route season, and the Print center paid that again on every local re-render (257ms).
 function buildingOwners(s:Season){const owners=new Map<string,Set<number>>();for(const r of s.routes)for(const id of r.ids){const f=family(s,id);if(!f)continue;const b=building(f);let set=owners.get(b);if(!set){set=new Set();owners.set(b,set);}set.add(r.number);}return owners;}

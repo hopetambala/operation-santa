@@ -10,7 +10,7 @@ description: "Count toy demand, pack pickup families on Day 1, and give Day 2 so
 Open **Mail merge → Toy sorting** after importing sign-ups. Each bag is named the same way as its label, so a packed bag matches its label without a lookup:
 
 - **Deliveries:** `Route 12 – Stop 5`, the heading on the route packet's bag labels. Volunteers write **R12 S5** on the bag.
-- **Pickup families:** `Pickup – #26001`, the heading on the pickup packet's bag labels. The committee writes **Pickup #26001** on the bag.
+- **Pickup families:** `Pickup – #1`, the heading on the pickup packet's bag labels. The committee writes **Pickup #1** on the bag.
 
 ## The week at a glance
 
@@ -28,7 +28,7 @@ A choice that names two toys counts in both rows. **Ask lead** means the app cou
 
 ## Pack pickup families (Day 1)
 
-Pickup families come to the Dec 21 pickup event, before Day 2, so their bags are packed on Dec 20. Under **Print for**, choose **Volunteers · Wish lists** or **Coordinator · Private letters** to enable the **Batch** menu. Choose **Pickup families · Day 1**. The batch is sorted by family name, the same order as the pickup packet's check-in sheet. Click **Save wish lists** for volunteers or **Save private letters** for the committee. To get the matching labels, plan a draft route first, then print the [pickup packet]({{ '/printing/pickup-event/' | relative_url }}).
+Pickup families come to the Dec 21 pickup event, before Day 2, so their bags are packed on Dec 20. Under **Print for**, choose **Volunteers · Wish lists** or **Coordinator · Private letters** to enable the **Batch** menu. Choose **Pickup families · Day 1**. The batch is sorted by family name, the same order as the pickup packet's check-in sheet. Click **Save wish lists** for volunteers or **Save private letters** for the committee. To get the matching labels, print the [pickup packet]({{ '/printing/pickup-event/' | relative_url }}).
 
 ## Print the highest priority first (Day 2)
 
