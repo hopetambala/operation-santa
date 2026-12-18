@@ -69,7 +69,7 @@ function RoutePackets({ctx}:{ctx:Ctx}){const {s,update,setError,setToast,busy,se
  const each=(routes:Route[])=>go(async()=>{if(!routes.length)throw Error('Nothing to print.');const {errors}=printCheck(routes,s,{season:true});if(errors.length)throw Error(errors.slice(0,12).join('\n'));let dir='';if(native){const chosen=await open({directory:true,multiple:false,title:'Choose a folder for the route PDFs'});if(!chosen)return;dir=String(chosen);}const sep=dir.includes('\\')?'\\':'/';const done:{r:Route;v:number}[]=[];for(const r of routes){const {bytes,version}=await packet(r,s,{duplex,includeManifest});const name=`${r.label} - v${version} - ${fileStamp()}.pdf`;if(native)await invoke('write_export',{path:`${dir}${sep}${name}`,data:toB64(new Uint8Array(bytes))});else await saveFile(bytes,name,pdf);done.push({r,v:version});}update(d=>done.forEach(({r,v})=>record(d,r,v)));setToast(`${plural(done.length,'route PDF')} saved${dir?` to ${dir}`:''}.`)});
  async function printPickup(){setPickupNote('');setBusy(true);
   // The answer goes next to the button, not in the error banner at the top of the window.
-  try{const {bytes,version,pages,held:waiting}=await pickupPacket(s,{duplex});if(await saveFile(bytes,`Pickup event - v${version}.pdf`,pdf)){update(d=>d.prints.push({id:uid(),route:0,version,at:new Date().toISOString(),snapshot:''}));setToast(`Pickup packet saved (${pages} pages).`);if(waiting.length)setPickupNote(`${plural(waiting.length,'family isn’t','families aren’t')} in this packet yet: ${waiting.slice(0,6).map(h=>`#${h.id} ${h.reason}`).join(' ')} They’re listed on the check-in sheet; print the packet again once they’re ready.`)}}catch(e){setPickupNote(errText(e))}finally{setBusy(false)}}
+  try{const {bytes,version,pages,held:waiting}=await pickupPacket(s,{duplex});if(await saveFile(bytes,`Pickup event - v${version}.pdf`,pdf)){update(d=>d.prints.push({id:uid(),route:0,version,at:new Date().toISOString(),snapshot:''}));setToast(`Pickup packet saved (${pages} pages).`);if(waiting.length)setPickupNote(`${plural(waiting.length,'family isn’t','families aren’t')} in this packet yet: ${waiting.slice(0,6).map(h=>`#${paperEntryId(family(s,h.id)!)} ${h.reason}`).join(' ')} They’re listed on the check-in sheet; print the packet again once they’re ready.`)}}catch(e){setPickupNote(errText(e))}finally{setBusy(false)}}
  if(!s.routes.length&&!pickups.length)return null;
  const holds=coordinatorHolds(s);const onRoutes=s.routes.reduce((n,r)=>n+r.ids.length,0);const blocked=all.errors.length>0;
  // What blocks printing, as the jobs that fix it, each named for its count (UI-PRINCIPLES: every count names its unit).
@@ -86,9 +86,12 @@ function RoutePackets({ctx}:{ctx:Ctx}){const {s,update,setError,setToast,busy,se
  const fix=(page:RepairPage,routeNumber?:number)=>{if(page==='Route planner'&&routeNumber)ctx.selectRoute(routeNumber);ctx.navigate(page)};
  const jobs=(['Letter review','Address review','Route planner','Families'] as RepairPage[]).filter(page=>all.repairPages.has(page));
  // A pickup family is checked as the pickup packet checks it: everything but the address.
- const pickupProblems=pickups.map(f=>pickupErrors(f,s)[0]).filter(Boolean);
+ const pickupRows=pickups.map(f=>({f,problem:pickupErrors(f,s)[0]}));
+ const readyPickups=pickupRows.filter(row=>!row.problem).map(row=>row.f);
+ const pickupProblems=pickupRows.filter(row=>row.problem).map(({f,problem})=>
+   `#${paperEntryId(f)} ${f.name} is excluded. ${problem.replace(/^[^:]+:\s*/,'')}`);
  const pickupOnly=!s.routes.length;
- const printable=pickups.length-pickupProblems.length;
+ const printable=readyPickups.length;
  // One primary action, chosen by state: reprint what changed once packets are out, otherwise print every route.
  const reprint=stale.length>0;
  const st=route&&routeStats(route,s);const c=route&&audit.get(route.number);const state=route&&printState(route,s);const team=route&&s.teams.find(t=>t.id===route.team);
@@ -143,9 +146,9 @@ function RoutePackets({ctx}:{ctx:Ctx}){const {s,update,setError,setToast,busy,se
      {state==='Needs reprint'&&<p className="small-note pre">{diffText(route,s)}</p>}</div>
     {st.stops.length?st.stops.map(({f,stopLabel})=><MergePage key={f.id} f={f} look={looks(f)} title={`${route.label} · Stop ${stopLabel}`} right={team?`${team.name} · #${paperEntryId(f)}`:`#${paperEntryId(f)}`}/>):<p className="small-note">No families on this route yet.</p>}
    </>:<>
-    <div className="panel merge-route-head"><div className="merge-toolbar"><div><h2>Pickup event</h2><p>{plural(pickups.length,'family','families')}, by name · check-in sheet, family letters and bag labels</p></div>
-     <div className="print-actions">{pickupProblems.some(e=>/letter/.test(e))&&<Button onClick={()=>fix('Letter review')}>Review letters</Button>}{!pickupOnly&&<Button disabled={busy} onClick={printPickup}><Printer size={15}/>Print pickup packet…</Button>}</div></div>{pickupProblems.length>0&&<ul className="issue-list">{pickupProblems.map(e=><li key={e}>{e}</li>)}</ul>}{pickupNote&&<p className="inline-warning flush" role="status">{pickupNote}</p>}</div>
-    {pickups.map(f=><MergePage key={f.id} f={f} look={looks(f)} title={`Pickup · ${f.name}`} right={`#${paperEntryId(f)}`}/>)}
+    <div className="panel merge-route-head"><div className="merge-toolbar"><div><h2>Pickup event</h2><p>{pickupProblems.length?`${plural(printable,'family','families')} ready to print · ${plural(pickupProblems.length,'family','families')} on hold`:`${plural(printable,'family','families')} · check-in sheet, family letters and bag labels`}</p></div>
+     <div className="print-actions">{pickupProblems.some(e=>/letter/.test(e))&&<Button onClick={()=>fix('Letter review')}>Review letters</Button>}{!pickupOnly&&<Button disabled={busy||!printable} onClick={printPickup}><Printer size={15}/>Print pickup packet…</Button>}</div></div>{pickupProblems.length>0&&<ul className="issue-list">{pickupProblems.map(e=><li key={e}>{e}</li>)}</ul>}{pickupNote&&<p className="inline-warning flush" role="status">{pickupNote}</p>}</div>
+    {readyPickups.map(f=><MergePage key={f.id} f={f} look={looks(f)} title={`Pickup · ${f.name}`} right={`#${paperEntryId(f)}`}/>)}
    </>}
   </section>
  </div>

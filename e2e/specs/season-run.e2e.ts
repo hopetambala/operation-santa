@@ -47,6 +47,10 @@ describe('What the real-data run found (Nov 28)',()=>{
   const print=await button('Print pickup packet · 1 family…');
   await print.waitForDisplayed();
   assert.equal(await (await button('Print all routes…')).isExisting(),false);
+  const preview=await $$('.merge-preview .merge-page');
+  assert.equal(preview.length,1);
+  assert.match(await preview[0].getText(),/#013/);
+  assert.match(await $('.merge-route-head').getText(),/#012 Willow Test is excluded/);
   await shot('pickup-before-routes');
   await print.click();
   await toast(/Pickup packet saved/);
@@ -109,9 +113,9 @@ describe('What the real-data run found (Nov 28)',()=>{
   assert.match(await printStep(),/All printed/);
  });
  it('the pickup packet prints the ready family and says, next to the button, who was left out and why',async()=>{
-  await mergeRoute('Pickup event');assert.match(await $('.merge-route-head').getText(),/2 families/);const before=newestPdf();await click('Print pickup packet…');
+  await mergeRoute('Pickup event');assert.match(await $('.merge-route-head').getText(),/1 family ready to print · 1 family on hold/);const before=newestPdf();await click('Print pickup packet…');
   await browser.waitUntil(()=>newestPdf()!==before,{timeout:30000,timeoutMsg:'the pickup packet was not written'});
-  const note=await $('p.inline-warning[role="status"]');await note.waitForExist();assert.match(await note.getText(),/1 family isn’t in this packet yet: #26012 Not ready in Airtable: Status “Issue, Investigating”/);
+  const note=await $('p.inline-warning[role="status"]');await note.waitForExist();assert.match(await note.getText(),/1 family isn’t in this packet yet: #012 Not ready in Airtable: Status “Issue, Investigating”/);
   const pdf=(await readPdf(newestPdf())).map(p=>p.text).join(' ');assert.ok(pdf.includes('Yew Test'));assert.match(pdf,/Not in this packet \(1\)/);
  });
  it('an error from a button far down the page is on screen, below the top bar',async()=>{
