@@ -29,9 +29,9 @@ describe('The workspace behaves like a Mac window',()=>{
  for(const s of SIZES){
   it(`${s.join('×')}: list and detail stay side by side`,async function(){
    if(!await size(s))return this.skip();
-   for(const [page,sel] of [['Route planner','.planner-grid'],['Address review','.split-view'],['Letter review','.cleanup-grid']] as const){
-    await nav(page);const b=await browser.execute((q:string)=>[...document.querySelector(q)!.children].slice(0,2).map(e=>{const r=e.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width};}),sel);
-    assert.ok(b.length===2&&b[1].x>=b[0].x+b[0].w-1&&Math.abs(b[1].y-b[0].y)<4,`${page}: ${JSON.stringify(b)}`);assert.ok(b.every(p=>p.w>=300),`${page}: a pane is under 300px: ${JSON.stringify(b)}`);
+   for(const [page,sel] of [['Route planner','.route-split'],['Address review','.split-view'],['Letter review','.cleanup-grid']] as const){
+    await nav(page);const b=await browser.execute((q:string)=>[...document.querySelector(q)!.children].slice(0,2).map(e=>{const r=e.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width};}).sort((a,b)=>a.x-b.x),sel);
+    assert.ok(b.length===2&&b[1].x>=b[0].x+b[0].w-1&&Math.abs(b[1].y-b[0].y)<4,`${page}: ${JSON.stringify(b)}`);assert.ok(page==='Route planner'?b[0].w>=200&&b[1].w>=300:b.every(p=>p.w>=300),`${page}: a pane is under 300px: ${JSON.stringify(b)}`);
    }
   });
   it(`${s.join('×')}: no page scrolls sideways, and no control is off the edge`,async function(){
@@ -86,7 +86,13 @@ describe('The workspace behaves like a Mac window',()=>{
 describe('Readable and clickable at every size',()=>{
  before(async()=>{if(!await size([1280,800]))await size([1000,600]);});
  it('map numbers and labels are at least 13px on screen, however narrow the map',async()=>{
-  for(const s of await fitting()){await size(s);await nav('Route planner');await (await $$('.route-card'))[0].click();const px=await browser.execute(()=>{const svg=document.querySelector('.route-map svg') as SVGSVGElement;const k=svg.getBoundingClientRect().width/svg.viewBox.baseVal.width;return [...svg.querySelectorAll('text')].map(t=>parseFloat(getComputedStyle(t).fontSize)*k);});assert.ok(px.length>3,'the selected route is numbered');assert.ok(Math.min(...px)>=12.9,`${s.join('×')}: ${Math.min(...px).toFixed(1)}px`);}
+  for(const s of await fitting()){
+   await size(s);await nav('Route planner');
+   await $('.stop-index').click();
+   await browser.waitUntil(()=>browser.execute(()=>!!document.querySelector('.route-marker text')));
+   const px=await browser.execute(()=>[...document.querySelectorAll<SVGTextElement>('.route-map svg text')].map(t=>parseFloat(getComputedStyle(t).fontSize)*Math.abs(t.getScreenCTM()!.a)));
+   assert.ok(px.length>=2,'the located stop and North Pole are labelled');assert.ok(Math.min(...px)>=12.9,`${s.join('×')}: ${Math.min(...px).toFixed(1)}px`);
+  }
  });
  // The Mac skin (brand/kit.css) uses native 28px targets, above WCAG 2.5.8's 24px; elsewhere the brand's 44px.
  it('a family’s checkbox is a comfortable target, and a click beside the box ticks it',async()=>{

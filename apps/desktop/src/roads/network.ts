@@ -75,6 +75,7 @@ export class RegionalRoads implements DirectedRoadProvider{
   private entranceCells=new Map<string,number[]>();
   private snaps=new Map<string,Snap>();
   private names:string[];
+  private streetNames:string[];
   private streetIds:Uint32Array;
   constructor(data:Data,private readonly cityDriving=false){
     this.version=data.version;this.points=Int32Array.from(data.points);
@@ -90,7 +91,8 @@ export class RegionalRoads implements DirectedRoadProvider{
       for(let a=Math.min(x,u);a<=Math.max(x,u);a++)
         for(let b=Math.min(y,v);b<=Math.max(y,v);b++)this.index(a,b,i,this.entranceCells);
     }
-    this.names=(data.streetNames??[]).map(streetHint);
+    this.streetNames=data.streetNames??[];
+    this.names=this.streetNames.map(streetHint);
     this.streetIds=new Uint32Array(this.next.length);
     const runs=data.streetRuns??[];
     for(let i=0;i<runs.length;i+=2)this.streetIds.fill(runs[i+1],runs[i],runs[i+2]??this.next.length);
@@ -198,15 +200,16 @@ export class RegionalRoads implements DirectedRoadProvider{
     }
     this.snaps.set(key,snap);return snap;
   }
-  // Stream visible public roads into the print canvas without materializing a second graph.
-  drawStreets(south:number,north:number,west:number,east:number,draw:(from:Point,to:Point)=>void) {
+  // Stream visible public roads into the screen and print canvases without materializing a second graph.
+  drawStreets(south:number,north:number,west:number,east:number,draw:(from:Point,to:Point,name:string,metresPerSecond:number)=>void) {
     const minX=west*1e6,maxX=east*1e6,minY=south*1e6,maxY=north*1e6;
     let count=0;
     for(let i=0;i<this.arcs.length;i+=4){
       const a=this.arcs[i]*3,b=this.arcs[i+1]*3;
       const x=this.points[a],y=this.points[a+1],u=this.points[b],v=this.points[b+1];
       if((x<minX&&u<minX)||(x>maxX&&u>maxX)||(y<minY&&v<minY)||(y>maxY&&v>maxY)||(x===u&&y===v))continue;
-      draw(this.point(this.arcs[i]),this.point(this.arcs[i+1]));
+      draw(this.point(this.arcs[i]),this.point(this.arcs[i+1]),
+        this.streetNames[this.streetIds[i/4]]??'',this.arcs[i+2]/Math.max(1,this.arcs[i+3]));
       count++;
     }
     return count;

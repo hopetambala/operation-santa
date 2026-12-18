@@ -25,7 +25,7 @@ description: "Where family data lives, what the app sends over the internet, and
 |---|---|---|
 | US Census geocoder | Street, city, state and ZIP. No names, units, phones or letters. | After **Accept import** and when you click **Look up N addresses** in Address review. Pickup families aren't sent at all |
 | OpenStreetMap (Nominatim) | Street, city, state and ZIP of addresses the Census couldn't find | During address lookup for unmatched addresses |
-| OpenStreetMap map tiles | Map-image requests include the zoom level and tile coordinates. These identify the displayed area. The tile server also receives ordinary network metadata such as the IP address. Tile URLs contain no family names, phone numbers or letters. | When a map is displayed, panned or zoomed |
+| OpenStreetMap map tiles | Map-image requests include the zoom level and tile coordinates. These identify the displayed area. The tile server also receives ordinary network metadata such as the IP address. Tile URLs contain no family names, phone numbers or letters. | When the Address review map is displayed, panned or zoomed |
 | Airtable | Requests to read the sign-ups table, with the read-only token | **Sync Airtable**, and refreshing expired drawing links. Both only with Settings ▸ Advanced ▸ "Airtable Sync" on |
 | Airtable's file links | Requests to download each upload | After each import |
 | GitHub | A check for a new version | When the app opens, and **Check for updates** (downloaded copies only) |

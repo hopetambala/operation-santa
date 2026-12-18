@@ -5,14 +5,8 @@ export async function checkRouteZoom(capture?: (name: string) => Promise<unknown
   const state = () => browser.execute(() => {
     const svg = document.querySelector<SVGSVGElement>('.route-map > svg')!;
     const box = svg.viewBox.baseVal;
-    const tiles = [...svg.querySelectorAll('image')].map(tile => {
-      const [,z,x,y] = tile.href.baseVal.match(/\/(\d+)\/(\d+)\/(\d+)\.png$/)!;
-      return {z:+z, x:+x, y:+y, left:tile.x.baseVal.value, top:tile.y.baseVal.value};
-    });
-    const first = tiles[0];
-    const next = tiles.find(t => t.x === first.x + 1 && t.y === first.y)
-      ?? tiles.find(t => t.y === first.y + 1 && t.x === first.x);
-    const world = next && Math.max(next.left-first.left, next.top-first.top)*2**first.z;
+    const world=Number(svg.dataset.world);
+    if(svg.querySelector('image')||!document.querySelector('.street-layer'))throw Error('Expected local streets');
     // A short pane shows extra map on either side of the SVG viewBox.
     // Measure the rendered marker against the actual clip rectangle.
     const pane = svg.getBoundingClientRect();
@@ -25,8 +19,9 @@ export async function checkRouteZoom(capture?: (name: string) => Promise<unknown
       route:document.querySelector('.planner-detail h2')?.textContent,
       lines:svg.querySelectorAll('polyline').length};
   });
+  await $('button=Fit stops').click();
   const initial = await state();
-  assert.ok(initial.world && initial.stops.length, 'fitted route has tiles and numbered stops');
+  assert.ok(initial.world && initial.stops.length, 'fitted route has a known scale and building markers');
   assert.equal(initial.stops.length,initial.markers,'every numbered stop is visible after fitting');
   assert.equal(initial.lines,1,'only the active route can receive map clicks');
   // A double-click fires clicks on the line before the zoom event.
@@ -85,7 +80,7 @@ export async function checkRouteZoom(capture?: (name: string) => Promise<unknown
   await $('button=Fit stops').click();
   assert.deepEqual((await state()).box, initial.box);
   await capture?.('fit-stops');
-  await $('button=Fit round trip').click();
+  await $('button=Round trip').click();
   const roundTrip=await state();
   assert.equal(roundTrip.route,initial.route);
   assert.ok(roundTrip.box[2]>=initial.box[2]);

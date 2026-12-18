@@ -27,6 +27,7 @@ import {loadOnce} from './loading';
 import './brand/tokens.css';
 import './brand/components.css';
 import './styles.css';
+import './planner.css';
 import './brand/kit.css';
 // The kit's Mac skin (brand/kit.css) follows the platform. The window's user agent is the app's own, so ask for the platform.
 if(/^Mac/.test(navigator.platform))document.documentElement.classList.add('mac');
@@ -59,7 +60,12 @@ function App(){const [s,setS]=useState<Season>(emptySeason);const current=useRef
      current.current=sample;
      setS(sample);
    }
-   const onPractice=()=>practice();
+   const onPractice=async(e:Event)=>{
+     if(import.meta.env.VITE_E2E==='1'&&(e as CustomEvent).detail==='planner-41'&&!liveSaved.current&&!current.current.packet){
+       const sample=(await import('./e2e')).plannerSeason();
+       current.current=sample;setS(sample);
+     }else practice();
+   };
    window.addEventListener('opsanta:practice',onPractice);
    if(devWeb&&location.hash==='#demo')practice();
    if(devWeb&&location.hash==='#demo-not-ready')practice(true);

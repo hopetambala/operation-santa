@@ -1,8 +1,10 @@
+import {StreetLayer} from './StreetLayer';
+import {RouteDrawing} from './RouteDrawing';
 import {stopMarkers} from './map-markers';
 import {roadLine} from './model';
 import React,{useEffect,useId,useLayoutEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
-import {X,TreePine,Eye,EyeOff,Plus,Minus,Maximize2} from 'lucide-react';
+import {X,TreePine,Eye,EyeOff,Plus,Minus,Maximize2,Minimize,RotateCcw} from 'lucide-react';
 import {type Season,type Family,routeColor,routeStats,family as famOf,building} from './model';
 import {assetUrl} from './native';
 import {activateTab,dialogTabStop} from './a11y';
@@ -110,7 +112,9 @@ export function mapTiles(p:Projection,view:Box,width:number){const px=(width||80
  for(let i=Math.floor(tx(view.x));i<=Math.floor(tx(view.x+view.w));i++)for(let j=Math.max(0,Math.floor(ty(view.y)));j<=Math.min(n-1,Math.floor(ty(view.y+view.h)));j++)out.push({z,x:((i%n)+n)%n,y:j,size,left:p.ox+(i/n-p.mx0)*p.scale,top:p.oy+(j/n-p.my0)*p.scale});
  return out;}
 // solo: Address review draws only the pin being checked and the North Pole, not every route (RELEASE-UX-PLAN item 6).
-export function MapView({s,selected,large=false,focus,onPick,solo=false,onStop}:{s:Season;selected?:number;large?:boolean;focus?:Family|null;onPick?:(lat:number,lon:number)=>void;solo?:boolean;onStop?:(familyId:string)=>void}){const all=solo?[]:s.families.filter(f=>f.lat!==null&&f.lon!==null&&f.status!=='cancelled');const extra=focus?.suggestion?[focus.suggestion]:[];const own=solo&&focus&&focus.lat!==null&&focus.lon!==null?[{lat:focus.lat,lon:focus.lon}]:[];const pts=[...all.map(f=>({lat:f.lat!,lon:f.lon!})),...extra,...own];const proj=mapProjection(s,pts);const xy=proj.xy;const [dx,dy]=xy(s.settings.lat,s.settings.lon);const routed=new Set(s.routes.flatMap(r=>r.ids));const svg=useRef<SVGSVGElement>(null);const [paneW,setWidth]=useState(0);const [paneH,setHeight]=useState(0);
+export function MapView({s,selected,large=false,focus,onPick,solo=false,onStop,locate,toggleExpand,expanded}:{s:Season;selected?:number;large?:boolean;focus?:Family|null;onPick?:(lat:number,lon:number)=>void;solo?:boolean;onStop?:(familyId:string)=>void;locate?:{id:string};toggleExpand?:()=>void;expanded?:boolean}){const all=solo?[]:s.families.filter(f=>f.lat!==null&&f.lon!==null&&f.status!=='cancelled');const extra=focus?.suggestion?[focus.suggestion]:[];const own=solo&&focus&&focus.lat!==null&&focus.lon!==null?[{lat:focus.lat,lon:focus.lon}]:[];const pts=[...all.map(f=>({lat:f.lat!,lon:f.lon!})),...extra,...own];const shownRoute=solo?undefined:s.routes.find(r=>r.number===selected);
+ const road=shownRoute?roadLine(shownRoute,s):undefined;
+ const proj=mapProjection(s,road?pts.concat(road):pts);const xy=proj.xy;const [dx,dy]=xy(s.settings.lat,s.settings.lon);const routed=new Set(s.routes.flatMap(r=>r.ids));const svg=useRef<SVGSVGElement>(null);const [paneW,setWidth]=useState(0);const [paneH,setHeight]=useState(0);
  const aspect=paneW&&paneH?paneW/paneH:1.6;
  // Use the real pane size on the first paint. A delayed observation could
  // otherwise change the fit just as the coordinator started to zoom.
@@ -122,20 +126,29 @@ export function MapView({s,selected,large=false,focus,onPick,solo=false,onStop}:
    const ro=new ResizeObserver(measure);ro.observe(el);
    return()=>ro.disconnect();
  },[]);
- const shownRoute=solo?undefined:s.routes.find(r=>r.number===selected);
- const shownStops=shownRoute?routeStats(shownRoute,s).stops:[];
+ const stats=shownRoute?routeStats(shownRoute,s):undefined;
+ const shownStops=stats?.stops??[];
+ const selectedStop=shownStops.find(stop=>stop.f.id===locate?.id);
  const numberedStops=shownStops.filter(({firstAtBuilding,f})=>firstAtBuilding&&f.lat!==null&&f.lon!==null);
  const routePts=numberedStops.map(({f})=>xy(f.lat!,f.lon!));
- const selectedLine=shownRoute?roadLine(shownRoute,s)?.map(p=>xy(p.lat,p.lon)):undefined;
+ const selectedLine=road?.map(p=>xy(p.lat,p.lon));
  const least=leastWidth(proj,s.settings.lat);
- // Lead with the stops. A long drive from the depot can compress a
- // neighbourhood into a few pixels even on a wide map.
- const [roundTrip,setRoundTrip]=useState(false);
+ // Fit the entire trip first. Fit stops isolates the delivery neighbourhood.
+ const [roundTrip,setRoundTrip]=useState(true);
  const fitPoints=roundTrip||routePts.length===1?[...routePts,...(selectedLine??[]),[dx,dy]]:routePts;
  const auto=routePts.length?fitRoute(fitPoints,paneW||800,paneH||500,least):FULL;
  const [manual,setManual]=useState<Box|null>(null);const view=manual??auto;const viewRef=useRef(view);viewRef.current=view;
  // A new route or a new address to check starts fitted again.
- useEffect(()=>{setManual(null);setRoundTrip(false)},[selected,focus?.id]);
+ useEffect(()=>{setManual(null);setRoundTrip(true)},[selected,focus?.id]);
+ // Repeated clicks re-centre the same family. Resizing or opening a sheet
+ // keeps the existing camera, including a deliberate manual pan.
+ useEffect(()=>{
+   if(!selectedStop)return;
+   const index=numberedStops.findIndex(v=>building(v.f)===building(selectedStop.f));
+   if(index<0)return;
+   const [x,y]=routePts[index],w=Math.max(least,Math.min(viewRef.current.w,auto.w/2.15,least*7));
+   setManual(inside({x:x-w/2,y:y-w/aspect/2,w,h:w/aspect}));
+ },[locate]);
  // The screen width the view box's width fills (the SVG fits the box inside the pane), so text and tiles keep their screen size.
  const width=paneW&&paneH?Math.min(paneW,paneH*view.w/view.h):0;const zoom=FULL.w/view.w;const fs=mapText(width)/zoom,k=fs/13;const u=k;
  const leastRef=useRef(least);leastRef.current=least;const zoomBy=(factor:number,at?:number[])=>setManual(zoomBox(viewRef.current,factor,at??[viewRef.current.x+viewRef.current.w/2,viewRef.current.y+viewRef.current.h/2],leastRef.current));
@@ -165,37 +178,61 @@ export function MapView({s,selected,large=false,focus,onPick,solo=false,onStop}:
  const rudolphAt=new Set(shownStops.filter(x=>x.f.rudolph==='yes').map(x=>building(x.f)));const names=new Map<string,string[]>();for(const x of shownStops){const b=building(x.f);names.set(b,[...(names.get(b)??[]),x.f.name])}
  const area=shownArea(view,aspect);
  const [lx,ly]=poleLabel([dx,dy],routePts,k,area,selectedLine);
- const marks=stopMarkers(routePts,16*k,[
-   {x:dx-15*k,y:dy-15*k,w:30*k,h:30*k},{x:lx,y:ly,w:88*k,h:28*k},
-   {x:area.x+area.w-48*k,y:area.y,w:48*k,h:86*k},
-   {x:area.x,y:area.y+area.h-24*k,w:190*k,h:24*k}
- ],area);
+ const reserved=[
+   {x:dx-17*k,y:dy-17*k,w:34*k,h:34*k},{x:lx,y:ly,w:88*k,h:28*k},
+   {x:area.x,y:area.y,w:211*k,h:58*k},
+   {x:area.x+area.w-58*k,y:area.y,w:58*k,h:58*k},
+   {x:area.x+area.w-58*k,y:area.y+area.h-120*k,w:58*k,h:120*k},
+   {x:area.x+area.w-275*k,y:area.y+area.h-24*k,w:275*k,h:24*k}
+ ];
+ const numberedView=!!manual&&view.w<auto.w*.75;
+ const marks=stopMarkers(routePts,(numberedView||rudolphAt.size?15:10)*k,reserved,area);
+ const feetPerPixel=k/proj.scale*40075016*Math.cos(s.settings.lat*Math.PI/180)/.3048;
+ const scaleFeet=[10,20,50,100,200,500,1000,2000,5000,10000,20000,50000].filter(f=>f/feetPerPixel<84).at(-1);
+ const hasRoad=!!selectedLine;
  const stopPositions=new Map(numberedStops.map(({f},i)=>[f.id,marks[i]]));
  const click=(e:React.MouseEvent<SVGSVGElement>)=>{if(dragged.current){dragged.current=false;return;}if(!onPick)return;const p=toDrawing(e.clientX,e.clientY);if(!p)return;const [x,y]=p;const at=proj.latLon(x,y);onPick(+at.lat.toFixed(6),+at.lon.toFixed(6));};
  const fitted=!manual;
- return <div className={`route-map ${large?'large':''}`}><svg ref={svg} viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} role="img" aria-label={`Street map of ${shownRoute?.label??'routes'}. ${s.settings.travelMode==='roads'?'Lines follow mapped roads in delivery order.':'Straight lines join stops in delivery order.'}${onPick?" Place a pin with the latitude and longitude fields.":""}`} style={{cursor:onPick?'crosshair':zoom>1?'grab':undefined,touchAction:'none'}}
+ return <div className={`route-map ${large?'large':''}`}>{!solo&&<StreetLayer proj={proj} area={area}/>}<svg ref={svg} data-world={proj.scale} viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} role="img" aria-label={`Street map of ${shownRoute?.label??'routes'}. ${hasRoad?'Lines follow mapped roads in delivery order.':shownRoute?'Straight lines join stops in delivery order.':''}${onPick?" Place a pin with the latitude and longitude fields.":""}`} style={{cursor:onPick?'crosshair':zoom>1?'grab':undefined,touchAction:'none'}}
   onPointerDown={e=>{if(e.button!==0)return;drag.current={x:e.clientX,y:e.clientY,box:viewRef.current,moved:false};dragged.current=false;}}
   onPointerMove={e=>{const d=drag.current;if(!d)return;const mx=e.clientX-d.x,my=e.clientY-d.y;if(!d.moved&&Math.hypot(mx,my)<5)return;if(!d.moved){d.moved=true;e.currentTarget.setPointerCapture?.(e.pointerId);}const rect=e.currentTarget.getBoundingClientRect();const per=d.box.w/Math.max(1,Math.min(rect.width,rect.height*d.box.w/d.box.h));setManual(inside({...d.box,x:d.box.x-mx*per,y:d.box.y-my*per}));}}
-  onPointerUp={()=>{dragged.current=!!drag.current?.moved;drag.current=null;}} onPointerCancel={()=>{drag.current=null;dragged.current=true;}} onClick={click} onDoubleClick={e=>{if(onPick)return;const at=toDrawing(e.clientX,e.clientY);if(at)zoomBy(.5,at);}}><defs><filter id="map-dark" colorInterpolationFilters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues="1 0"/><feFuncG type="table" tableValues="1 0"/><feFuncB type="table" tableValues="1 0"/></feComponentTransfer><feColorMatrix type="hueRotate" values="180"/><feComponentTransfer><feFuncR type="linear" slope="0.765" intercept="0.05"/><feFuncG type="linear" slope="0.765" intercept="0.05"/><feFuncB type="linear" slope="0.765" intercept="0.05"/></feComponentTransfer></filter></defs><rect x="-800" y="-500" width="2400" height="1500" style={{fill:'var(--tk-dlite-semantic-color-map-ground)'}}/><g className="map-tiles">{mapTiles(proj,area,(width||800)*area.w/view.w).map(tile=><image key={`${tile.z}/${tile.x}/${tile.y}/${tile.left}`} href={`https://tile.openstreetmap.org/${tile.z}/${tile.x}/${tile.y}.png`} x={tile.left} y={tile.top} width={tile.size+view.w/(width||800)} height={tile.size+view.w/(width||800)} preserveAspectRatio="none"/>)}</g>{!shownRoute&&all.filter(f=>!routed.has(f.id)).map(f=>{const [x,y]=xy(f.lat!,f.lon!);return <circle key={f.id} cx={x} cy={y} r={3.5*u} style={{fill:'var(--tk-dlite-semantic-color-map-pin)'}} opacity={.8}/>})}{!solo&&(shownRoute?[shownRoute]:s.routes).map(r=>{
+  onPointerUp={()=>{dragged.current=!!drag.current?.moved;drag.current=null;}} onPointerCancel={()=>{drag.current=null;dragged.current=true;}} onClick={click} onDoubleClick={e=>{if(onPick)return;const at=toDrawing(e.clientX,e.clientY);if(at)zoomBy(.5,at);}}><defs><filter id="map-dark" colorInterpolationFilters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues="1 0"/><feFuncG type="table" tableValues="1 0"/><feFuncB type="table" tableValues="1 0"/></feComponentTransfer><feColorMatrix type="hueRotate" values="180"/><feComponentTransfer><feFuncR type="linear" slope="0.765" intercept="0.05"/><feFuncG type="linear" slope="0.765" intercept="0.05"/><feFuncB type="linear" slope="0.765" intercept="0.05"/></feComponentTransfer></filter></defs>{solo&&<><rect x="-800" y="-500" width="2400" height="1500" style={{fill:'var(--tk-dlite-semantic-color-map-ground)'}}/><g className="map-tiles">{mapTiles(proj,area,(width||800)*area.w/view.w).map(tile=><image key={`${tile.z}/${tile.x}/${tile.y}/${tile.left}`} href={`https://tile.openstreetmap.org/${tile.z}/${tile.x}/${tile.y}.png`} x={tile.left} y={tile.top} width={tile.size+view.w/(width||800)} height={tile.size+view.w/(width||800)} preserveAspectRatio="none"/>)}</g></>}{!shownRoute&&all.filter(f=>!routed.has(f.id)).map(f=>{const [x,y]=xy(f.lat!,f.lon!);return <circle key={f.id} cx={x} cy={y} r={3.5*u} style={{fill:'var(--tk-dlite-semantic-color-map-pin)'}} opacity={.8}/>})}{!solo&&(shownRoute?[shownRoute]:s.routes).map(r=>{
    const points=r.ids.map(id=>famOf(s,id)).filter((f):f is Family=>!!f&&f.lat!==null&&f.lon!==null);const color=routeColor(s.routes.indexOf(r));const on=r===shownRoute;
    const road=on?selectedLine:roadLine(r,s)?.map(p=>xy(p.lat,p.lon));
    const line=road??[[dx,dy],...(on?routePts:points.map(f=>xy(f.lat!,f.lon!))),[dx,dy]];
    return <g key={r.number}>
-    <polyline points={line.map(p=>p.join(',')).join(' ')} stroke={color} strokeWidth={(on?3.5:2.3)*u} strokeLinejoin="round" strokeLinecap="round" fill="none" strokeDasharray={r.kind!=='normal'?`${6*u} ${4*u}`:undefined}/>
+    {on?<RouteDrawing line={line} marks={marks} area={area} reserved={reserved} k={k}
+       estimate={hasRoad&&stats&&!stats.roadError&&!manual?{minutes:Math.round(stats.driving),miles:stats.miles}:undefined}/>:
+    <polyline points={line.map(p=>p.join(',')).join(' ')} stroke={color} strokeWidth={(on?3.5:2.3)*u} strokeLinejoin="round" strokeLinecap="round" fill="none" strokeDasharray={r.kind!=='normal'?`${6*u} ${4*u}`:undefined}/>}
     {on&&marks.map(({anchor,label},i)=>anchor!==label&&<g key={i} pointerEvents="none">
       <line x1={anchor[0]} y1={anchor[1]} x2={label[0]} y2={label[1]} stroke="currentColor" strokeWidth={1.5*k} strokeDasharray={`${3*k} ${3*k}`}/>
-      <circle cx={anchor[0]} cy={anchor[1]} r={3.5*k} fill={color} stroke="var(--tk-dlite-semantic-color-surface-base)" strokeWidth={k}/>
+      <circle cx={anchor[0]} cy={anchor[1]} r={3.5*k} fill="var(--route-ink)" stroke="var(--tk-dlite-semantic-color-surface-base)" strokeWidth={k}/>
     </g>)}
-    {points.filter(f=>!on||numbered.has(f.id)).map(f=>{const [x,y]=(on&&stopPositions.get(f.id)?.label)||xy(f.lat!,f.lon!);const n=numbered.get(f.id);const b=building(f);return <g key={f.id} onClick={on&&onStop?e=>{e.stopPropagation();if(!dragged.current&&e.detail<2)onStop(f.id)}:undefined} style={on&&onStop?{cursor:'pointer'}:undefined}>{on&&<title>{`Stop ${n} · ${(names.get(b)??[f.name]).join(', ')}${rudolphAt.has(b)?' · Rudolph Route':''}`}</title>}{on&&rudolphAt.has(b)&&<circle cx={x} cy={y} r={15*k} style={{fill:'none',stroke:'var(--tk-dlite-semantic-color-brand)'}} strokeWidth={2.4*u}/>}<circle cx={x} cy={y} r={on?11*k:5*u} style={{fill:color,stroke:'var(--tk-dlite-semantic-color-surface-base)'}} strokeWidth={1.6*u}/>{on&&<text x={x} y={y+4.5*k} textAnchor="middle" fontSize={fs} style={{fill:'var(--tk-dlite-semantic-color-text-on-primary)'}}>{n}</text>}</g>})}</g>})}{focus&&focus.lat!==null&&focus.lon!==null&&(()=>{const [x,y]=xy(focus.lat!,focus.lon!);return <g><circle cx={x} cy={y} r={11*u} style={{fill:'none',stroke:'var(--tk-dlite-semantic-color-feedback-danger)'}} strokeWidth={3*u}/><circle cx={x} cy={y} r={4*u} style={{fill:'var(--tk-dlite-semantic-color-feedback-danger)'}}/></g>})()}{focus?.suggestion&&(()=>{const [x,y]=xy(focus.suggestion.lat,focus.suggestion.lon);return <g><circle cx={x} cy={y} r={11*u} style={{fill:'none',stroke:'var(--tk-dlite-semantic-color-route-3)'}} strokeWidth={3*u} strokeDasharray={`${3*u} ${2*u}`}/><text x={x+14*u} y={y+4*k} fontSize={fs} style={{fill:'var(--tk-dlite-semantic-color-route-3)'}}>suggestion</text></g>})()}<circle cx={dx} cy={dy} r={14*u} style={{fill:'var(--tk-dlite-semantic-color-action-primary)',stroke:'var(--tk-dlite-semantic-color-surface-base)'}} strokeWidth={3*u}/><path d={`M${dx-5*u} ${dy+5*u}V${dy-1*u}L${dx} ${dy-6*u}L${dx+5*u} ${dy-1*u}V${dy+5*u}Z`} style={{fill:'var(--tk-dlite-semantic-color-surface-base)'}}/><rect x={lx} y={ly} width={88*k} height={28*k} rx={6*u} style={{fill:'var(--tk-dlite-semantic-color-surface-base)'}}/><text x={lx+8*k} y={ly+18.5*k} fontSize={fs} style={{fill:'var(--tk-dlite-semantic-color-action-primary)',fontWeight:'var(--tk-dlite-primitive-fontWeight-bold)'}}>North Pole</text></svg>
+    {points.filter(f=>!on||numbered.has(f.id)).map(f=>{const [x,y]=(on&&stopPositions.get(f.id)?.label)||xy(f.lat!,f.lon!);const n=numbered.get(f.id);const b=building(f);
+      if(!on)return <circle key={f.id} cx={x} cy={y} r={5*u} strokeWidth={1.6*u} stroke="var(--street-road)" fill={color}/>;
+      const chosen=selectedStop&&building(selectedStop.f)===b;
+      const title=`Stop ${n} · ${(names.get(b)??[f.name]).join(', ')}${rudolphAt.has(b)?' · Rudolph Route':''}`;
+      return <g key={f.id} className="route-marker" data-stop={n} transform={`translate(${x} ${y}) scale(${k})`}
+        onClick={e=>{e.stopPropagation();if(!dragged.current&&e.detail<2)onStop?.(f.id)}}>
+        <title>{title}</title>
+        <circle r={14} fill="transparent"/>
+        {rudolphAt.has(b)&&<circle r={14} fill="none" stroke="var(--tk-dlite-semantic-color-action-primary)" strokeWidth={2}/>}
+        {chosen?<><path d="M0 0 C-3 -9 -14 -15 -14 -25 A14 14 0 1 1 14 -25 C14 -15 3 -9 0 0Z" fill="#cf342b" stroke="white" strokeWidth={1.6}/>
+         <text y={-21} textAnchor="middle" fontSize={13} fontWeight={650} fill="var(--marker-paper)">{n}</text></>:
+         <><circle r={numberedView?11:7} fill="var(--marker-paper)" stroke="#172133" strokeWidth={2}/>
+          {numberedView&&<text y={4} fontSize={13} fontWeight={650} fill="#172133" textAnchor="middle">{n}</text>}</>}
+    </g>})}</g>})}{focus&&focus.lat!==null&&focus.lon!==null&&(()=>{const [x,y]=xy(focus.lat!,focus.lon!);return <g><circle cx={x} cy={y} r={11*u} style={{fill:'none',stroke:'var(--tk-dlite-semantic-color-feedback-danger)'}} strokeWidth={3*u}/><circle cx={x} cy={y} r={4*u} style={{fill:'var(--tk-dlite-semantic-color-feedback-danger)'}}/></g>})()}{focus?.suggestion&&(()=>{const [x,y]=xy(focus.suggestion.lat,focus.suggestion.lon);return <g><circle cx={x} cy={y} r={11*u} style={{fill:'none',stroke:'var(--tk-dlite-semantic-color-route-3)'}} strokeWidth={3*u} strokeDasharray={`${3*u} ${2*u}`}/><text x={x+14*u} y={y+4*k} fontSize={fs} style={{fill:'var(--tk-dlite-semantic-color-route-3)'}}>suggestion</text></g>})()}<circle cx={dx} cy={dy} r={14*u} style={{fill:'var(--tk-dlite-semantic-color-action-primary)',stroke:'var(--tk-dlite-semantic-color-surface-base)'}} strokeWidth={3*u}/><path d={`M${dx-5*u} ${dy+5*u}V${dy-1*u}L${dx} ${dy-6*u}L${dx+5*u} ${dy-1*u}V${dy+5*u}Z`} style={{fill:'var(--marker-paper)'}}/><rect x={lx} y={ly} width={88*k} height={28*k} rx={6*u} style={{fill:'var(--tk-dlite-semantic-color-surface-base)'}}/><text x={lx+8*k} y={ly+18.5*k} fontSize={fs} style={{fill:'var(--tk-dlite-semantic-color-feedback-info)',fontWeight:'var(--tk-dlite-primitive-fontWeight-bold)'}}>North Pole</text></svg>
+ {shownRoute&&<><div className="map-fit" role="group" aria-label="Map view">
+   {routePts.length>1&&<button type="button" aria-pressed={fitted&&!roundTrip} onClick={()=>{setRoundTrip(false);setManual(null)}}>Fit stops</button>}
+   <button type="button" title="Fit route including the North Pole" aria-pressed={fitted&&roundTrip} onClick={()=>{setRoundTrip(true);setManual(null)}}><RotateCcw size={15}/>Round trip</button>
+ </div>
+ {toggleExpand&&<button type="button" className="expand-map" title={expanded?'Restore map (Esc)':'Expand map and stop list'} aria-expanded={expanded} aria-label={expanded?'Restore map':'Expand map'} onClick={toggleExpand}>{expanded?<Minimize size={18}/>:<Maximize2 size={18}/>}</button>}</>}
  <div className="map-zoom" role="group" aria-label="Map zoom"><button type="button" className="icon-btn" aria-label="Zoom in" title="Zoom in" disabled={view.w<=least*1.001} onClick={()=>zoomBy(.5,zoomAnchor(viewRef.current,routePts))}><Plus size={16}/></button><button type="button" className="icon-btn" aria-label="Zoom out" title="Zoom out" disabled={view.w>=FULL.w} onClick={()=>zoomBy(2)}><Minus size={16}/></button>{!solo&&!routePts.length&&<button type="button" className="icon-btn" aria-label="Show all" title="Show all" disabled={fitted} onClick={()=>setManual(null)}><Maximize2 size={15}/></button>}</div>
  <div className="map-footer">
-  <p className="map-credit">© OpenStreetMap contributors</p>
-  {!onPick&&<div className="map-key">
-   {routePts.length>0&&<div className="map-fit" role="group" aria-label="Map view">
-    {routePts.length>1&&<button type="button" className="text-button" disabled={fitted&&!roundTrip} onClick={()=>{setRoundTrip(false);setManual(null)}}>Fit stops</button>}
-    <button type="button" className="text-button" title="Fit route including the North Pole" disabled={fitted&&(roundTrip||routePts.length===1)} onClick={()=>{setRoundTrip(true);setManual(null)}}>Fit round trip</button>
-   </div>}
-   <span>{s.settings.travelMode==='roads'?'Estimated road times':'Straight-line time estimates'}</span>
+  <p className="map-credit">{shownRoute&&scaleFeet&&<span className="map-scale" style={{width:scaleFeet/feetPerPixel}}>{scaleFeet} ft</span>}© OpenStreetMap contributors · ODbL</p>
+  {!shownRoute&&!solo&&<div className="map-key">{s.settings.travelMode==='roads'?'Estimated road times':'Straight-line time estimates'}</div>}
+  {shownRoute&&(!hasRoad||rudolphAt.size>0)&&<div className="map-key">
+   {!hasRoad&&routePts.length>0&&<span>{s.settings.travelMode==='roads'?'Road path unavailable':'Straight-line time estimates'}</span>}
    {rudolphAt.size>0&&<span>Ringed stops · Rudolph Route</span>}
   </div>}
  </div></div>}

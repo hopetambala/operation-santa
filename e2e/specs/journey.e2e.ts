@@ -1,3 +1,4 @@
+import {readRoutes as readPlannerRoutes} from '../support/season';
 import {browser,$,$$} from '@wdio/globals';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync,writeFileSync} from 'node:fs';
@@ -10,7 +11,7 @@ const byName=Object.fromEntries(families.map(f=>[f.name,f]));
 const bags=(kids:number)=>Math.max(1,Math.ceil(kids/3));
 const routes:Record<string,string[]>={};// route label → family names in stop order, read from the planner
 let mocks:Awaited<ReturnType<typeof installMocks>>;
-async function readRoutes(){for(const k of Object.keys(routes))delete routes[k];for(const card of await $$('.route-card')){await card.click();const label=(await card.$('strong').getText()).trim();routes[label]=await Promise.all(await $$('.stop .stop-family strong').map(s=>s.getText()));}}
+async function readRoutes(){for(const k of Object.keys(routes))delete routes[k];Object.assign(routes,await readPlannerRoutes());}
 // A family's letter can run onto continued pages (R-MRG-2); read from its first page up to the next family.
 function letterPages(pages:Page[],name:string){
  const start=pages.findIndex(page=>page.lines.some(line=>/^Route \d+ · Stop \d+[a-z]*$/.test(line.str))
@@ -46,10 +47,13 @@ describe('Feature 1: imported sign-ups become delivery routes',()=>{
  // Phase 3: the import is trusted. Only the letter submitted online (a Google Doc the app can't show) needs a look.
  it('asks only about the letters it flags',async()=>{const flagged=families.flatMap(f=>f.kids.filter(k=>k.upload===GDOC_URL)).length;await nav('Letter review');await lookTab(flagged);let looked=0;while(!(await $('//*[contains(text(),"Nothing to look at")]').isExisting())){await click('Looks good · next');looked++;assert.ok(looked<=25,'the letters to look at did not drain');}assert.equal(looked,flagged,'only the flagged letters needed a look');await lookTab(0);await noError();});
  it('plans two balanced routes with every home family on one',async()=>{await nav('Route planner');await setInput($('input[aria-label="Team count"]'),'2');assert.equal(await $('input[aria-label="Team count"]').getValue(),'2');await plan();await toast(/2 routes planned/);await noError();const cards=await $$('.route-card');assert.equal(cards.length,2);
-  // Hope's Routes recording: the map shows OpenStreetMap streets. The app's CSP and network let a tile load.
-  // Every tile in view loads before the screenshot, so the shot shows the streets.
-  assert.ok(await browser.execute(()=>Promise.all([...document.querySelectorAll('.map-tiles image')].map(i=>new Promise<boolean>(done=>{const img=new Image();img.onload=()=>done(true);img.onerror=()=>done(false);img.src=i.getAttribute('href')??'';}))).then(ok=>ok.length>0&&ok.every(Boolean))),'the street-map tiles load');await browser.pause(300);
-  await readRoutes();const routed=Object.values(routes).flat();assert.deepEqual([...routed].sort(),homeFamilies.map(f=>f.name).sort(),'each home family is routed exactly once');assert.ok(!routed.includes(byName['Ginkgo Test'].name),'the out-of-area family is handled separately');const sameBuilding=Object.values(routes).find(r=>r.includes('Birch Test'));assert.ok(sameBuilding?.includes('Cedar Test'),'the two units at 200 E Colorado Blvd share a route');const planner=await pageText();assert.equal(await unroutedCount(),0,'every home delivery is on a route');for(const card of cards)assert.match(await card.getText(),/Team (Rudolph|Comet)/,'every route has a team');writeFileSync(path.join(RUN_DIR,'routes.json'),JSON.stringify(routes,null,2));await shot('routes');assert.match(await $('.route-card').getText(),/\d+ stops · \d+ families/,'route cards name stops and families separately');});
+  await browser.waitUntil(()=>browser.execute(()=>{
+    const canvas=document.querySelector<HTMLCanvasElement>('.street-layer');
+    if(!canvas||!canvas.width||!canvas.height||document.querySelector('.route-map image'))return false;
+    const rgba=canvas.getContext('2d')!.getImageData(0,0,canvas.width,canvas.height).data;
+    return new Set(new Uint32Array(rgba.buffer)).size>8;
+  }),{timeoutMsg:'the local streets render without any tile download'});await browser.pause(300);
+  await readRoutes();const routed=Object.values(routes).flat();assert.deepEqual([...routed].sort(),homeFamilies.map(f=>f.name).sort(),'each home family is routed exactly once');assert.ok(!routed.includes(byName['Ginkgo Test'].name),'the out-of-area family is handled separately');const sameBuilding=Object.values(routes).find(r=>r.includes('Birch Test'));assert.ok(sameBuilding?.includes('Cedar Test'),'the two units at 200 E Colorado Blvd share a route');const planner=await pageText();assert.equal(await unroutedCount(),0,'every home delivery is on a route');for(const card of cards)assert.match(await card.getText(),/Team (Rudolph|Comet)/,'every route has a team');writeFileSync(path.join(RUN_DIR,'routes.json'),JSON.stringify(routes,null,2));await shot('routes');await $('.route-load summary').click();assert.match(await $('.route-load').getText(),/\d+ stops? · \d+ bags?[\s\S]*\d+ famil(y|ies)/,'route details name stops and families separately');});
  it('keeps the routes in the encrypted file across a lock and reopen',async()=>{await $('button.avatar').click();await click('Lock now');await toast(/Season locked/);// read only once locked: Windows file locks block any other reader while the season is open
  const bytes=readFileSync(SEASON_PATH);assert.ok(!bytes.subarray(0,16).toString().startsWith('SQLite format 3'),'season file is not plain SQLite');for(const f of families)assert.equal(bytes.indexOf(Buffer.from(f.name)),-1,`${f.name} appears in plaintext on disk`);await queueOpen(SEASON_PATH);await seasonAction('Open season…');await dialogText('Unlock your season');await newPassphrase(PASSPHRASE);await click('Open season');await toast(/Encrypted season open/);await nav('Route planner');const before=JSON.stringify(routes);await readRoutes();assert.equal(JSON.stringify(routes),before,'routes and stop order survive reopening');});
 });
