@@ -1,6 +1,6 @@
 import {expect,it} from 'vitest';
 import {getDocument} from 'pdfjs-dist/legacy/build/pdf.mjs';
-import {demoSeason,emptySeason,blankChild,snapshot,attachmentFrom,routeStats,issues} from './model';
+import {paperEntryId,diffSincePrint,demoSeason,emptySeason,blankChild,snapshot,attachmentFrom,routeStats,issues} from './model';
 import {parseRows,parseImport,mergeImport} from './importer';
 import {priority,sortingPlan,wish,demand,stopTitle} from './sorting';
 import {sortingPdf,combined,pickupPacket} from './printing';
@@ -20,6 +20,37 @@ async function read(bytes:ArrayBuffer){
   }finally{await pdf.destroy()}
 }
 const approve=(s:ReturnType<typeof demoSeason>)=>{for(const f of s.families)for(const c of f.children)c.state='approved';};
+
+it('uses the Airtable number on paper and the full ID for lookups and reprints',async()=>{
+  const s=emptySeason();
+  const row={'Entry ID':'260042','Entry ID (No Prefix)':42,'Family Name':'Example','Child #1: Name':'Sample','Child #1: First Choice':'Books'};
+  mergeImport(s,parseRows([row],'Sync','h',[],{api:true}),'');
+  s.families=[...s.families]; // Refresh the family index after the in-place import.
+  const f=s.families[0];
+  expect(f.id).toBe('260042');
+  expect(paperEntryId(f)).toBe('42');
+  expect(paperEntryId({id:'260042',raw:{}})).toBe('0042');
+  expect(paperEntryId({id:'260042',raw:{'entry id (no prefix)':'Private note'}})).toBe('0042');
+  for(const id of ['26','2601','250042','90001','A260042'])expect(paperEntryId({id,raw:{}})).toBe(id);
+  f.mode='pickup';
+  for(const format of ['5160','5163'] as const){
+    s.settings.labelFormat=format;
+    const pages=await read((await pickupPacket(s)).bytes);
+    for(const page of pages){
+      expect(page).toContain('#42');
+      expect(page).not.toContain('260042');
+    }
+  }
+  const [page]=await read((await sortingPdf(s,'pickup','volunteers')).bytes);
+  expect(page).toContain('Pickup – #42');
+  expect(page).toContain('Pickup #42 · Bag 1 of 1');
+  expect(page).not.toContain('260042');
+  f.mode='home';
+  const route={number:1,label:'Route 1',ids:[f.id],kind:'normal' as const,team:'',pinned:[],locked:false};
+  s.prints.push({id:'p',route:1,version:1,at:'now',snapshot:snapshot(route,s)});
+  f.raw['Entry ID (No Prefix)']='0042';
+  expect(diffSincePrint(route,s)?.changed).toEqual([{id:'260042',fields:['entryId']}]);
+});
 
 it('imports optional Priority from CSV and sync, then follows edits and clears without guessing from need',async()=>{
   const s=emptySeason();
@@ -62,7 +93,7 @@ it('packs pickup families as their own Day 1 batch and holds deliveries until th
   expect(plan.wishing).toEqual([pickup,review,upload,plain]);
   expect(plan.uncounted).toBe(5);
   expect(plan.skipped).toHaveLength(7);
-  expect(plan.bags.get(pickup.id)).toEqual({title:`Pickup – #${pickup.id}`,mark:`Pickup #${pickup.id}`,letter:`Pickup · ${pickup.name}`});
+  expect(plan.bags.get(pickup.id)).toEqual({title:`Pickup – #001`,mark:`Pickup #001`,letter:`Pickup · ${pickup.name}`});
   s.routes=[{number:4,label:'Route 4',ids:[plain.id,pickup.id],kind:'normal',team:'',pinned:[],locked:false}];
   plan=sortingPlan(s);
   // A pickup family stays a pickup even if it slipped onto a route.
@@ -89,14 +120,14 @@ it('names each bag exactly like its delivery label and pickup label, bag for bag
     const title=stopTitle(r.number,stopLabel);
     expect(plan.bags.get(f.id)?.title).toBe(title);
     const n=Math.ceil(f.children.length/2);
-    expect(labels.join(' ')).toContain(`${title} Entry ID: ${f.id} · Bag ${n} of ${n}`);
+    expect(labels.join(' ')).toContain(`${title} Entry ID: ${f.id.slice(2)} · Bag ${n} of ${n}`);
     expect(wishes.find(p=>p.includes(title+' '))).toContain(`Bag ${n} of ${n}`);
   }
   const pickups=s.families.filter(f=>f.mode==='pickup'&&plan.batches.pickup.includes(f));
   expect(pickups.length).toBeGreaterThan(0);
   {
     const packet=(await read((await pickupPacket(s)).bytes)).join(' ');
-    for(const f of pickups)expect(packet).toContain(`${plan.bags.get(f.id)!.title} Entry ID: ${f.id}`);
+    for(const f of pickups)expect(packet).toContain(`${plan.bags.get(f.id)!.title} Entry ID: ${f.id.slice(2)}`);
   }
 },30000);
 

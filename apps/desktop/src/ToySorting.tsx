@@ -1,6 +1,6 @@
 import React,{useMemo,useState} from 'react';
-import {plural,type Family} from './model';
-import {sortingPlan,wish,demand,ageBands,groups,type Batch,type Bag,type Output} from './sorting';
+import {paperEntryId,plural,type Family} from './model';
+import {sortingPlan,bagMark,wish,demand,ageBands,groups,type Batch,type Bag,type Output} from './sorting';
 import {fileStamp,sortingPdf} from './printing';
 import {saveFile} from './native';
 import {Button,Field,PageActions,errText,type Ctx} from './ui';
@@ -15,7 +15,7 @@ function WishPage({family,bag,per,pickup}:{family:Family;bag:Bag;per:number;pick
   const count=Math.ceil(family.children.length/per);
   return <article className="merge-page" aria-label="Wish list preview">
     <header className="merge-bar"><strong>{bag.title}</strong><span>{pickup?'Day 1 · Pickup families':'Day 2 · Toy sorting'}</span></header>
-    <p>On each bag write “{bag.mark} · Bag _ of {count}”. Check off each child as you pack.</p>
+    <p>On each bag write “{bagMark(bag,count)}”. Check off each child as you pack.</p>
     <p>Use the choices first. Letter mentions are clues. Ask the lead about missing details.</p>
     {Array.from({length:count},(_,b)=><section key={b}>
       <h3 className="merge-heading">Bag {b+1} of {count}</h3>
@@ -102,11 +102,11 @@ export function ToySorting({ctx}:{ctx:Ctx}){
     </section>
     {counting&&wishing.length>0&&<div className="merge-preview"><DemandPage families={wishing}/></div>}
     {!counting&&f&&bag&&<div className="merge-preview">
-      <div className="merge-toolbar"><Button disabled={pos===0} onClick={()=>setIndex(pos-1)}>Previous</Button>
+      {list.length>1&&<div className="merge-toolbar"><Button disabled={pos===0} onClick={()=>setIndex(pos-1)}>Previous</Button>
         <span aria-live="polite">Family {pos+1} of {list.length}</span>
-        <Button disabled={pos===list.length-1} onClick={()=>setIndex(pos+1)}>Next</Button></div>
+        <Button disabled={pos===list.length-1} onClick={()=>setIndex(pos+1)}>Next</Button></div>}
       {format==='volunteers'?<WishPage family={f} bag={bag} pickup={f.mode==='pickup'} per={Math.max(1,s.settings.kidsPerBag)}/>:
-       <MergePage f={f} title={bag.letter} right={'Coordinator only · #'+f.id}/>}
+       <MergePage f={f} title={bag.letter} right={'Coordinator only · #'+paperEntryId(f)}/>}
     </div>}
   </>;
 }

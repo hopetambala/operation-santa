@@ -24,5 +24,21 @@ describe('Planning tools and the pickup event',()=>{
   await choose(field('Pickup RSVP'),'waiting');
   await click('Save family');
   await $('[role="dialog"]').waitForExist({reverse:true});
-  await mergeRoute('Pickup event');await click('Print pickup packet…');await toast(/Pickup packet saved \(\d+ pages\)/,60000);const pages=await readPdf(newestPdf());const all=pages.map(p=>p.text).join(' ');const checkin=pages[0].text;for(const expected of ['Pickup event · Check-in',pickup.name,`#${pickup.id}`,'waiting','SIGNATURE'])assert.ok(checkin.includes(expected),`check-in sheet missing "${expected}"`);assert.ok(all.includes(`Pickup · ${pickup.name}`)&&all.includes(`Family Name: ${pickup.name}`),'pickup letter page');assert.ok(all.includes(`Pickup – #${pickup.id}`),'pickup bag label');for(const f of families.filter(f=>f.id!==pickup.id))assert.ok(!all.includes(f.name),`${f.name} is a home delivery and must not be in the pickup packet`);});
+  await mergeRoute('Pickup event');
+  assert.ok((await $('.merge-bar').getText()).includes('#007'));
+  await shot('pickup-preview');
+  await click('Print pickup packet…');await toast(/Pickup packet saved \(\d+ pages\)/,60000);const pages=await readPdf(newestPdf());const all=pages.map(p=>p.text).join(' ');const checkin=pages[0].text;for(const expected of ['Pickup event · Check-in',pickup.name,`#${pickup.id.slice(2)}`,'waiting','SIGNATURE'])assert.ok(checkin.includes(expected),`check-in sheet missing "${expected}"`);assert.ok(all.includes(`Pickup · ${pickup.name}`)&&all.includes(`Family Name: ${pickup.name}`),'pickup letter page');assert.ok(all.includes(`Pickup – #${pickup.id.slice(2)}`),'pickup bag label');for(const f of families.filter(f=>f.id!==pickup.id))assert.ok(!all.includes(f.name),`${f.name} is a home delivery and must not be in the pickup packet`);});
+ it('matches the pickup wish list to the short ID on the label',async()=>{
+  await $('//nav[contains(@class,"workspace-sections")]/button[normalize-space(.)="Toy sorting"]').click();
+  await choose(field('Batch'),'pickup');
+  await $('article[aria-label="Wish list preview"]').waitForExist();
+  assert.ok((await $('.merge-bar').getText()).includes('Pickup – #007'));
+  await shot('pickup-wishes');
+  await click('Save wish lists · 1 family…');
+  await toast(/Wish lists saved/);
+  const pages=await readPdf(newestPdf());
+  assert.equal(pages.length,1);
+  assert.match(pages[0].text,/Pickup – #007.*Pickup #007/);
+  assert.doesNotMatch(pages[0].text,/26007|Ginkgo/);
+ });
 });

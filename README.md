@@ -1,6 +1,6 @@
 # Operation Santa
 
-Local desktop season and Christmas Eve delivery planning for the Pasadena Jaycees. Built with Tauri, React, TypeScript, and Rust. This checkout is Operation Santa 0.4.14. Releases use the production build identity; agents build and run the Dev identity.
+Local desktop season and Christmas Eve delivery planning for the Pasadena Jaycees. Built with Tauri, React, TypeScript, and Rust. This checkout is Operation Santa 0.4.15. Releases use the production build identity; agents use Dev for development and the installed production app for live jobs.
 
 ## Walkthrough · 0.4.11 Dev · 1:50
 
@@ -61,7 +61,7 @@ The optional native end-to-end harness and its isolation rules are described in 
 - Building-aware routing, manual adjustments, locks, scenarios, estimated travel, and route validation.
 - A mail merge preview of every family's letter page in route and stop order, printed from the same screen; letter review and encrypted volunteer packets with merge conflict review.
 - [Toy sorting](https://hopetambala.github.io/operation-santa/printing/toy-sorting/) with toy demand counts, a Day 1 pickup batch, optional Airtable Priority groups 1–3, private letters and Day 2 wish lists named by route and stop like their labels.
-- Team packets, pickup packets, manifests, letters, labels, navigation links, print snapshots, and replacement-page exports.
+- Team packets, pickup packets available before route planning, short Entry IDs on paper, manifests, letters, labels, navigation links, print snapshots, and replacement-page exports.
 - Dispatch, outreach batches, change history, and post-season cleanup.
 
 ## How routes are planned

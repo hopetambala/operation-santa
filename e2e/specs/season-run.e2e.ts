@@ -42,6 +42,24 @@ describe('What the real-data run found (Nov 28)',()=>{
   const census=Object.fromEntries(families.filter(f=>f.geo.census).map(f=>[f.id,f.geo.census!]));await setE2e({census:{...census,'26011':census['26002']}});await createSeason();
   await importCsv(signUps());await dialogText('Review your import');await click('Accept import');await toast(/Children’s uploads \(letters and drawings\): 1 converted/,60000);await noError();
  });
+ it('prints the ready pickups before route planning, excluding held families and home deliveries',async()=>{
+  await nav('Mail merge');
+  const print=await button('Print pickup packet · 1 family…');
+  await print.waitForDisplayed();
+  assert.equal(await (await button('Print all routes…')).isExisting(),false);
+  const preview=await $$('.merge-preview .merge-page');
+  assert.equal(preview.length,1);
+  assert.match(await preview[0].getText(),/#013/);
+  assert.match(await $('.merge-route-head').getText(),/#012 Willow Test is excluded/);
+  await shot('pickup-before-routes');
+  await print.click();
+  await toast(/Pickup packet saved/);
+  const pages=await readPdf(newestPdf());
+  assert.match(pages[0].text,/Pickup event · Check-in/);
+  assert.match(pages[0].text,/Not in this packet/);
+  assert.match(pages.at(-1)!.text,/Pickup – #013/);
+  assert.doesNotMatch(pages.map(p=>p.text).join(' '),/Pickup – #012|Alder Test|26013/);
+ });
  it('a family with no ZIP: Pin is right says what is still missing, and there is one edit button',async()=>{
   await nav('Address review');await reviewRow('26010').waitForExist({timeout:30000});await reviewRow('26010').click();
   assert.equal((await $$('//button[normalize-space()="Fix the address" or normalize-space()="Edit address" or normalize-space()="Edit family address"]')).length,1);
@@ -95,9 +113,9 @@ describe('What the real-data run found (Nov 28)',()=>{
   assert.match(await printStep(),/All printed/);
  });
  it('the pickup packet prints the ready family and says, next to the button, who was left out and why',async()=>{
-  await mergeRoute('Pickup event');assert.match(await $('.merge-route-head').getText(),/2 families/);const before=newestPdf();await click('Print pickup packet…');
+  await mergeRoute('Pickup event');assert.match(await $('.merge-route-head').getText(),/1 family ready to print · 1 family on hold/);const before=newestPdf();await click('Print pickup packet…');
   await browser.waitUntil(()=>newestPdf()!==before,{timeout:30000,timeoutMsg:'the pickup packet was not written'});
-  const note=await $('p.inline-warning[role="status"]');await note.waitForExist();assert.match(await note.getText(),/1 family isn’t in this packet yet: #26012 Not ready in Airtable: Status “Issue, Investigating”/);
+  const note=await $('p.inline-warning[role="status"]');await note.waitForExist();assert.match(await note.getText(),/1 family isn’t in this packet yet: #012 Not ready in Airtable: Status “Issue, Investigating”/);
   const pdf=(await readPdf(newestPdf())).map(p=>p.text).join(' ');assert.ok(pdf.includes('Yew Test'));assert.match(pdf,/Not in this packet \(1\)/);
  });
  it('an error from a button far down the page is on screen, below the top bar',async()=>{
