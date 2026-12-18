@@ -17,7 +17,7 @@ description: "What the route planner does when you press Plan routes, and why it
 
 The planner builds each route as **one neighbourhood**, then puts that neighbourhood's stops in a sensible driving order. Only after that does it even out how long the routes take, and it won't send a team across town to save another team a few minutes.
 
-The app carries a Pasadena-area road map on your computer. It estimates travel separately in each direction, including the drive back to the North Pole. Distances, times and route lines use the same selected road legs. Planning sends no addresses or pins to a routing service. Viewing the street background can request map tiles. [Privacy and what leaves the computer]({{ '/reference/privacy/' | relative_url }})
+The app carries a Pasadena-area road map on your computer. It estimates travel separately in each direction, including the drive back to the North Pole. Distances, times and route lines use the same selected road legs. Planning sends no addresses or pins to a routing service. The route planner draws its own street map offline. Address review can request map tiles. [Privacy and what leaves the computer]({{ '/reference/privacy/' | relative_url }})
 
 ## The steps
 

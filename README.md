@@ -1,6 +1,6 @@
 # Operation Santa
 
-Local desktop season and Christmas Eve delivery planning for the Pasadena Jaycees. Built with Tauri, React, TypeScript, and Rust. This checkout is Operation Santa 0.4.13. Releases use the production build identity; agents build and run the Dev identity.
+Local desktop season and Christmas Eve delivery planning for the Pasadena Jaycees. Built with Tauri, React, TypeScript, and Rust. This checkout is Operation Santa 0.4.14. Releases use the production build identity; agents build and run the Dev identity.
 
 ## Walkthrough · 0.4.11 Dev · 1:50
 
@@ -65,6 +65,8 @@ The optional native end-to-end harness and its isolation rules are described in 
 - Dispatch, outreach batches, change history, and post-season cleanup.
 
 ## How routes are planned
+
+Choose a route from the list or the route name menu in smaller windows. Select a stop to see it on the offline map. **Fit stops** shows the neighbourhood, **Round trip** includes the North Pole, and **Expand map** keeps the stop list beside the map. Choose **Done** or press Escape to return.
 
 The desktop app uses a bundled Pasadena-area OpenStreetMap car network to estimate travel time and miles in each direction. A local worker computes the cost matrix, and a second worker plans the routes in `apps/desktop/src/solver.ts`. Route planning sends no addresses or pins to a routing service. The volunteer version, with the same numbers, is in the guide: [How routes are planned](https://hopetambala.github.io/operation-santa/routing/how-routes-are-planned/).
 

@@ -47,11 +47,11 @@ Newly planned routes use estimated driving times on the bundled regional road ne
 5. To update a draft, click **Re-plan unlocked routes**. After the [freeze]({{ '/routing/late-changes/' | relative_url }}#freeze-the-plan), use **Insert new families**.
 6. Read the message: for example "44 routes planned. Longest 2h 31m, shortest 2h 20m. 322 families routed." If some home deliveries are still waiting on an address, the message says how many.
 
-Each route in the list shows its time; compare it with **Target · limit** at the top. If families are still waiting for a route, the top of the list tells you why. Use **Confirm addresses** to fix pins, or **Show them** to see the home deliveries you can assign by hand. Resolve these before printing all routes.
+Compare the duration of each route with **Aim for** and **Maximum** at the top. If families are still waiting for a route, the top of the list tells you why. Use **Confirm addresses** to fix pins, or **Show them** to see the home deliveries you can assign by hand. Resolve these before printing all routes.
 
 Once routes exist, the main button at the right of the title row is the next job: **Confirm N addresses** while families wait on an address, then **Re-plan** while families don't fit, then **Give Route N a team** (or **Assign teams to N routes**) while routes have no team and a team is still free, then **Go to Mail merge**. **Go to Mail merge** is always there once routes exist: Mail merge doesn't wait for teams.
 
-![The Route planner on the demo season: the route list, and Route 01 selected on the map]({{ '/assets/images/route-planner.png' | relative_url }})
+![The planner shows Route 41 in the route list and highlights stop 8 on the offline map]({{ '/assets/images/route-planner.png' | relative_url }})
 
 ### When families don't fit
 
@@ -76,24 +76,19 @@ Out-of-area families are never put on ordinary routes; they wait for a special r
 
 ## Look at one route
 
-Click a route on the left. The card shows its duration, return time, team, and bag count. Check the Spanish-speaking and Rudolph Route family counts when assigning a team. A building with several families counts as one stop.
+Choose a route from the list on the left. In a smaller window, click the route name above the stops to choose from all routes. The heading shows the total time, driving, parking, time at doors and estimated return. Check **Team** and **Start** for this route.
 
-The right side shows, from the top:
+Open the **stops and bags** summary above the list for the family and child counts, miles and any Spanish-speaking or Rudolph Route families. A building with several families counts as one stop.
 
-- the route name, minutes for travel and parking, minutes at doors, and estimated return time. Any checks that block printing appear here too.
-- the **Team** dropdown and **Start** time for this route;
-- the route on a map, with one numbered marker per stop;
-- the stops in order, each with its family, address, gate code and estimated arrival time.
+The map opens on the round trip from the North Pole. Follow the arrows on the blue line. Each white dot is a stop. **Fit stops** brings the delivery neighbourhood into view. **Round trip** includes the return drive. The app uses local OpenStreetMap streets. Older routes with straight-line estimates need a new plan to show driving directions.
 
-The map opens on the selected route’s stops. Use **Fit round trip** to see the drive out from the North Pole and back. **Fit stops** brings the neighbourhood back into view. You can also pinch, double-click to zoom, use the zoom buttons or drag to pan. Choose another route from the list.
+Click a dot or a family in the list to locate the stop. A red pin marks the selection. Zoom in to see stop numbers. A dashed line connects a displaced marker to its location. Choose **View family** for the full address and family card.
 
-Click a numbered marker to jump to that stop. When nearby numbers would overlap, a dashed line connects a number to its pin. Hover over a stop's pin to see what it does: a pinned family stays on this route when you re-plan. Families in the same building move together.
-
-Click a family's name to open their card.
+**Expand map** fills the window with the map and stop list. Use **Done** or Escape to return with the same stop and zoom.
 
 ## Adjust by hand
 
-Local knowledge beats the map. All of these work on a whole building at a time.
+Local knowledge beats the map. Select a family to show its controls. Moving a stop moves the whole building.
 
 | To… | Do this |
 |---|---|
@@ -128,7 +123,9 @@ Out-of-area families can only go on special routes, unless they're marked **Incl
 
 ## Route timing
 
-**Route timing** is a folded panel below the routes; **Change timing**, under TARGET · LIMIT, opens it. Its summary line says what's set, for example "Teams leave at 4:30 PM and must be back by 8:15 PM. Each stop counts 12 min at the door plus 4 min parking." Open it to change the times, then click **Save route timing**; every route's times update at once. A stop is never counted as less than 5 or more than 25 minutes.
+Open **Route timing** beside the team count. **Aim for** is the preferred length. **Maximum** is the shorter of the hard limit and the available time, including the 15-minute check-in buffer. **Back by** is the return deadline. Compare it with **Est. return** for the selected route.
+
+After editing, click **Save** to update the estimates. Individual start times stay in place. Re-plan to change how the planner groups stops.
 
 **App defaults**
 

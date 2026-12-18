@@ -159,13 +159,14 @@ export function routeStats(r:Route,season:Season) {
   };
   let prev = {lat:st.lat,lon:st.lon};
   let previousBuilding = '';
-  let drive = 0, work = 0, miles = 0, longLeg = 0;
+  let drive = 0, work = 0, miles = 0, longLeg = 0, parking = 0, betweenDoors = 0;
   const start = mins(startOf(r,season));
   const stops = families.map(f => {
     const key = building(f);
     const stop = buildings.get(key)!;
     const points = f.lat!==null&&f.lon!==null ? deliveryPoint(f) : {lat:f.lat ?? prev.lat,lon:f.lon ?? prev.lon};
     const trip = previousBuilding===key ? {min:.5,miles:0} : tripTo(prev,points);
+    if(previousBuilding===key)betweenDoors+=trip.min;else parking+=st.parking;
     drive += trip.min;
     miles += trip.miles;
     longLeg = Math.max(longLeg,trip.miles);
@@ -185,7 +186,7 @@ export function routeStats(r:Route,season:Season) {
     miles += back.miles;
   }
   return {
-    roadError,stops,places:buildings.size,drive,work,miles,longLeg,total:drive+work,finish:start+drive+work,
+    roadError,stops,places:buildings.size,drive,driving:Math.max(0,drive-parking-betweenDoors),parking,betweenDoors,work,miles,longLeg,total:drive+work,finish:start+drive+work,
     kids:families.reduce((n,f)=>n+f.children.length,0),
     bags:families.reduce((n,f)=>n+bags(f,st),0),
   };

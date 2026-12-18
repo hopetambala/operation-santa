@@ -197,6 +197,8 @@ describe('directed regional driving',()=>{
     const ids=result.routes.flatMap(r=>r.ids);expect(new Set(ids).size).toBe(7);expect(ids).toHaveLength(7);
     const r=s.routes.find(r=>r.ids.includes('f0'))!;expect(r.ids).toContain('f1');const stats=routeStats(r,s);
     const lines=r.road!.legs;expect(lines).toHaveLength(stats.places+1);
+    expect(stats.driving).toBeCloseTo(lines.reduce((n,l)=>n+l.minutes,0));
+    expect(stats.betweenDoors).toBe(.5);expect(stats.parking).toBe(stats.places*s.settings.parking);
     expect(stats.drive).toBeCloseTo(lines.reduce((n,l)=>n+l.minutes,0)+stats.places*s.settings.parking+.5);
     expect(stats.miles).toBeCloseTo(lines.reduce((n,l)=>n+l.miles,0));expect(result.metrics.miles).toBeCloseTo(s.routes.reduce((n,r)=>n+routeStats(r,s).miles,0));
     const last=stats.stops.filter(v=>v.firstAtBuilding).at(-1)!.f;
@@ -206,8 +208,8 @@ describe('directed regional driving',()=>{
     expect(navigation(r,s).at(-1)?.url).toContain(encodeURIComponent(s.settings.depot));
     const svg=renderToStaticMarkup(<MapView s={s} selected={r.number}/>);
     expect(svg).toContain('Lines follow mapped roads');
-    const projection=mapProjection(s,s.families.map(f=>({lat:f.lat!,lon:f.lon!})));
     const orderedGeometry=roadLine(r,s)!;
+    const projection=mapProjection(s,[...s.families.map(f=>({lat:f.lat!,lon:f.lon!})),...orderedGeometry]);
     const svgPoints=orderedGeometry.map(p=>projection.xy(p.lat,p.lon).join(',')).join(' ');
     expect(svg).toContain('points="'+svgPoints+'"');
     const draw=vi.fn(),strokes:number[][][]=[];let path:number[][]=[];
