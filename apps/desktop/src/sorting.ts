@@ -1,4 +1,4 @@
-import {NO_LETTER,pdfText,rudolphLabel} from './merge';
+import {additionalInformation,NO_LETTER,pdfText,rudolphLabel} from './merge';
 import {plural,paperEntryId,type Child,type Family,type Route,type Season,held,notReady,needsLook,letterOf,routeStats,printedStopLabels} from './model';
 
 // CSV, workbook and Airtable sync all preserve the source columns in raw.
@@ -110,6 +110,10 @@ function sortingText(f:Family){
       .replace(/\b\d{1,6}\s+(?:[\p{L}.'-]+\s+){1,5}(?:st|street|ave|avenue|rd|road|blvd|boulevard|drive|dr|lane|ln|way|place|pl|court|ct)\b\.?/giu,'[removed]');
     return known?text.replace(known,'[removed]'):text;
   };
+}
+
+export function sortingInformation(f:Family){
+  return additionalInformation(f,sortingText(f));
 }
 
 export function dayTwoPacket(f:Family){

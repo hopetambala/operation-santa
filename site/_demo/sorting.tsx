@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ageBands, dayTwoPacket, demand, groups, wish, type Batch, type sortingPlan } from "../../apps/desktop/src/sorting";
+import { ageBands, dayTwoPacket, sortingInformation, demand, groups, wish, type Batch, type sortingPlan } from "../../apps/desktop/src/sorting";
 import { plural, reviewQueue, type Season } from "../../apps/desktop/src/model";
 import { PdfButton } from "./pdf";
 
@@ -23,6 +23,7 @@ export function Sorting({ season, plan, packed, setPacked, onContinue, onFinish 
   const family = list[position];
   const bag = family && bags.get(family.id);
   const packet = family && batch !== "pickup" ? dayTwoPacket(family) : null;
+  const info = family ? sortingInformation(family) : [];
   const per = season.settings.kidsPerBag;
   const count = family && Math.ceil(family.children.length / per);
   const complete = packed.size === totals.children;
@@ -114,6 +115,7 @@ export function Sorting({ season, plan, packed, setPacked, onContinue, onFinish 
           <>
             <p>{packet ? packet.instructions : "Check off each gift as you pack it."}</p>
             <article className="sheet">
+              {info.length > 0 && <><h3>Additional Information</h3>{info.map((line,i) => <p key={i}>{line}</p>)}</>}
               {packet && (
                 <>
                   <b>{packet.entry} · {packet.total}</b>

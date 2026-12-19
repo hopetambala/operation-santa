@@ -52,7 +52,7 @@ Give volunteers **wish lists** only. Keep **Coordinator · Private letters** and
 
 **Letter mentions** are words the app recognized in English or Spanish, including translations. A mention may be something the child already has, so check with the lead when in doubt. A dash means no choice or no further match.
 
-Day 2 sheets include the household’s income and Eaton Fire answers. They omit the family surname, contact and address fields, priority, notes and uploads. The app masks known contact details in letters, but free text can still identify a family. Check it before sharing. Day 1 sheets still use toy categories only. Treat every sheet as confidential. Shred them after December 26 and delete the PDFs.
+Day 1 and Day 2 sheets include **Additional Information** when provided. Day 2 sheets also show the children’s first names and the household’s income and Eaton Fire answers. They omit the family surname, contact and address fields, priority, internal notes, Notes for Santa and uploads. The app masks known contact details in letters, but free text can still identify a family. Check it before sharing. Day 1 sheets still use numbered children and toy categories. Treat every sheet as confidential. Shred them after December 26 and delete the PDFs.
 
 ## When a family isn't in a batch
 

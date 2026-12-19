@@ -1,6 +1,6 @@
 import React,{useMemo,useState} from 'react';
 import {paperEntryId,plural,type Family} from './model';
-import {dayTwoPacket,sortingPlan,bagMark,wish,demand,ageBands,groups,type Batch,type Bag,type Output} from './sorting';
+import {sortingInformation,dayTwoPacket,sortingPlan,bagMark,wish,demand,ageBands,groups,type Batch,type Bag,type Output} from './sorting';
 import {fileStamp,sortingPdf} from './printing';
 import {saveFile} from './native';
 import {Button,Field,PageActions,errText,type Ctx} from './ui';
@@ -13,6 +13,7 @@ const choices:Batch[]=['pickup','assigned',...groups];
 
 function WishPage({family,bag,per,pickup}:{family:Family;bag:Bag;per:number;pickup:boolean}){
   const count=Math.ceil(family.children.length/per);
+  const info=sortingInformation(family);
   const packet=pickup?null:dayTwoPacket(family);
   return <article className="merge-page" aria-label="Wish list preview">
     <header className="merge-bar"><strong>{bag.title}</strong><span>{packet?packet.entry:'Day 1 · Pickup families'}</span></header>
@@ -20,6 +21,12 @@ function WishPage({family,bag,per,pickup}:{family:Family;bag:Bag;per:number;pick
       <p><strong>{packet.total}</strong></p>
       <p>{packet.instructions}</p>
       {packet.questions.map(q=><p className="merge-small" key={q}>{q}</p>)}
+    </>}
+    {info.length>0&&<>
+      <h3 className="merge-heading">Additional Information</h3>
+      {info.map((line,i)=><p key={i} className="merge-text">{line}</p>)}
+    </>}
+    {packet&&<>
       <h3 className="merge-heading">Letters</h3>
       {packet.letters.map(({child,translation,original},i)=><section className="merge-child" key={i}>
         <p className="merge-label">{child}{translation&&' · English translation'}</p>
@@ -108,7 +115,7 @@ export function ToySorting({ctx}:{ctx:Ctx}){
           </select></Field>
         </div>
         {format==='letters'&&<p className="inline-warning">Private letters include names, addresses and original family details. Keep them off sorting tables.</p>}
-        {format==='volunteers'&&<p className="small-note">{batch==='pickup'?'No names, addresses or notes print.':'Check letters for personal details before sharing with volunteers.'}</p>}
+        {format==='volunteers'&&<p className="small-note">Check for personal details before sharing with volunteers.</p>}
       </div>}
       {waiting.length>0&&s.routes.length>0&&!counting&&batch!=='pickup'&&<div className="merge-options"><p className="small-note">{familyCount(waiting.length)} aren’t on a route yet · <button className="text-button" onClick={()=>ctx.navigate('Route planner')}>Open Route planner</button></p></div>}
       {skipped.length>0&&<details className="merge-options"><summary>{reasons.size===1?`${familyCount(skipped.length)} · ${[...reasons][0]}`:`${familyCount(skipped.length)} can’t print yet`}</summary>

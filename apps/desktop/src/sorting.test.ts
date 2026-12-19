@@ -3,7 +3,7 @@ import {getDocument} from 'pdfjs-dist/legacy/build/pdf.mjs';
 import {paperEntryId,diffSincePrint,demoSeason,emptySeason,blankChild,snapshot,attachmentFrom,routeStats,issues} from './model';
 import {parseRows,parseImport,mergeImport} from './importer';
 import {priority,sortingPlan,wish,demand,stopTitle} from './sorting';
-import {sortingPdf,combined,pickupPacket} from './printing';
+import {sortingPdf,combined,pickupPacket,packet,replacement} from './printing';
 import {demo} from './solver';
 import {purge} from './workflow';
 
@@ -221,7 +221,7 @@ it('keeps Day 2 letters and wishes together in priority order without delivery d
   a.raw.Priority='3';b.raw.Priority='1';c.raw.Priority='2';
   s.routes=[{number:1,label:'HiddenRoute',ids:[c.id,b.id,a.id],kind:'normal',team:'',pinned:[],locked:false}];
   s.settings.kidsPerBag=1;
-  b.name='PrivateSurname';b.street='HiddenStreet';b.access='SecretGate';b.additional='HiddenNote';
+  b.name='PrivateSurname';b.street='HiddenStreet';b.access='SecretGate';b.additional='Extra context';b.notes='HiddenNote';
   Object.assign(b.children[0],{name:'María-José PrivateSurname',clean:'Quiero un patinete. PrivateSurname, HiddenStreet, 6265550100',translation:'I want a scooter. PrivateSurname, HiddenStreet',first:'Books for HiddenChild',second:'HiddenWish 626-555-0101',age:'HiddenAge'});
   b.rudolph='yes';b.hardship='No';b.raw['Entry ID (No Prefix)']='42';
   const before=snapshot(s.routes[0],s);
@@ -296,3 +296,37 @@ it('does not turn soccer cleats in a letter or its translation into a soccer bal
   expect(wish(child).mentions).toBe('—');
   expect(wish({...child,translation:'Soccer cleats and a soccer ball.'}).mentions).toContain('Soccer ball');
 });
+
+it('prints Additional Information across family packets and Notes for Santa only on delivery letters',async()=>{
+  const s=demoSeason(2);
+  approve(s);
+  const [pickup,f]=s.families;
+  const row={'Entry ID':f.id,'Additional Information':'Le gusta dibujar.','Additional Information (Spanish to English translation)':'Enjoys drawing.','Notes for Santa':'Ask about the recital.','Jaycee Notes':'Private committee memo'};
+  const imported=parseRows([row],'Sync','h',[],{api:true}).families[0];
+  for(const family of [pickup,f]){
+    Object.assign(family,{additional:imported.additional,additionalTranslation:imported.additionalTranslation,raw:{...imported.raw},sourceNotes:imported.sourceNotes,notes:'Local memo'});
+  }
+  const route=s.routes[0]={number:1,label:'Route 1',ids:[f.id],kind:'normal',team:'',pinned:[],locked:false};
+  const text=async(task:Promise<{bytes:ArrayBuffer}>)=>(await read((await task).bytes)).join(' ');
+  for(const job of [()=>sortingPdf(s,'assigned','volunteers'),()=>sortingPdf(s,'pickup','volunteers'),()=>sortingPdf(s,'assigned','letters'),()=>sortingPdf(s,'pickup','letters'),()=>pickupPacket(s)]){
+    const pages=await text(job());
+    expect(pages).toMatch(/Additional Information.*Enjoys drawing.*Le gusta dibujar/);
+    expect(pages).not.toMatch(/recital|Notes for Santa|Private committee memo|Local memo/);
+  }
+  const team=await text(packet(route,s));
+  expect(team).toMatch(/Additional Information.*Enjoys drawing.*Le gusta dibujar/);
+  expect(team).toContain('Notes for Santa');
+  expect(team).toContain('Ask about the recital.');
+  expect(team).not.toMatch(/Private committee memo|Local memo/);
+  s.prints.push({id:'p',route:1,version:1,at:'now',snapshot:snapshot(route,s)});
+  f.raw['Notes for Santa']='Ask about the play.';
+  expect(diffSincePrint(route,s)?.changed.map(c=>c.id)).toEqual([f.id]);
+  expect(await text(replacement(route,s))).toContain('Ask about the play.');
+  delete f.raw['Notes for Santa'];
+  expect(diffSincePrint(route,s)?.changed.map(c=>c.id)).toEqual([f.id]);
+  expect(await text(replacement(route,s))).toContain('Family Name:');
+  f.additional='Enjoys painting. '+f.name+' '+f.street+' '+f.phone;
+  const volunteer=await text(sortingPdf(s,'assigned','volunteers'));
+  expect(volunteer).toContain('Enjoys painting.');
+  for(const secret of [f.name,f.street,f.phone])expect(volunteer).not.toContain(secret);
+},15000);

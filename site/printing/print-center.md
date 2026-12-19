@@ -24,7 +24,7 @@ Each route's packet runs in this order. Every page carries the route, its versio
 2. **Route sheet**: one row per stop with arrival time, family and Entry ID, address with unit, gate or access notes, phone, children and bags, flags (ES Spanish speaker, +T extra toys, AF adopt-a-family), and a box to tick.
 3. **Bag labels**, one per bag. See [Bag labels]({{ '/printing/labels/' | relative_url }}).
 4. **Optional packing manifest**: every bag, listed from the last stop to the first, so the car is loaded with the first stop's bags on top. Each bag shows the children in it and their first choice.
-5. **Letters**, one family after another in stop order, in the same layout as the 2025 letters: Rudolph Route, Eaton status, family name, address, gate code, phone, a gift table with one row per child, notes, then each child's letter and drawings. Each family's first page is headed "Route 3 · Stop 5".
+5. **Letters**, one family after another in stop order, in the same layout as the 2025 letters: Rudolph Route, Eaton status, family name, address, gate code, phone, a gift table with one row per child, notes, then each child's letter and drawings. Each route letter shows **Additional Information** and **Notes for Santa** when provided. Notes for Santa comes from its own Airtable column and only goes to the delivery team. Each family's first page is headed "Route 3 · Stop 5".
 
 See [Your team packet]({{ '/christmas-eve/team-lead/' | relative_url }}) for how a team lead uses it.
 

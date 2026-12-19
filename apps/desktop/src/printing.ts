@@ -78,9 +78,13 @@ async function cover(doc:Doc,r:Route,s:Season,version:number,duplex=false){const
 const routeStatsStart=(r:Route,s:Season)=>{const [h,m]=(r.start||s.settings.start).split(':').map(Number);return h*60+m;};
 function sheet(doc:Doc,r:Route,s:Season){doc.newPage(`${r.label} · Route sheet`);const st=routeStats(r,s);doc.heading(`${r.label} · Route sheet · ${st.places} stops (${st.stops.length} families)`,16);doc.table([{title:'#',w:26},{title:'ETA',w:46},{title:'FAMILY',w:74},{title:'ADDRESS + UNIT',w:100},{title:'GATE / ACCESS',w:74},{title:'PHONE',w:58},{title:'KIDS / BAGS',w:40},{title:'FLAGS',w:36},{title:'',w:14}],st.stops.map(({f,eta,stopLabel})=>[stopLabel,clock(eta),`${f.name}\n#${paperEntryId(f)}`,addressLines(f).join('\n'),accessText(f),phoneDisplay(f.phone),`${f.children.length} / ${bags(f,s.settings)}`,[f.flags.includes('spanish_speaker')?'ES':'',f.flags.includes('extra_toys')?'+T':'',f.flags.includes('adopt_a_family')?'AF':''].filter(Boolean).join(' '),'']),10,true);doc.text('ES = Spanish speaker · +T = extra toys · AF = adopt-a-family. Mark each stop delivered; call the North Pole about any missed stop.',10,{color:'#555'});}
 function manifest(doc:Doc,r:Route,s:Season){doc.newPage(`${r.label} · Packing manifest`);doc.heading(`${r.label} · Packing manifest (load last stop first)`,15);const st=routeStats(r,s);const rows:string[][]=[];for(const {f,stopLabel} of [...st.stops].reverse()){const n=bags(f,s.settings);for(let b=0;b<n;b++){const kids=f.children.slice(b*s.settings.kidsPerBag,(b+1)*s.settings.kidsPerBag);rows.push([stopLabel,`#${paperEntryId(f)}`,`${f.name}`,`${b+1} of ${n}`,held(f)?'Held by coordinator: ask the North Pole':kids.map(c=>`${c.name} (${c.age}): ${c.first}`).join('\n'),'']);}}doc.table([{title:'STOP',w:36},{title:'ENTRY',w:52},{title:'FAMILY',w:90},{title:'BAG',w:42},{title:'CHILDREN · 1ST CHOICE',w:232},{title:'',w:16}],rows,10,true);}
-async function letter(doc:Doc,f:Family,s:Season,o:{title:string;continued:string;right:string;coordinator?:boolean},duplex?:boolean){doc.pad(duplex);doc.newPage(o.continued);const pdf=doc.pdf;pdf.setFillColor(GREEN);pdf.rect(M-12,doc.y-8,CW+24,44,'F');pdf.setTextColor('#fff');pdf.setFontSize(20);pdf.setLineWidth(.5);pdf.text(pdfText(o.title),M,doc.y+21,{renderingMode:'fillThenStroke'});pdf.setFontSize(10);pdf.text(pdfText(o.right),W-M,doc.y+19,{align:'right'});pdf.setTextColor('#000');doc.y+=48;if(held(f)){doc.text(`Entry ID: ${paperEntryId(f)}`,12);doc.box(HELD_FAMILY,13);return;}
+async function letter(doc:Doc,f:Family,s:Season,o:{title:string;continued:string;right:string;delivery?:boolean;coordinator?:boolean},duplex?:boolean){doc.pad(duplex);doc.newPage(o.continued);const pdf=doc.pdf;pdf.setFillColor(GREEN);pdf.rect(M-12,doc.y-8,CW+24,44,'F');pdf.setTextColor('#fff');pdf.setFontSize(20);pdf.setLineWidth(.5);pdf.text(pdfText(o.title),M,doc.y+21,{renderingMode:'fillThenStroke'});pdf.setFontSize(10);pdf.text(pdfText(o.right),W-M,doc.y+19,{align:'right'});pdf.setTextColor('#000');doc.y+=48;if(held(f)){doc.text(`Entry ID: ${paperEntryId(f)}`,12);doc.box(HELD_FAMILY,13);return;}
  // Field labels, order and gift-table proportions follow the 2025 Word template (see docs/golden-2025-merge-format.md).
- doc.text(`Rudolph Route: ${rudolphLabel(f.rudolph)}`,10,{gap:2});/* Golden field 2: the 2025 template printed the label even with no answer (Dec 11 real-data run). */doc.text(`Eaton Status: ${f.hardship}`.trim(),10,{gap:2});doc.text(`Family Name: ${f.name||'Family'}`,16,{bold:true,gap:6});doc.text('Address',10,{bold:true,gap:1});for(const ln of addressLines(f))doc.text(ln,12,{gap:0});doc.y+=6;if(f.access||f.accessTranslation){doc.text('Gate Code or Other Notes',10,{bold:true,gap:2});doc.box(accessText(f),12);}const tags=familyTags(f);doc.text([`Phone Number: ${phoneDisplay(f.phone)}`,tags].filter(Boolean).join('   ·   '),11,{gap:8});doc.table(GIFT_COLS,f.children.map(giftRow),10);const notes=familyNotes(f);if(notes.length){doc.text('Additional Notes:',11,{bold:true,gap:2});for(const n of notes)doc.text(n,10);}doc.heading('Letters:',13);for(const c of f.children){doc.text(c.name||'Child',12,{bold:true,gap:2});const note=heldNote(c,!!o.coordinator);if(note)doc.text(note,11,{color:'#555'});if(note&&!o.coordinator)continue;if(noLetter(c))doc.text(NO_LETTER,11,{color:'#555'});const t=letterOf(c);if(t.trim())doc.text(t,11.5);if(c.translation?.trim()){doc.text('English translation',10,{bold:true,color:'#555',gap:2});doc.text(c.translation,11.5);}for(const a of c.files){if(a.state==='converted')for(const h of a.renders)await doc.image(h,`#${f.id}: ${c.name||'a child'}`);else if(a.state==='unsupported')doc.text(UNSUPPORTED_UPLOAD,10,{color:'#555'});}doc.y+=6;}}
+ doc.text(`Rudolph Route: ${rudolphLabel(f.rudolph)}`,10,{gap:2});/* Golden field 2: the 2025 template printed the label even with no answer (Dec 11 real-data run). */doc.text(`Eaton Status: ${f.hardship}`.trim(),10,{gap:2});doc.text(`Family Name: ${f.name||'Family'}`,16,{bold:true,gap:6});doc.text('Address',10,{bold:true,gap:1});for(const ln of addressLines(f))doc.text(ln,12,{gap:0});doc.y+=6;if(f.access||f.accessTranslation){doc.text('Gate Code or Other Notes',10,{bold:true,gap:2});doc.box(accessText(f),12);}const tags=familyTags(f);doc.text([`Phone Number: ${phoneDisplay(f.phone)}`,tags].filter(Boolean).join('   ·   '),11,{gap:8});doc.table(GIFT_COLS,f.children.map(giftRow),10);for(const section of familyNotes(f,o.delivery)){
+   doc.room(36);
+   doc.text(section.title,11,{bold:true,gap:2});
+   for(const n of section.lines)doc.text(n,10);
+ }doc.heading('Letters:',13);for(const c of f.children){doc.text(c.name||'Child',12,{bold:true,gap:2});const note=heldNote(c,!!o.coordinator);if(note)doc.text(note,11,{color:'#555'});if(note&&!o.coordinator)continue;if(noLetter(c))doc.text(NO_LETTER,11,{color:'#555'});const t=letterOf(c);if(t.trim())doc.text(t,11.5);if(c.translation?.trim()){doc.text('English translation',10,{bold:true,color:'#555',gap:2});doc.text(c.translation,11.5);}for(const a of c.files){if(a.state==='converted')for(const h of a.renders)await doc.image(h,`#${f.id}: ${c.name||'a child'}`);else if(a.state==='unsupported')doc.text(UNSUPPORTED_UPLOAD,10,{color:'#555'});}doc.y+=6;}}
 type BagLabel={title:string;id:string;name:string;bag:number;of:number;kids:string;address:string};
 function labels(doc:Doc,items:BagLabel[],s:Season,test=false){
   const fmt=s.settings.labelFormat;
@@ -145,7 +149,7 @@ async function routeInto(doc:Doc,r:Route,s:Season,o:Options){
   for(const {f,stopLabel} of st.stops){
     if(o.only&&!o.only.has(f.id))continue;
     const title=`${r.label} · Stop ${stopLabel}`;
-    await letter(doc,f,s,{title,continued:title,right:team?`${team.name} · #${paperEntryId(f)}`:`#${paperEntryId(f)}`},o.duplex);
+    await letter(doc,f,s,{title,continued:title,delivery:true,right:team?`${team.name} · #${paperEntryId(f)}`:`#${paperEntryId(f)}`},o.duplex);
   }
   doc.pad(o.duplex);
   const plain=[{first:coverPage,last:first-1}];
@@ -179,7 +183,7 @@ export async function letterProof(fams:Family[],s:Season,title:string){const doc
 export async function labelTest(s:Season){const doc=new Doc(await loadFont());labels(doc,[],s,true);return doc.pdf.output('arraybuffer');}
 export const fileStamp=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}`};
 
-import {dayTwoPacket,sortingPlan,bagMark,stopTitle,pickupTitle,wish,demand,ageBands,type Batch,type Output} from './sorting';
+import {sortingInformation,dayTwoPacket,sortingPlan,bagMark,stopTitle,pickupTitle,wish,demand,ageBands,type Batch,type Output} from './sorting';
 
 // A separate plain-paper job. Never marks a route or pickup packet printed.
 export async function sortingPdf(s:Season,batch:Batch,output:Output){
@@ -227,6 +231,15 @@ export async function sortingPdf(s:Season,batch:Batch,output:Output){
         doc.text(packet.total,16,{bold:true,gap:2});
         doc.text(packet.instructions,12,{gap:8});
         for(const q of packet.questions)doc.text(q,10,{gap:2});
+      }
+      const info=sortingInformation(f);
+      if(info.length){
+        doc.room(52);
+        doc.heading('Additional Information',13);
+        for(const line of info)doc.text(line,11);
+      }
+      if(packet){
+        doc.room(72);
         doc.heading('Letters',14);
         for(const {child,translation,original} of packet.letters){
           doc.room(38);

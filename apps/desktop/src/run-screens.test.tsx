@@ -73,3 +73,15 @@ it('previews the Day 2 volunteer text in print order with delivery details remov
  expect(preview).toMatch(/Letters.*English translation.*I want a train.*Quiero un tren.*Wish list.*First choice/);
  expect(preview).not.toMatch(/Discarded draft|PrivateSurname|Maple|555-0100/);
 });
+
+it('shows Additional Information in both previews and Notes for Santa on the route only',()=>{
+ const s=calm(),f=sortingPlan(s).batches.assigned[0];
+ s.routes=s.routes.filter(r=>r.ids.includes(f.id));
+ f.additional='Loves music.';
+ f.raw['Notes for Santa']='Ask about the choir.';
+ const volunteer=text(html(ToySorting as never,s));
+ expect(volunteer).toMatch(/Additional Information.*Loves music/);
+ expect(volunteer).not.toContain('choir');
+ const route=text(html(PrintCenter as never,s));
+ expect(route).toMatch(/Additional Information.*Loves music.*Notes for Santa.*Ask about the choir/);
+});

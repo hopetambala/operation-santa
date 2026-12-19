@@ -1,3 +1,4 @@
+import { familyNotes } from "../../apps/desktop/src/merge";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ArrowDown, ArrowUp, RotateCcw, X } from "lucide-react";
@@ -59,6 +60,10 @@ function Letter({ family, title }: { family: Family; title: string }) {
       <strong>{title}</strong>
       <h3>{family.name} family</h3>
       <p>{address(family)}</p>
+      {familyNotes(family,true).map(({title,lines}) => <section key={title}>
+        <b>{title}</b>
+        {lines.map((line,i) => <p key={i}>{line}</p>)}
+      </section>)}
       {family.children.map((child) => (
         <section key={child.id}>
           <b>
