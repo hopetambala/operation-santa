@@ -67,11 +67,11 @@ it('previews the Day 2 volunteer text in print order with delivery details remov
  expect(preview).toContain('Entry ID: 89');
  expect(preview).toMatch(/Letters Luz · English translation.*Wish list.*Done Luz /);
  expect(preview).toContain((2*f.children.length)+' toys');
- expect(preview).toContain('Pack both choices, a book and a stocking stuffer for each child.');
+ expect(preview).toContain('Pack two toys, a book and a stocking stuffer for each child.');
  expect(preview).toContain('Is your household below the Los Angeles County low income limit? No');
  expect(preview).toContain('Was your household impacted by the Eaton Fire? Yes');
  expect(preview).toMatch(/Letters.*English translation.*I want a train.*Quiero un tren.*Wish list.*First choice/);
- expect(preview).not.toMatch(/Discarded draft|PrivateSurname|Maple|555-0100/);
+ expect(preview).not.toMatch(/Letter mentions|Discarded draft|PrivateSurname|Maple|555-0100/);
 });
 
 it('shows Additional Information in both previews and Notes for Santa on the route only',()=>{
@@ -80,8 +80,8 @@ it('shows Additional Information in both previews and Notes for Santa on the rou
  f.additional='Loves music.';
  f.raw['Notes for Santa']='Ask about the choir.';
  const volunteer=text(html(ToySorting as never,s));
- expect(volunteer).toMatch(/Additional Information.*Loves music/);
+ expect(volunteer).toMatch(/Notes from the parent.*Loves music/);
  expect(volunteer).not.toContain('choir');
  const route=text(html(PrintCenter as never,s));
- expect(route).toMatch(/Additional Information.*Loves music.*Notes for Santa.*Ask about the choir/);
+ expect(route).toMatch(/Notes from the parent.*Loves music.*Notes for Santa.*Ask about the choir/);
 });
