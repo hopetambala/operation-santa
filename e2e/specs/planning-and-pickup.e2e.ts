@@ -65,6 +65,7 @@ describe('Planning tools and the pickup event',()=>{
     assert.doesNotMatch(p.text,/Family Name|Phone Number|Garfield|Alder Test|Gate code|Jaycee Notes|Rudolph Route|Eaton Status/);
     assert.equal(p.images,0);
   }
+  assert.doesNotMatch(pages.find(p=>p.text.includes('soccer cleats'))!.text,/Soccer ball/);
   assert.match(pages.map(p=>p.text).join(' '),/English translation.*soccer cleats.*Querido Santa.*Wish list/);
  });
 });

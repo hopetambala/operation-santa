@@ -180,7 +180,9 @@ export function ageBand(c:Child){
 }
 export function wish(c:Child){
   const first=categories(c.first),second=categories(c.second);
-  const mentions=categories(letterOf(c)+' '+c.translation).filter(label=>!first.includes(label)&&!second.includes(label));
+  // Footwear in a bilingual letter is sports gear, not a request for a ball.
+  const letter=(letterOf(c)+' '+c.translation).replace(/\b(?:soccer\s+cleats?|(?:tacos|botines|zapatos)\s+de\s+f[úu]tbol)\b/gi,'sports gear');
+  const mentions=categories(letter).filter(label=>!first.includes(label)&&!second.includes(label));
   const choice=(raw:string,labels:string[])=>labels.slice(0,2).join(', ')||(raw.trim()?'Ask lead':'—');
   return {age:ageBand(c),first:choice(c.first,first),second:choice(c.second,second),
     mentions:mentions.slice(0,3).join(', ')||(!first.length&&!second.length?'Ask lead':'—')};

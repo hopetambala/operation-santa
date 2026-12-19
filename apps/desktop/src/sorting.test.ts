@@ -290,3 +290,9 @@ it('packs both choices plus a book and stocking stuffer for every child, indepen
   expect(second).toMatch(/2 toys · 1 book · 1 stocking stuffer.*Pack both choices, a book and a stocking stuffer for each child.*Letters/);
   expect(second).toContain('Ask lead');
 });
+
+it('does not turn soccer cleats in a letter or its translation into a soccer ball',()=>{
+  const child={...blankChild('x'),first:'Sports',letter:'Quiero unos tacos de fútbol.',translation:'Soccer cleats, please.'};
+  expect(wish(child).mentions).toBe('—');
+  expect(wish({...child,translation:'Soccer cleats and a soccer ball.'}).mentions).toContain('Soccer ball');
+});
