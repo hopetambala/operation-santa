@@ -33,13 +33,14 @@ describe('Planning tools and the pickup event',()=>{
   await choose(field('Batch'),'pickup');
   await $('article[aria-label="Wish list preview"]').waitForExist();
   assert.ok((await $('.merge-bar').getText()).includes('Pickup – #007'));
+  assert.match(await $('.merge-gifts').getText(),/Nia/);
   await shot('pickup-wishes');
   await click('Save wish lists · 1 family…');
   await toast(/Wish lists saved/);
   const pages=await readPdf(newestPdf());
   assert.equal(pages.length,1);
   assert.match(pages[0].text,/Pickup – #007.*Pickup #007/);
-  assert.doesNotMatch(pages[0].text,/26007|Ginkgo/);
+  assert.doesNotMatch(pages[0].text,/26007|Ginkgo|Letter mentions/);
  });
  it('saves Day 2 letters before the wishes and keeps delivery details off every sheet',async()=>{
   await choose(field('Batch'),'assigned');
@@ -49,18 +50,18 @@ describe('Planning tools and the pickup event',()=>{
   await shot('day-two-preview');
   const text=await preview.getText();
   assert.match(text,/4 toys · 2 books · 2 stocking stuffers/);
-  assert.match(text,/Pack both choices, a book and a stocking stuffer for each child/);
+  assert.match(text,/Pack two toys, a book and a stocking stuffer for each child/);
   assert.match(text,/Letters[\s\S]*Ava[\s\S]*Ben[\s\S]*Wish list[\s\S]*Ava[\s\S]*Ben/);
   assert.match(text,/Letters[\s\S]*paint set[\s\S]*Wish list/);
   assert.match(text,/We have a friendly dog/);
-  assert.doesNotMatch(text,/recital|Alder|Garfield|Gate code|555-0001/);
+  assert.doesNotMatch(text,/Letter mentions|recital|Alder|Garfield|Gate code|555-0001/);
   await click(save);
   await toast(/Wish lists saved/);
   const pages=await readPdf(newestPdf());
   assert.match(pages[0].text,/Letters Ava .* Ben .*Wish list.*Done Ava .* Ben /);
-  assert.match(pages[0].text,/Additional Information We have a friendly dog/);
-  assert.doesNotMatch(pages[0].text,/recital|Alder|Garfield/);
-  assert.match(pages[0].text,/4 toys · 2 books · 2 stocking stuffers.*Pack both choices, a book and a stocking stuffer for each child/);
+  assert.match(pages[0].text,/Notes from the parent We have a friendly dog/);
+  assert.doesNotMatch(pages[0].text,/Letter mentions|recital|Alder|Garfield/);
+  assert.match(pages[0].text,/4 toys · 2 books · 2 stocking stuffers.*Pack two toys, a book and a stocking stuffer for each child/);
   assert.equal(pages.filter(p=>p.text.includes('Page 1 of ')).length,9);
   for(const p of pages){
     assert.match(p.text,/Entry ID: \d{3} · Page \d+ of \d+/);

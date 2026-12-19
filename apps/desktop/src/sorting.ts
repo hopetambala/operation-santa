@@ -96,6 +96,9 @@ function childName(c:Child){
   return {first,surnames:right?.trim()?[left,...rest]:rest};
 }
 
+export const sortingName=(c:Child,index:number)=>childName(c).first||'Child '+(index+1);
+export const PACKING='Pack two toys, a book and a stocking stuffer for each child.';
+
 // Keep Day 2 text separate from the delivery merge. Uploaded pages may contain
 // handwritten contact details, so only the reviewed text and translation are used.
 function sortingText(f:Family){
@@ -121,7 +124,7 @@ export function dayTwoPacket(f:Family){
   const redact=sortingText(f);
   return {
     total:[plural(2*n,'toy'),plural(n,'book'),plural(n,'stocking stuffer')].join(' · '),
-    instructions:'Pack both choices, a book and a stocking stuffer for each child.',
+    instructions:PACKING,
     entry:'Entry ID: '+paperEntryId(f),
     questions:[
       'Is your household below the Los Angeles County low income limit? '+rudolphLabel(f.rudolph),
@@ -131,7 +134,7 @@ export function dayTwoPacket(f:Family){
       const translation=redact(c.translation);
       const original=redact(letterOf(c));
       return {
-        child:childName(c).first||'Child '+(i+1),
+        child:sortingName(c,i),
         translation,
         original:original||(!translation?(c.files.length?'Ask the lead about the uploaded letter.':NO_LETTER):''),
       };
@@ -184,12 +187,8 @@ export function ageBand(c:Child){
 }
 export function wish(c:Child){
   const first=categories(c.first),second=categories(c.second);
-  // Footwear in a bilingual letter is sports gear, not a request for a ball.
-  const letter=(letterOf(c)+' '+c.translation).replace(/\b(?:soccer\s+cleats?|(?:tacos|botines|zapatos)\s+de\s+f[úu]tbol)\b/gi,'sports gear');
-  const mentions=categories(letter).filter(label=>!first.includes(label)&&!second.includes(label));
   const choice=(raw:string,labels:string[])=>labels.slice(0,2).join(', ')||(raw.trim()?'Ask lead':'—');
-  return {age:ageBand(c),first:choice(c.first,first),second:choice(c.second,second),
-    mentions:mentions.slice(0,3).join(', ')||(!first.length&&!second.length?'Ask lead':'—')};
+  return {age:ageBand(c),first:choice(c.first,first),second:choice(c.second,second)};
 }
 
 export const ageBands=['Under 3','3–5','6–8','9–12','13–18','Ask lead'] as const;

@@ -1,6 +1,7 @@
 import React,{useMemo,useState} from 'react';
 import {paperEntryId,plural,type Family} from './model';
-import {sortingInformation,dayTwoPacket,sortingPlan,bagMark,wish,demand,ageBands,groups,type Batch,type Bag,type Output} from './sorting';
+import {PARENT_NOTES} from './merge';
+import {PACKING,sortingName,sortingInformation,dayTwoPacket,sortingPlan,bagMark,wish,demand,ageBands,groups,type Batch,type Bag,type Output} from './sorting';
 import {fileStamp,sortingPdf} from './printing';
 import {saveFile} from './native';
 import {Button,Field,PageActions,errText,type Ctx} from './ui';
@@ -23,7 +24,7 @@ function WishPage({family,bag,per,pickup}:{family:Family;bag:Bag;per:number;pick
       {packet.questions.map(q=><p className="merge-small" key={q}>{q}</p>)}
     </>}
     {info.length>0&&<>
-      <h3 className="merge-heading">Additional Information</h3>
+      <h3 className="merge-heading">{PARENT_NOTES}</h3>
       {info.map((line,i)=><p key={i} className="merge-text">{line}</p>)}
     </>}
     {packet&&<>
@@ -37,13 +38,13 @@ function WishPage({family,bag,per,pickup}:{family:Family;bag:Bag;per:number;pick
       <h3 className="merge-heading">Wish list</h3>
     </>}
     <p>On each bag write “{bagMark(bag,count)}”. Check off each child as you pack.</p>
-    {pickup&&<p>Use the choices first. Letter mentions are clues. Ask the lead about missing details.</p>}
+    {pickup&&<p>{PACKING}</p>}
     {Array.from({length:count},(_,b)=><section key={b}>
       <h3 className="merge-heading">Bag {b+1} of {count}</h3>
-      <table className="merge-gifts"><thead><tr>{['Child','Age','First choice','Second choice','Letter mentions','Done'].map(label=><th scope="col" key={label}>{label}</th>)}</tr></thead>
+      <table className="merge-gifts"><thead><tr>{['Child','Age','First choice','Second choice','Done'].map(label=><th scope="col" key={label}>{label}</th>)}</tr></thead>
         <tbody>{family.children.slice(b*per,(b+1)*per).map((c,i)=>{
           const w=wish(c);
-          return <tr key={i}><td>{packet?packet.letters[b*per+i].child:b*per+i+1}</td><td>{w.age}</td><td>{w.first}</td><td>{w.second}</td><td>{w.mentions}</td><td>□</td></tr>;
+          return <tr key={i}><td>{sortingName(c,b*per+i)}</td><td>{w.age}</td><td>{w.first}</td><td>{w.second}</td><td>□</td></tr>;
         })}</tbody></table>
       <p>QA initials ________</p>
     </section>)}

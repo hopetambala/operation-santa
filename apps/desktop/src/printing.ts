@@ -9,7 +9,7 @@ const W=612,H=792,M=72,CW=W-2*M,BOTTOM=H-54;
 const GREEN='#214c3e';
 // 2025 template gift table, scaled to the 6.5" text width.
 const GIFT_COLS=GIFT_TABLE.map(([title,tw])=>({title,w:tw/9300*CW}));
-import {pdfText,rudolphLabel,accessText,NO_LETTER,heldNote,GIFT_TABLE,giftRow,familyTags,familyNotes,HELD_FAMILY,UNSUPPORTED_UPLOAD} from './merge';
+import {PARENT_NOTES,pdfText,rudolphLabel,accessText,NO_LETTER,heldNote,GIFT_TABLE,giftRow,familyTags,familyNotes,HELD_FAMILY,UNSUPPORTED_UPLOAD} from './merge';
 export {pdfText,rudolphLabel,accessText,NO_LETTER,heldNote};
 let font: string | undefined;
 async function loadFont() {
@@ -183,7 +183,7 @@ export async function letterProof(fams:Family[],s:Season,title:string){const doc
 export async function labelTest(s:Season){const doc=new Doc(await loadFont());labels(doc,[],s,true);return doc.pdf.output('arraybuffer');}
 export const fileStamp=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}`};
 
-import {sortingInformation,dayTwoPacket,sortingPlan,bagMark,stopTitle,pickupTitle,wish,demand,ageBands,type Batch,type Output} from './sorting';
+import {PACKING,sortingName,sortingInformation,dayTwoPacket,sortingPlan,bagMark,stopTitle,pickupTitle,wish,demand,ageBands,type Batch,type Output} from './sorting';
 
 // A separate plain-paper job. Never marks a route or pickup packet printed.
 export async function sortingPdf(s:Season,batch:Batch,output:Output){
@@ -235,7 +235,7 @@ export async function sortingPdf(s:Season,batch:Batch,output:Output){
       const info=sortingInformation(f);
       if(info.length){
         doc.room(52);
-        doc.heading('Additional Information',13);
+        doc.heading(PARENT_NOTES,13);
         for(const line of info)doc.text(line,11);
       }
       if(packet){
@@ -255,14 +255,14 @@ export async function sortingPdf(s:Season,batch:Batch,output:Output){
         doc.heading('Wish list',14);
       }
       doc.text(`On each bag write "${bagMark(bag,count)}". Check off each child as you pack.`,12);
-      if(!packet)doc.text('Use the choices first. Letter mentions are clues. Ask the lead about missing details.',11);
-      const cols=[{title:'Child',w:packet?88:40},{title:'Age',w:56},{title:'First choice',w:packet?90:104},{title:'Second choice',w:packet?90:104},{title:'Letter mentions',w:packet?104:124},{title:'Done',w:40}];
+      if(!packet)doc.text(PACKING,11);
+      const cols=[{title:'Child',w:112},{title:'Age',w:56},{title:'First choice',w:130},{title:'Second choice',w:130},{title:'Done',w:40}];
       for(let b=0;b<count;b++){
         doc.room(150);
         doc.heading('Bag '+(b+1)+' of '+count,15);
         doc.table(cols,f.children.slice(b*per,(b+1)*per).map((c,i)=>{
           const w=wish(c);
-          return [packet?packet.letters[b*per+i].child:String(b*per+i+1),w.age,w.first,w.second,w.mentions,''];
+          return [sortingName(c,b*per+i),w.age,w.first,w.second,''];
         }),11,true);
         doc.text('QA initials  ________',11,{gap:8});
       }

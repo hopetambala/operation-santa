@@ -36,7 +36,7 @@ Delivery wish lists can print once routes are planned. Finalize and print the ro
 
 1. In Airtable, add **Priority** to the Letters table as a single select with options **1**, **2** and **3**, or use a number field with those values. Include the column in the export view, then import or sync again.
 2. Choose **Priority 1 → 2 → 3, then unassigned** for one PDF. To print in stages, choose **Priority 1**, **Priority 2**, **Priority 3** and **Unassigned** in turn. Within each group the app sorts by Entry ID. Pick one approach so no family prints twice.
-3. Choose **Volunteers · Wish lists**. Each child gets both choices, a book and a stocking stuffer. A family with three children gets **6 toys · 3 books · 3 stocking stuffers**, regardless of priority.
+3. Choose **Volunteers · Wish lists**. Pack two toys, a book and a stocking stuffer for each child. Use the first and second choices when available. A family with three children gets **6 toys · 3 books · 3 stocking stuffers**, regardless of priority.
 4. Check the letters and translations for personal details, then click **Save wish lists**. Print single-sided on plain US Letter paper. Check which end of the stack your printer delivers first, so priority 1 reaches the tables first.
 5. Families without a valid Priority go into **Unassigned**, last in the full stack. To assign a group, update Airtable and import again. The app never guesses priority from a family's answers.
 
@@ -50,9 +50,9 @@ Give volunteers **wish lists** only. Keep **Coordinator · Private letters** and
 3. At a QA table, check each bag against its wish list and initial the **QA initials** line.
 4. QA puts on the label with the same heading and bag number from the route packet, then moves the bag to its route's pile for Christmas Eve loading.
 
-**Letter mentions** are words the app recognized in English or Spanish, including translations. A mention may be something the child already has, so check with the lead when in doubt. A dash means no choice or no further match.
+The wish list shows the two choices on the sign-up form. A dash means no choice was entered. Read the letter for other ideas if a choice is unavailable.
 
-Day 1 and Day 2 sheets include **Additional Information** when provided. Day 2 sheets also show the children’s first names and the household’s income and Eaton Fire answers. They omit the family surname, contact and address fields, priority, internal notes, Notes for Santa and uploads. The app masks known contact details in letters, but free text can still identify a family. Check it before sharing. Day 1 sheets still use numbered children and toy categories. Treat every sheet as confidential. Shred them after December 26 and delete the PDFs.
+Both days show each child’s first name and print **Additional Information** as **Notes from the parent** when provided. Day 2 sheets also show the household’s income and Eaton Fire answers. They omit the family surname, contact and address fields, priority, internal notes, Notes for Santa and uploads. The app masks known contact details in letters, but free text can still identify a family. Check it before sharing. Treat every sheet as confidential. Shred them after December 26 and delete the PDFs.
 
 ## When a family isn't in a batch
 
