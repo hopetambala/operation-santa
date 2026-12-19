@@ -1,6 +1,6 @@
 import React,{useMemo,useState} from 'react';
 import {paperEntryId,plural,type Family} from './model';
-import {sortingPlan,bagMark,wish,demand,ageBands,groups,type Batch,type Bag,type Output} from './sorting';
+import {dayTwoPacket,sortingPlan,bagMark,wish,demand,ageBands,groups,type Batch,type Bag,type Output} from './sorting';
 import {fileStamp,sortingPdf} from './printing';
 import {saveFile} from './native';
 import {Button,Field,PageActions,errText,type Ctx} from './ui';
@@ -13,10 +13,24 @@ const choices:Batch[]=['pickup','assigned',...groups];
 
 function WishPage({family,bag,per,pickup}:{family:Family;bag:Bag;per:number;pickup:boolean}){
   const count=Math.ceil(family.children.length/per);
+  const packet=pickup?null:dayTwoPacket(family);
   return <article className="merge-page" aria-label="Wish list preview">
-    <header className="merge-bar"><strong>{bag.title}</strong><span>{pickup?'Day 1 · Pickup families':'Day 2 · Toy sorting'}</span></header>
+    <header className="merge-bar"><strong>{bag.title}</strong><span>{packet?packet.entry:'Day 1 · Pickup families'}</span></header>
+    {packet&&<>
+      <p><strong>{packet.total}</strong></p>
+      <p>{packet.instructions}</p>
+      {packet.questions.map(q=><p className="merge-small" key={q}>{q}</p>)}
+      <h3 className="merge-heading">Letters</h3>
+      {packet.letters.map(({child,translation,original})=><section className="merge-child" key={child}>
+        <p className="merge-label">{child}{translation&&' · English translation'}</p>
+        {translation&&<p className="merge-text">{translation}</p>}
+        {translation&&original&&<p className="merge-label">Spanish original</p>}
+        {original&&<p className="merge-text">{original}</p>}
+      </section>)}
+      <h3 className="merge-heading">Wish list</h3>
+    </>}
     <p>On each bag write “{bagMark(bag,count)}”. Check off each child as you pack.</p>
-    <p>Use the choices first. Letter mentions are clues. Ask the lead about missing details.</p>
+    {pickup&&<p>Use the choices first. Letter mentions are clues. Ask the lead about missing details.</p>}
     {Array.from({length:count},(_,b)=><section key={b}>
       <h3 className="merge-heading">Bag {b+1} of {count}</h3>
       <table className="merge-gifts"><thead><tr>{['Child','Age','First choice','Second choice','Letter mentions','Done'].map(label=><th scope="col" key={label}>{label}</th>)}</tr></thead>
@@ -74,7 +88,9 @@ export function ToySorting({ctx}:{ctx:Ctx}){
     counting?`Children per toy and age band, to set up sorting tables and plan the supply run.${uncounted?` Not counted: ${familyCount(uncounted)} on hold, not ready, toy tag or special purchase.`:''}`:
     batch==='pickup'?'Each bag is named like its label in the pickup packet.':
     !s.routes.length?'Delivery wish lists open once routes are planned, after letters close.':
-    'Each bag is named like its delivery label.';
+    format==='letters'?'Each letter matches its delivery label.':
+    !list.length?'No families are ready in this batch.':
+    'Day 2 · Keep each family’s pages together by Entry ID.';
   return <>
     <PageActions>{list.length>0&&<Button primary disabled={busy} onClick={save}>{format==='volunteers'?'Save wish lists':format==='letters'?'Save private letters':'Save toy demand'} · {count}…</Button>}</PageActions>
     <section className="panel first-panel merge-status">
@@ -92,7 +108,7 @@ export function ToySorting({ctx}:{ctx:Ctx}){
           </select></Field>
         </div>
         {format==='letters'&&<p className="inline-warning">Private letters include names, addresses and original family details. Keep them off sorting tables.</p>}
-        {format==='volunteers'&&<p className="small-note">No names, addresses or notes print.</p>}
+        {format==='volunteers'&&<p className="small-note">{batch==='pickup'?'No names, addresses or notes print.':'Check letters for personal details before sharing with volunteers.'}</p>}
       </div>}
       {waiting.length>0&&s.routes.length>0&&!counting&&batch!=='pickup'&&<div className="merge-options"><p className="small-note">{familyCount(waiting.length)} aren’t on a route yet · <button className="text-button" onClick={()=>ctx.navigate('Route planner')}>Open Route planner</button></p></div>}
       {skipped.length>0&&<details className="merge-options"><summary>{reasons.size===1?`${familyCount(skipped.length)} · ${[...reasons][0]}`:`${familyCount(skipped.length)} can’t print yet`}</summary>
