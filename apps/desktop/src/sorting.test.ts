@@ -148,8 +148,8 @@ it('holds a family whose stop moved after its route printed until the route is r
 
 it('uses constant categories, including Spanish, and never copies unrecognized free text',()=>{
   const child={...blankChild('id'),age:'12 months',first:'Muñeca para Ana',second:'private',letter:'Quiero una bicicleta y un libro'};
-  expect(wish(child)).toEqual({age:'Under 3',first:'Dolls',second:'Ask lead',mentions:'Books, Bike'});
-  expect(wish({...child,age:'555-0133',state:'approved',clean:'Juegos de mesa'})).toMatchObject({age:'Ask lead',mentions:'Games or puzzles'});
+  expect(wish(child)).toEqual({age:'Under 3',first:'Dolls',second:'Ask lead'});
+  expect(wish({...child,age:'555-0133',state:'approved',clean:'Juegos de mesa'})).toMatchObject({age:'Ask lead'});
 });
 
 it('recognizes every 2026 form toy choice and age choice',()=>{
@@ -245,7 +245,7 @@ it('keeps Day 2 letters and wishes together in priority order without delivery d
   expect(volunteers[0]).toContain('Is your household below the Los Angeles County low income limit? Yes');
   expect(volunteers[0]).toContain('Was your household impacted by the Eaton Fire? No');
   expect(volunteers[0]).toMatch(/Letters.*English translation.*I want a scooter.*Quiero un patinete.*Wish list.*First choice/);
-  expect(volunteers.join(' ')).toContain('Scooter');
+  expect(volunteers.join(' ')).not.toContain('Letter mentions');
   expect(volunteers.join(' ')).toContain('QA initials');
   expect(volunteers.join(' ')).toMatch(/On each bag write "R1 S\d+ · Bag _ of \d+"/);
   expect(volunteers.join(' ')).not.toMatch(/Hidden|PrivateSurname|SecretGate|555.?01|Priority|Rudolph|Eaton Status|Maple|example.invalid/i);
@@ -278,7 +278,7 @@ it('numbers each Day 2 family separately through letter and bag breaks, includin
   expect(last).not.toContain('Entry ID: 77');
 });
 
-it('packs both choices plus a book and stocking stuffer for every child, independent of priority and flags',async()=>{
+it('packs two toys plus a book and stocking stuffer for every child, independent of priority and flags',async()=>{
   const s=demoSeason(3);
   const [,a,b]=s.families;
   a.flags=['extra_toys'];
@@ -286,15 +286,21 @@ it('packs both choices plus a book and stocking stuffer for every child, indepen
   b.children=[blankChild('noChoices')];
   s.routes=[{number:1,label:'Route 1',ids:[a.id,b.id],kind:'normal',team:'',pinned:[],locked:false}];
   const [first,second]=await read((await sortingPdf(s,'assigned','volunteers')).bytes);
-  expect(first).toMatch(/4 toys · 2 books · 2 stocking stuffers.*Pack both choices, a book and a stocking stuffer for each child.*Letters/);
-  expect(second).toMatch(/2 toys · 1 book · 1 stocking stuffer.*Pack both choices, a book and a stocking stuffer for each child.*Letters/);
+  expect(first).toMatch(/4 toys · 2 books · 2 stocking stuffers.*Pack two toys, a book and a stocking stuffer for each child.*Letters/);
+  expect(second).toMatch(/2 toys · 1 book · 1 stocking stuffer.*Pack two toys, a book and a stocking stuffer for each child.*Letters/);
   expect(second).toContain('Ask lead');
 });
 
-it('does not turn soccer cleats in a letter or its translation into a soccer ball',()=>{
-  const child={...blankChild('x'),first:'Sports',letter:'Quiero unos tacos de fútbol.',translation:'Soccer cleats, please.'};
-  expect(wish(child).mentions).toBe('—');
-  expect(wish({...child,translation:'Soccer cleats and a soccer ball.'}).mentions).toContain('Soccer ball');
+it('shows only the first name and explicit choices on pickup wish lists, even with six toys in a letter',async()=>{
+  const s=demoSeason(1);
+  approve(s);
+  const f=s.families[0];
+  const child={...blankChild('x'),name:'PrivateSurname, Luz',age:'6',first:'Books',second:'Art',letter:'Bike, scooter, dolls, piano, soccer cleats, basketball',translation:'Soccer ball'};
+  f.children=[child];
+  expect(wish(child)).toEqual({age:'6–8',first:'Books',second:'Art supplies'});
+  const pages=(await read((await sortingPdf(s,'pickup','volunteers')).bytes)).join(' ');
+  expect(pages).toMatch(/Done Luz 6–8 Books Art supplies/);
+  expect(pages).not.toMatch(/PrivateSurname|Letter mentions|Bike|Soccer|Dolls|Basketball/i);
 });
 
 it('prints Additional Information across family packets and Notes for Santa only on delivery letters',async()=>{
@@ -310,11 +316,11 @@ it('prints Additional Information across family packets and Notes for Santa only
   const text=async(task:Promise<{bytes:ArrayBuffer}>)=>(await read((await task).bytes)).join(' ');
   for(const job of [()=>sortingPdf(s,'assigned','volunteers'),()=>sortingPdf(s,'pickup','volunteers'),()=>sortingPdf(s,'assigned','letters'),()=>sortingPdf(s,'pickup','letters'),()=>pickupPacket(s)]){
     const pages=await text(job());
-    expect(pages).toMatch(/Additional Information.*Enjoys drawing.*Le gusta dibujar/);
+    expect(pages).toMatch(/Notes from the parent.*Enjoys drawing.*Le gusta dibujar/);
     expect(pages).not.toMatch(/recital|Notes for Santa|Private committee memo|Local memo/);
   }
   const team=await text(packet(route,s));
-  expect(team).toMatch(/Additional Information.*Enjoys drawing.*Le gusta dibujar/);
+  expect(team).toMatch(/Notes from the parent.*Enjoys drawing.*Le gusta dibujar/);
   expect(team).toContain('Notes for Santa');
   expect(team).toContain('Ask about the recital.');
   expect(team).not.toMatch(/Private committee memo|Local memo/);

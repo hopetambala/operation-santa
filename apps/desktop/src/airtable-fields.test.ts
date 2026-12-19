@@ -8,6 +8,31 @@ const T=(n:number)=>`Child #${n}: Letter to Santa (Spanish to English translatio
 const row=(extra:Record<string,string>={})=>({'Entry ID':'500','Family Name':'Synthetic','House Number':'100','Street Name':'Maple','Suffix':'Ave','City & State':'Pasadena, CA','Zip Code':'91101','Child #1: Name':'Ana','Child #1: Letter to Santa':'Querido Santa, quiero un libro.','Child #2: Name':'Ben','Child #2: Letter to Santa':'Querido Santa, quiero una pelota.',...extra});
 describe('Spanish to English translations',()=>{
  it('imports a child’s translation, and the gate and additional-information translations',()=>{const f=parseRows([row({[T(2)]:'Dear Santa, I want a ball.','Gate Code / Additional Address Info (Spanish to English translation)':'Gate code 1225','Additional Information (Spanish to English translation)':'We have a dog.'})],'t','h').families[0];expect(f.children[0].translation).toBe('');expect(f.children[1].translation).toBe('Dear Santa, I want a ball.');expect(f.accessTranslation).toBe('Gate code 1225');expect(f.additionalTranslation).toBe('We have a dog.');});
+ it('imports all 13 child translations and restores later ones on reimport without losing cleaned letters',()=>{
+  const fields:Record<string,string>={};
+  for(let i=1;i<=13;i++){
+   fields['Child #'+i+': Name']='Child '+i;
+   fields['Child #'+i+': Letter to Santa']='Libro '+i;
+   fields[T(i)]='Book '+i;
+  }
+  const preview=()=>parseRows([row(fields)],'synthetic.csv','same-hash');
+  const previous=emptySeason();
+  mergeImport(previous,preview(),'');
+  const s=structuredClone(previous);
+  const expected=Array.from({length:13},(_,i)=>'Book '+(i+1));
+  expect(s.families[0].children.map(c=>c.translation)).toEqual(expected);
+  // Older releases retained the raw columns but imported translations only through child six.
+  const last=s.families[0].children[12];
+  last.translation='';
+  last.clean='Mi libro';
+  last.state='approved';
+  s.routes=[{number:1,label:'Route 1',ids:['500'],kind:'normal',team:'',pinned:[],locked:false}];
+  expect(importRoutes(s,preview())).toHaveLength(1);
+  expect(importSummary(s,preview()).badges).toContain('1 changed');
+  mergeImport(s,preview(),'');
+  expect(importRoutes(structuredClone(s),preview())).toHaveLength(0);
+  expect(s.families[0].children[12]).toMatchObject({translation:'Book 13',clean:'Mi libro',state:'approved'});
+ });
  it('a phone number only in the translation still needs a look, and says to fix it in Airtable',()=>{const c=parseRows([row({[T(1)]:'Dear Santa, call my mom at (626) 555-0101.'})],'t','h').families[0].children[0];expect(letterChecks(c,1500)).toContain(TRANSLATION_CONTACT);expect(letterChecks(c,1500)).not.toContain('contains a phone number, email, or link');expect(needsLook(c,1500)).toBe(true);});
  // Review finding: the translation can't be edited in the app, so "Looks good" can't clear a phone number in it.
  it('an approved letter still blocks printing while its translation has a phone number',()=>{const s=demoSeason(12);s.routes=solve(s).routes;const r=s.routes.find(r=>r.ids.length)!;const f=s.families.find(f=>f.id===r.ids[0])!;const c=f.children[0];c.state='approved';c.translation='Dear Santa, call my mom at (626) 555-0101.';expect(needsLook(c,1500)).toBe(true);expect(checks(r,s).errors.join('\n')).toContain('needs a look');c.translation='Dear Santa, a bike please.';expect(needsLook(c,1500)).toBe(false);c.translation='Call (626) 555-0101';c.state='do_not_print';expect(needsLook(c,1500)).toBe(false);});
