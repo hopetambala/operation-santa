@@ -119,7 +119,7 @@ export function Sorting({ season, plan, packed, setPacked, onContinue, onFinish 
                   <b>{packet.entry} · {packet.total}</b>
                   {packet.questions.map(q => <p key={q}>{q}</p>)}
                   <h3>Letters</h3>
-                  {packet.letters.map(l => <section key={l.child}>
+                  {packet.letters.map((l,i) => <section key={i}>
                     <b>{l.child}</b>
                     {l.translation && <p>English translation · {l.translation}</p>}
                     <p>{l.original}</p>
@@ -147,7 +147,7 @@ export function Sorting({ season, plan, packed, setPacked, onContinue, onFinish 
                           }}
                         />
                         <span>
-                          Child {b * per + i + 1} · Ages {item.age}
+                          {packet ? packet.letters[b * per + i].child : "Child " + (b * per + i + 1)} · Ages {item.age}
                           <br />
                           <b>{item.first}</b> {packet ? "and" : "or"} {item.second}
                         </span>

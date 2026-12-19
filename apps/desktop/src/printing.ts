@@ -243,13 +243,13 @@ export async function sortingPdf(s:Season,batch:Batch,output:Output){
       }
       doc.text(`On each bag write "${bagMark(bag,count)}". Check off each child as you pack.`,12);
       if(!packet)doc.text('Use the choices first. Letter mentions are clues. Ask the lead about missing details.',11);
-      const cols=[{title:'Child',w:40},{title:'Age',w:56},{title:'First choice',w:104},{title:'Second choice',w:104},{title:'Letter mentions',w:124},{title:'Done',w:40}];
+      const cols=[{title:'Child',w:packet?88:40},{title:'Age',w:56},{title:'First choice',w:packet?90:104},{title:'Second choice',w:packet?90:104},{title:'Letter mentions',w:packet?104:124},{title:'Done',w:40}];
       for(let b=0;b<count;b++){
         doc.room(150);
         doc.heading('Bag '+(b+1)+' of '+count,15);
         doc.table(cols,f.children.slice(b*per,(b+1)*per).map((c,i)=>{
           const w=wish(c);
-          return [String(b*per+i+1),w.age,w.first,w.second,w.mentions,''];
+          return [packet?packet.letters[b*per+i].child:String(b*per+i+1),w.age,w.first,w.second,w.mentions,''];
         }),11,true);
         doc.text('QA initials  ________',11,{gap:8});
       }

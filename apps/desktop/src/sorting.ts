@@ -89,12 +89,19 @@ export function sortingPlan(s:Season){
   return {batches:{...ready,assigned},skipped,waiting,wishing,uncounted,bags};
 }
 
+// Match the first name on the bag label. Also accept “Last, First” imports.
+function childName(c:Child){
+  const [left,right]=pdfText(c.name).split(',',2);
+  const [first,...rest]=(right?.trim()||left).trim().split(/\s+/);
+  return {first,surnames:right?.trim()?[left,...rest]:rest};
+}
+
 // Keep Day 2 text separate from the delivery merge. Uploaded pages may contain
 // handwritten contact details, so only the reviewed text and translation are used.
 function sortingText(f:Family){
   const words=(s:string)=>(s??'').match(/[\p{L}\p{N}]+/gu)??[];
   const privateValues=[f.street,f.name,f.email,f.phone,f.zip,...words(f.name).filter(w=>w.length>1),
-    ...f.children.flatMap(c=>words(c.name).slice(1).filter(w=>w.length>1))];
+    ...f.children.flatMap(c=>childName(c).surnames.filter(w=>w.length>1))];
   const patterns=privateValues.map(v=>words(v).join('[^\\p{L}\\p{N}]*')).filter(Boolean);
   const known=patterns.length?new RegExp('(?<![\\p{L}\\p{N}])(?:'+patterns.join('|')+')(?![\\p{L}\\p{N}])','giu'):null;
   return (value:string)=>{
@@ -120,7 +127,7 @@ export function dayTwoPacket(f:Family){
       const translation=redact(c.translation);
       const original=redact(letterOf(c));
       return {
-        child:'Child '+(i+1),
+        child:childName(c).first||'Child '+(i+1),
         translation,
         original:original||(!translation?(c.files.length?'Ask the lead about the uploaded letter.':NO_LETTER):''),
       };

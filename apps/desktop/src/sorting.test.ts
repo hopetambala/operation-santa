@@ -222,7 +222,7 @@ it('keeps Day 2 letters and wishes together in priority order without delivery d
   s.routes=[{number:1,label:'HiddenRoute',ids:[c.id,b.id,a.id],kind:'normal',team:'',pinned:[],locked:false}];
   s.settings.kidsPerBag=1;
   b.name='PrivateSurname';b.street='HiddenStreet';b.access='SecretGate';b.additional='HiddenNote';
-  Object.assign(b.children[0],{name:'HiddenChild',clean:'Quiero un patinete. PrivateSurname, HiddenStreet, 6265550100',translation:'I want a scooter. PrivateSurname, HiddenStreet',first:'Books for HiddenChild',second:'HiddenWish 626-555-0101',age:'HiddenAge'});
+  Object.assign(b.children[0],{name:'María-José PrivateSurname',clean:'Quiero un patinete. PrivateSurname, HiddenStreet, 6265550100',translation:'I want a scooter. PrivateSurname, HiddenStreet',first:'Books for HiddenChild',second:'HiddenWish 626-555-0101',age:'HiddenAge'});
   b.rudolph='yes';b.hardship='No';b.raw['Entry ID (No Prefix)']='42';
   const before=snapshot(s.routes[0],s);
   const plan=sortingPlan(s);
@@ -241,6 +241,7 @@ it('keeps Day 2 letters and wishes together in priority order without delivery d
     expect(letters.find(x=>x.includes(plan.bags.get(f.id)!.letter+' '))).toContain(f.name);
   }
   expect(volunteers[0]).toContain('Entry ID: 42');
+  expect(volunteers[0]).toMatch(/Letters María-José · English translation.*Wish list.*Done María-José Ask lead/);
   expect(volunteers[0]).toContain('Is your household below the Los Angeles County low income limit? Yes');
   expect(volunteers[0]).toContain('Was your household impacted by the Eaton Fire? No');
   expect(volunteers[0]).toMatch(/Letters.*English translation.*I want a scooter.*Quiero un patinete.*Wish list.*First choice/);
@@ -273,7 +274,7 @@ it('numbers each Day 2 family separately through letter and bag breaks, includin
   expect(pages.join(' ')).toMatch(/End9.*Wish list.*Bag 10 of 10/);
   expect(last).toContain('Entry ID: 003');
   expect(last).toContain('Page 1 of 1');
-  expect(last).toContain('No letter this year.');
+  expect(last).toContain('Child 1 No letter this year.');
   expect(last).not.toContain('Entry ID: 77');
 });
 

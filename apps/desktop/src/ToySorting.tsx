@@ -21,7 +21,7 @@ function WishPage({family,bag,per,pickup}:{family:Family;bag:Bag;per:number;pick
       <p>{packet.instructions}</p>
       {packet.questions.map(q=><p className="merge-small" key={q}>{q}</p>)}
       <h3 className="merge-heading">Letters</h3>
-      {packet.letters.map(({child,translation,original})=><section className="merge-child" key={child}>
+      {packet.letters.map(({child,translation,original},i)=><section className="merge-child" key={i}>
         <p className="merge-label">{child}{translation&&' · English translation'}</p>
         {translation&&<p className="merge-text">{translation}</p>}
         {translation&&original&&<p className="merge-label">Spanish original</p>}
@@ -36,7 +36,7 @@ function WishPage({family,bag,per,pickup}:{family:Family;bag:Bag;per:number;pick
       <table className="merge-gifts"><thead><tr>{['Child','Age','First choice','Second choice','Letter mentions','Done'].map(label=><th scope="col" key={label}>{label}</th>)}</tr></thead>
         <tbody>{family.children.slice(b*per,(b+1)*per).map((c,i)=>{
           const w=wish(c);
-          return <tr key={i}><td>{b*per+i+1}</td><td>{w.age}</td><td>{w.first}</td><td>{w.second}</td><td>{w.mentions}</td><td>□</td></tr>;
+          return <tr key={i}><td>{packet?packet.letters[b*per+i].child:b*per+i+1}</td><td>{w.age}</td><td>{w.first}</td><td>{w.second}</td><td>{w.mentions}</td><td>□</td></tr>;
         })}</tbody></table>
       <p>QA initials ________</p>
     </section>)}

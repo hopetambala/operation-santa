@@ -62,9 +62,10 @@ it('previews the Day 2 volunteer text in print order with delivery details remov
  const s=calm(),f=sortingPlan(s).batches.assigned[0];
  Object.assign(f,{name:'PrivateSurname',street:'123 Maple Ave',phone:'(626) 555-0100',hardship:'Yes',rudolph:'no'});
  f.raw['Entry ID (No Prefix)']='89';
- Object.assign(f.children[0],{state:'approved',letter:'Discarded draft',clean:'Quiero un tren. PrivateSurname (626) 555-0100',translation:'I want a train. 123 Maple Ave'});
+ Object.assign(f.children[0],{name:'Luz PrivateSurname',state:'approved',letter:'Discarded draft',clean:'Quiero un tren. PrivateSurname (626) 555-0100',translation:'I want a train. 123 Maple Ave'});
  const preview=text(html(ToySorting as never,s).split('<article').pop()!);
  expect(preview).toContain('Entry ID: 89');
+ expect(preview).toMatch(/Letters Luz · English translation.*Wish list.*Done Luz /);
  expect(preview).toContain((2*f.children.length)+' toys');
  expect(preview).toContain('Pack both choices, a book and a stocking stuffer for each child.');
  expect(preview).toContain('Is your household below the Los Angeles County low income limit? No');
