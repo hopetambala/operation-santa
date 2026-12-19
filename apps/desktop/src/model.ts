@@ -199,6 +199,11 @@ export function paperEntryId(f:Pick<Family,'id'|'raw'>){
   // Older exports omit the formula column. Preserve leading zeros and already-short IDs.
   return f.id.replace(/^26(\d{3,4})$/,'$1');
 }
+// CSV, workbook and Airtable imports all preserve this optional column in raw.
+export function notesForSanta(f:Family){
+  const column=Object.keys(f.raw??{}).find(k=>k.trim().toLowerCase()==='notes for santa');
+  return column?String(f.raw[column]??'').trim():'';
+}
 // Only the fields that appear on paper. A change to any of them makes the route's packet stale.
 export function printed(f:Family){const number=paperEntryId(f);return {id:f.id,entryId:number===f.id?undefined:number,name:f.name,phone:f.phone,address:addressLines(f),access:f.access,accessTranslation:f.accessTranslation,additionalTranslation:f.additionalTranslation,flags:f.flags,rudolph:f.rudolph,hardship:f.hardship,additional:f.additional,requests:f.requests,held:held(f),children:f.children.map(c=>({name:c.name,age:c.age,gender:c.gender,first:c.first,second:c.second,held:c.state==='do_not_print',text:letterOf(c),translation:c.translation,renders:c.files.flatMap(a=>a.renders)}))};}
 // Every setting that reaches a packet: the stop and travel times behind each ETA, the North Pole on the cover and map, the phone links and the labels. A change to one makes every printed route stale and, after printing, asks for a reason.
@@ -207,7 +212,7 @@ function printedStops(r:Route,s:Season) {
   const {stops}=routeStats(r,s);
   // Letters say "Route 3 · Stop 5" (no "of 16"), so a cancellation only touches the letters whose stop number moved.
   // The stop count is on the cover and route sheet, which every replacement reprints anyway.
-  return stops.map(({f,stopLabel})=>({...printed(f),stop:stopLabel}));
+  return stops.map(({f,stopLabel})=>({...printed(f),notesForSanta:notesForSanta(f)||undefined,stop:stopLabel}));
 }
 function roadPaper(r:Route,s:Season){
   const road=currentRoadRoute(r,s);if(!road)return;
@@ -219,7 +224,7 @@ const oldStops=(snap:string)=>snap.replace(/("stop":"[^"]*?) of \d+"/g,'$1"');
 export function printedStopLabels(r:Route,s:Season){const last=s.prints.filter(p=>p.route===r.number).at(-1);if(!last)return null;try{const old=JSON.parse(oldStops(last.snapshot)) as {families?:{id:string;stop:string}[]};return new Map((old.families??[]).map(f=>[f.id,f.stop]));}catch{return new Map<string,string>();}}
 export function printState(r:Route,s:Season){const jobs=s.prints.filter(p=>p.route===r.number);const last=jobs.at(-1);return !last?'Not printed':oldStops(last.snapshot)===snapshot(r,s)?'Up to date':'Needs reprint';}
 export type Diff = {added:string[];removed:string[];moved:string[];changed:{id:string;fields:string[]}[];team:boolean;route:boolean};
-export function diffSincePrint(r:Route,s:Season):Diff|null{const last=s.prints.filter(p=>p.route===r.number).at(-1);if(!last)return null;let old:{route:{ids:string[]};team:unknown;families:ReturnType<typeof printedStops>};try{old=JSON.parse(oldStops(last.snapshot))}catch{return null}if(!old.route)return {added:r.ids,removed:[],moved:[],changed:[],team:true,route:true};const now=JSON.parse(snapshot(r,s));const before=old.route.ids,after=r.ids;const added=after.filter(id=>!before.includes(id)),removed=before.filter(id=>!after.includes(id));const kept=after.filter(id=>before.includes(id));const oldOrder=before.filter(id=>kept.includes(id));const moved=kept.filter((id,i)=>oldOrder[i]!==id);const changed=now.families.filter((f:ReturnType<typeof printedStops>[number])=>before.includes(f.id)).map((f:ReturnType<typeof printedStops>[number])=>{const o=old.families.find(x=>x.id===f.id);const fields=o?(Object.keys(f) as (keyof typeof f)[]).filter(k=>JSON.stringify(f[k])!==JSON.stringify(o[k])):['all'];return {id:f.id,fields}}).filter((x:{fields:string[]})=>x.fields.length);return {added,removed,moved,changed,team:JSON.stringify(now.team)!==JSON.stringify(old.team),route:JSON.stringify(now.route)!==JSON.stringify(old.route)};}
+export function diffSincePrint(r:Route,s:Season):Diff|null{const last=s.prints.filter(p=>p.route===r.number).at(-1);if(!last)return null;let old:{route:{ids:string[]};team:unknown;families:ReturnType<typeof printedStops>};try{old=JSON.parse(oldStops(last.snapshot))}catch{return null}if(!old.route)return {added:r.ids,removed:[],moved:[],changed:[],team:true,route:true};const now=JSON.parse(snapshot(r,s));const before=old.route.ids,after=r.ids;const added=after.filter(id=>!before.includes(id)),removed=before.filter(id=>!after.includes(id));const kept=after.filter(id=>before.includes(id));const oldOrder=before.filter(id=>kept.includes(id));const moved=kept.filter((id,i)=>oldOrder[i]!==id);const changed=now.families.filter((f:ReturnType<typeof printedStops>[number])=>before.includes(f.id)).map((f:ReturnType<typeof printedStops>[number])=>{const o=old.families.find(x=>x.id===f.id);const fields=o?([...new Set([...Object.keys(o),...Object.keys(f)])] as (keyof typeof f)[]).filter(k=>JSON.stringify(f[k])!==JSON.stringify(o[k])):['all'];return {id:f.id,fields}}).filter((x:{fields:string[]})=>x.fields.length);return {added,removed,moved,changed,team:JSON.stringify(now.team)!==JSON.stringify(old.team),route:JSON.stringify(now.route)!==JSON.stringify(old.route)};}
 const contact=/(\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4})|([\w.+-]+@[\w-]+\.[\w.]+)|(https?:\/\/|www\.)/i;
 // The translation prints under the letter, so a phone number in it needs a look too (RELEASE-UX-PLAN item 1). It is
 // written in Airtable and can't be cleaned in the app, so the warning says where to fix it.

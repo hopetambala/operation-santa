@@ -50,11 +50,16 @@ describe('Planning tools and the pickup event',()=>{
   const text=await preview.getText();
   assert.match(text,/4 toys · 2 books · 2 stocking stuffers/);
   assert.match(text,/Pack both choices, a book and a stocking stuffer for each child/);
+  assert.match(text,/Letters[\s\S]*Ava[\s\S]*Ben[\s\S]*Wish list[\s\S]*Ava[\s\S]*Ben/);
   assert.match(text,/Letters[\s\S]*paint set[\s\S]*Wish list/);
-  assert.doesNotMatch(text,/Alder|Garfield|Gate code|555-0001/);
+  assert.match(text,/We have a friendly dog/);
+  assert.doesNotMatch(text,/recital|Alder|Garfield|Gate code|555-0001/);
   await click(save);
   await toast(/Wish lists saved/);
   const pages=await readPdf(newestPdf());
+  assert.match(pages[0].text,/Letters Ava .* Ben .*Wish list.*Done Ava .* Ben /);
+  assert.match(pages[0].text,/Additional Information We have a friendly dog/);
+  assert.doesNotMatch(pages[0].text,/recital|Alder|Garfield/);
   assert.match(pages[0].text,/4 toys · 2 books · 2 stocking stuffers.*Pack both choices, a book and a stocking stuffer for each child/);
   assert.equal(pages.filter(p=>p.text.includes('Page 1 of ')).length,9);
   for(const p of pages){
@@ -62,6 +67,7 @@ describe('Planning tools and the pickup event',()=>{
     assert.doesNotMatch(p.text,/Family Name|Phone Number|Garfield|Alder Test|Gate code|Jaycee Notes|Rudolph Route|Eaton Status/);
     assert.equal(p.images,0);
   }
+  assert.doesNotMatch(pages.find(p=>p.text.includes('soccer cleats'))!.text,/Soccer ball/);
   assert.match(pages.map(p=>p.text).join(' '),/English translation.*soccer cleats.*Querido Santa.*Wish list/);
  });
 });

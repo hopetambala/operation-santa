@@ -12,8 +12,8 @@ export function diffText(r:Route,s:Season){const d=diffSincePrint(r,s);if(!d)ret
 
 // One family's letter page, as printing.ts letter() draws it for a team packet: the 2025 template's fields in its order,
 // under the Route · Stop bar. Emoji are stripped here too, since the print font has none.
-export function MergePage({f,title,right,look=0}:{f:Family;title:string;right:string;look?:number}){
-  const T=pdfText;const notes=familyNotes(f);const tags=familyTags(f);
+export function MergePage({f,title,right,look=0,delivery=false}:{f:Family;title:string;right:string;look?:number;delivery?:boolean}){
+  const T=pdfText;const notes=familyNotes(f,delivery);const tags=familyTags(f);
   // Letters still to look at are said above the paper, not on it: the paper is what prints.
   return <>{look>0&&<p className="inline-warning merge-note"><AlertTriangle size={14}/> {T(f.name||'This family')}: {plural(look,'letter needs','letters need')} a look in Letter review before this page prints.</p>}<article className="merge-page" aria-label={`${title}, ${f.name||'Family'}`}>
     <header className="merge-bar"><strong>{T(title)}</strong><span>{T(right)}</span></header>
@@ -28,7 +28,10 @@ export function MergePage({f,title,right,look=0}:{f:Family;title:string;right:st
       <table className="merge-gifts"><colgroup>{GIFT_TABLE.map(([t,w])=><col key={t} style={{width:`${w/93}%`}}/>)}</colgroup>
         <thead><tr>{GIFT_TABLE.map(([t])=><th key={t} scope="col">{t}</th>)}</tr></thead>
         <tbody>{f.children.map(c=><tr key={c.id}>{giftRow(c).map((v,i)=><td key={i}>{T(v)}</td>)}</tr>)}</tbody></table>
-      {notes.length>0&&<><p className="merge-label">Additional Notes:</p>{notes.map((n,i)=><p key={i} className="merge-text">{T(n)}</p>)}</>}
+      {notes.map(({title,lines})=><section key={title}>
+        <p className="merge-label">{title}</p>
+        {lines.map((line,i)=><p key={i} className="merge-text">{line}</p>)}
+      </section>)}
       <h4 className="merge-heading">Letters:</h4>
       {f.children.map(c=>{const note=heldNote(c,false);const t=letterOf(c);return <section key={c.id} className="merge-child">
         <p className="merge-label">{T(c.name||'Child')}</p>
@@ -144,7 +147,7 @@ function RoutePackets({ctx}:{ctx:Ctx}){const {s,update,setError,setToast,busy,se
      <div className="print-actions">{(['Letter review','Address review','Route planner','Families'] as RepairPage[]).filter(page=>[...c.repairs.values()].includes(page)).map(page=><Button key={page} onClick={()=>fix(page,route.number)}>{jobName(page,st.stops.reduce((n,x)=>n+looks(x.f),0))}</Button>)}<Button onClick={()=>setNav(route)}>QR codes for phones</Button>{state==='Needs reprint'&&<Button disabled={busy||c.errors.length>0} onClick={()=>replace(route)}>Print changed pages…</Button>}<Button disabled={busy||c.errors.length>0} onClick={()=>one(route)}><Printer size={15}/>Print full route packet…</Button></div></div>
      {c.errors.length>0&&<ul className="issue-list">{c.errors.map(e=><li key={e}>{e}</li>)}</ul>}
      {state==='Needs reprint'&&<p className="small-note pre">{diffText(route,s)}</p>}</div>
-    {st.stops.length?st.stops.map(({f,stopLabel})=><MergePage key={f.id} f={f} look={looks(f)} title={`${route.label} · Stop ${stopLabel}`} right={team?`${team.name} · #${paperEntryId(f)}`:`#${paperEntryId(f)}`}/>):<p className="small-note">No families on this route yet.</p>}
+    {st.stops.length?st.stops.map(({f,stopLabel})=><MergePage delivery key={f.id} f={f} look={looks(f)} title={`${route.label} · Stop ${stopLabel}`} right={team?`${team.name} · #${paperEntryId(f)}`:`#${paperEntryId(f)}`}/>):<p className="small-note">No families on this route yet.</p>}
    </>:<>
     <div className="panel merge-route-head"><div className="merge-toolbar"><div><h2>Pickup event</h2><p>{pickupProblems.length?`${plural(printable,'family','families')} ready to print · ${plural(pickupProblems.length,'family','families')} on hold`:`${plural(printable,'family','families')} · check-in sheet, family letters and bag labels`}</p></div>
      <div className="print-actions">{pickupProblems.some(e=>/letter/.test(e))&&<Button onClick={()=>fix('Letter review')}>Review letters</Button>}{!pickupOnly&&<Button disabled={busy||!printable} onClick={printPickup}><Printer size={15}/>Print pickup packet…</Button>}</div></div>{pickupProblems.length>0&&<ul className="issue-list">{pickupProblems.map(e=><li key={e}>{e}</li>)}</ul>}{pickupNote&&<p className="inline-warning flush" role="status">{pickupNote}</p>}</div>

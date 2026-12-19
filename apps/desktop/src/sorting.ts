@@ -1,4 +1,4 @@
-import {NO_LETTER,pdfText,rudolphLabel} from './merge';
+import {additionalInformation,NO_LETTER,pdfText,rudolphLabel} from './merge';
 import {plural,paperEntryId,type Child,type Family,type Route,type Season,held,notReady,needsLook,letterOf,routeStats,printedStopLabels} from './model';
 
 // CSV, workbook and Airtable sync all preserve the source columns in raw.
@@ -89,12 +89,19 @@ export function sortingPlan(s:Season){
   return {batches:{...ready,assigned},skipped,waiting,wishing,uncounted,bags};
 }
 
+// Match the first name on the bag label. Also accept “Last, First” imports.
+function childName(c:Child){
+  const [left,right]=pdfText(c.name).split(',',2);
+  const [first,...rest]=(right?.trim()||left).trim().split(/\s+/);
+  return {first,surnames:right?.trim()?[left,...rest]:rest};
+}
+
 // Keep Day 2 text separate from the delivery merge. Uploaded pages may contain
 // handwritten contact details, so only the reviewed text and translation are used.
 function sortingText(f:Family){
   const words=(s:string)=>(s??'').match(/[\p{L}\p{N}]+/gu)??[];
   const privateValues=[f.street,f.name,f.email,f.phone,f.zip,...words(f.name).filter(w=>w.length>1),
-    ...f.children.flatMap(c=>words(c.name).slice(1).filter(w=>w.length>1))];
+    ...f.children.flatMap(c=>childName(c).surnames.filter(w=>w.length>1))];
   const patterns=privateValues.map(v=>words(v).join('[^\\p{L}\\p{N}]*')).filter(Boolean);
   const known=patterns.length?new RegExp('(?<![\\p{L}\\p{N}])(?:'+patterns.join('|')+')(?![\\p{L}\\p{N}])','giu'):null;
   return (value:string)=>{
@@ -103,6 +110,10 @@ function sortingText(f:Family){
       .replace(/\b\d{1,6}\s+(?:[\p{L}.'-]+\s+){1,5}(?:st|street|ave|avenue|rd|road|blvd|boulevard|drive|dr|lane|ln|way|place|pl|court|ct)\b\.?/giu,'[removed]');
     return known?text.replace(known,'[removed]'):text;
   };
+}
+
+export function sortingInformation(f:Family){
+  return additionalInformation(f,sortingText(f));
 }
 
 export function dayTwoPacket(f:Family){
@@ -120,7 +131,7 @@ export function dayTwoPacket(f:Family){
       const translation=redact(c.translation);
       const original=redact(letterOf(c));
       return {
-        child:'Child '+(i+1),
+        child:childName(c).first||'Child '+(i+1),
         translation,
         original:original||(!translation?(c.files.length?'Ask the lead about the uploaded letter.':NO_LETTER):''),
       };
@@ -173,7 +184,9 @@ export function ageBand(c:Child){
 }
 export function wish(c:Child){
   const first=categories(c.first),second=categories(c.second);
-  const mentions=categories(letterOf(c)+' '+c.translation).filter(label=>!first.includes(label)&&!second.includes(label));
+  // Footwear in a bilingual letter is sports gear, not a request for a ball.
+  const letter=(letterOf(c)+' '+c.translation).replace(/\b(?:soccer\s+cleats?|(?:tacos|botines|zapatos)\s+de\s+f[úu]tbol)\b/gi,'sports gear');
+  const mentions=categories(letter).filter(label=>!first.includes(label)&&!second.includes(label));
   const choice=(raw:string,labels:string[])=>labels.slice(0,2).join(', ')||(raw.trim()?'Ask lead':'—');
   return {age:ageBand(c),first:choice(c.first,first),second:choice(c.second,second),
     mentions:mentions.slice(0,3).join(', ')||(!first.length&&!second.length?'Ask lead':'—')};

@@ -45,14 +45,14 @@ Give volunteers **wish lists** only. Keep **Coordinator · Private letters** and
 
 ## At the tables (Day 2)
 
-1. Match pages by **Entry ID** and **Page 1 of 2**, **Page 2 of 2**, and so on. Page numbers restart for each family. Check the toy total and extras at the top. Read the letters before the wish list. Where available, the English translation comes first.
+1. Match pages by **Entry ID** and **Page 1 of 2**, **Page 2 of 2**, and so on. Page numbers restart for each family. Check the toy total and extras at the top. Read the letters before the wish list. Match each child’s first name to the same row on the wish list. Where available, the English translation comes first.
 2. Volunteers write the bag's name and number on each bag, for example **R12 S5 · Bag 1 of 2**. They pack from the first and second choices and check off each child.
 3. At a QA table, check each bag against its wish list and initial the **QA initials** line.
 4. QA puts on the label with the same heading and bag number from the route packet, then moves the bag to its route's pile for Christmas Eve loading.
 
 **Letter mentions** are words the app recognized in English or Spanish, including translations. A mention may be something the child already has, so check with the lead when in doubt. A dash means no choice or no further match.
 
-Day 2 sheets include the household’s income and Eaton Fire answers. They omit the family name, contact and address fields, priority, notes and uploads. The app masks known contact details in letters, but free text can still identify a family. Check it before sharing. Day 1 sheets still use toy categories only. Treat every sheet as confidential. Shred them after December 26 and delete the PDFs.
+Day 1 and Day 2 sheets include **Additional Information** when provided. Day 2 sheets also show the children’s first names and the household’s income and Eaton Fire answers. They omit the family surname, contact and address fields, priority, internal notes, Notes for Santa and uploads. The app masks known contact details in letters, but free text can still identify a family. Check it before sharing. Day 1 sheets still use numbered children and toy categories. Treat every sheet as confidential. Shred them after December 26 and delete the PDFs.
 
 ## When a family isn't in a batch
 

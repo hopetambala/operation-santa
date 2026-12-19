@@ -34,7 +34,7 @@ The Airtable sign-ups table, downloaded with the view's **Download CSV**, or an 
 | [Toy sorting]({{ '/printing/toy-sorting/' | relative_url }}) (optional) | Priority orders the Day 2 sorting sheets. The full batch includes groups 1, 2 and 3, then unassigned families. Toy Tag and Special Purchase exclude a family from demand counts and sorting sheets. |
 | Map position (optional) | Latitude, Longitude |
 | Questions | Below the Poverty Level? (printed as Rudolph Route), Pick-Up Event? and Eaton Fire Impact (2025: the hardship question ending in "Eaton Fire / Hardship", any year; Eaton Fire Impact prints as Eaton Status), Previous Participation, How did you hear about us?, Other Open Answer |
-| Notes | Jaycee Notes, Additional Information, Special Requests Notes |
+| Notes | Jaycee Notes, Additional Information, Special Requests Notes, Notes for Santa (delivery packets only) |
 | Children | Number of Children (#), and for each child 1 to 13: Child #1: Name, Child #1: Age, Child #1: Age Grouping, Child #1: Gender, Child #1: First Choice, Child #1: Second Choice, Child #1: Letter to Santa, Child #1: Upload Letter to Santa |
 
 Blank address parts, and values like "None" or "N/A", are left out, so they never print.
