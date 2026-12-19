@@ -32,7 +32,7 @@ Use a view that shows **every** field. If the view hides a column, the app impor
 
 Include these fields when the team uses them in Airtable.
 
-- **Spanish to English translations** of the letters (children 1 to 6), the gate code and the additional information. The English translation comes first for Additional Information and Day 2 letters.
+- **Spanish to English translations** of the letters (children 1 to 13), the gate code and the additional information. The English translation comes first for Additional Information and Day 2 letters.
 - **Additional Information** for all family packets, including sorting sheets. Include **Notes for Santa** for delivery teams. This is a separate column from **Jaycee Notes** and **Special Requests Notes**.
 - **Status** and **Flags**. A family whose Status is "Issue, Investigating", or whose Flags field has anything in it (Address problem, Maybe out of area, Possible duplicate, Home visit or pick-up?, No longer available), is **not ready in Airtable**. It still comes in, and the import preview, Address review ▸ **Not ready in Airtable** and Families list it with Airtable's reason. No route or pickup packet takes it, so it never holds up anyone else's route.
 - **Priority**, **Toy Tag** and **Special Purchase** for [toy sorting]({{ '/printing/toy-sorting/' | relative_url }}). Check the view includes both checkboxes so gifts covered by donors or the committee are left off volunteer lists.
