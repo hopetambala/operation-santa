@@ -121,7 +121,7 @@ it('names each bag exactly like its delivery label and pickup label, bag for bag
     expect(plan.bags.get(f.id)?.title).toBe(title);
     const n=Math.ceil(f.children.length/2);
     expect(labels.join(' ')).toContain(`${title} Entry ID: ${f.id.slice(2)} · Bag ${n} of ${n}`);
-    expect(wishes.find(p=>p.includes(title+' '))).toContain(`Bag ${n} of ${n}`);
+    expect(wishes.filter(p=>p.includes(title+' ')).join(' ')).toContain(`Bag ${n} of ${n}`);
   }
   const pickups=s.families.filter(f=>f.mode==='pickup'&&plan.batches.pickup.includes(f));
   expect(pickups.length).toBeGreaterThan(0);
@@ -214,7 +214,7 @@ it('counts children per toy and age band for Day 1 inventory and the supply run'
   expect(pdf).not.toContain(f.name);
 });
 
-it('prints Day 2 wish lists in priority order without identifying data',async()=>{
+it('keeps Day 2 letters and wishes together in priority order without delivery details',async()=>{
   const s=demoSeason(4);
   approve(s);
   const [,a,b,c]=s.families;
@@ -222,7 +222,8 @@ it('prints Day 2 wish lists in priority order without identifying data',async()=
   s.routes=[{number:1,label:'HiddenRoute',ids:[c.id,b.id,a.id],kind:'normal',team:'',pinned:[],locked:false}];
   s.settings.kidsPerBag=1;
   b.name='PrivateSurname';b.street='HiddenStreet';b.access='SecretGate';b.additional='HiddenNote';
-  Object.assign(b.children[0],{name:'HiddenChild',clean:'Ask HiddenChild for a scooter',translation:'HiddenTranslation',first:'Books for HiddenChild',second:'HiddenWish 626-555-0101',age:'HiddenAge'});
+  Object.assign(b.children[0],{name:'HiddenChild',clean:'Quiero un patinete. PrivateSurname, HiddenStreet, 6265550100',translation:'I want a scooter. PrivateSurname, HiddenStreet',first:'Books for HiddenChild',second:'HiddenWish 626-555-0101',age:'HiddenAge'});
+  b.rudolph='yes';b.hardship='No';b.raw['Entry ID (No Prefix)']='42';
   const before=snapshot(s.routes[0],s);
   const plan=sortingPlan(s);
   const volunteers=await read((await sortingPdf(s,'assigned','volunteers')).bytes);
@@ -230,18 +231,61 @@ it('prints Day 2 wish lists in priority order without identifying data',async()=
   expect(letters.join(' ')).toContain('PrivateSurname');
   const order=[b,c,a].map(f=>plan.bags.get(f.id)!.title);
   // Priority 1, then 2, then 3, whatever the stop order.
-  expect(order.map(t=>volunteers.findIndex(p=>p.includes(t+' ')))).toEqual([0,1,2]);
+  const starts=volunteers.filter(p=>p.includes('Page 1 of '));
+  expect(starts).toHaveLength(3);
+  order.forEach((title,i)=>expect(starts[i]).toContain(title+' '));
   for(const f of [a,b,c]){
     expect(volunteers.join(' ')).not.toContain('#'+f.id);
     // Private letters carry the packet letter's heading, so each matches its packet page.
     expect(plan.bags.get(f.id)!.letter).toMatch(/^HiddenRoute · Stop \d+$/);
     expect(letters.find(x=>x.includes(plan.bags.get(f.id)!.letter+' '))).toContain(f.name);
   }
+  expect(volunteers[0]).toContain('Entry ID: 42');
+  expect(volunteers[0]).toContain('Is your household below the Los Angeles County low income limit? Yes');
+  expect(volunteers[0]).toContain('Was your household impacted by the Eaton Fire? No');
+  expect(volunteers[0]).toMatch(/Letters.*English translation.*I want a scooter.*Quiero un patinete.*Wish list.*First choice/);
   expect(volunteers.join(' ')).toContain('Scooter');
   expect(volunteers.join(' ')).toContain('QA initials');
   expect(volunteers.join(' ')).toMatch(/On each bag write "R1 S\d+ · Bag _ of \d+"/);
-  expect(volunteers.join(' ')).not.toMatch(/Hidden|PrivateSurname|SecretGate|555-01|Priority|Rudolph|Eaton|Maple|Entry ID|example.invalid/i);
+  expect(volunteers.join(' ')).not.toMatch(/Hidden|PrivateSurname|SecretGate|555.?01|Priority|Rudolph|Eaton Status|Maple|example.invalid/i);
   b.raw.Priority='3';
   expect(snapshot(s.routes[0],s)).toEqual(before);
   expect(s.prints).toHaveLength(0);
 },20000);
+
+it('numbers each Day 2 family separately through letter and bag breaks, including the next single sheet',async()=>{
+  const s=demoSeason(3);
+  approve(s);
+  const [,a,b]=s.families;
+  a.raw['Entry ID (No Prefix)']='77';
+  a.children=Array.from({length:10},(_,i)=>({...blankChild('c'+i),state:'approved',clean:'Please send a puzzle. '.repeat(45)+'End'+i}));
+  s.settings.kidsPerBag=1;
+  b.children=[blankChild('only')];
+  s.routes=[{number:1,label:'Route 1',ids:[a.id,b.id],kind:'normal',team:'',pinned:[],locked:false}];
+  const pages=await read((await sortingPdf(s,'assigned','volunteers')).bytes);
+  const last=pages.pop()!;
+  expect(pages.length).toBeGreaterThan(3);
+  for(const [i,page] of pages.entries()){
+    expect(page).toContain('Entry ID: 77');
+    expect(page.match(/Page \d+ of \d+/g)).toEqual([`Page ${i+1} of ${pages.length}`]);
+    expect(page).not.toContain('26002');
+  }
+  expect(pages.join(' ')).toMatch(/End9.*Wish list.*Bag 10 of 10/);
+  expect(last).toContain('Entry ID: 003');
+  expect(last).toContain('Page 1 of 1');
+  expect(last).toContain('No letter this year.');
+  expect(last).not.toContain('Entry ID: 77');
+});
+
+it('packs both choices plus a book and stocking stuffer for every child, independent of priority and flags',async()=>{
+  const s=demoSeason(3);
+  const [,a,b]=s.families;
+  a.flags=['extra_toys'];
+  a.raw.Priority='1';
+  b.children=[blankChild('noChoices')];
+  s.routes=[{number:1,label:'Route 1',ids:[a.id,b.id],kind:'normal',team:'',pinned:[],locked:false}];
+  const [first,second]=await read((await sortingPdf(s,'assigned','volunteers')).bytes);
+  expect(first).toMatch(/4 toys · 2 books · 2 stocking stuffers.*Pack both choices, a book and a stocking stuffer for each child.*Letters/);
+  expect(second).toMatch(/2 toys · 1 book · 1 stocking stuffer.*Pack both choices, a book and a stocking stuffer for each child.*Letters/);
+  expect(second).toContain('Ask lead');
+});

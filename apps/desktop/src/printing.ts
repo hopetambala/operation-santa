@@ -45,7 +45,13 @@ class Doc{pdf:jsPDF;y=M;header='';stamps:string[]=[];stamp='';phone='';bare=new 
  box(t:string,size=12){const lines=this.pdf.setFontSize(size).splitTextToSize(pdfText(t),CW-20) as string[];const h=lines.length*size*1.35+14;this.room(h+6);this.pdf.setLineWidth(2);this.pdf.setDrawColor('#000');this.pdf.rect(M,this.y,CW,h);this.pdf.setLineWidth(size/40);lines.forEach((ln,i)=>this.pdf.text(ln,M+10,this.y+9+size*.9+i*size*1.35,{renderingMode:'fillThenStroke'}));this.y+=h+8;this.pdf.setLineWidth(.5);}
  table(cols:{title:string;w:number}[],rows:string[][],size=10,check=false){const head=()=>{this.pdf.setFontSize(10);const titles=cols.map(c=>this.pdf.splitTextToSize(c.title,c.w-4) as string[]);const hh=Math.max(...titles.map(x=>x.length))*12+6;this.pdf.setFillColor('#e9eee6');this.pdf.rect(M,this.y,CW,hh,'F');this.pdf.setTextColor('#333');let x=M;cols.forEach((c,i)=>{titles[i].forEach((ln,j)=>this.pdf.text(ln,x+3,this.y+12+j*12));x+=c.w;});this.y+=hh+2;this.pdf.setTextColor('#000');};head();for(const row of rows){this.pdf.setFontSize(size);const cells=row.map((v,i)=>this.pdf.splitTextToSize(pdfText(v),cols[i].w-6) as string[]);const h=Math.max(...cells.map(c=>c.length))*size*1.3+8;if(this.room(h))head();let x=M;cells.forEach((c,i)=>{c.forEach((ln,j)=>this.pdf.text(ln,x+3,this.y+size+2+j*size*1.3));x+=cols[i].w;});if(check){this.pdf.setLineWidth(.8);this.pdf.rect(M+CW-13,this.y+3,9,9);}this.pdf.setDrawColor('#ccd3c8');this.pdf.setLineWidth(.4);this.pdf.line(M,this.y+h-2,M+CW,this.y+h-2);this.pdf.setDrawColor('#000');this.y+=h;}this.y+=6;}
  async image(hash:string,whose='A child'){const a=await assetData(hash);if(!a)throw Error(`${whose}’s drawing is missing from this computer. In Mail merge ▸ Letter review ▸ All letters, open their letter and click Download again.`);const url=`data:${a.mime};base64,${a.data}`;const p=this.pdf.getImageProperties(url);const maxH=(H-2*M)*.6;let w=CW,h=p.height*CW/p.width;if(h>maxH){h=maxH;w=p.width*h/p.height;}if(this.images>=2||this.y+h>BOTTOM){this.newPage(this.header);if(this.header){this.small(`${this.header} (continued)`,9,'#667');this.y+=6;}}this.pdf.addImage(url,'JPEG',M+(CW-w)/2,this.y,w,h);this.y+=h+10;this.images++;}
- finish(){const n=this.pages;for(let i=1;i<=n;i++){this.pdf.setPage(i);this.pdf.setFontSize(this.bare.has(i)?7.5:10);this.pdf.setTextColor('#666');if(this.stamps[i])this.pdf.text(this.stamps[i],M,H-30);if(this.bare.has(i))this.pdf.text(`Page ${i} of ${n} · Confidential family information. Shred after December 26.`,W-M,H-30,{align:'right'});else{this.pdf.text(`Page ${i} of ${n}`,W-M,H-30,{align:'right'});this.pdf.text('Confidential family information. Shred after December 26.',M,H-18);}/* U2: the North Pole number on every page a team carries, on its own line between the content (BOTTOM) and the footer. Not on label sheets: the 5163 grid runs to 756pt. */if(this.phone&&!this.bare.has(i)){this.pdf.setFontSize(10);this.pdf.setTextColor(GREEN);this.pdf.text(`North Pole phone: ${this.phone}`,M,H-42);this.pdf.setTextColor('#666');}}this.pdf.setTextColor('#000');return this.pdf.output('arraybuffer');}
+ // Day 2 packets are split among volunteers. Number only the sheets they receive.
+ familyPages=new Map<number,string>();
+ numberFamily(first:number,entry:string){
+   const total=this.pages-first+1;
+   for(let i=first;i<=this.pages;i++)this.familyPages.set(i,entry+' · Page '+(i-first+1)+' of '+total);
+ }
+ finish(){const n=this.pages;for(let i=1;i<=n;i++){this.pdf.setPage(i);this.pdf.setFontSize(this.bare.has(i)?7.5:10);this.pdf.setTextColor('#666');if(this.stamps[i])this.pdf.text(this.stamps[i],M,H-30);if(this.bare.has(i))this.pdf.text(`Page ${i} of ${n} · Confidential family information. Shred after December 26.`,W-M,H-30,{align:'right'});else{this.pdf.text(this.familyPages.get(i)??`Page ${i} of ${n}`,W-M,H-30,{align:'right'});this.pdf.text('Confidential family information. Shred after December 26.',M,H-18);}/* U2: the North Pole number on every page a team carries, on its own line between the content (BOTTOM) and the footer. Not on label sheets: the 5163 grid runs to 756pt. */if(this.phone&&!this.bare.has(i)){this.pdf.setFontSize(10);this.pdf.setTextColor(GREEN);this.pdf.text(`North Pole phone: ${this.phone}`,M,H-42);this.pdf.setTextColor('#666');}}this.pdf.setTextColor('#000');return this.pdf.output('arraybuffer');}
 }
 export function navigation(r:Route,s:Season){const st=routeStats(r,s);const stops=st.stops.filter(x=>x.firstAtBuilding).map(x=>navAddress(x.f));const size=Math.max(1,Math.min(9,s.settings.legSize));const urls:{url:string;from:number;to:number}[]=[];let origin=s.settings.depot,i=0;while(i<stops.length){const left=stops.length-i;const take=left<=size?left:Math.min(size+1,left-1);const seg=stops.slice(i,i+take);const dest=left<=size?s.settings.depot:seg.pop()!;urls.push({url:`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(dest)}${seg.length?`&waypoints=${encodeURIComponent(seg.join('|'))}`:''}&travelmode=driving`,from:i+1,to:i+take});origin=dest;i+=take;}return urls;}
 export const navigationText=(r:Route,s:Season)=>[`Operation Santa ${r.label}. Open each link in the Google Maps app.`,...navigation(r,s).map((l,i)=>`Leg ${i+1} (stops ${l.from}–${l.to}${l.to===routeStats(r,s).places?' + back to the North Pole':''}): ${l.url}`)].join('\n');
@@ -173,7 +179,7 @@ export async function letterProof(fams:Family[],s:Season,title:string){const doc
 export async function labelTest(s:Season){const doc=new Doc(await loadFont());labels(doc,[],s,true);return doc.pdf.output('arraybuffer');}
 export const fileStamp=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}`};
 
-import {sortingPlan,bagMark,stopTitle,pickupTitle,wish,demand,ageBands,type Batch,type Output} from './sorting';
+import {dayTwoPacket,sortingPlan,bagMark,stopTitle,pickupTitle,wish,demand,ageBands,type Batch,type Output} from './sorting';
 
 // A separate plain-paper job. Never marks a route or pickup packet printed.
 export async function sortingPdf(s:Season,batch:Batch,output:Output){
@@ -213,10 +219,30 @@ export async function sortingPdf(s:Season,batch:Batch,output:Output){
       const bag=plan.bags.get(f.id)!;
       const count=bags(f,s.settings);
       doc.newPage(bag.title);
-      doc.small('OPERATION SANTA    /    '+day);
+      const first=doc.pages;
+      const packet=batch==='pickup'?null:dayTwoPacket(f);
+      doc.small('OPERATION SANTA    /    '+day+(packet?'    /    '+packet.entry:''));
       doc.heading(bag.title,24);
+      if(packet){
+        doc.text(packet.total,16,{bold:true,gap:2});
+        doc.text(packet.instructions,12,{gap:8});
+        for(const q of packet.questions)doc.text(q,10,{gap:2});
+        doc.heading('Letters',14);
+        for(const {child,translation,original} of packet.letters){
+          doc.room(38);
+          doc.text(child+(translation?' · English translation':''),11,{bold:true,gap:2});
+          if(translation)doc.text(translation,11);
+          if(translation&&original){
+            doc.room(38);
+            doc.text('Spanish original',11,{bold:true,gap:2});
+          }
+          if(original)doc.text(original,11,{gap:8});
+        }
+        doc.room(218);
+        doc.heading('Wish list',14);
+      }
       doc.text(`On each bag write "${bagMark(bag,count)}". Check off each child as you pack.`,12);
-      doc.text('Use the choices first. Letter mentions are clues. Ask the lead about missing details.',11);
+      if(!packet)doc.text('Use the choices first. Letter mentions are clues. Ask the lead about missing details.',11);
       const cols=[{title:'Child',w:40},{title:'Age',w:56},{title:'First choice',w:104},{title:'Second choice',w:104},{title:'Letter mentions',w:124},{title:'Done',w:40}];
       for(let b=0;b<count;b++){
         doc.room(150);
@@ -227,6 +253,7 @@ export async function sortingPdf(s:Season,batch:Batch,output:Output){
         }),11,true);
         doc.text('QA initials  ________',11,{gap:8});
       }
+      if(packet)doc.numberFamily(first,packet.entry);
     }
   }else throw Error('Choose a print format.');
   return {bytes:doc.finish(),pages:doc.pages};

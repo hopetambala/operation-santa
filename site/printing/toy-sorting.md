@@ -36,23 +36,23 @@ Delivery wish lists can print once routes are planned. Finalize and print the ro
 
 1. In Airtable, add **Priority** to the Letters table as a single select with options **1**, **2** and **3**, or use a number field with those values. Include the column in the export view, then import or sync again.
 2. Choose **Priority 1 → 2 → 3, then unassigned** for one PDF. To print in stages, choose **Priority 1**, **Priority 2**, **Priority 3** and **Unassigned** in turn. Within each group the app sorts by Entry ID. Pick one approach so no family prints twice.
-3. Print single-sided on plain US Letter paper. Check which end of the stack your printer delivers first, so priority 1 reaches the tables first.
-4. Families without a valid Priority go into **Unassigned**, last in the full stack. To assign a group, update Airtable and import again. The app never guesses priority from a family's answers.
+3. Choose **Volunteers · Wish lists**. Each child gets both choices, a book and a stocking stuffer. A family with three children gets **6 toys · 3 books · 3 stocking stuffers**, regardless of priority.
+4. Check the letters and translations for personal details, then click **Save wish lists**. Print single-sided on plain US Letter paper. Check which end of the stack your printer delivers first, so priority 1 reaches the tables first.
+5. Families without a valid Priority go into **Unassigned**, last in the full stack. To assign a group, update Airtable and import again. The app never guesses priority from a family's answers.
 
 {: .warning }
-Give volunteers **wish lists** only. Keep full letters and delivery labels with the committee.
+Give volunteers **wish lists** only. Keep **Coordinator · Private letters** and delivery labels with the committee.
 
 ## At the tables (Day 2)
 
-1. Volunteers write the bag's name and number on each bag, for example **R12 S5 · Bag 1 of 2**. They pack from the first and second choices and check off each child.
-2. At a QA table, check each bag against its wish list and initial the **QA initials** line.
-3. QA puts on the label with the same heading and bag number from the route packet, then moves the bag to its route's pile for Christmas Eve loading.
-
-![Sample Day 2 wish list for Route 12, Stop 1: a fictional family with four children split across two bags, with QA initials lines]({{ '/assets/images/toy-sorting.png' | relative_url }})
+1. Match pages by **Entry ID** and **Page 1 of 2**, **Page 2 of 2**, and so on. Page numbers restart for each family. Check the toy total and extras at the top. Read the letters before the wish list. Where available, the English translation comes first.
+2. Volunteers write the bag's name and number on each bag, for example **R12 S5 · Bag 1 of 2**. They pack from the first and second choices and check off each child.
+3. At a QA table, check each bag against its wish list and initial the **QA initials** line.
+4. QA puts on the label with the same heading and bag number from the route packet, then moves the bag to its route's pile for Christmas Eve loading.
 
 **Letter mentions** are words the app recognized in English or Spanish, including translations. A mention may be something the child already has, so check with the lead when in doubt. A dash means no choice or no further match.
 
-The wish list leaves out names, Entry IDs (except on pickup lists), contact details, addresses, priority, notes, original text, drawings and attachments. Treat every sheet as confidential. Shred them after December 26 and delete the PDFs.
+Day 2 sheets include the household’s income and Eaton Fire answers. They omit the family name, contact and address fields, priority, notes and uploads. The app masks known contact details in letters, but free text can still identify a family. Check it before sharing. Day 1 sheets still use toy categories only. Treat every sheet as confidential. Shred them after December 26 and delete the PDFs.
 
 ## When a family isn't in a batch
 

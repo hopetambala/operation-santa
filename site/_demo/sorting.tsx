@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ageBands, demand, groups, wish, type Batch, type sortingPlan } from "../../apps/desktop/src/sorting";
+import { ageBands, dayTwoPacket, demand, groups, wish, type Batch, type sortingPlan } from "../../apps/desktop/src/sorting";
 import { plural, reviewQueue, type Season } from "../../apps/desktop/src/model";
 import { PdfButton } from "./pdf";
 
@@ -22,6 +22,7 @@ export function Sorting({ season, plan, packed, setPacked, onContinue, onFinish 
   const list = counting ? [] : batches[batch];
   const family = list[position];
   const bag = family && bags.get(family.id);
+  const packet = family && batch !== "pickup" ? dayTwoPacket(family) : null;
   const per = season.settings.kidsPerBag;
   const count = family && Math.ceil(family.children.length / per);
   const complete = packed.size === totals.children;
@@ -111,8 +112,21 @@ export function Sorting({ season, plan, packed, setPacked, onContinue, onFinish 
       ) : (
         bag && (
           <>
-            <p>Check off each gift as you pack it.</p>
+            <p>{packet ? packet.instructions : "Check off each gift as you pack it."}</p>
             <article className="sheet">
+              {packet && (
+                <>
+                  <b>{packet.entry} · {packet.total}</b>
+                  {packet.questions.map(q => <p key={q}>{q}</p>)}
+                  <h3>Letters</h3>
+                  {packet.letters.map(l => <section key={l.child}>
+                    <b>{l.child}</b>
+                    {l.translation && <p>English translation · {l.translation}</p>}
+                    <p>{l.original}</p>
+                  </section>)}
+                  <h3>Wish list</h3>
+                </>
+              )}
               {Array.from({ length: count }, (_, b) => (
                 <section key={b}>
                   <b>
@@ -135,7 +149,7 @@ export function Sorting({ season, plan, packed, setPacked, onContinue, onFinish 
                         <span>
                           Child {b * per + i + 1} · Ages {item.age}
                           <br />
-                          <b>{item.first}</b> or {item.second}
+                          <b>{item.first}</b> {packet ? "and" : "or"} {item.second}
                         </span>
                       </label>
                     );
@@ -151,7 +165,7 @@ export function Sorting({ season, plan, packed, setPacked, onContinue, onFinish 
           <p role="status">
             {complete
               ? "All sample gifts packed."
-              : packed.size + " of " + plural(totals.children, "gift") + " packed across both days."}
+              : packed.size + " of " + plural(totals.children, "child", "children") + " packed across both days."}
           </p>
         )}
         {planned && batch === "pickup" && <PdfButton season={season} pickup />}

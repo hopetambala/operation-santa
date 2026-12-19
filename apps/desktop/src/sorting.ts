@@ -1,4 +1,5 @@
-import {paperEntryId,type Child,type Family,type Route,type Season,held,notReady,needsLook,letterOf,routeStats,printedStopLabels} from './model';
+import {NO_LETTER,pdfText,rudolphLabel} from './merge';
+import {plural,paperEntryId,type Child,type Family,type Route,type Season,held,notReady,needsLook,letterOf,routeStats,printedStopLabels} from './model';
 
 // CSV, workbook and Airtable sync all preserve the source columns in raw.
 // Older seasons can use a Priority field even if it predates this feature.
@@ -88,7 +89,46 @@ export function sortingPlan(s:Season){
   return {batches:{...ready,assigned},skipped,waiting,wishing,uncounted,bags};
 }
 
-// No source snippets, translations or uploads cross into a sorting page.
+// Keep Day 2 text separate from the delivery merge. Uploaded pages may contain
+// handwritten contact details, so only the reviewed text and translation are used.
+function sortingText(f:Family){
+  const words=(s:string)=>(s??'').match(/[\p{L}\p{N}]+/gu)??[];
+  const privateValues=[f.street,f.name,f.email,f.phone,f.zip,...words(f.name).filter(w=>w.length>1),
+    ...f.children.flatMap(c=>words(c.name).slice(1).filter(w=>w.length>1))];
+  const patterns=privateValues.map(v=>words(v).join('[^\\p{L}\\p{N}]*')).filter(Boolean);
+  const known=patterns.length?new RegExp('(?<![\\p{L}\\p{N}])(?:'+patterns.join('|')+')(?![\\p{L}\\p{N}])','giu'):null;
+  return (value:string)=>{
+    const text=pdfText(value)
+      .replace(/(?:\+?1[ .-]?)?(?:\(?\d{3}\)?[ .-]*)?\d{3}[ .-]*\d{4}\b|\S+@\S+|(?:https?:\/\/|www\.)\S+/gi,'[removed]')
+      .replace(/\b\d{1,6}\s+(?:[\p{L}.'-]+\s+){1,5}(?:st|street|ave|avenue|rd|road|blvd|boulevard|drive|dr|lane|ln|way|place|pl|court|ct)\b\.?/giu,'[removed]');
+    return known?text.replace(known,'[removed]'):text;
+  };
+}
+
+export function dayTwoPacket(f:Family){
+  const n=f.children.length;
+  const redact=sortingText(f);
+  return {
+    total:[plural(2*n,'toy'),plural(n,'book'),plural(n,'stocking stuffer')].join(' · '),
+    instructions:'Pack both choices, a book and a stocking stuffer for each child.',
+    entry:'Entry ID: '+paperEntryId(f),
+    questions:[
+      'Is your household below the Los Angeles County low income limit? '+rudolphLabel(f.rudolph),
+      'Was your household impacted by the Eaton Fire? '+(redact(f.hardship)||'No answer'),
+    ],
+    letters:f.children.map((c,i)=>{
+      const translation=redact(c.translation);
+      const original=redact(letterOf(c));
+      return {
+        child:'Child '+(i+1),
+        translation,
+        original:original||(!translation?(c.files.length?'Ask the lead about the uploaded letter.':NO_LETTER):''),
+      };
+    }),
+  };
+}
+
+// Both days use categories for the wish table, never raw gift fields.
 // Match whole words and emit only constant vocabulary, even for the gift columns.
 const toys:[string,RegExp][]=[
   ['Building sets',/\b(legos?|building (blocks|sets?)|blocks|bloques|construccion)\b/],

@@ -4,6 +4,8 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {blankChild,diffSincePrint,migrate,routesNotPrinted,snapshot,type Season} from './model';
 import {demo} from './solver';
 import {MailMerge as PrintCenter} from './mailmerge';
+import {ToySorting} from './ToySorting';
+import {sortingPlan} from './sorting';
 import {Cleanup} from './cleanup';
 import {Review} from './review';
 import {StepBar} from './brand/StepBar';
@@ -54,4 +56,19 @@ describe('Address review: a family with no ZIP',()=>{
 describe('Seasons saved before these fixes',()=>{
  it('drop waiting “Move to pickup” proposals when opened, and keep the others',()=>{const s=demo();s.families[0].proposals=['mode:pickup','extra_toys'];expect(migrate(JSON.parse(JSON.stringify(s))).families[0].proposals).toEqual(['extra_toys']);});
  it('compare a packet printed with “Stop 5 of 10” to today’s without listing every family as changed',()=>{const s=demo();const r=s.routes.find(r=>r.ids.length>3)!;s.prints.push({id:'p',route:r.number,version:1,at:'now',snapshot:snapshot(r,s).replace(/"stop":"([^"]+)"/g,(_,x)=>`"stop":"${x} of ${r.ids.length}"`)});expect(diffSincePrint(r,s)!.changed).toEqual([]);});
+});
+
+it('previews the Day 2 volunteer text in print order with delivery details removed',()=>{
+ const s=calm(),f=sortingPlan(s).batches.assigned[0];
+ Object.assign(f,{name:'PrivateSurname',street:'123 Maple Ave',phone:'(626) 555-0100',hardship:'Yes',rudolph:'no'});
+ f.raw['Entry ID (No Prefix)']='89';
+ Object.assign(f.children[0],{state:'approved',letter:'Discarded draft',clean:'Quiero un tren. PrivateSurname (626) 555-0100',translation:'I want a train. 123 Maple Ave'});
+ const preview=text(html(ToySorting as never,s).split('<article').pop()!);
+ expect(preview).toContain('Entry ID: 89');
+ expect(preview).toContain((2*f.children.length)+' toys');
+ expect(preview).toContain('Pack both choices, a book and a stocking stuffer for each child.');
+ expect(preview).toContain('Is your household below the Los Angeles County low income limit? No');
+ expect(preview).toContain('Was your household impacted by the Eaton Fire? Yes');
+ expect(preview).toMatch(/Letters.*English translation.*I want a train.*Quiero un tren.*Wish list.*First choice/);
+ expect(preview).not.toMatch(/Discarded draft|PrivateSurname|Maple|555-0100/);
 });

@@ -41,4 +41,27 @@ describe('Planning tools and the pickup event',()=>{
   assert.match(pages[0].text,/Pickup – #007.*Pickup #007/);
   assert.doesNotMatch(pages[0].text,/26007|Ginkgo/);
  });
+ it('saves Day 2 letters before the wishes and keeps delivery details off every sheet',async()=>{
+  await choose(field('Batch'),'assigned');
+  const preview=$('article[aria-label="Wish list preview"]');
+  await browser.waitUntil(async()=>(await preview.getText()).includes('Entry ID: 001'));
+  const save='Save wish lists · 9 families…';
+  await shot('day-two-preview');
+  const text=await preview.getText();
+  assert.match(text,/4 toys · 2 books · 2 stocking stuffers/);
+  assert.match(text,/Pack both choices, a book and a stocking stuffer for each child/);
+  assert.match(text,/Letters[\s\S]*paint set[\s\S]*Wish list/);
+  assert.doesNotMatch(text,/Alder|Garfield|Gate code|555-0001/);
+  await click(save);
+  await toast(/Wish lists saved/);
+  const pages=await readPdf(newestPdf());
+  assert.match(pages[0].text,/4 toys · 2 books · 2 stocking stuffers.*Pack both choices, a book and a stocking stuffer for each child/);
+  assert.equal(pages.filter(p=>p.text.includes('Page 1 of ')).length,9);
+  for(const p of pages){
+    assert.match(p.text,/Entry ID: \d{3} · Page \d+ of \d+/);
+    assert.doesNotMatch(p.text,/Family Name|Phone Number|Garfield|Alder Test|Gate code|Jaycee Notes|Rudolph Route|Eaton Status/);
+    assert.equal(p.images,0);
+  }
+  assert.match(pages.map(p=>p.text).join(' '),/English translation.*soccer cleats.*Querido Santa.*Wish list/);
+ });
 });
