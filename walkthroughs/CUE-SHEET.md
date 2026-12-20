@@ -1,31 +1,27 @@
 # Walkthrough cue sheet
 
-## From wish lists to packed bags · 0.4.11 Dev
+## From wish lists to packed bags · 0.4.18 Dev
 
-This [silent walkthrough](../site/assets/videos/walkthrough-0.4.11-dev.mp4) runs for 1:50. It uses the Dev app, nine fictional families and the PDFs saved by Mail merge. The page numbers apply to these examples. For each print job, read the ranges on its cover or first check-in sheet.
+The [silent walkthrough](../site/assets/videos/walkthrough-0.4.18-dev.mp4) runs for 1:50. It uses fictional examples from the Dev app and synthetic PDFs. Page ranges and family numbers vary by packet. Always use the ranges on your own cover or first check-in sheet.
 
-[English captions](../site/assets/videos/walkthrough-0.4.11-dev.vtt)
+[English captions](../site/assets/videos/walkthrough-0.4.18-dev.vtt)
 
 | Time | What to do |
 |---|---|
-| 00:00 | Operation Santa, from wish lists to packed bags. Fictional families in 0.4.11 Dev. |
-| 00:04 | Review the import totals before you accept. One of these nine families chose pickup. |
-| 00:09 | Confirm addresses. In Letter review, resolve flags before printing wish lists. |
-| 00:14 | In Mail merge, open Toy sorting. Choose the committee counts and save the toy demand PDF. |
-| 00:20 | Read each toy row by age. Three children aged 6–8 picked art supplies first. Second choices are counted separately. |
-| 00:27 | Choose Volunteers · Wish lists, then Pickup families · Day 1. Save the wish lists for the sorting tables. |
-| 00:33 | Write Pickup #26005 on both bags. Bag 1 of 2 holds gifts for three children. Bag 2 of 2 holds gifts for one. |
-| 00:41 | Pickup labels need a draft route. Check the team count and times, then draft the routes. |
-| 00:46 | Open Mail merge → Print options. Print the alignment test on plain US Letter at 100% and compare it with a label sheet. |
-| 00:53 | Choose Pickup event, then Print pickup packet. Save the PDF for the December 21 check-in team. |
-| 00:59 | Read the first check-in page. In this packet, pages 1–2 go on plain paper and page 3 goes on label stock. |
-| 01:05 | The committee matches each label to the pickup number and bag number. Keep labels and private letters off volunteer tables. |
-| 01:11 | After the final import, check every stop. In Routes, freeze the plan and open Mail merge. |
-| 01:16 | Clear any blockers. Select Route 01 and choose Print full route packet to save its PDF. |
-| 01:22 | Follow the cover. Print page 3 on Avery 5163 labels at 100%, single-sided. Print pages 1–2 and 4–8 on plain paper. |
-| 01:29 | Return to Toy sorting. Save one volunteer PDF in priority order, with unassigned families last. Print it single-sided. |
-| 01:36 | Write “R1 S1 · Bag 1 of 1” on the bag. Tick each child as you pack. At QA, check the contents and initial the sheet. |
-| 01:44 | Match Route 1, Stop 1 and Bag 1 of 1. Apply the label and place the bag with the rest of Route 1. |
+| 00:00 | **From wish lists to packed bags** Follow fictional families through pickup, routing and delivery. |
+| 00:06 | **Check the import** Review the totals and warnings before you accept. Confirm delivery addresses in Address review. |
+| 00:14 | **Review letters** In Mail merge, open Letter review. Check flagged text and uploads before printing. |
+| 00:21 | **Count toys** In Toy sorting, save the committee demand counts. Use both choice tables to set up the shelves. |
+| 00:29 | **Print wish lists** Choose Volunteers · Wish lists, then Pickup families · Day 1. Check for personal details before sharing. |
+| 00:37 | **Pack for Nia** Pack two toys, a book and a stocking stuffer per child. Write “Pickup #007 · Bag 1 of 1”. |
+| 00:45 | **Print for pickup** Open Letter pages. You can print the pickup packet before planning routes. Check who is ready. |
+| 00:53 | **Check holds** Here #013 is ready. Resolve the Airtable issue for #012 and print again before check-in. |
+| 01:01 | **Match the label** Match the pickup number and bag number. The committee keeps labels and private letters off volunteer tables. |
+| 01:09 | **Freeze routes** Check the stops and return times. Freeze the final plan, then open Mail merge to print the team packets. |
+| 01:17 | **Read the cover** For this packet, print page 3 on Avery 5163 at 100%, single-sided. Use plain paper for pages 1–2 and 4–5. |
+| 01:26 | **Keep pages together** Save Day 2 wish lists in priority order. Check each Entry ID and page count. Read the letters and parent notes first. |
+| 01:35 | **Pack both choices** Match Quin’s first name to the wish list. Check off each child. A second volunteer checks the bag and initials the sheet. |
+| 01:43 | **Stage the bags** Match R1 S1 to Route 1, Stop 1. Check the bag number, apply the label and stage it with Route 1. |
 
 ## Recorded runs (2026-12-03, both on ~/Desktop)
 

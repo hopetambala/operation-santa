@@ -1,6 +1,6 @@
 # Feature inventory
 
-Every screen, button, setting, file format and flow a person can use in the Operation Santa desktop app, as of 2026-11-04 (working tree on `main` after `bf1d50d`, including uncommitted changes from the parallel session). It's for maintainers: it's excluded from the public site build (see `_config.yml`).
+Every screen, button, setting, file format and flow a person can use in the Operation Santa desktop app, with pickup printing and toy sorting updated for 0.4.18. It's for maintainers: it's excluded from the public site build (see `_config.yml`).
 
 **How it was built:** by reading `apps/desktop/src/*.tsx|ts` and `apps/desktop/src-tauri/src/main.rs`, then checking each flow against the E2E specs in `e2e/specs/` and the unit tests in `apps/desktop/src/model.test.ts` and `updates.test.ts`.
 
@@ -18,10 +18,10 @@ Features cut on 2026-10-30 aren't listed and aren't documented anywhere on the s
 |---|---|---|---|---|---|
 | Install from the macOS DMG, TestFlight or the Windows installer | outside the app | `docs/RELEASE.md`, `.github/workflows/release.yml` | C, RP, LC, PL | none (release checklist is manual) | `start-here/install.md` |
 | Update offer at launch: **Install and restart** / **Later** | banner under the page title | `main.tsx`, `updates.ts`, `main.rs` `restart_app` | C | `updates.e2e.ts`, unit | `start-here/install.md` |
-| **Check for updates** | Settings ▸ "Your season, on your device" | `more.tsx`, `main.tsx` `checkUpdates` | C | `updates.e2e.ts` | `start-here/install.md` |
+| **Check for updates** | Season menu | `more.tsx`, `main.tsx` `checkUpdates` | C | `updates.e2e.ts` | `start-here/install.md` |
 | Updates paused Dec 20–26 | automatic | `updates.ts` `updateWindowOpen` | everyone | unit | `start-here/install.md`, `christmas-eve/north-pole.md` |
 | Demo season with fictional families (test and guide builds only) | none in the app | `main.tsx`, `solver.ts` `demo`, `model.ts` `demoSeason` | everyone | `scope.e2e.ts` (runs on it) | `start-here/tour.md` |
-| Top bar: tab icons, badges, bell (open tasks), save state, **Import families** / **Plan routes** shortcut, avatar menu | every page | `main.tsx` | everyone | `scope.e2e.ts` (tab names) | `start-here/tour.md` |
+| Sidebar with Import, Routes and Mail merge, remaining work, save state and season menu | every page | `main.tsx` | everyone | `scope.e2e.ts` (tab names) | `start-here/tour.md` |
 | "Leave a note for the next person" reason prompt (8 reasons, "other" needs text) | appears only for a change to a printed route | `main.tsx` `withReason`, `model.ts` `needsReason` | C, RP, LC | `planning-and-pickup.e2e.ts`, unit | `routing/late-changes.md`, `start-here/tour.md` |
 | Error banner and toasts | every page | `main.tsx` | everyone | none | `reference/troubleshooting.md` |
 
@@ -130,7 +130,7 @@ Features cut on 2026-10-30 aren't listed and aren't documented anywhere on the s
 
 | Feature | Where in the app | Code | Who | Evidence | Guide |
 |---|---|---|---|---|---|
-| Toy demand counts, Day 1 pickup batch, priority groups, private letters and Day 2 wish lists named by route and stop (with QA line) | Mail merge → Toy sorting | `sorting.ts`, `ToySorting.tsx`, `printing.ts` | C, PL | `sorting.test.ts` | `printing/toy-sorting.md` |
+| Toy demand, Day 1 pickup and Day 2 priority batches, first names, two choices, parent notes, QA initials, private letters and per-family Day 2 letter pages | Mail merge → Toy sorting | `sorting.ts`, `ToySorting.tsx`, `printing.ts` | C, PL | `sorting.test.ts` | `printing/toy-sorting.md` |
 | Banner: "Ready to print N routes" or "Before printing: …", **Details**; job button (**Review N letters**, **Confirm N addresses**, …) | Mail merge | `mailmerge.tsx`, `printing.ts` `printCheck`, `model.ts` `checks` | PL | `airtable-export.e2e.ts`, unit | `printing/print-center.md` |
 | **Print all routes…** / **One PDF per route…** (Print options) / **Print full route packet…** | Mail merge | `mailmerge.tsx`, `printing.ts` | PL | `airtable-export.e2e.ts`, `journey.e2e.ts` | `printing/print-center.md` |
 | "Two-sided on plain paper (each family starts on a new sheet)" | Mail merge ▸ Print options | `mailmerge.tsx`, `printing.ts` `pad` | PL | none | `printing/print-center.md` |
@@ -142,7 +142,7 @@ Features cut on 2026-10-30 aren't listed and aren't documented anywhere on the s
 | **Reprint changed routes (N)…** (one PDF of the stale packets) | Mail merge | `mailmerge.tsx` | PL | none | `printing/reprints.md` |
 | **Print changed pages…** (sheet, manifest, labels and only changed letters) | Mail merge | `printing.ts` `replacement` | PL | `journey.e2e.ts`, unit | `printing/reprints.md` |
 | "Call these teams" with **Copy call list** | Mail merge | `mailmerge.tsx` `diffText` | C, PL | none | `printing/reprints.md` |
-| **Print pickup packet…**: check-in sheet, letters, labels | Mail merge ▸ Pickup event | `printing.ts` `pickupPacket` | C, PL | `planning-and-pickup.e2e.ts` | `printing/pickup-event.md` |
+| **Print pickup packet…** before or after routing, ready families, holds, short IDs, check-in sheet, letters and labels | Mail merge ▸ Letter pages ▸ Pickup event | `mailmerge.tsx`, `printing.ts` `pickupPacket` | C, PL | `season-run.e2e.ts`, `planning-and-pickup.e2e.ts` | `printing/pickup-event.md` |
 | **Coordinator holds (N)** | Mail merge ▸ Extra printouts (Advanced) | `printing.ts` `letterProof` | C | none | `printing/pickup-event.md`, `sign-ups/letter-cleanup.md` |
 | **MyRouteOnline CSV** (Entry ID + address, home families only) | Mail merge ▸ Extra printouts (Advanced) | `importer.ts` `fallbackCsv` | C, RP | `scope.e2e.ts` (present), unit | `printing/myrouteonline-fallback.md` |
 

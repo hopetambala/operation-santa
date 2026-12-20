@@ -9,6 +9,7 @@ import {
   duration,
   letterOf,
   needsLook,
+  paperEntryId,
   plural,
   reviewQueue,
   routeStats,
@@ -60,19 +61,52 @@ function Letter({ family, title }: { family: Family; title: string }) {
       <strong>{title}</strong>
       <h3>{family.name} family</h3>
       <p>{address(family)}</p>
-      {familyNotes(family,true).map(({title,lines}) => <section key={title}>
-        <b>{title}</b>
-        {lines.map((line,i) => <p key={i}>{line}</p>)}
-      </section>)}
+      {familyNotes(family, family.mode === "home").map(({ title, lines }) => (
+        <section key={title}>
+          <b>{title}</b>
+          {lines.map((line, i) => (
+            <p key={i}>{line}</p>
+          ))}
+        </section>
+      ))}
       {family.children.map((child) => (
         <section key={child.id}>
           <b>
-            {child.name} · Age {child.age} · {child.first} or {child.second}
+            {child.name} · Age {child.age} · First choice: {child.first || "—"} · Second choice:{" "}
+            {child.second || "—"}
           </b>
           <p className="letter-copy">{letterOf(child)}</p>
         </section>
       ))}
     </article>
+  );
+}
+
+export function Pickup({ season }: { season: Season }) {
+  // Both fictional pickup families are ready at import. Use check-in order.
+  const families = sortingPlan(season).batches.pickup;
+  const [index, setIndex] = useState(0);
+  const family = families[index];
+  return (
+    <div className="sample-main">
+      <div className="stop-tools">
+        <label>
+          Pickup event
+          <select value={index} onChange={(e) => setIndex(Number(e.target.value))}>
+            {families.map((f, i) => (
+              <option key={f.id} value={i}>
+                {f.name} · #{paperEntryId(f)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <PdfButton season={season} pickup={families.length} />
+      </div>
+      <p role="status">
+        The pickup packet includes check-in, letters and labels. Keep it with the committee.
+      </p>
+      <Letter family={family} title={"Pickup · #" + paperEntryId(family)} />
+    </div>
   );
 }
 
@@ -161,6 +195,7 @@ export function start(container: HTMLElement, close: () => void, scene?: string)
     const [index, setIndex] = useState(scene === "comparison" ? 1 : 0);
     const [position, setPosition] = useState(0);
     const [message, setMessage] = useState("");
+    const [pickup, setPickup] = useState(false);
     const [review, setReview] = useState(false);
     const [packed, setPacked] = useState(new Set<string>());
     const imported = season.imports.length > 0;
@@ -184,11 +219,13 @@ export function start(container: HTMLElement, close: () => void, scene?: string)
       if (container.getBoundingClientRect().top < 0) container.scrollIntoView({ block: "start" });
     }, [stage, view]);
     function navigate(mode: View) {
-      setView(mode === "Mail merge" && !planned ? "Toy sorting" : mode);
+      setView(mode);
+      setPickup(false);
       setReview(false);
       setMessage("");
     }
     function selectRoute(i: number) {
+      setPickup(false);
       setIndex(i);
       setPosition(0);
       setMessage("");
@@ -279,11 +316,7 @@ export function start(container: HTMLElement, close: () => void, scene?: string)
           {routeMode && planned && teamCount}
           {mail && (
             <div role="group" aria-label="Mail merge pages">
-              <button
-                disabled={!planned}
-                aria-pressed={view === "Mail merge" && !review}
-                onClick={() => navigate("Mail merge")}
-              >
+              <button aria-pressed={view === "Mail merge" && !review} onClick={() => navigate("Mail merge")}>
                 Letter pages
               </button>
               <button
@@ -360,6 +393,8 @@ export function start(container: HTMLElement, close: () => void, scene?: string)
               }}
               onFinish={reset}
             />
+          ) : view === "Mail merge" && !review && !planned ? (
+            <Pickup season={season} />
           ) : !planned && !review ? (
             <div className="sample-main">
               <h2>Plan {season.families.length - pickups} deliveries</h2>
@@ -410,20 +445,30 @@ export function start(container: HTMLElement, close: () => void, scene?: string)
           ) : (
             <div className="sample-grid">
               <label className="route-picker">
-                Route
-                <select value={index} onChange={(e) => selectRoute(Number(e.target.value))}>
+                {routeMode ? "Route" : "Packet"}
+                <select
+                  value={pickup ? "pickup" : index}
+                  onChange={(e) =>
+                    e.target.value === "pickup" ? setPickup(true) : selectRoute(Number(e.target.value))
+                  }
+                >
                   {season.routes.map((r, i) => (
                     <option key={r.number} value={i}>
                       {r.label} · {duration(routeStats(r, season).total)}
                     </option>
                   ))}
+                  {mail && <option value="pickup">Pickup event</option>}
                 </select>
               </label>
               <div role="group" aria-label="Routes" className="sample-list">
                 {season.routes.map((r, i) => {
                   const info = routeStats(r, season);
                   return (
-                    <button key={r.number} aria-pressed={i === index} onClick={() => selectRoute(i)}>
+                    <button
+                      key={r.number}
+                      aria-pressed={!pickup && i === index}
+                      onClick={() => selectRoute(i)}
+                    >
                       <strong>
                         <i style={{ background: colors[i] }} />
                         {r.label}
@@ -434,76 +479,86 @@ export function start(container: HTMLElement, close: () => void, scene?: string)
                     </button>
                   );
                 })}
-              </div>
-              <div className="sample-main">
-                <div className="stop-tools">
-                  <label>
-                    Stop
-                    <select
-                      value={position}
-                      onChange={(e) => {
-                        setPosition(Number(e.target.value));
-                        setMessage("");
-                      }}
-                    >
-                      {stops.map(({ stopLabel, f }, i) => (
-                        <option key={f.id} value={i}>
-                          {stopLabel} · {f.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  {routeMode ? (
-                    <>
-                      <div className="stop-arrows">
-                        <button
-                          aria-label="Move stop earlier"
-                          disabled={position === 0}
-                          onClick={() => shift(-1)}
-                        >
-                          <ArrowUp />
-                        </button>
-                        <button
-                          aria-label="Move stop later"
-                          disabled={position === stops.length - 1}
-                          onClick={() => shift(1)}
-                        >
-                          <ArrowDown />
-                        </button>
-                      </div>
-                      <button className="next" onClick={() => navigate("Mail merge")}>
-                        View letters
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      {!blocked && <PdfButton key={index} season={season} route={route} />}
-                      {flagged ? (
-                        <button className="next" onClick={() => setReview(true)}>
-                          Review 1 letter
-                        </button>
-                      ) : (
-                        <button className="next" onClick={() => navigate("Toy sorting")}>
-                          Sort toys
-                        </button>
-                      )}
-                    </>
-                  )}
-                </div>
-                <p role="status">
-                  {message ||
-                    (routeMode
-                      ? "Change the team count to re-plan, or use the arrows to move a stop."
-                      : blocked
-                        ? "Review the flagged letter before saving this packet."
-                        : "Choose a stop to see its letter page.")}
-                </p>
-                {routeMode ? (
-                  <MapPreview season={season} index={index} />
-                ) : (
-                  <Letter family={stop.f} title={route.label + " · Stop " + stop.stopLabel} />
+                {mail && (
+                  <button aria-pressed={pickup} onClick={() => setPickup(true)}>
+                    <strong>Pickup event</strong>
+                    <span>{plural(pickups, "family", "families")}</span>
+                  </button>
                 )}
               </div>
+              {pickup ? (
+                <Pickup season={season} />
+              ) : (
+                <div className="sample-main">
+                  <div className="stop-tools">
+                    <label>
+                      Stop
+                      <select
+                        value={position}
+                        onChange={(e) => {
+                          setPosition(Number(e.target.value));
+                          setMessage("");
+                        }}
+                      >
+                        {stops.map(({ stopLabel, f }, i) => (
+                          <option key={f.id} value={i}>
+                            {stopLabel} · {f.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {routeMode ? (
+                      <>
+                        <div className="stop-arrows">
+                          <button
+                            aria-label="Move stop earlier"
+                            disabled={position === 0}
+                            onClick={() => shift(-1)}
+                          >
+                            <ArrowUp />
+                          </button>
+                          <button
+                            aria-label="Move stop later"
+                            disabled={position === stops.length - 1}
+                            onClick={() => shift(1)}
+                          >
+                            <ArrowDown />
+                          </button>
+                        </div>
+                        <button className="next" onClick={() => navigate("Mail merge")}>
+                          View letters
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        {!blocked && <PdfButton key={index} season={season} route={route} />}
+                        {flagged ? (
+                          <button className="next" onClick={() => setReview(true)}>
+                            Review 1 letter
+                          </button>
+                        ) : (
+                          <button className="next" onClick={() => navigate("Toy sorting")}>
+                            Sort toys
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
+                  <p role="status">
+                    {message ||
+                      (routeMode
+                        ? "Change the team count to re-plan, or use the arrows to move a stop."
+                        : blocked
+                          ? "Review the flagged letter before saving this packet."
+                          : "Choose a stop to see its letter page.")}
+                  </p>
+                  {routeMode ? (
+                    <MapPreview season={season} index={index} />
+                  ) : (
+                    <Letter family={stop.f} title={route.label + " · Stop " + stop.stopLabel} />
+                  )}
+                </div>
+              )}
             </div>
           )}
           {!planned && view === "Routes" && message && <p role="alert">{message}</p>}

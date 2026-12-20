@@ -15,7 +15,7 @@ If you’re driving a route on Christmas Eve, use the [team packet]({{ '/christm
 
 ## Mac
 
-Install from **TestFlight** if you can. If TestFlight doesn't work for you, use the download (DMG) instead.
+For the 2026 season, use the [Mac download (DMG)](#from-the-download-dmg) unless your coordinator has invited you to TestFlight. Check the version with your coordinator before printing. Apple may still be reviewing the latest build.
 
 ### From TestFlight
 
@@ -27,7 +27,7 @@ TestFlight updates the app for you. TestFlight builds expire after 90 days, so t
 
 ### From the download (DMG)
 
-1. Open [GitHub Releases](https://github.com/hopetambala/operation-santa/releases) and find the version marked **Latest**.
+1. Open [GitHub Releases](https://github.com/hopetambala/operation-santa/releases/latest) to see the latest version.
 2. Under **Assets**, click the file ending in `.dmg`.
 3. Open the downloaded file. A window shows the Operation Santa icon and an Applications folder.
 4. Drag **Operation Santa** onto **Applications**.
@@ -35,7 +35,7 @@ TestFlight updates the app for you. TestFlight builds expire after 90 days, so t
 
 ## Windows
 
-1. Open [GitHub Releases](https://github.com/hopetambala/operation-santa/releases) and find the version marked **Latest**.
+1. Open [GitHub Releases](https://github.com/hopetambala/operation-santa/releases/latest) to see the latest version.
 2. Under **Assets**, click the file ending in `-setup.exe`.
 3. Open the downloaded file.
 4. Windows may show a blue box saying it "protected your PC". This is expected: the 2026 Windows installer isn't signed. Click **More info**, then **Run anyway**.

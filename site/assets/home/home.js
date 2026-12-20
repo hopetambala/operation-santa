@@ -115,9 +115,9 @@ const scenes = [
   {
     id: "sorting",
     title: "Prepare toy wish lists",
-    alt: "A toy sorting list groups each child's toy choices by bag without printing names.",
-    focus: [578, 513, 688],
-    mobile: [532, 515, 526],
+    alt: "Pickup #018 lists Alex and Sam, each with two toy choices and a box to check when packed.",
+    focus: [578, 432, 688],
+    mobile: [532, 429, 526],
     target: [63, 78],
   },
   {

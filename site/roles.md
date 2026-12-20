@@ -29,7 +29,7 @@ Owns the season file and its passphrase, imports sign-ups, decides on late chang
 
 ## Toy sorting lead
 
-[Count toy demand, pack pickup families on Day 1 and prepare the Day 2 tables]({{ '/printing/toy-sorting/' | relative_url }}). Hand out wish lists named by route and stop, and keep full letters and labels with the committee.
+[Count toy demand, pack pickup families on Day 1 and prepare the Day 2 tables]({{ '/printing/toy-sorting/' | relative_url }}). Match Day 1 bags by pickup number and Day 2 bags by route and stop. Give sorters only the checked wish lists. Keep private letters and labels with the committee.
 
 ## Route planner
 
