@@ -24,7 +24,7 @@ What's recorded: imports and syncs, family edits and merges, address pins, flag 
 
 ## Find a change
 
-Each row's **Change** column says what changed, for example "route: Unrouted → Route 01". Long values are shortened; hover over one to see all of it.
+Each row's **Change** column says what changed, for example "route: Unrouted → Route 02". Long values are shortened; hover over one to see all of it.
 
 Type in "Entry ID, route, field, reason…" to filter: an Entry ID like `26014`, a route like `Route 05` (it finds families moved onto or off that route), a word like `frozen`, a reason like `added late`, or a person's name. The page shows the newest 500 matches.
 

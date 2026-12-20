@@ -69,7 +69,7 @@ If there aren't enough teams, a yellow note stays under the controls: "12 famili
 - **special routes** and their families;
 - **pinned families** on the route they're pinned to;
 - **buildings together**: every family at one address stays on one route, one after another, with labels like 3a, 3b and 3c. Navigation uses one stop for the building.
-- **route numbers**: until any route is printed, each plan numbers the routes 1, 2, 3… with no gaps (a 22-route plan made from a 45-route draft runs 1–22), and each team stays with its route. Once a route is printed, a route keeps its number when it keeps most of its families, because the packets say it;
+- **route numbers** start at 02. For example, 22 teams get Routes 02–23. Stop numbers start at 1 on each route. Re-planning closes gaps unless a route has printed, a family is pinned, or a route is locked or special. In those cases, routes keep their numbers when they keep most of their families. A printed, pinned, locked or special Route 01 from an older season keeps its number.
 - each route's **team**, on the same terms.
 
 Out-of-area families are never put on ordinary routes; they wait for a special route or pickup.

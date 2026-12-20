@@ -1,7 +1,7 @@
 import {describe,expect,it} from 'vitest';
 import {parseRows,mergeImport} from './importer';
 import {emptySeason,snapshot,diffSincePrint,printState,reviewReason,routeStats,issues,type Season} from './model';
-import {demo,solve,planMessage} from './solver';
+import {demo,solve,planMessage,nextRouteNumber} from './solver';
 import {packet,pickupPacket} from './printing';
 import {teamsNotIn,removeTeams} from './workflow';
 import {stepWork,stepsDone} from './onboarding';
@@ -31,8 +31,33 @@ describe('Letters say "Route 3 · Stop 5", so a late change reprints only the st
  it('a route printed before this change doesn’t turn stale on its own',()=>{const s=demo();printAll(s);const r=s.routes[0];const p=s.prints.find(p=>p.route===r.number)!;p.snapshot=p.snapshot.replace(/"stop":"([^"]+)"/g,(_,x)=>`"stop":"${x} of ${r.ids.length}"`);expect(printState(r,s)).toBe('Up to date');});
 });
 
-describe('Routes are numbered 1 to N until something prints',()=>{
- it('a re-plan with fewer teams leaves no gaps in the route numbers',()=>{const s=demo();s.settings.fleetMode='fixed';s.settings.fleet=8;s.routes=solve(s).routes;s.routes.forEach((r,i)=>{r.number=10+i*5;r.label=`Route ${r.number}`;});s.settings.fleet=5;const next=solve(s).routes.filter(r=>r.kind==='normal');expect(next.map(r=>r.number)).toEqual([1,2,3,4,5]);expect(next.map(r=>r.label)).toEqual(['Route 01','Route 02','Route 03','Route 04','Route 05']);});
+describe('Route numbering starts at 02',()=>{
+ it('leaves 01 free when adding a special route or filling a gap',()=>{
+  expect(nextRouteNumber(new Set())).toBe(2);
+  expect(nextRouteNumber(new Set([2,4]))).toBe(3);
+ });
+ it('plans two routes with the first stop on each still numbered 1',()=>{
+  const s=demo(12);s.routes=[];
+  const result=solve(s,{fleet:2});
+  expect(result.fleet).toBe(2);
+  expect(result.routes.map(r=>r.number)).toEqual([2,3]);
+  for(const r of result.routes)expect(routeStats(r,s).stops[0].stopLabel).toMatch(/^1[a-z]?$/);
+ });
+ it.each(['draft','printed','locked','pinned','other locked'])('handles Route 01 in an older %s plan',state=>{
+  const s=demo(24);s.routes=solve(s,{fleet:2}).routes;
+  const first=s.routes[0];first.number=1;first.label='Route 01';
+  if(state==='printed')printAll(s);
+  if(state==='locked')first.locked=true;
+  if(state==='pinned')first.pinned=[first.ids[0]];
+  if(state==='other locked')s.routes[1].locked=true;
+  const next=solve(s,{fleet:2}).routes;
+  expect(new Set(next.map(r=>r.number)).size).toBe(2);
+  expect(next.flatMap(r=>r.ids).sort()).toEqual(s.routes.flatMap(r=>r.ids).sort());
+  const legacy=next.find(r=>r.number===1);
+  if(state==='draft'||state==='other locked')expect(legacy).toBeUndefined();
+  else expect(legacy).toMatchObject({label:'Route 01',team:first.team,ids:first.ids});
+ });
+ it('a re-plan with fewer teams leaves no gaps in the route numbers',()=>{const s=demo();s.settings.fleetMode='fixed';s.settings.fleet=8;s.routes=solve(s).routes;s.routes.forEach((r,i)=>{r.number=10+i*5;r.label=`Route ${r.number}`;});s.settings.fleet=5;const next=solve(s).routes.filter(r=>r.kind==='normal');expect(next.map(r=>r.number)).toEqual([2,3,4,5,6]);expect(next.map(r=>r.label)).toEqual(['Route 02','Route 03','Route 04','Route 05','Route 06']);});
  it('each team stays with its route when the numbers close up',()=>{const s=demo();s.settings.fleetMode='fixed';s.settings.fleet=6;s.routes=solve(s).routes;s.routes.forEach((r,i)=>{r.number=20+i*3;});const before=new Map(s.routes.map(r=>[r.ids.join(),r.team]));const next=solve(s).routes;for(const r of next)if(before.has(r.ids.join()))expect(r.team).toBe(before.get(r.ids.join()));});
  it('once a route has printed, numbers stay as they were',()=>{const s=demo();s.settings.fleetMode='fixed';s.settings.fleet=6;s.routes=solve(s).routes;s.routes.forEach((r,i)=>{r.number=20+i*3;});printAll(s);const nums=solve(s).routes.map(r=>r.number);expect(nums.some(n=>n>6)).toBe(true);});
 });

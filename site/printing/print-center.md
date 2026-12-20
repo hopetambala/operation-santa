@@ -39,7 +39,7 @@ See [Your team packet]({{ '/christmas-eve/team-lead/' | relative_url }}) for how
 
 On the left, every route has a row with its number and colour, how many families it has, and how many problems ("1 problem"). Click a route to see its pages on the right. A route's header shows its team, families, bags and time, the problems on that route, and a button for each fix, such as **Review 2 letters**.
 
-Below the header, each family's letter page appears in stop order, the way it will print, under a green bar saying "Route 01 · Stop 1a". If one of a family's letters still needs a look, a note above the page says so. The note doesn't print.
+Below the header, each family's letter page appears in stop order, the way it will print, under a green bar saying "Route 02 · Stop 1a". If one of a family's letters still needs a look, a note above the page says so. The note doesn't print.
 
 ### Problems that block printing
 
