@@ -17,7 +17,7 @@ description: "What the route planner does when you press Plan routes, and why it
 
 The planner builds each route as **one neighbourhood**, then puts that neighbourhood's stops in a sensible driving order. Only after that does it even out how long the routes take, and it won't send a team across town to save another team a few minutes.
 
-The app carries a Pasadena-area road map on your computer. It estimates travel separately in each direction, including the drive back to the North Pole. Distances, times and route lines use the same selected road legs. Planning sends no addresses or pins to a routing service. Viewing the street background can request map tiles. [Privacy and what leaves the computer]({{ '/reference/privacy/' | relative_url }})
+The app carries a Pasadena-area road map on your computer. It estimates travel separately in each direction, including the drive back to the North Pole. Distances, times and route lines use the same selected road legs. Planning sends no addresses or pins to a routing service. The route planner draws its own street map offline. Address review can request map tiles. [Privacy and what leaves the computer]({{ '/reference/privacy/' | relative_url }})
 
 ## The steps
 
@@ -31,9 +31,14 @@ The app carries a Pasadena-area road map on your computer. It estimates travel s
    2. bring routes that run past the target (for example 3h 15m) back under it;
    3. even out route lengths a little;
    4. cut driving.
-7. **Leave out what can't fit.** If a route is still over the hard limit, the stop that costs it the most is taken off and tried on every other route. A stop that fits nowhere is listed as unrouted, with a note to add teams.
+7. **Check the round trip before leaving anyone off.** For up to 15 buildings, the planner finds the fastest estimated order for that team’s stops, including the return to the North Pole. For larger routes it tries improving both the current order and a fresh order. If a route is still too long, it takes off the unpinned stop that saves the most time and tries to fit it back into the plan. Families still waiting appear in the list of deliveries without a route.
+8. **Reduce driving between neighbourhoods.** Once everyone fits, nearby teams can trade one or two buildings at a time. The planner keeps changes that reduce total driving, stay within the draft’s range of route times and keep the same number of routes over target or fewer. It checks both orders again.
 
 Locked routes, special routes and pinned families stay where you put them.
+
+For an existing route with the same stops, the planner keeps the order unless the change saves at least 15 seconds and 5% of the driving on the legs that change. If the existing order runs past the target or a deadline, even a small saving counts. This check keeps a route from flipping direction over a few seconds.
+
+A pin on a rooftop can sit closer to a back alley than to the front door. The planner prefers a nearby road with the street name on the address. When two roads are plausible, the planner checks that a change to an on-target route saves time from either approach. If you set a pin by hand, the nearest mapped road takes priority.
 
 ## Why it works this way
 
@@ -52,6 +57,6 @@ In those tests the longest and shortest routes differed by about 15 to 34 minute
 
 ## What it doesn't know
 
-- **Street conditions.** Estimated driving times use the bundled road data and its speed profile. Traffic, roadworks and closures can change travel on Christmas Eve. Open a packet’s navigation QR code for current directions.
+- **Street conditions.** The planner counts partial blocks and allows time for junctions and slowing down. If two stops share a road access point, check both pins in the route notes. Traffic, roadworks and closures can change travel on Christmas Eve. Open a packet’s navigation QR code for current directions.
 - **Coverage.** If a pin is more than 300 metres from a connected mapped street or has no driving route, review the address and pin before planning. Existing plans keep their earlier estimates until you plan again.
 - **Local knowledge.** Move a stop by hand when a coordinator has better information about access or the evening’s schedule. [Adjust by hand]({{ '/routing/route-planner/#adjust-by-hand' | relative_url }})

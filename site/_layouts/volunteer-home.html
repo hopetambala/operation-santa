@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Operation Santa · Volunteer guides</title>
+    <link rel="icon" href="{{ '/assets/images/opsanta-mark.svg' | relative_url }}" />
+    <link rel="stylesheet" href="{{ '/assets/home/home.css' | relative_url }}" />
+    <script src="{{ '/assets/home/home.js' | relative_url }}" defer></script>
+    <link rel="preload" as="image" data-frame="address" href="{{ '/assets/home/demo/address.webp' | relative_url }}" />
+    <link rel="preload" as="image" data-frame="comparison" href="{{ '/assets/home/demo/comparison.webp' | relative_url }}" />
+    <link rel="preload" as="image" data-frame="families" href="{{ '/assets/home/demo/families.webp' | relative_url }}" />
+    <link rel="preload" as="image" data-frame="letters" href="{{ '/assets/home/demo/letters.webp' | relative_url }}" />
+    <link rel="preload" as="image" data-frame="routes" href="{{ '/assets/home/demo/routes.webp' | relative_url }}" />
+    <link rel="preload" as="image" data-frame="sorting" href="{{ '/assets/home/demo/sorting.webp' | relative_url }}" />
+  </head>
+  <body id="top">
+    <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></symbol>
+      <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+      <symbol id="download" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4" />
+      </symbol>
+      <symbol id="search" viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="7.5" />
+        <path d="m16 16 5 5" />
+      </symbol>
+      <symbol id="calendar" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="16" rx="2" />
+        <path d="M7 3v4m10-4v4M3 10h18" />
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></symbol>
+      <symbol id="menu" viewBox="0 0 24 24"><path d="M3 7h18M3 17h18" /></symbol>
+      <symbol id="play" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          d="M6 4.6q0-2 1.7-1L21 11.1q1.5.9 0 1.8L7.7 20.4q-1.7 1-1.7-1z"
+          stroke="none"
+        />
+      </symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4" /></symbol>
+    </svg>
+    <header>
+      <a class="brand" href="#top">
+        <img src="{{ '/assets/images/opsanta-mark.svg' | relative_url }}" width="42" height="42" alt="" />
+        <span>Operation Santa<small>Pasadena Jaycees</small></span>
+      </a>
+      <nav id="navigation" aria-label="Main">
+        <details>
+          <summary>
+            Guides <svg><use href="#down" /></svg>
+          </summary>
+          <div>
+            <a href="{{ '/start-here/' | relative_url }}">Set up the app</a>
+            <a href="#guides">The three steps</a>
+            <a href="{{ '/printing/toy-sorting/' | relative_url }}">Toy sorting</a>
+            <a href="{{ '/christmas-eve/' | relative_url }}">Christmas Eve</a>
+            <a href="{{ '/after-the-season/' | relative_url }}">After the season</a>
+          </div>
+        </details>
+        <details>
+          <summary>
+            By role <svg><use href="#down" /></svg>
+          </summary>
+          <div>
+            <a href="{{ '/roles/#coordinator' | relative_url }}">Coordinator</a>
+            <a href="{{ '/roles/#route-planner' | relative_url }}">Route planner</a>
+            <a href="{{ '/roles/#letter-cleaner' | relative_url }}">Letter cleaner</a>
+            <a href="{{ '/roles/#print-lead' | relative_url }}">Print lead</a>
+            <a href="{{ '/roles/#toy-sorting-lead' | relative_url }}"
+              >Toy sorting lead</a
+            >
+            <a href="{{ '/christmas-eve/team-lead/' | relative_url }}"
+              >Santa team lead</a
+            >
+          </div>
+        </details>
+        <a href="#season">Season calendar</a>
+        <a href="{{ '/reference/' | relative_url }}">Reference</a>
+      </nav>
+      <div class="tools">
+        <button id="find" aria-label="Search guides">
+          <svg><use href="#search" /></svg><span>Search</span><kbd>⌘ K</kbd>
+        </button>
+        <a class="download" href="https://github.com/hopetambala/operation-santa/releases"
+          ><svg><use href="#download" /></svg>Download<span> the app</span></a
+        >
+        <button id="toggle" aria-label="Menu" aria-expanded="false" aria-controls="navigation">
+          <svg><use href="#menu" /></svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section class="hero">
+        <a class="edition" href="#season"
+          ><svg><use href="#calendar" /></svg>2026 season <svg><use href="#down" /></svg
+        ></a>
+        <h1>
+          <span
+            >From letters <i class="letter" aria-hidden="true"></i><br class="mobile" />
+            to routes <i class="map" aria-hidden="true"></i><br class="desktop" />
+            to gifts <i class="gifts" aria-hidden="true"></i><br class="mobile" />
+            at every door.</span
+          >
+        </h1>
+        <p>Plan Christmas Eve deliveries in Pasadena. Practice with fictional families.</p>
+        <div class="actions">
+          <button class="primary" id="try" aria-controls="practice" aria-expanded="false">Try the app <svg><use href="#arrow"/></svg></button>
+          <button id="watch">
+            <svg><use href="#play" /></svg>Watch the tour <span>1:50</span>
+          </button>
+        </div>
+        <div class="shortcut">
+          <a href="{{ '/christmas-eve/team-lead/' | relative_url }}"
+            ><span>Leading a Santa team?</span
+            ><strong
+              >View your packet guide <svg><use href="#arrow" /></svg></strong
+          ></a>
+        </div>
+      </section>
+
+      <section id="demo" class="panorama" aria-label="Operation Santa demo with fictional families">
+        <div class="window" id="preview">
+          <div class="titlebar">
+            <strong
+              ><img src="{{ '/assets/images/opsanta-mark.svg' | relative_url }}" width="22" height="22" alt="" />App preview</strong
+            >
+            <span id="caption">Compare team routes</span>
+            <div class="transport">
+              <button id="back" aria-label="Previous demo step">
+                <svg><use href="#down" /></svg>
+              </button>
+              <button id="playback" aria-label="Pause demo">
+                <svg><use href="#pause" /></svg>
+              </button>
+              <button id="forward" aria-label="Next demo step">
+                <svg><use href="#down" /></svg>
+              </button>
+            </div>
+          </div>
+          <div id="chapters" role="group" aria-label="Choose a demo step"></div>
+          <button class="stage" aria-label="Try this step with sample families" aria-controls="practice">
+            <img class="screen" src="{{ '/assets/home/demo/routes.webp' | relative_url }}" alt="Route 01 and six numbered stops on the map" />
+            <svg id="pointer" viewBox="0 0 32 36" aria-hidden="true">
+              <path d="M3 2L28 20L16 21L10 32Z" fill="#191a19" stroke="white" stroke-width="2.2" />
+            </svg>
+            <span id="click"></span>
+          </button>
+        </div>
+        <div class="window" id="practice" role="region" aria-label="Interactive sample season" tabindex="-1" hidden></div>
+      </section>
+
+      <section class="content" id="guides">
+        <div class="heading">
+          <h2>Three steps in the app</h2>
+          <a href="{{ '/roles/' | relative_url }}"
+            >Find your role <svg><use href="#arrow" /></svg
+          ></a>
+        </div>
+        <p class="setup">New coordinator? <a href="{{ '/start-here/' | relative_url }}">Set up the app</a></p>
+        <div class="steps">
+          <a href="{{ '/sign-ups/' | relative_url }}"
+            ><strong
+              >1. Import <svg><use href="#arrow" /></svg></strong
+            >Bring in family sign-ups and check each delivery address.</a
+          >
+          <a href="{{ '/routing/' | relative_url }}"
+            ><strong
+              >2. Routes <svg><use href="#arrow" /></svg></strong
+            >Add Santa teams and plan the stops for each team.</a
+          >
+          <a href="{{ '/mail-merge/' | relative_url }}"
+            ><strong
+              >3. Mail merge <svg><use href="#arrow" /></svg></strong
+            >Check letters, prepare toy lists and print team packets.</a
+          >
+        </div>
+      </section>
+      <section class="content" id="season">{{ content }}</section>
+    </main>
+    <footer>
+      <strong>Operation Santa · Pasadena Jaycees</strong>
+      <span
+        >Only fictional families appear in these examples.
+        <a href="{{ '/reference/privacy/' | relative_url }}">Privacy guide</a></span
+      >
+    </footer>
+    <dialog id="tour" aria-labelledby="tour-title">
+      <div class="heading">
+        <h2 id="tour-title">Operation Santa walkthrough</h2>
+        <button aria-label="Close video">
+          <svg><use href="#close" /></svg>
+        </button>
+      </div>
+      <video
+        controls
+        playsinline
+        preload="none"
+        poster="{{ '/assets/videos/walkthrough-0.4.11-dev-poster.jpg' | relative_url }}"
+        src="{{ '/assets/videos/walkthrough-0.4.11-dev.mp4' | relative_url }}"
+      >
+        <track
+          kind="captions"
+          srclang="en"
+          label="English"
+          src="{{ '/assets/videos/walkthrough-0.4.11-dev.vtt' | relative_url }}"
+        />
+      </video>
+      <p>
+        Silent tour · 0.4.11 Dev · Fictional families ·
+        <a href="{{ '/printing/toy-sorting/' | relative_url }}">Toy sorting guide</a> ·
+        <a href="https://github.com/hopetambala/operation-santa/blob/main/walkthroughs/CUE-SHEET.md">Transcript</a>
+      </p>
+    </dialog>
+    <dialog id="finder" aria-label="Search guide topics">
+      <div class="heading">
+        <svg><use href="#search" /></svg
+        ><input
+          type="search"
+          placeholder="Search guide topics"
+          aria-label="Search guide topics"
+          autofocus
+        /><button aria-label="Close search">
+          <svg><use href="#close" /></svg>
+        </button>
+      </div>
+      <div id="results">
+        {% assign topics = site.pages | sort: 'title' %}
+        {% for topic in topics %}
+          {% if topic.title and topic.url != '/' and topic.search_exclude != true and topic.path contains '.md' %}
+            <a href="{{ topic.url | relative_url }}" data-description="{{ topic.description | escape }}">{{ topic.title | escape }}</a>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </dialog>
+  </body>
+</html>

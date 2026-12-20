@@ -31,3 +31,14 @@ describe('readable stop markers',()=>{
     expect(move.mock.calls.filter(([x,y])=>Math.abs(x-600)<.01&&Math.abs(y-375)<.01).length).toBeGreaterThanOrEqual(stops);
   });
 });
+
+it('keeps the badge offset constant on screen even at house zoom',()=>{
+  for(const unit of [1,.001]){
+    const centre=[200*unit,200*unit];
+    const marks=stopMarkers([centre,centre],16*unit,[],{x:0,y:0,w:400*unit,h:400*unit});
+    const [x,y]=marks[1].label;
+    const pixels=Math.hypot(x-centre[0],y-centre[1])/unit;
+    expect(pixels).toBeGreaterThanOrEqual(32);
+    expect(pixels).toBeLessThan(34);
+  }
+});

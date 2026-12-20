@@ -40,7 +40,7 @@ They come off their route at once. The route's packet shows "Needs reprint" in M
 
 ## Freeze the plan
 
-Freeze the plan when the routes are final, just before printing (about December 19).
+Freeze the plan when the routes are final, just before printing on December 22, once the route sheets are ready.
 
 1. Open **2 Routes**.
 2. Click **Freeze plan**, at the right of the title row. A green "Frozen" badge with a lock appears above the route list.

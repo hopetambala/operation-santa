@@ -69,9 +69,9 @@ async function installDialogMocks(){await browser.execute((d:object)=>{(window a
 // Every printed route packet, as one run of pages numbered in order (one PDF, or one per route when printed card by card).
 async function packetPages(){const out:Page[]=[];for(const f of (facts.routePdfs as string[]|undefined)??[])for(const p of await readPdf(path.join(RUN_DIR,f)))out.push({...p,n:out.length+1});return out;}
 // The window, limits and stop times live in Route planner ▸ Route timing (S01 C6), folded until opened.
-async function openTiming(){await nav('Route planner');const d=await $('details.route-timing');await d.scrollIntoView();// An open <details> has open="" (falsy), so ask the property.
-  if(!(await d.getProperty('open')))await (await d.$('summary')).click();await field('Teams leave at').waitForDisplayed();}
-async function saveTiming(values:Record<string,string>){await openTiming();for(const [k,v] of Object.entries(values))await fill(k,v);await click('Save route timing');await toast(/Route timing saved/);}
+async function openTiming(){await nav('Route planner');const b=await $('[aria-controls="fleet-timing"]');
+  if((await b.getAttribute('aria-expanded'))!=='true')await b.click();await field('Teams leave at').waitForDisplayed();}
+async function saveTiming(values:Record<string,string>){await openTiming();for(const [k,v] of Object.entries(values))await fill(k,v);await $('.route-timing .unsaved-bar .primary').click();await toast(/Route timing saved/);}
 
 describe('A coordinator runs the 2026 season from zero to printed packets',function(){this.timeout(90*60_000);
  const csvName='Op Santa Sign-ups-Grid view.csv';
@@ -167,7 +167,7 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
   await nav('Settings');const s:Record<string,string>={};for(const k of ['ZIP codes served','Children per bag'])s[k]=await field(k).getValue();await snap('settings');
   // Before the first plan, Routes is a three-step setup (PR 36): the two times, and "Routes aim for …, never over …".
   // The full Route timing panel, with stop times, appears once routes exist, so those are checked after the first plan.
-  await nav('Route planner');if(!(await $('details.route-timing').isExisting())){s['Teams leave at']=await $('#setup-start').getValue();s['Delivery window ends']=await $('#setup-end').getValue();const limit=(await pageText()).match(/never over ([\dh m]+?)\./)?.[1]??'?';s['Hard limit']=limit;facts.settings=s;
+  await nav('Route planner');if(!(await $('.route-timing').isExisting())){s['Teams leave at']=await $('#setup-start').getValue();s['Delivery window ends']=await $('#setup-end').getValue();const limit=(await pageText()).match(/never over ([\dh m]+?)\./)?.[1]??'?';s['Hard limit']=limit;facts.settings=s;
    expect(s['Teams leave at']==='16:30'&&s['Delivery window ends']==='20:30'&&limit==='3h 45m',`Window/limit are ${s['Teams leave at']}–${s['Delivery window ends']}, never over ${limit} (committee: 4:30–8:30, 3h 45m)`);deferRouteSettings=true;return;}
   await openTiming();for(const k of ['Teams leave at','Delivery window ends','Target route (minutes)','Hard limit (minutes)'])s[k]=await field(k).getValue();facts.settings=s;
   expect(s['Teams leave at']==='16:30'&&s['Delivery window ends']==='20:30'&&s['Hard limit (minutes)']==='225',`Window/limit are ${s['Teams leave at']}–${s['Delivery window ends']}, max ${s['Hard limit (minutes)']} (committee: 4:30–8:30, 3h 45m)`);

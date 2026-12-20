@@ -19,14 +19,16 @@ describe('Tokens',()=>{
  });
 });
 describe('Planner map',()=>{
- it('numbers one marker per building, like the stop list and the printed cover, and never hides one under another',()=>{
+ it('keeps one marker per building and leaves the overview uncluttered',()=>{
   const s=demo();const r=s.routes.find(r=>{const st=routeStats(r,s);return st.places>1&&st.places<st.stops.length})!;
   const html=renderToStaticMarkup(React.createElement(MapView,{s,selected:r.number}));
-  const labels=[...html.matchAll(/<text[^>]*text-anchor="middle"[^>]*>(\d+)<\/text>/g)].map(m=>Number(m[1]));
+  expect(html).not.toMatch(/<text[^>]*text-anchor="middle"[^>]*>\d+<\/text>/);
+  const labels=[...html.matchAll(/data-stop="(\d+)"/g)].map(m=>Number(m[1]));
   expect(labels.sort((a,b)=>a-b)).toEqual(Array.from({length:routeStats(r,s).places},(_,i)=>i+1));
  });
  it('puts the North Pole name on a side with no stop under it',()=>{
   expect(poleLabel([400,250],[],1)).toEqual([418,236]);// right, when free
+  expect(poleLabel([400,250],[],1,undefined,[[400,250],[550,250]])[0]).toBeLessThan(400);
   const [x,y]=poleLabel([400,250],[[440,250]],1);expect(x<=440&&440<=x+88&&y<=250&&250<=y+28).toBe(false);
   expect(poleLabel([790,250],[],1)[0]+88).toBeLessThanOrEqual(800);// and inside the drawing
  });

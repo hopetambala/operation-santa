@@ -1,4 +1,4 @@
-import {coordinateKey,roadCost,roadPath,roadVersion,type RoadRoute,type Point} from './roads/network';
+import {coordinateKey,roadCost,roadPath,roadVersion,frontageVersion,legacyRoadVersion,deliveryPoint,type RoadRoute,type Point} from './roads/network';
 export type Mode = 'home'|'pickup'|'special';
 export type Status = 'new'|'verified'|'routed'|'cancelled';
 export const statuses:Status[]=['new','verified','routed','cancelled'];
@@ -108,25 +108,29 @@ function itinerary(r:Route,s:Season){
     const f=family(s,id);if(!f)continue;
     const key=building(f);if(key===previous)continue;previous=key;
     if(f.lat===null||f.lon===null)throw Error('Review the missing delivery pin before planning.');
-    points.push({lat:f.lat,lon:f.lon});
+    points.push(deliveryPoint(f));
   }
   if(points.length>1)points.push(points[0]);
   return points;
 }
 function roadKey(points:Point[]){return points.map(coordinateKey).join('>');}
+// Keep unchanged routes in saved seasons reproducible until their next replan.
+function matchesItinerary(road:RoadRoute,points:Point[]){
+  if(road.provider===roadVersion||road.provider===frontageVersion)return road.key===roadKey(points);
+  return legacyRoadVersion(road.provider)&&road.key===points.map(p=>[p.lat,p.lon].join(',')).join('>');
+}
 export function retainRoadRoute(r:Route,s:Season){
   if(s.settings.travelMode!=='roads')return;
-  const points=itinerary(r,s),key=roadKey(points),provider=roadVersion;
-  if(r.road?.key===key&&r.road.provider===provider)return;
-  r.road={key,provider,created:new Date().toISOString(),legs:points.slice(1).map((p,i)=>roadPath(points[i],p))};
+  const points=itinerary(r,s);
+  if(r.road&&matchesItinerary(r.road,points))return;
+  r.road={key:roadKey(points),provider:roadVersion,created:new Date().toISOString(),legs:points.slice(1).map((p,i)=>roadPath(points[i],p))};
 }
 export function currentRoadRoute(r:Route,s:Season){
   if(!r.road||s.settings.travelMode!=='roads')return;
-  try{if(r.road.provider===roadVersion&&r.road.key===roadKey(itinerary(r,s)))return r.road;}catch{/* pin awaits review */}
+  try{if(matchesItinerary(r.road,itinerary(r,s)))return r.road;}catch{/* pin awaits review */}
 }
-// The road line to draw, on screen and on the printed map. A saved leg runs between the street vertices the pins snap
-// to (roads/README.md), so on its own it stops short of each door: about 25 m at house-level zoom (issue 39 follow-up).
-// Each leg is joined to its own pins here. Costs and the saved legs stay vertex to vertex.
+// The map connects the saved street geometry to each door. The driveway
+// connectors are visual only and do not change the saved driving costs.
 export function roadLine(r:Route,s:Season):Point[]|undefined{
   const road=currentRoadRoute(r,s);if(!road)return;
   const points=itinerary(r,s);
@@ -155,13 +159,14 @@ export function routeStats(r:Route,season:Season) {
   };
   let prev = {lat:st.lat,lon:st.lon};
   let previousBuilding = '';
-  let drive = 0, work = 0, miles = 0, longLeg = 0;
+  let drive = 0, work = 0, miles = 0, longLeg = 0, parking = 0, betweenDoors = 0;
   const start = mins(startOf(r,season));
   const stops = families.map(f => {
     const key = building(f);
     const stop = buildings.get(key)!;
-    const points = {lat:f.lat ?? prev.lat,lon:f.lon ?? prev.lon};
+    const points = f.lat!==null&&f.lon!==null ? deliveryPoint(f) : {lat:f.lat ?? prev.lat,lon:f.lon ?? prev.lon};
     const trip = previousBuilding===key ? {min:.5,miles:0} : tripTo(prev,points);
+    if(previousBuilding===key)betweenDoors+=trip.min;else parking+=st.parking;
     drive += trip.min;
     miles += trip.miles;
     longLeg = Math.max(longLeg,trip.miles);
@@ -181,20 +186,33 @@ export function routeStats(r:Route,season:Season) {
     miles += back.miles;
   }
   return {
-    roadError,stops,places:buildings.size,drive,work,miles,longLeg,total:drive+work,finish:start+drive+work,
+    roadError,stops,places:buildings.size,drive,driving:Math.max(0,drive-parking-betweenDoors),parking,betweenDoors,work,miles,longLeg,total:drive+work,finish:start+drive+work,
     kids:families.reduce((n,f)=>n+f.children.length,0),
     bags:families.reduce((n,f)=>n+bags(f,st),0),
   };
 }
+// Keep the primary ID for matching. Never copy free text from the optional column into a volunteer handout.
+export function paperEntryId(f:Pick<Family,'id'|'raw'>){
+  const column=Object.keys(f.raw??{}).find(k=>k.trim().toLowerCase()==='entry id (no prefix)');
+  const value=column?String(f.raw[column]).trim():'';
+  if(/^\d+$/.test(value))return value;
+  // Older exports omit the formula column. Preserve leading zeros and already-short IDs.
+  return f.id.replace(/^26(\d{3,4})$/,'$1');
+}
+// CSV, workbook and Airtable imports all preserve this optional column in raw.
+export function notesForSanta(f:Family){
+  const column=Object.keys(f.raw??{}).find(k=>k.trim().toLowerCase()==='notes for santa');
+  return column?String(f.raw[column]??'').trim():'';
+}
 // Only the fields that appear on paper. A change to any of them makes the route's packet stale.
-export function printed(f:Family){return {id:f.id,name:f.name,phone:f.phone,address:addressLines(f),access:f.access,accessTranslation:f.accessTranslation,additionalTranslation:f.additionalTranslation,flags:f.flags,rudolph:f.rudolph,hardship:f.hardship,additional:f.additional,requests:f.requests,held:held(f),children:f.children.map(c=>({name:c.name,age:c.age,gender:c.gender,first:c.first,second:c.second,held:c.state==='do_not_print',text:letterOf(c),translation:c.translation,renders:c.files.flatMap(a=>a.renders)}))};}
+export function printed(f:Family){const number=paperEntryId(f);return {id:f.id,entryId:number===f.id?undefined:number,name:f.name,phone:f.phone,address:addressLines(f),access:f.access,accessTranslation:f.accessTranslation,additionalTranslation:f.additionalTranslation,flags:f.flags,rudolph:f.rudolph,hardship:f.hardship,additional:f.additional,requests:f.requests,held:held(f),children:f.children.map(c=>({name:c.name,age:c.age,gender:c.gender,first:c.first,second:c.second,held:c.state==='do_not_print',text:letterOf(c),translation:c.translation,renders:c.files.flatMap(a=>a.renders)}))};}
 // Every setting that reaches a packet: the stop and travel times behind each ETA, the North Pole on the cover and map, the phone links and the labels. A change to one makes every printed route stale and, after printing, asks for a reason.
 export const paperSettings:(keyof Settings)[]=['base','extra','apartment','gate','toys','discount','speed','circuity','parking','depot','depotPhone','lat','lon','legSize','labelFormat','labelAddress','kidsPerBag'];
 function printedStops(r:Route,s:Season) {
   const {stops}=routeStats(r,s);
   // Letters say "Route 3 · Stop 5" (no "of 16"), so a cancellation only touches the letters whose stop number moved.
   // The stop count is on the cover and route sheet, which every replacement reprints anyway.
-  return stops.map(({f,stopLabel})=>({...printed(f),stop:stopLabel}));
+  return stops.map(({f,stopLabel})=>({...printed(f),notesForSanta:notesForSanta(f)||undefined,stop:stopLabel}));
 }
 function roadPaper(r:Route,s:Season){
   const road=currentRoadRoute(r,s);if(!road)return;
@@ -202,9 +220,11 @@ function roadPaper(r:Route,s:Season){
 }
 export function snapshot(r:Route,s:Season){const t=s.teams.find(t=>t.id===r.team);return JSON.stringify({route:{number:r.number,label:r.label,ids:r.ids,start:startOf(r,s),road:roadPaper(r,s)},team:t?{name:t.name,lead:t.lead,phone:t.phone}:null,settings:Object.fromEntries(paperSettings.map(k=>[k,s.settings[k]])),families:printedStops(r,s)});}
 const oldStops=(snap:string)=>snap.replace(/("stop":"[^"]*?) of \d+"/g,'$1"');
+// The stop each family had on the route's last printed packet, so toy sorting can tell when a label's stop number moved.
+export function printedStopLabels(r:Route,s:Season){const last=s.prints.filter(p=>p.route===r.number).at(-1);if(!last)return null;try{const old=JSON.parse(oldStops(last.snapshot)) as {families?:{id:string;stop:string}[]};return new Map((old.families??[]).map(f=>[f.id,f.stop]));}catch{return new Map<string,string>();}}
 export function printState(r:Route,s:Season){const jobs=s.prints.filter(p=>p.route===r.number);const last=jobs.at(-1);return !last?'Not printed':oldStops(last.snapshot)===snapshot(r,s)?'Up to date':'Needs reprint';}
 export type Diff = {added:string[];removed:string[];moved:string[];changed:{id:string;fields:string[]}[];team:boolean;route:boolean};
-export function diffSincePrint(r:Route,s:Season):Diff|null{const last=s.prints.filter(p=>p.route===r.number).at(-1);if(!last)return null;let old:{route:{ids:string[]};team:unknown;families:ReturnType<typeof printedStops>};try{old=JSON.parse(oldStops(last.snapshot))}catch{return null}if(!old.route)return {added:r.ids,removed:[],moved:[],changed:[],team:true,route:true};const now=JSON.parse(snapshot(r,s));const before=old.route.ids,after=r.ids;const added=after.filter(id=>!before.includes(id)),removed=before.filter(id=>!after.includes(id));const kept=after.filter(id=>before.includes(id));const oldOrder=before.filter(id=>kept.includes(id));const moved=kept.filter((id,i)=>oldOrder[i]!==id);const changed=now.families.filter((f:ReturnType<typeof printedStops>[number])=>before.includes(f.id)).map((f:ReturnType<typeof printedStops>[number])=>{const o=old.families.find(x=>x.id===f.id);const fields=o?(Object.keys(f) as (keyof typeof f)[]).filter(k=>JSON.stringify(f[k])!==JSON.stringify(o[k])):['all'];return {id:f.id,fields}}).filter((x:{fields:string[]})=>x.fields.length);return {added,removed,moved,changed,team:JSON.stringify(now.team)!==JSON.stringify(old.team),route:JSON.stringify(now.route)!==JSON.stringify(old.route)};}
+export function diffSincePrint(r:Route,s:Season):Diff|null{const last=s.prints.filter(p=>p.route===r.number).at(-1);if(!last)return null;let old:{route:{ids:string[]};team:unknown;families:ReturnType<typeof printedStops>};try{old=JSON.parse(oldStops(last.snapshot))}catch{return null}if(!old.route)return {added:r.ids,removed:[],moved:[],changed:[],team:true,route:true};const now=JSON.parse(snapshot(r,s));const before=old.route.ids,after=r.ids;const added=after.filter(id=>!before.includes(id)),removed=before.filter(id=>!after.includes(id));const kept=after.filter(id=>before.includes(id));const oldOrder=before.filter(id=>kept.includes(id));const moved=kept.filter((id,i)=>oldOrder[i]!==id);const changed=now.families.filter((f:ReturnType<typeof printedStops>[number])=>before.includes(f.id)).map((f:ReturnType<typeof printedStops>[number])=>{const o=old.families.find(x=>x.id===f.id);const fields=o?([...new Set([...Object.keys(o),...Object.keys(f)])] as (keyof typeof f)[]).filter(k=>JSON.stringify(f[k])!==JSON.stringify(o[k])):['all'];return {id:f.id,fields}}).filter((x:{fields:string[]})=>x.fields.length);return {added,removed,moved,changed,team:JSON.stringify(now.team)!==JSON.stringify(old.team),route:JSON.stringify(now.route)!==JSON.stringify(old.route)};}
 const contact=/(\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4})|([\w.+-]+@[\w-]+\.[\w.]+)|(https?:\/\/|www\.)/i;
 // The translation prints under the letter, so a phone number in it needs a look too (RELEASE-UX-PLAN item 1). It is
 // written in Airtable and can't be cleaned in the app, so the warning says where to fix it.
@@ -226,11 +246,27 @@ else if(!addressReady(f))repairs.set(`#${f.id}: review the address.`,'Address re
   const looks=f.children.map((c,i)=>needsLook(c,s.settings.letterLimit)?i:-1).filter(i=>i>=0);if(looks.length===1)repairs.set(`#${f.id}: child ${looks[0]+1}'s letter needs a look.`,'Letter review');else if(looks.length>1)repairs.set(`#${f.id}: ${looks.length} letters need a look.`,'Letter review');
   f.children.forEach((c,i)=>{const who=`child ${i+1}`;if(c.state==='do_not_print')return;if(!letterOf(c).trim()&&!c.files.length&&!noLetter(c))repairs.set(`#${f.id}: ${who}'s letter is empty and has no upload.`,'Letter review');for(const a of c.files){if(a.state==='pending'||a.state==='downloaded')repairs.set(`#${f.id}: ${who}'s upload is still downloading.`,'Letter review');if(a.state==='failed')repairs.set(`#${f.id}: ${who}'s upload failed to download (${a.error||'retry or skip it in Letter review'}).`,'Letter review');}// A letter still to look at already says so above; warn here only about one someone has looked at.
    if(!needsLook(c,s.settings.letterLimit)&&(contact.test(letterOf(c))||contact.test(c.translation??'')))warnings.push(`#${f.id}: ${who}'s letter contains a phone number, email, or link.`);});const chars=f.children.reduce((n,c)=>n+letterOf(c).length+(c.translation?.length??0),0),images=f.children.reduce((n,c)=>n+c.files.reduce((m,a)=>m+a.renders.length,0),0);if(1+chars/2600+images/2>3)warnings.push(`#${f.id}: letters likely run past 3 pages.`);return {errors:[...repairs.keys()],warnings,repairs};}
+// Pickup never requires a delivery address. Preview and print must agree on who is ready.
+export function pickupErrors(f:Family,s:Season){
+  if(notReady(f))return [`#${f.id}: ${notReadyText(f)}`];
+  return familyChecks({...f,mode:'home',geo:'manual',lat:0,lon:0},s).errors.filter(e=>!/address|placeholder/.test(e));
+}
 export type RouteCheck={errors:string[];warnings:string[];repairs:Map<string,RepairPage>};
 // Built once per checkRoutes call. The old per-stop scan walked every other route's families and re-ran building() each time: 255ms to check all routes of a 740-family / 50-route season, and the Print center paid that again on every local re-render (257ms).
 function buildingOwners(s:Season){const owners=new Map<string,Set<number>>();for(const r of s.routes)for(const id of r.ids){const f=family(s,id);if(!f)continue;const b=building(f);let set=owners.get(b);if(!set){set=new Set();owners.set(b,set);}set.add(r.number);}return owners;}
 export const NO_TEAM='No team yet. The cover prints blank lines to write the team on.';
 function checksWith(r:Route,s:Season,owners:Map<string,Set<number>>):RouteCheck{const repairs=new Map<string,RepairPage>();const warnings:string[]=[];const st=s.settings;const stats=routeStats(r,s);if(stats.roadError)repairs.set(stats.roadError,'Address review');else if(st.travelMode==='roads'&&r.ids.length&&!currentRoadRoute(r,s))repairs.set('Plan routes again to update the driving map before printing.','Route planner');const team=s.teams.find(t=>t.id===r.team);/* Hope (Dec 11): a coordinator can write a team on the packet in marker, so a missing team is a note, not a print blocker. */if(!team&&r.ids.length)warnings.push(NO_TEAM);if(!r.ids.length)repairs.set('Route has no stops.','Route planner');
+// A shared street access point is plausible for different buildings on
+// the same property. Ask the coordinator to check it without blocking print.
+if(st.travelMode==='roads'&&!stats.roadError){
+  let previous='';
+  for(const stop of stats.stops){
+    if(!stop.firstAtBuilding)continue;
+    const label=stop.stopLabel.replace(/[a-z]+$/i,'');
+    if(previous&&stop.legMiles===0)warnings.push(`Stops ${previous} and ${label} share a road access point. Check both pins before dispatch.`);
+    previous=label;
+  }
+}
 if(stats.stops.some(({f,firstAtBuilding},i)=>!firstAtBuilding&&building(f)!==building(stats.stops[i-1].f)))repairs.set('Re-sequence the route to keep families at the same building together.','Route planner');if(stats.total>st.max||stats.finish>mins(st.end)-15)repairs.set('Route exceeds the delivery limit.','Route planner');if(team?.backBy&&stats.finish>mins(team.backBy))repairs.set(`${team.name} must be back by ${clock(mins(team.backBy))}, but this route gets back at ${clock(stats.finish)}. Choose another team, or move stops off this route.`,'Route planner');else if(stats.total>st.target)warnings.push(`Route runs ${Math.round(stats.total-st.target)} min over the target.`);if(r.kind==='normal'&&r.ids.length&&r.ids.length<6)warnings.push('Fewer than 6 stops: candidate to merge.');if(stats.longLeg>3)warnings.push(`A ${stats.longLeg.toFixed(1)} mi leg: likely outlier.`);for(const {f} of stats.stops){const c=familyChecks(f,s);for(const [message,page] of c.repairs)repairs.set(message,page);warnings.push(...c.warnings);if(notReady(f))warnings.push(`#${f.id}: ${notReadyText(f)}. Take it off this route, or clear it in Airtable and import again.`);if(r.kind==='normal'&&f.mode==='home'&&outOfArea(f,st))repairs.set(`#${f.id}: outside the service area. Review the ZIP or move the family to a special route.`,'Address review');if(f.flags.includes('spanish_speaker')&&team&&!team.spanish)warnings.push(`#${f.id}: Spanish-speaking family on a team without a Spanish speaker.`);const who=owners.get(building(f));if(who&&who.size>1)repairs.set(`#${f.id}: building is split across routes.`,'Route planner');}return {errors:[...repairs.keys()],warnings:[...new Set(warnings)],repairs};}
 export function checkRoutes(s:Season,routes:Route[]){const owners=buildingOwners(s);const out=new Map<number,RouteCheck>();for(const r of routes)out.set(r.number,checksWith(r,s,owners));return out;}
 export function checks(r:Route,s:Season){return checksWith(r,s,buildingOwners(s));}

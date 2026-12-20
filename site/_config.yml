@@ -28,7 +28,7 @@ back_to_top_text: "Back to top"
 
 aux_links:
   "Download the app":
-    - "https://github.com/hopetambala/operation-santa/releases/latest"
+    - "https://github.com/hopetambala/operation-santa/releases"
 aux_links_new_tab: true
 
 footer_content: >-

@@ -23,6 +23,10 @@ description: "For the coordinator: what to have ready at the North Pole on Decem
 {: .note }
 Keep the version you used to print until deliveries are finished. In-app updates pause December 20–26.
 
+## December 24, 2026
+
+Setup starts at 9 AM. Check-in and route distribution start at 11 AM. Give team instructions at 3:40 PM for a 4 PM departure. Deliveries run from 4:30 to 7:30 PM. Expect teams back at 7:30 PM.
+
 ## Have these at the North Pole
 
 - A spare printed copy of every team packet.

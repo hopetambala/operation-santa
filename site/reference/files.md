@@ -30,28 +30,34 @@ The Airtable sign-ups table, downloaded with the view's **Download CSV**, or an 
 |---|---|
 | Family | Family Name, Contact Phone Number, Contact Email, Created On |
 | Address | House Number, Ordinal, Street Name, Suffix, Apartment/Unit, City & State, Zip Code, Gate Code / Additional Address Info (or a single Full Address column) |
+| Readiness | Status, Flags. Clear any Airtable issues before routing or printing the family. |
+| [Toy sorting]({{ '/printing/toy-sorting/' | relative_url }}) (optional) | Priority orders the Day 2 sorting sheets. The full batch includes groups 1, 2 and 3, then unassigned families. Toy Tag and Special Purchase exclude a family from demand counts and sorting sheets. |
 | Map position (optional) | Latitude, Longitude |
 | Questions | Below the Poverty Level? (printed as Rudolph Route), Pick-Up Event? and Eaton Fire Impact (2025: the hardship question ending in "Eaton Fire / Hardship", any year; Eaton Fire Impact prints as Eaton Status), Previous Participation, How did you hear about us?, Other Open Answer |
-| Notes | Jaycee Notes, Additional Information, Special Requests Notes |
+| Notes | Jaycee Notes, Additional Information, Special Requests Notes, Notes for Santa (delivery packets only) |
 | Children | Number of Children (#), and for each child 1 to 13: Child #1: Name, Child #1: Age, Child #1: Age Grouping, Child #1: Gender, Child #1: First Choice, Child #1: Second Choice, Child #1: Letter to Santa, Child #1: Upload Letter to Santa |
 
 Blank address parts, and values like "None" or "N/A", are left out, so they never print.
 
 ### The teams spreadsheet (CSV or Excel)
 
-Columns **Team**, **Lead**, **Phone**, **Spanish**, **Notes**. See [Santa teams]({{ '/routing/teams/' | relative_url }}#import-teams-from-a-spreadsheet).
+Columns **Team**, **Lead**, **Phone**, **Spanish**, **Notes** and optionally **Back by**. See [Santa teams]({{ '/routing/teams/' | relative_url }}#import-teams-from-a-spreadsheet).
 
 ## Files the app saves (not encrypted)
 
 | File | Contents | From |
 |---|---|---|
-| `Route 3 - v1 - 2026-12-19 1430.pdf` | One team packet | Mail merge ▸ **Print full route packet…** or **One PDF per route…** |
-| `ALL ROUTES - 2026-12-19 1430.pdf` | Every team packet | Mail merge ▸ **Print all routes…** |
-| `NEEDS REPRINT - 2026-12-19 1430.pdf` | Every out-of-date packet | Mail merge ▸ **Reprint changed routes (N)…** |
+| `Route 3 - v1 - 2026-12-22 1430.pdf` | One team packet | Mail merge ▸ **Print full route packet…** or **One PDF per route…** |
+| `ALL ROUTES - 2026-12-22 1430.pdf` | Every team packet | Mail merge ▸ **Print all routes…** |
+| `NEEDS REPRINT - 2026-12-22 1430.pdf` | Every out-of-date packet | Mail merge ▸ **Reprint changed routes (N)…** |
 | `Route 3 - v2 replacement pages - ….pdf` | Replacement pages | Mail merge ▸ **Print changed pages…** |
 | `Pickup event - v1.pdf` | Check-in sheet, letters and labels for pickup families | Mail merge ▸ Pickup event ▸ **Print pickup packet…** |
 | `Coordinator holds - ….pdf` | Letters held back from the teams | Mail merge ▸ Extra printouts ▸ **Coordinator holds (N)** |
 | `Label alignment test 5163.pdf` | Outlines of every label | Mail merge ▸ Print options ▸ **Alignment test page** |
+| `Toy demand - ….pdf` | Counts by toy and age band for the committee | Toy sorting ▸ **Save toy demand** |
+| `Wish lists - ….pdf` | Volunteer sorting sheets for the selected batch | Toy sorting ▸ **Save wish lists** |
+| `Private letters - ….pdf` | Full family letters for the coordinator | Toy sorting ▸ **Save private letters** |
+| `Route assignment sheet.csv` | Route summaries for the volunteer lead | Route planner ▸ **Assignment sheet (.csv)** |
 | `MyRouteOnline.csv` | Entry ID, address and planned stop minutes for every home-delivery family the app would route | Mail merge ▸ Extra printouts ▸ **MyRouteOnline CSV** |
 | `Operation Santa change log.csv` | Every recorded change | Change log ▸ **Export change log (.csv)** |
 

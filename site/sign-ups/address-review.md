@@ -14,7 +14,7 @@ description: "Check the automatic address lookup, fix the ones the map can't fin
 1. TOC
 {:toc}
 
-After an import, open **1 Import** ▸ **Address review**. Work through **Addresses**, **Duplicates** and **Out of area**.
+After an import, open **1 Import** ▸ **Address review**. Work through **Addresses**, **Duplicates** and **Out of area**. If **Not ready in Airtable** appears, check those reasons with the coordinator. Clear the issues in Airtable and import again. Those families stay off routes while you work.
 
 {: .note }
 What you decide here stays in this season file. It doesn't go back to Airtable. For a fix everyone should see, change it in Airtable and import again.

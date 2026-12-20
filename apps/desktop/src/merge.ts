@@ -1,4 +1,4 @@
-import {type Family,type Child,noLetter} from './model';
+import {type Family,type Child,noLetter,notesForSanta} from './model';
 // The words on a family's letter page, shared by the printed packet (printing.ts) and the Mail merge preview
 // (mailmerge.tsx), so what the coordinator previews is what prints. No jsPDF here: the preview loads without it.
 // Field labels, order and gift-table proportions follow the 2025 Word template (docs/golden-2025-merge-format.md).
@@ -16,6 +16,17 @@ export const heldNote=(c:Child,coordinator:boolean)=>c.state!=='do_not_print'||n
 export const GIFT_TABLE=[['Child Name',2070],['Child Age',1410],['Gender',1725],['1st Choice',2235],['2nd Choice',1860]] as const;
 export const giftRow=(c:Child)=>[c.name,c.age,c.gender,c.first,c.second];
 export const familyTags=(f:Family)=>[f.flags.includes('spanish_speaker')&&'Habla español / Spanish speaker',f.flags.includes('extra_toys')&&'Extra toys',f.flags.includes('adopt_a_family')&&'Adopt-a-family'].filter(Boolean).join(' · ');
-export const familyNotes=(f:Family)=>[f.additional,f.additionalTranslation&&`English translation: ${f.additionalTranslation}`,f.requests].filter(Boolean) as string[];
+export const PARENT_NOTES='Notes from the parent';
+export function additionalInformation(f:Family,format:(text:string)=>string=pdfText){
+  const english=format(f.additionalTranslation);
+  return [english&&'English translation: '+english,format(f.additional)].filter(Boolean);
+}
+export function familyNotes(f:Family,delivery=false){
+  return [
+    {title:PARENT_NOTES,lines:additionalInformation(f)},
+    {title:'Special requests',lines:[pdfText(f.requests)].filter(Boolean)},
+    {title:'Notes for Santa',lines:delivery?[pdfText(notesForSanta(f))].filter(Boolean):[]},
+  ].filter(section=>section.lines.length);
+}
 export const HELD_FAMILY='Letter held by coordinator. Ask the North Pole before delivering this family’s gifts.';
 export const UNSUPPORTED_UPLOAD='Letter submitted online — ask the coordinator.';

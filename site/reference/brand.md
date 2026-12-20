@@ -65,7 +65,7 @@ Every color means one thing. Color never carries meaning on its own: every badge
 
 ### Route colors
 
-Each route has its own color for its number tile, its map line and its progress bar. All ten are dark enough to hold white numbers and to print clearly in black and white.
+Mail merge uses route colors. The planner shows the selected route in blue, with arrows for the direction of travel. Stop numbers also appear in the list and on printed covers.
 
 | Route | Color | Route | Color |
 |---|---|---|---|

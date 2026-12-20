@@ -1,12 +1,14 @@
 # Operation Santa
 
-Local desktop season and Christmas Eve delivery planning for the Pasadena Jaycees. Built with Tauri, React, TypeScript, and Rust. This checkout is Operation Santa 0.4.10. Releases use the production build identity; agents build and run the Dev identity.
+Local desktop season and Christmas Eve delivery planning for the Pasadena Jaycees. Built with Tauri, React, TypeScript, and Rust. This checkout is Operation Santa 0.4.18. Releases use the production build identity; agents use Dev for development and the installed production app for live jobs.
 
-## Walkthrough · 0.4.8 Dev candidate · 1:11
+## Walkthrough · 0.4.11 Dev · 1:50
 
-[![Operation Santa Dev walkthrough](site/assets/videos/walkthrough-0.4.8-dev-poster.jpg)](site/assets/videos/walkthrough-0.4.8-dev.mp4)
+[![From wish lists to packed bags](site/assets/videos/walkthrough-0.4.11-dev-poster.jpg)](site/assets/videos/walkthrough-0.4.11-dev.mp4)
 
-Follow synthetic sign-ups through import, regional road planning, house-level zoom, Mail merge and a saved route packet. This recording shows the local candidate pending coordinator acceptance. [Open the MP4](site/assets/videos/walkthrough-0.4.8-dev.mp4) · [Timed captions](site/assets/videos/walkthrough-0.4.8-dev.vtt) · [Cue sheet](walkthroughs/CUE-SHEET.md)
+Follow nine fictional families through toy sorting, pickup bags and team packet printing. The silent walkthrough shows how to match a wish list to its bag label and which pages to print on sticker sheets.
+
+[Watch the tour](https://hopetambala.github.io/operation-santa/#watch) · [Open the MP4](site/assets/videos/walkthrough-0.4.11-dev.mp4) · [English captions](site/assets/videos/walkthrough-0.4.11-dev.vtt) · [Transcript and timestamps](walkthroughs/CUE-SHEET.md)
 
 ## Run locally
 
@@ -58,20 +60,26 @@ The optional native end-to-end harness and its isolation rules are described in 
 - Family review, address review, geocoding providers, Airtable integration, encrypted attachment storage and conversion.
 - Building-aware routing, manual adjustments, locks, scenarios, estimated travel, and route validation.
 - A mail merge preview of every family's letter page in route and stop order, printed from the same screen; letter review and encrypted volunteer packets with merge conflict review.
-- Team packets, pickup packets, manifests, letters, labels, navigation links, print snapshots, and replacement-page exports.
+- [Toy sorting](https://hopetambala.github.io/operation-santa/printing/toy-sorting/) with toy demand counts, a Day 1 pickup batch, optional Airtable Priority groups 1–3, private letters and Day 2 volunteer packets with packing instructions, letters, wish lists and family-specific page numbers.
+- Team packets, pickup packets available before route planning, short Entry IDs on paper, manifests, letters, labels, navigation links, print snapshots, and replacement-page exports.
 - Dispatch, outreach batches, change history, and post-season cleanup.
 
 ## How routes are planned
+
+Choose a route from the list or the route name menu in smaller windows. Select a stop to see it on the offline map. **Fit stops** shows the neighbourhood, **Round trip** includes the North Pole, and **Expand map** keeps the stop list beside the map. Choose **Done** or press Escape to return.
 
 The desktop app uses a bundled Pasadena-area OpenStreetMap car network to estimate travel time and miles in each direction. A local worker computes the cost matrix, and a second worker plans the routes in `apps/desktop/src/solver.ts`. Route planning sends no addresses or pins to a routing service. The volunteer version, with the same numbers, is in the guide: [How routes are planned](https://hopetambala.github.io/operation-santa/routing/how-routes-are-planned/).
 
 1. **Buildings become nodes.** Families at one building are one stop (`nodesFor`), so a building is never split or visited twice.
 2. **Neighbourhood build** (`build`). Seeds are chosen farthest-point first, starting from the stop farthest from the North Pole, one per team. Stops are assigned to the nearest seed in order of regret (gap between nearest and second-nearest seed), under a capacity of an equal share of work; a stop's work is its door time plus its share of the drive out and back, so far neighbourhoods take fewer stops. Each centre moves to the stop with the lowest sum of round-trip road times to the rest of its group. This repeats until the centres settle or 12 rounds complete. Both seeding and assignment use round-trip road times.
-3. **Sequencing** (`Plan.sequence`). Nearest neighbour from the North Pole, then 2-opt and or-opt (segments of 1–3) until no gain.
+3. **Initial order** (`Plan.sequence`). Nearest neighbour from the North Pole, then 2-opt and or-opt (segments of 1–3).
 4. **Improvement** (`improve`). Relocate and swap moves between routes, limited to each stop's 12 nearest neighbours' routes. Per-route cost: `10000·over hard limit + 50·(over target)² + 0.05·(minutes from the mean)² + drive minutes`.
-5. **Ejection** (`eject`, `verify`). Anything still over the hard limit is removed (most expensive stop first), re-inserted where it fits, or reported unserved.
+5. **Round trips and coverage** (`finishOrder`, `eject`, `verify`). For up to 15 buildings, Held–Karp finds the fastest order under the directed time estimates, including the return to the North Pole. Larger routes use local search from both the current order and a nearest-neighbour order. If a route still exceeds the limit, the planner removes its most expensive unpinned stop and tries to fit it elsewhere. It reports any families still unserved.
+6. **Shorter drives** (`shortenDrives`). Once all eligible buildings fit, neighbouring road routes can exchange runs of one or two buildings. The planner accepts savings within the draft’s existing duration range, without adding routes above target. It checks the order again for both teams.
 
-Locked and special routes, pinned families, route numbers and teams carry over a re-plan. New plans use directed road travel times plus parking and door time. The planner and packet maps draw the selected road legs, including the return to the North Pole. Older saved routes retain their original estimates until replanned. Pins that cannot reach the regional network require review. Travel times use a fixed driving profile without live traffic.
+When an existing route keeps the same families, both re-planning and **Optimize stop order** compare the new order with the old one under the current road profile. For an on-target route, a change must save at least 15 seconds and 5% of the driving time on the changed legs. When the closest road differs from the address street, the saving must hold using either approach. This stability check leaves the exact search for a new route and the capacity checks intact.
+
+Locked and special routes, pinned families, route numbers and teams carry over a re-plan. New plans use directed road travel times plus parking and door time. The planner and packet maps draw the selected road legs, including the return to the North Pole. Older saved routes retain their original estimates until replanned. Pins that cannot reach the regional network require review. The [offline driving profile](apps/desktop/src/roads/README.md) uses the address street for nearby automatically placed pins and includes partial blocks, junction delays and slowing down at stops. For a pin near a private road with a single mapped public entrance, the planner can route to that entrance. It excludes live traffic and walking time inside a gated complex.
 
 **Why (0.4.6, Dec 2026).** The earlier build cut the map into pie slices around the North Pole and weighted evenness at 0.4 instead of 0.05, so it traded several minutes of driving for a minute of evenness. Coordinators comparing it with MyRouteOnline said the routes "seem random". The following historical measurements compare the two neighbourhood-building strategies on synthetic seasons using the earlier straight-line travel estimates (old → new).
 

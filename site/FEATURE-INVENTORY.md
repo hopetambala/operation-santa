@@ -94,15 +94,15 @@ Features cut on 2026-10-30 aren't listed and aren't documented anywhere on the s
 | Feature | Where in the app | Code | Who | Evidence | Guide |
 |---|---|---|---|---|---|
 | "How many routes": **One per team** / **As few as fit**, "Teams going out", **Plan for N** when the Teams list differs, "This draft needs N teams." in As few as fit | planner controls | `planner.tsx`, `solver.ts` | RP | `airtable-export.e2e.ts`, unit | `routing/route-planner.md` |
-| Read-outs: Target · limit (**Change timing**); coverage note ("N addresses to confirm…" + **Confirm addresses**, or the reasons + **Show them**); unrouted table holds only families you can add; main button by state (**Confirm N addresses**, **Re-plan** while families don't fit, **Give Route N a team** / **Assign teams to N routes**, **Go to Mail merge**, **Insert new families** when frozen); before the first draft, a setup screen ("Plan routes in three steps": addresses, teams going out, leave and back times) ending in **Draft N routes** | planner controls | `planner.tsx` | RP | `airtable-export.e2e.ts` | `routing/route-planner.md` |
+| Read-outs: Aim for, Maximum, Back by (**Route timing**); coverage note ("N addresses to confirm…" + **Confirm addresses**, or the reasons + **Show them**); unrouted table holds only families you can add; main button by state (**Confirm N addresses**, **Re-plan** while families don't fit, **Give Route N a team** / **Assign teams to N routes**, **Go to Mail merge**, **Insert new families** when frozen); before the first draft, a setup screen ("Plan routes in three steps": addresses, teams going out, leave and back times) ending in **Draft N routes** | planner controls | `planner.tsx` | RP | `airtable-export.e2e.ts` | `routing/route-planner.md` |
 | **Plan routes** / **Re-plan unlocked routes**, shown only before the freeze (keeps locked and special routes, pinned families, route numbers and teams) | planner | `planner.tsx` `rebalance`, `solver.ts` (neighbourhood build since 0.4.6), `solver.worker.ts` | RP | `journey.e2e.ts`, `planning-and-pickup.e2e.ts`, unit | `routing/how-routes-are-planned.md`, `routing/route-planner.md` |
 | "Families don't fit" note | planner | `planner.tsx`, `model.ts` `seasonWarnings` | RP | `airtable-export.e2e.ts` | `routing/route-planner.md` |
-| Route list cards (stops, children, miles, duration bar, team, finish) | planner | `planner.tsx` | RP | none | `routing/route-planner.md` |
-| Route detail: blocking checks, notes ("No team yet" is a note, not a blocker, since 0.4.6), zoomable map down to house level (Zoom in / Zoom out / Fit route, pinch, double-click), stop list with ETAs, Start time, back-by check | planner | `planner.tsx` | RP | `journey.e2e.ts` | `routing/route-planner.md` |
+| Route list and compact route picker (team, stops, duration and print issues) | planner | `planner.tsx` | RP | none | `routing/route-planner.md` |
+| Route detail: blocking checks, notes ("No team yet" is a note, not a blocker, since 0.4.6), expandable offline map down to house level (Zoom in / Zoom out / Fit stops / Round trip, pinch, double-click), stop list with ETAs, Start time, back-by check | planner | `planner.tsx` | RP | `journey.e2e.ts` | `routing/route-planner.md` |
 | Move a stop earlier/later (whole building moves together) | stop arrows | `planner.tsx`, `model.ts` `shiftStop` | RP | unit | `routing/route-planner.md` |
 | Move a stop to another route / **Remove from route** | stop's route menu | `planner.tsx`, `model.ts` `moveGroup`/`removeStop` | RP | unit | `routing/route-planner.md` |
 | Pin a family to its route | stop pin icon | `planner.tsx` | RP | unit | `routing/route-planner.md` |
-| **Re-sequence** one route | route detail | `planner.tsx`, `solver.ts` `resequence` | RP | unit | `routing/route-planner.md` |
+| **Optimize stop order** on one route | route detail | `planner.tsx`, `solver.ts` `resequence` | RP | unit | `routing/route-planner.md` |
 | **Lock** / **Unlock** a route | route detail | `planner.tsx` | RP | `planning-and-pickup.e2e.ts`, unit | `routing/route-planner.md` |
 | **Delete** an empty route | route detail | `planner.tsx` | RP | none | `routing/route-planner.md` |
 | **Special route** ("New special route", **Create route**) | planner | `planner.tsx` | RP | unit (special routes kept) | `routing/route-planner.md` |
@@ -130,6 +130,7 @@ Features cut on 2026-10-30 aren't listed and aren't documented anywhere on the s
 
 | Feature | Where in the app | Code | Who | Evidence | Guide |
 |---|---|---|---|---|---|
+| Toy demand counts, Day 1 pickup batch, priority groups, private letters and Day 2 wish lists named by route and stop (with QA line) | Mail merge → Toy sorting | `sorting.ts`, `ToySorting.tsx`, `printing.ts` | C, PL | `sorting.test.ts` | `printing/toy-sorting.md` |
 | Banner: "Ready to print N routes" or "Before printing: …", **Details**; job button (**Review N letters**, **Confirm N addresses**, …) | Mail merge | `mailmerge.tsx`, `printing.ts` `printCheck`, `model.ts` `checks` | PL | `airtable-export.e2e.ts`, unit | `printing/print-center.md` |
 | **Print all routes…** / **One PDF per route…** (Print options) / **Print full route packet…** | Mail merge | `mailmerge.tsx`, `printing.ts` | PL | `airtable-export.e2e.ts`, `journey.e2e.ts` | `printing/print-center.md` |
 | "Two-sided on plain paper (each family starts on a new sheet)" | Mail merge ▸ Print options | `mailmerge.tsx`, `printing.ts` `pad` | PL | none | `printing/print-center.md` |
@@ -152,7 +153,7 @@ Features cut on 2026-10-30 aren't listed and aren't documented anywhere on the s
 | Change log: search, newest 500, before/after, reason ("Before printing" when none) | Change log | `more.tsx` `ChangeLog`, `model.ts` `audit` | C | none | `reference/change-log.md` |
 | Change log **Export change log (.csv)**; Change column shows before → after, search reads the values | Change log | `more.tsx` | C | none | `reference/change-log.md` |
 | Settings: Season (with Airtable view), North Pole, Service area, Printing (children per bag), Advanced, Airtable; **Save settings** with validation | Settings | `more.tsx` | C | `airtable-sync.e2e.ts`, `cleanup-packets.e2e.ts` | `reference/settings.md` |
-| Settings ▸ Advanced switches, off by default: **Airtable Sync**, **Send letters to helpers**, **Assignment sheet** (CSV download from the Route planner). With a switch off, its buttons aren't rendered | Settings | `model.ts` `features`, `more.tsx` | C | `scope.e2e.ts`, `airtable-sync.e2e.ts`, `cleanup-packets.e2e.ts`, unit | `reference/settings.md` |
+| Settings ▸ Advanced switches, off by default: **Airtable Sync**, **Send letters to helpers**, **Assignment sheet for the volunteer lead**, **Extra printouts in Mail merge**, **Proposed flags from Jaycee Notes**. With a switch off, its buttons aren't rendered | Settings | `model.ts` `features`, `more.tsx` | C | `scope.e2e.ts`, `airtable-sync.e2e.ts`, `cleanup-packets.e2e.ts`, unit | `reference/settings.md` |
 | **Purge sensitive records**: type PURGE CHILD DATA, **Purge now**; deletes backups; Jan 31 reminder | Settings ▸ "After the season" | `main.tsx`, `workflow.ts` `purge`, `main.rs` `vacuum_season`/`purge_backups` | C | `season-security.e2e.ts`, unit | `after-the-season/purge.md` |
 
 ## 11. In the code but with no guide

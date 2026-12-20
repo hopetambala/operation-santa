@@ -9,7 +9,9 @@ description: "Fix what blocks printing, then print one complete packet per Santa
 {: .no_toc }
 
 **Who:** print lead, with the coordinator for anything that blocks printing.
-**When:** about December 19, after the plan is frozen.
+**When:** on Routing Day, December 22, after finalizing route sheets and freezing the plan.
+
+For toy demand counts, letters in priority order or toy-sorting wish lists, go to [Toy sorting]({{ '/printing/toy-sorting/' | relative_url }}).
 
 1. TOC
 {:toc}
@@ -22,7 +24,7 @@ Each route's packet runs in this order. Every page carries the route, its versio
 2. **Route sheet**: one row per stop with arrival time, family and Entry ID, address with unit, gate or access notes, phone, children and bags, flags (ES Spanish speaker, +T extra toys, AF adopt-a-family), and a box to tick.
 3. **Bag labels**, one per bag. See [Bag labels]({{ '/printing/labels/' | relative_url }}).
 4. **Optional packing manifest**: every bag, listed from the last stop to the first, so the car is loaded with the first stop's bags on top. Each bag shows the children in it and their first choice.
-5. **Letters**, one family after another in stop order, in the same layout as the 2025 letters: Rudolph Route, Eaton status, family name, address, gate code, phone, a gift table with one row per child, notes, then each child's letter and drawings. Each family's first page is headed "Route 3 · Stop 5".
+5. **Letters**, one family after another in stop order, in the same layout as the 2025 letters: Rudolph Route, Eaton status, family name, address, gate code, phone, a gift table with one row per child, notes, then each child's letter and drawings. Each route letter shows **Additional Information** as **Notes from the parent**, and **Notes for Santa** when provided. Notes for Santa comes from its own Airtable column and only goes to the delivery team. Each family's first page is headed "Route 3 · Stop 5".
 
 See [Your team packet]({{ '/christmas-eve/team-lead/' | relative_url }}) for how a team lead uses it.
 
@@ -76,8 +78,8 @@ Open **Print options** under the banner to set how the packets print:
 
 Then choose one:
 
-- **Print all routes…** (top right): every route in a single PDF, named like `ALL ROUTES - 2026-12-19 1430.pdf`. Easiest for one big print run.
-- **One PDF per route…** (in Print options): choose a folder, and the app saves one file per route, named like `Route 3 - v1 - 2026-12-19 1430.pdf`.
+- **Print all routes…** (top right): every route in a single PDF, named like `ALL ROUTES - 2026-12-22 1430.pdf`. Easiest for one big print run.
+- **One PDF per route…** (in Print options): choose a folder, and the app saves one file per route, named like `Route 3 - v1 - 2026-12-22 1430.pdf`.
 - **Print full route packet…** in a route's header: just that route.
 
 **Print all routes…** and **One PDF per route…** stay greyed out while anything blocks printing. **Print full route packet…** is greyed out only while that route has a problem of its own.

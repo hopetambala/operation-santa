@@ -1,7 +1,7 @@
 ---
 title: Reprints and the call list
 parent: "3. Mail merge"
-nav_order: 4
+nav_order: 5
 description: "See exactly what changed on a printed route, reprint only those pages, and call the team lead."
 ---
 
@@ -9,7 +9,7 @@ description: "See exactly what changed on a printed route, reprint only those pa
 {: .no_toc }
 
 **Who:** coordinator and print lead.
-**When:** after any change to a route that has been printed, from December 19 to the morning of December 24.
+**When:** after any change to a route that has been printed, from Routing Day on December 22 to the morning of December 24.
 
 1. TOC
 {:toc}
@@ -56,4 +56,4 @@ Choose one:
 Replacement pages are stamped "replacement pages" and carry the new version number, so the team can see which pages are current. After printing, the route's row goes back to "Up to date".
 
 {: .tip }
-Tell the team lead to throw away the old route sheet, manifest and labels, and to keep the old letters for families whose stop number didn't change. The replacement pages have a new letter for everyone else.
+Replace the cover, route sheet, labels and any manifest. Keep only unchanged letters for families still on the route. Shred superseded pages. If stop numbers changed, check the bags against the new labels and save fresh [wish lists]({{ '/printing/toy-sorting/' | relative_url }}).

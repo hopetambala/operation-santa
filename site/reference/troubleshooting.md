@@ -68,6 +68,8 @@ Red banners at the top of the page explain what went wrong. A banner closes when
 | Print buttons greyed out in Mail merge | Something blocks printing. The banner names it; click **Details** under it for each problem. |
 | Labels don't line up | Print the [alignment test]({{ '/printing/labels/' | relative_url }}) at 100% / actual size. |
 | Emoji missing from a letter | The print font can't draw emoji, so they're left out on purpose. |
+| No pickup packet button | [Plan a draft route]({{ '/routing/route-planner/' | relative_url }}#plan-the-routes) first. Then open **Mail merge ▸ Letter pages ▸ Pickup event**. |
+| A family is missing from wish lists | Check the [batch and exclusions]({{ '/printing/toy-sorting/' | relative_url }}#when-a-family-isnt-in-a-batch). After changing a printed stop, reprint its route before saving new wish lists. |
 | No pickup families yet. | Nobody's delivery is set to pickup. |
 
 ## Updates

@@ -17,7 +17,7 @@ description: "Find, filter and edit families, add a family by hand, and change m
 ## Find a family
 
 - **Search**: type any part of a name, address, email or Entry ID in "Search name, address, email or Entry ID…".
-- **Filter**: the menu next to it shows All families, Home delivery, Pickup, Special delivery, New, Verified, Not on a route, Missing from latest import, or Cancelled.
+- **Filter**: the menu next to it shows All families, Home delivery, Pickup, Special delivery, New, Verified, Not on a route, Not ready in Airtable, Missing from latest import, or Cancelled. **Proposed flags** appears when enabled in Advanced settings.
 
 The list shows every match, and its header stays in view while you scroll. The footer counts families, children and pickup families ("· 6 pickup").
 
@@ -51,7 +51,7 @@ Each label says where the field comes from, so you know whether the family or a 
 
 Flags (Spanish speaker, Extra toys, Adopt a family, Do not share with volunteers) come from Airtable, so the card has no flag boxes. Fix a flag in Airtable and import again. For a one-off, use **Add flag…** or **Remove flag…** in [Change many families at once](#change-many-families-at-once).
 
-**Pickup families** are never routed and never sent to the address check. Their letters still go through [Letters]({{ '/letters/' | relative_url }}), and they print on the pickup packet whatever their RSVP.
+**Pickup families** are never routed and never sent to the address check. Check any flagged letters in [Letter review]({{ '/sign-ups/letter-cleanup/' | relative_url }}). Ready families appear in the [pickup packet]({{ '/printing/pickup-event/' | relative_url }}) regardless of RSVP.
 
 **Not ready in Airtable**: a family whose Status in Airtable is "Issue, Investigating", or whose Flags field has anything in it, stays off routes and out of the pickup packet. Their Route column says **Not ready** with Airtable's reason (for example "Not ready: Possible duplicate"). Choose **Not ready in Airtable** in the filter to see them all. Once the team clears it in Airtable (Status Checked, Flags empty) and you import again, it can be routed as added late. The print check lists these families as a note, so none is forgotten.
 
