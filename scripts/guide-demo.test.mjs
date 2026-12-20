@@ -72,10 +72,10 @@ describe("public sample season", () => {
     expect(next.routes[0].ids[1]).toBe(id);
     expect(next.routes[0].road?.key).not.toBe(original.routes[0].road?.key);
     expect(sortingPlan(next).bags.get(id)).toMatchObject({
-      title: "Route 1 – Stop 2",
-      letter: "Route 01 · Stop 2",
+      title: "Route 2 – Stop 2",
+      letter: "Route 02 · Stop 2",
     });
     expect(original.routes[0].ids[0]).toBe(id);
-    expect(sortingPlan(original).bags.get(id)?.title).toBe("Route 1 – Stop 1");
+    expect(sortingPlan(original).bags.get(id)?.title).toBe("Route 2 – Stop 1");
   });
 });

@@ -3,6 +3,15 @@ import {clearDrivingGain,exactStopLimit,fastestRoundTrip,reliableOrder} from './
 import {retainRoadRoute,type Season,type Route,type Family,building,service,leg,mins,routeReady,addressReady,outOfArea,routeStats,family,audit,needsReason,reasonRequired,demoSeason,duration,plural} from './model';
 // Deterministic VRP heuristic (§10.4): neighbourhood (cluster) build, then relocate / swap / 2-opt / or-opt on building-group
 // nodes with a duration-balance objective, then eject anything still over the hard limit as unserved.
+// Operation Santa reserves Route 01. Team counts and stop numbers still start at one.
+const firstRouteNumber=2;
+const routeLabel=(number:number)=>`Route ${String(number).padStart(2,'0')}`;
+export function nextRouteNumber(used:ReadonlySet<number>){
+ let number=firstRouteNumber;
+ while(used.has(number))number++;
+ return number;
+}
+
 type Node=Point & {ids:string[];svc:number;pin:number|null};
 type Slot={seq:number[];fixed:number|null};
 export type Metrics={longest:number;shortest:number;spread:number;over:number;miles:number;finish:number};
@@ -202,7 +211,7 @@ export function solve(s:Season,opts:{fleet?:number;passes?:number}={}):SolveResu
  // Only after coverage is settled. Fixed routes are outside these slots.
  if(s.settings.travelMode==='roads'&&!out.left.length&&opts.passes!==0)shortenDrives(plan,out.slots);
  // Stable numbers (R-RTE-7): keep each route's number when it keeps most of its families.
- const prevRoutes=s.routes.filter(r=>!r.locked&&r.kind==='normal');const used=new Set(fixed.map(r=>r.number));out.slots.forEach(sl=>{if(sl.fixed!==null)used.add(sl.fixed)});const fresh=out.slots.filter(sl=>sl.seq.length);const pairs:{sl:Slot;num:number;ov:number}[]=[];for(const sl of fresh){if(sl.fixed!==null)continue;const ids=new Set(sl.seq.flatMap(x=>plan.nodes[x-1].ids));for(const r of prevRoutes){const ov=r.ids.filter(id=>ids.has(id)).length;if(ov)pairs.push({sl,num:r.number,ov});}}pairs.sort((a,b)=>b.ov-a.ov||a.num-b.num);const numbered=new Map<Slot,number>();for(const p of pairs){if(numbered.has(p.sl)||used.has(p.num))continue;numbered.set(p.sl,p.num);used.add(p.num);}for(const sl of fresh){if(sl.fixed!==null){numbered.set(sl,sl.fixed);continue;}if(numbered.has(sl))continue;let num=1;while(used.has(num))num++;numbered.set(sl,num);used.add(num);}const teamsUsed=new Set(fixed.map(r=>r.team).filter(Boolean));const routes:Route[]=[...fixed];for(const sl of fresh){const num=numbered.get(sl)!;const old=s.routes.find(r=>r.number===num&&!r.locked&&r.kind==='normal');routes.push({number:num,label:`Route ${String(num).padStart(2,'0')}`,ids:sl.seq.flatMap(x=>plan.nodes[x-1].ids),locked:false,team:old?.team&&!teamsUsed.has(old.team)?old.team:'',kind:'normal',pinned:(old?.pinned||[]).filter(id=>sl.seq.some(x=>plan.nodes[x-1].ids.includes(id)))});if(old?.team)teamsUsed.add(old.team);}for(const r of routes)if(!r.team&&r.kind==='normal'){const t=s.teams.find(t=>!teamsUsed.has(t.id));if(t){r.team=t.id;teamsUsed.add(t.id);}}routes.sort((a,b)=>a.number-b.number);
+ const prevRoutes=s.routes.filter(r=>!r.locked&&r.kind==='normal');const used=new Set(fixed.map(r=>r.number));out.slots.forEach(sl=>{if(sl.fixed!==null)used.add(sl.fixed)});const fresh=out.slots.filter(sl=>sl.seq.length);const pairs:{sl:Slot;num:number;ov:number}[]=[];for(const sl of fresh){if(sl.fixed!==null)continue;const ids=new Set(sl.seq.flatMap(x=>plan.nodes[x-1].ids));for(const r of prevRoutes){const ov=r.ids.filter(id=>ids.has(id)).length;if(ov)pairs.push({sl,num:r.number,ov});}}pairs.sort((a,b)=>b.ov-a.ov||a.num-b.num);const numbered=new Map<Slot,number>();for(const p of pairs){if(numbered.has(p.sl)||used.has(p.num))continue;numbered.set(p.sl,p.num);used.add(p.num);}for(const sl of fresh){if(sl.fixed!==null){numbered.set(sl,sl.fixed);continue;}if(numbered.has(sl))continue;const num=nextRouteNumber(used);numbered.set(sl,num);used.add(num);}const teamsUsed=new Set(fixed.map(r=>r.team).filter(Boolean));const routes:Route[]=[...fixed];for(const sl of fresh){const num=numbered.get(sl)!;const old=s.routes.find(r=>r.number===num&&!r.locked&&r.kind==='normal');routes.push({number:num,label:routeLabel(num),ids:sl.seq.flatMap(x=>plan.nodes[x-1].ids),locked:false,team:old?.team&&!teamsUsed.has(old.team)?old.team:'',kind:'normal',pinned:(old?.pinned||[]).filter(id=>sl.seq.some(x=>plan.nodes[x-1].ids.includes(id)))});if(old?.team)teamsUsed.add(old.team);}for(const r of routes)if(!r.team&&r.kind==='normal'){const t=s.teams.find(t=>!teamsUsed.has(t.id));if(t){r.team=t.id;teamsUsed.add(t.id);}}routes.sort((a,b)=>a.number-b.number);
  // Preserve a sound stop order across a full replan as well as a manual
  // optimization. New assignments have no comparable previous itinerary.
  if(s.settings.travelMode==='roads'&&prevRoutes.length){
@@ -226,7 +235,17 @@ export function solve(s:Season,opts:{fleet?:number;passes?:number}={}):SolveResu
  // Until a route prints, close the gaps: a 22-route plan made from a 45-route draft would otherwise keep numbers up to 41
  // (Nov 28 season run). Teams and pins live on the route, so they move with it. After a print, numbers stay, because the
  // packets say them.
- if(!fixed.length&&!pins.size&&!s.prints.some(p=>p.route>0))routes.forEach((r,i)=>{r.number=i+1;if(r.kind==='normal')r.label=`Route ${String(i+1).padStart(2,'0')}`;});
+ if(!fixed.length&&!pins.size&&!s.prints.some(p=>p.route>0)){
+   routes.forEach((r,i)=>{r.number=firstRouteNumber+i;r.label=routeLabel(r.number);});
+ }else{
+   // An older draft may still have Route 01. Keep it only if that number is protected.
+   const legacy=routes.find(r=>r.number===1);
+   if(legacy&&legacy.kind==='normal'&&!legacy.locked&&!legacy.pinned.length&&!s.prints.some(p=>p.route===1)){
+     legacy.number=nextRouteNumber(used);
+     legacy.label=routeLabel(legacy.number);
+     routes.sort((a,b)=>a.number-b.number);
+   }
+ }
  for(const r of routes)retainRoadRoute(r,s);const unserved=out.left.flatMap(x=>plan.nodes[x-1].ids);return {routes,unserved,outOfArea:away.map(f=>f.id),metrics:metrics(routes,s),feasible:!unserved.length,fleet:n+fixedNormal};}
 // The plan times a building as one point, but routeStats (and the print check) follow each family's own pin.
 // When units of one building are pinned apart, re-check with routeStats and shed the building that saves most.
