@@ -25,3 +25,22 @@ describe("sample season handouts", () => {
     expect(delivery).not.toContain("555-0100");
   });
 });
+
+it("keeps the published walkthrough captions continuous and nonempty", async () => {
+  const { readFileSync } = await import("node:fs");
+  const read = (file) => readFileSync(new URL("../site/" + file, import.meta.url), "utf8");
+  const home = read("_layouts/volunteer-home.html");
+  const [, track] = home.match(/'\/(assets\/videos\/[^']+\.vtt)'/);
+  const [header, ...cues] = read(track).trim().split(/\r?\n\r?\n/);
+  expect(header).toBe("WEBVTT");
+  let previous = "00:00:00.000";
+  for (const cue of cues) {
+    const [timing, ...lines] = cue.split(/\r?\n/);
+    const [from, to] = timing.split(" --> ");
+    expect(from).toBe(previous);
+    expect(to > from).toBe(true);
+    expect(lines.join(" ").trim()).not.toBe("");
+    previous = to;
+  }
+  expect(previous.slice(3, 8).replace(/^0/, "")).toBe(home.match(/Watch the tour <span>([\d:]+)/)[1]);
+});
