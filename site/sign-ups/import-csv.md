@@ -81,6 +81,8 @@ If an upload says "Link expired. Download a fresh CSV from Airtable and import i
 
 ## What a re-import does
 
+If you imported before 0.4.18 and translations are missing for children 7–13, import the same full CSV again in 0.4.18. Use a fresh export if any drawing links have expired. Check the translations in the [Day 2 preview]({{ '/printing/toy-sorting/' | relative_url }}#print-the-highest-priority-first-day-2). Reviewed edits stay in place when the original letter is unchanged.
+
 - Edits in the app take precedence. If you corrected a street name in the app and Airtable later adds a gate code, the new gate code comes in and your street correction stays.
 - If Airtable changes a letter you already reviewed, review it again in Mail merge ▸ **Letter review**.
 - A new address goes back into lookup unless you pinned it by hand.

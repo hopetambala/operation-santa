@@ -1,5 +1,17 @@
 import React, { useState } from "react";
-import { ageBands, dayTwoPacket, sortingInformation, demand, groups, wish, type Batch, type sortingPlan } from "../../apps/desktop/src/sorting";
+import { PARENT_NOTES } from "../../apps/desktop/src/merge";
+import {
+  PACKING,
+  sortingName,
+  ageBands,
+  dayTwoPacket,
+  sortingInformation,
+  demand,
+  groups,
+  wish,
+  type Batch,
+  type sortingPlan,
+} from "../../apps/desktop/src/sorting";
 import { plural, reviewQueue, type Season } from "../../apps/desktop/src/model";
 import { PdfButton } from "./pdf";
 
@@ -43,7 +55,7 @@ export function Sorting({ season, plan, packed, setPacked, onContinue, onFinish 
             <option value="demand">Toy demand counts</option>
             <option value="pickup">Day 1 · Pickup families</option>
             <option value="assigned" disabled={!planned}>
-              Day 2 · All deliveries
+              Day 2 · Ready deliveries
             </option>
             {planned &&
               groups.map((group) => (
@@ -72,6 +84,9 @@ export function Sorting({ season, plan, packed, setPacked, onContinue, onFinish 
           output={counting ? "demand" : "volunteers"}
         />
       </div>
+      {planned && !counting && batch !== "pickup" && waiting && (
+        <p role="status">One family is missing from the delivery PDF until you review their letter.</p>
+      )}
       {counting ? (
         <>
           <h2>Toy demand · {totals.children} children</h2>
@@ -113,19 +128,32 @@ export function Sorting({ season, plan, packed, setPacked, onContinue, onFinish 
       ) : (
         bag && (
           <>
-            <p>{packet ? packet.instructions : "Check off each gift as you pack it."}</p>
+            <p>{PACKING} Check off each child as you pack.</p>
             <article className="sheet">
-              {info.length > 0 && <><h3>Additional Information</h3>{info.map((line,i) => <p key={i}>{line}</p>)}</>}
+              {info.length > 0 && (
+                <>
+                  <h3>{PARENT_NOTES}</h3>
+                  {info.map((line, i) => (
+                    <p key={i}>{line}</p>
+                  ))}
+                </>
+              )}
               {packet && (
                 <>
-                  <b>{packet.entry} · {packet.total}</b>
-                  {packet.questions.map(q => <p key={q}>{q}</p>)}
+                  <b>
+                    {packet.entry} · {packet.total}
+                  </b>
+                  {packet.questions.map((q) => (
+                    <p key={q}>{q}</p>
+                  ))}
                   <h3>Letters</h3>
-                  {packet.letters.map((l,i) => <section key={i}>
-                    <b>{l.child}</b>
-                    {l.translation && <p>English translation · {l.translation}</p>}
-                    <p>{l.original}</p>
-                  </section>)}
+                  {packet.letters.map((l, i) => (
+                    <section key={i}>
+                      <b>{l.child}</b>
+                      {l.translation && <p>English translation · {l.translation}</p>}
+                      <p>{l.original}</p>
+                    </section>
+                  ))}
                   <h3>Wish list</h3>
                 </>
               )}
@@ -149,9 +177,9 @@ export function Sorting({ season, plan, packed, setPacked, onContinue, onFinish 
                           }}
                         />
                         <span>
-                          {packet ? packet.letters[b * per + i].child : "Child " + (b * per + i + 1)} · Ages {item.age}
+                          {sortingName(child, b * per + i)} · Ages {item.age}
                           <br />
-                          <b>{item.first}</b> {packet ? "and" : "or"} {item.second}
+                          First choice: <b>{item.first}</b> · Second choice: <b>{item.second}</b>
                         </span>
                       </label>
                     );
@@ -167,10 +195,12 @@ export function Sorting({ season, plan, packed, setPacked, onContinue, onFinish 
           <p role="status">
             {complete
               ? "All sample gifts packed."
-              : packed.size + " of " + plural(totals.children, "child", "children") + " packed across both days."}
+              : packed.size +
+                " of " +
+                plural(totals.children, "child", "children") +
+                " packed across both days."}
           </p>
         )}
-        {planned && batch === "pickup" && <PdfButton season={season} pickup />}
         {counting ? (
           <button className="next" onClick={() => change("pickup")}>
             Pack pickup bags
@@ -197,9 +227,6 @@ export function Sorting({ season, plan, packed, setPacked, onContinue, onFinish 
           </button>
         ) : null}
       </div>
-      {planned && !counting && batch !== "pickup" && waiting && (
-        <p role="status">One delivery wish list needs letter review.</p>
-      )}
     </div>
   );
 }

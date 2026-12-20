@@ -12,6 +12,11 @@ Open **Mail merge → Toy sorting** after importing sign-ups. Each bag is named 
 - **Deliveries:** `Route 12 – Stop 5`, the heading on the route packet's bag labels. Volunteers write **R12 S5** on the bag.
 - **Pickup families:** `Pickup – #1`, the heading on the pickup packet's bag labels. The committee writes **Pickup #1** on the bag.
 
+**On both days, pack two toys, a book and a stocking stuffer for each child.** Use the first and second choices when available. A family with three children gets 6 toys, 3 books and 3 stocking stuffers.
+
+{: .warning }
+Give volunteers **wish lists** only. Check free text for personal details before sharing. Keep private letters, pickup packets and labels with the committee.
+
 ## The week at a glance
 
 - **December 18** — Receive the bulk toy delivery.
@@ -28,20 +33,26 @@ A choice that names two toys counts in both rows. **Ask lead** means the app cou
 
 ## Pack pickup families (Day 1)
 
-Pickup families come to the Dec 21 pickup event, before Day 2, so their bags are packed on Dec 20. Under **Print for**, choose **Volunteers · Wish lists** or **Coordinator · Private letters** to enable the **Batch** menu. Choose **Pickup families · Day 1**. The batch is sorted by family name, the same order as the pickup packet's check-in sheet. Click **Save wish lists** for volunteers or **Save private letters** for the committee. To get the matching labels, print the [pickup packet]({{ '/printing/pickup-event/' | relative_url }}).
+You can pack pickup bags and print their labels before planning any routes.
+
+1. Under **Print for**, choose **Volunteers · Wish lists** to enable **Batch**. Select **Pickup families · Day 1**. The families appear in check-in order.
+2. Check the first names, choices and any **Notes from the parent**. Click **Save wish lists**. Print single-sided on plain US Letter paper.
+3. Write the full marking on the bag, including leading zeros. For example, **Pickup #018 · Bag 1 of 1**. Check off each child as you pack. Have a second volunteer check the contents and initial the sheet.
+4. The committee matches the bag to its label from the [pickup packet]({{ '/printing/pickup-event/' | relative_url }}). For a separate set of full letters, choose **Coordinator · Private letters** and **Save private letters**.
+
+![Day 1 preview for Pickup #018 with two children, two choices each and a QA initials line]({{ '/assets/images/toy-sorting.png' | relative_url }})
 
 ## Print the highest priority first (Day 2)
 
 Delivery wish lists can print once routes are planned. Finalize and print the routes on Dec 22, ready for the Dec 23 sorting shift.
 
 1. In Airtable, add **Priority** to the Letters table as a single select with options **1**, **2** and **3**, or use a number field with those values. Include the column in the export view, then import or sync again.
-2. Choose **Priority 1 → 2 → 3, then unassigned** for one PDF. To print in stages, choose **Priority 1**, **Priority 2**, **Priority 3** and **Unassigned** in turn. Within each group the app sorts by Entry ID. Pick one approach so no family prints twice.
-3. Choose **Volunteers · Wish lists**. Pack two toys, a book and a stocking stuffer for each child. Use the first and second choices when available. A family with three children gets **6 toys · 3 books · 3 stocking stuffers**, regardless of priority.
+2. Under **Print for**, choose **Volunteers · Wish lists**. In **Batch**, choose **Priority 1 → 2 → 3, then unassigned** for one PDF. To print in stages, choose **Priority 1**, **Priority 2**, **Priority 3** and **Unassigned** in turn. Within each group the app sorts by Entry ID. Pick one approach so no family prints twice.
+3. Check the number of families beside **Save wish lists**. Review any skipped families before sending sheets to the tables.
 4. Check the letters and translations for personal details, then click **Save wish lists**. Print single-sided on plain US Letter paper. Check which end of the stack your printer delivers first, so priority 1 reaches the tables first.
 5. Families without a valid Priority go into **Unassigned**, last in the full stack. To assign a group, update Airtable and import again. The app never guesses priority from a family's answers.
 
-{: .warning }
-Give volunteers **wish lists** only. Keep **Coordinator · Private letters** and delivery labels with the committee.
+![Day 2 preview showing the short Entry ID, packing totals, household answers and children’s letters]({{ '/assets/images/day-two.png' | relative_url }})
 
 ## At the tables (Day 2)
 

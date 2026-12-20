@@ -17,6 +17,7 @@ export function sample() {
   s.families = s.families.filter((f, i) => i % 3 === 1 || i === 17);
   for (const [i, f] of s.families.entries()) {
     f.raw.Priority = ["1", "2", "3", ""][i % 4];
+    if (f.mode === "pickup") f.additional = "The children enjoy making art together.";
     f.geo = "ok";
     for (const child of f.children) child.state = "approved";
   }

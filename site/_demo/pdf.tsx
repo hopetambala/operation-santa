@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Download } from "lucide-react";
-import type { Season, Route } from "../../apps/desktop/src/model";
+import { plural, type Season, type Route } from "../../apps/desktop/src/model";
 import type { Batch, Output } from "../../apps/desktop/src/sorting";
 
-type Props = { season: Season } & ({ route: Route } | { batch: Batch; output: Output } | { pickup: true });
+type Props = { season: Season } & ({ route: Route } | { batch: Batch; output: Output } | { pickup: number });
 
 // Load the desktop PDF renderer only on request. Leaving the view cancels the download.
 export function PdfButton(props: Props) {
@@ -48,9 +48,10 @@ export function PdfButton(props: Props) {
   }
   return (
     <>
-      <button disabled={busy} onClick={download}>
+      <button className={"pickup" in props ? "next" : undefined} disabled={busy} onClick={download}>
         <Download />
         {busy ? "Preparing PDF…" : label + " PDF"}
+        {!busy && "pickup" in props && " · " + plural(props.pickup, "family", "families")}
       </button>
       {failed && <span role="alert">Couldn’t create the PDF. Check your connection and try again.</span>}
     </>

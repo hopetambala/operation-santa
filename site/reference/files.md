@@ -28,7 +28,7 @@ The Airtable sign-ups table, downloaded with the view's **Download CSV**, or an 
 
 | Area | Columns |
 |---|---|
-| Family | Family Name, Contact Phone Number, Contact Email, Created On |
+| Family | Entry ID, Entry ID (No Prefix) for printed materials, Family Name, Contact Phone Number, Contact Email, Created On |
 | Address | House Number, Ordinal, Street Name, Suffix, Apartment/Unit, City & State, Zip Code, Gate Code / Additional Address Info (or a single Full Address column) |
 | Readiness | Status, Flags. Clear any Airtable issues before routing or printing the family. |
 | [Toy sorting]({{ '/printing/toy-sorting/' | relative_url }}) (optional) | Priority orders the Day 2 sorting sheets. The full batch includes groups 1, 2 and 3, then unassigned families. Toy Tag and Special Purchase exclude a family from demand counts and sorting sheets. |
@@ -36,6 +36,8 @@ The Airtable sign-ups table, downloaded with the view's **Download CSV**, or an 
 | Questions | Below the Poverty Level? (printed as Rudolph Route), Pick-Up Event? and Eaton Fire Impact (2025: the hardship question ending in "Eaton Fire / Hardship", any year; Eaton Fire Impact prints as Eaton Status), Previous Participation, How did you hear about us?, Other Open Answer |
 | Notes | Jaycee Notes, Additional Information, Special Requests Notes, Notes for Santa (delivery packets only) |
 | Children | Number of Children (#), and for each child 1 to 13: Child #1: Name, Child #1: Age, Child #1: Age Grouping, Child #1: Gender, Child #1: First Choice, Child #1: Second Choice, Child #1: Letter to Santa, Child #1: Upload Letter to Santa |
+
+For English translations, include **Gate Code / Additional Address Info (Spanish to English translation)**, **Additional Information (Spanish to English translation)** and **Child #1: Letter to Santa (Spanish to English translation)**. Repeat the child column for each child through #13.
 
 Blank address parts, and values like "None" or "N/A", are left out, so they never print.
 
@@ -55,7 +57,8 @@ Columns **Team**, **Lead**, **Phone**, **Spanish**, **Notes** and optionally **B
 | `Coordinator holds - ….pdf` | Letters held back from the teams | Mail merge ▸ Extra printouts ▸ **Coordinator holds (N)** |
 | `Label alignment test 5163.pdf` | Outlines of every label | Mail merge ▸ Print options ▸ **Alignment test page** |
 | `Toy demand - ….pdf` | Counts by toy and age band for the committee | Toy sorting ▸ **Save toy demand** |
-| `Wish lists - ….pdf` | Volunteer sorting sheets for the selected batch | Toy sorting ▸ **Save wish lists** |
+| `Wish lists - Pickup families - ….pdf` | Day 1 pickup wish lists in check-in order | Toy sorting ▸ **Save wish lists** |
+| `Wish lists - ….pdf` | Day 2 letters and wish lists for the selected batch | Toy sorting ▸ **Save wish lists** |
 | `Private letters - ….pdf` | Full family letters for the coordinator | Toy sorting ▸ **Save private letters** |
 | `Route assignment sheet.csv` | Route summaries for the volunteer lead | Route planner ▸ **Assignment sheet (.csv)** |
 | `MyRouteOnline.csv` | Entry ID, address and planned stop minutes for every home-delivery family the app would route | Mail merge ▸ Extra printouts ▸ **MyRouteOnline CSV** |
