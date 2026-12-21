@@ -996,3 +996,22 @@ details[open] > summary::before { transform: rotate(90deg); }
   font-weight: var(--tk-dlite-primitive-fontWeight-semibold);
   cursor: text;
 }
+
+/* Print only keeps the selection and output controls above a scrollable roster. */
+.print-only { max-width: 78rem; }
+.print-only > header { padding-inline: 0; }
+.print-start { max-width: 44rem; margin: var(--tk-dlite-semantic-spacing-600) auto; overflow-wrap: anywhere; }
+.print-start > * + *, .prior-file, .prior-matches { margin-block: var(--tk-dlite-semantic-spacing-300); }
+.print-controls { padding: 0; border: 0; min-width: 0; }
+.print-row { display: flex; flex-wrap: wrap; align-items: end; gap: var(--tk-dlite-semantic-spacing-300); margin-bottom: var(--tk-dlite-semantic-spacing-400); }
+.print-row .field { width: auto; margin: 0; }
+.print-row .checkbox { padding-bottom: var(--tk-dlite-semantic-spacing-200); }
+.print-table { max-height: max(12rem, calc(100dvh - 23rem)); overflow: auto; }
+.print-table th { position: sticky; top: 0; background: var(--tk-dlite-semantic-color-surface-sunken); }
+.print-table td { overflow-wrap: anywhere; }
+.print-table .checkbox, .prior-matches .checkbox { min-height: var(--tk-dlite-semantic-sizing-target-comfortable); }
+.print-controls [role], .print-table > p { padding: var(--tk-dlite-semantic-spacing-300); }
+.prior-file { overflow-wrap: anywhere; }
+.prior-matches, .prior-file details { max-height: 32vh; overflow: auto; }
+.print-paper { overflow: auto; max-height: 56vh; background: var(--tk-dlite-semantic-color-surface-sunken); }
+.print-paper canvas { width: 100%; }

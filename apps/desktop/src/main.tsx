@@ -19,6 +19,7 @@ import {Cleanup,readPacket,downloadAttachments,attachmentCounts,letterStatus} fr
 import {ChangeLog,SettingsPage} from './more';
 import {useWindow} from './windowed';
 import {StepBar} from './brand/StepBar';
+import {PrintOnly} from './PrintOnly';
 import {Welcome,FourSteps,ImportStart,ImportStatus,StepFirst,MailMergeSetup} from './welcome';
 import {type Recent,addRecent,forgetRecent,loadRecents,storeRecents,syncedFolder,stepsDone,stepWork,stepHints,tourSeen,markTourSeen,fileName} from './onboarding';
 import {listen} from '@tauri-apps/api/event';
@@ -106,10 +107,10 @@ function App(){const [s,setS]=useState<Season>(emptySeason);const current=useRef
  const openFamily=(f:Family)=>setFamily({f:structuredClone(f),isNew:false,tab:'details'});
  const ctx:Ctx={s,update,withReason,setError,setToast,busy,setBusy,openFamily,navigate,saved,backup,selectedRoute,selectRoute:setSelectedRoute,setLeaveGuard:fn=>{leaveGuard.current=fn},openReview};
  function loaded(next:Season,p:string){stopLookup();const m=migrate(next);setRecents(list=>{const out=addRecent(list,{path:p,name:m.name,openedAt:Date.now()});storeRecents(out);return out});if(!tourSeen())setTourOpen(true);leaveGuard.current=null;go('Families');setSelectedRoute(undefined);setError('');setSaveFailed(false);current.current=m;setS(m);setSaved(true);setPath(p);setDirty(false);setPass('');setModal('');setPendingPath('');setToast('Encrypted season open. Changes save automatically.');setTimeout(()=>downloadAttachments({...ctx,s:current.current},false,true).catch(()=>{}),500);}
- async function openSeason(recent?:string){if(!native){setError('Encrypted season files and real imports run in the desktop app. Open the desktop app to choose a season file.');return}try{await saves.idle();const p=recent??await open({filters:[{name:'Operation Santa season',extensions:['opsanta',...(!saved||features(s).helperPackets?['opsanta-packet']:[])]}],multiple:false});if(!p)return;if(p.toLowerCase().endsWith('.opsanta-packet')){setPendingPath(p);setPass('');setModal('packet');return;}const stored=await secretGet(await pathKey(p)).catch(()=>null);if(stored){try{loaded(JSON.parse(await invoke<string>('open_season',{path:p,passphrase:stored})),p);return}catch{}}setPendingPath(p);setPass('');setRemember(false);setModal('unlock');}catch(e){setError(errText(e))}}
+ async function openSeason(recent?:string){if(!native){setError('Encrypted season files and real imports run in the desktop app. Open the desktop app to choose a season file.');return}setBusy(true);try{await saves.idle();const p=recent??await open({filters:[{name:'Operation Santa season',extensions:['opsanta',...(!saved||features(s).helperPackets?['opsanta-packet']:[])]}],multiple:false});if(!p)return;if(p.toLowerCase().endsWith('.opsanta-packet')){setPendingPath(p);setPass('');setModal('packet');return;}const stored=await secretGet(await pathKey(p)).catch(()=>null);if(stored){try{loaded(JSON.parse(await invoke<string>('open_season',{path:p,passphrase:stored})),p);return}catch{}}setPendingPath(p);setPass('');setRemember(false);setModal('unlock');}catch(e){setError(errText(e))}finally{setBusy(false)}}
  // A recent season opens directly when the app may read it. Under the Mac App Store sandbox, access to a file lasts until
  // the app quits, so after a relaunch the Open panel asks for it, already in its folder (main.rs season_access).
- async function openRecent(r:Recent){if(!native){setError('Encrypted season files run in the desktop app.');return}const access=await invoke<string>('season_access',{path:r.path}).catch(()=>'denied');if(access==='ok'){openSeason(r.path);return}if(access==='missing'){setError(`${fileName(r.path)} isn’t where it was. It may have been moved, renamed or deleted. Choose Open season… to find it.`);forget(r);return}try{const p=await open({defaultPath:r.path,filters:[{name:'Operation Santa season',extensions:['opsanta']}],multiple:false});if(p)openSeason(p)}catch(e){setError(errText(e))}}
+ async function openRecent(r:Recent){if(!native){setError('Encrypted season files run in the desktop app.');return}setBusy(true);try{const access=await invoke<string>('season_access',{path:r.path}).catch(()=>'denied');if(access==='ok'){await openSeason(r.path);return}if(access==='missing'){setError(`${fileName(r.path)} isn’t where it was. It may have been moved, renamed or deleted. Choose Open season… to find it.`);forget(r);return}const p=await open({defaultPath:r.path,filters:[{name:'Operation Santa season',extensions:['opsanta']}],multiple:false});if(p)await openSeason(p)}catch(e){setError(errText(e))}finally{setBusy(false)}}
  function forget(r:Recent){setRecents(list=>{const out=forgetRecent(list,r.path);storeRecents(out);return out})}
  function openGuide(page?:string){if(!native){window.open(`https://hopetambala.github.io/operation-santa/${page??''}`,'_blank','noopener');return}invoke('open_guide',{page:page??null}).catch(e=>setError(errText(e)))}
  async function unlock(){setBusy(true);try{const data=await invoke<string>('open_season',{path:pendingPath,passphrase:pass});if(remember)await secretSet(await pathKey(pendingPath),pass).catch(()=>setError('Opened, but the keychain did not save the passphrase.'));loaded(JSON.parse(data),pendingPath)}catch(e){setError(errText(e))}finally{setBusy(false)}}
@@ -166,15 +167,27 @@ if(['street','city','zip'].some(k=>changed.includes(k as keyof Family))){if(old.
  // "Ready to print" checks every route. At 740 families that was 255ms, and any overview re-render (a toast) paid it again.
  const familyWin=useWindow(rows.length,`${filter}\0${query}`);
  const workspaceOpen=saved||s.demo||!!s.packet;
+ const [printOnly,setPrintOnly]=useState(false);
+ const printMenu=useRef<(id:string)=>void>(()=>{});
+ function startPrint(){
+   if(workspaceOpen){setError('Close the season before starting Print only.');return}
+   if(native&&!busy&&!modal){setError('');setPrintOnly(true)}
+ }
  const step=stepForPage(page);
  // Welcome window with nothing open, the workspace with a season (main.rs window_mode).
- useEffect(()=>{if(native)invoke('window_mode',{workspace:workspaceOpen}).catch(()=>{})},[workspaceOpen]);
+ useEffect(()=>{if(native)invoke('window_mode',{workspace:workspaceOpen||printOnly,printOnly}).catch(()=>{})},[workspaceOpen,printOnly]);
  // The macOS menu bar (main.rs app_menu) sends its items here. The latest handler is kept in a ref so the listener,
  // registered once, always acts on the current season.
  const onMenu=useRef<(id:string)=>void>(()=>{});
  onMenu.current=(id:string)=>{
    const steps:Record<string,number>={step_1:0,step_2:1,step_3:2};
-   if(id==='new_season')newSeason();
+   if(printOnly){
+     if(id==='guide')openGuide();
+     else printMenu.current(id);
+     return;
+   }
+   if(id==='print_only')startPrint();
+   else if(id==='new_season')newSeason();
    else if(id==='open_season')openSeason();
    else if(id==='guide')openGuide();
    else if(id==='four_steps'){if(workspaceOpen){setTourOpen(true);navigate('Families')}else openGuide('start-here/tour/')}
@@ -198,6 +211,10 @@ if(['street','city','zip'].some(k=>changed.includes(k as keyof Family))){if(old.
  const menuPage=(name:string)=>{setModal('');navigate(name)};
  const showPurge=()=>{setPurgeText('');setModal('purge')};
  // Work screens use the whole window, like a Mac list-and-detail app; Settings and the change log keep the brand's reading width.
+ if(printOnly&&!workspaceOpen)return <>
+   {identity?.dev&&<div className="dev-ribbon" role="note">Dev build · synthetic data only · {identity.identifier}</div>}
+   <PrintOnly menu={printMenu} leave={id=>{setPrintOnly(false);if(id==='open_season')openSeason();if(id==='new_season')newSeason()}}/>
+ </>;
  return <div className={workspaceOpen?(step?'app shell wide':'app shell'):'app welcome-mode'}><a className="skip-link" href="#workspace">Skip to workspace</a>
  {identity?.dev&&<div className="dev-ribbon" role="note">Dev build · synthetic data only · {identity.identifier}</div>}
  {/* The kit's shell (brand/kit.css): the season and its three steps down the side, the work beside them under its own toolbar. */}
@@ -209,7 +226,7 @@ if(['street','city','zip'].some(k=>changed.includes(k as keyof Family))){if(old.
  <main id="workspace" tabIndex={-1}>
  {workspaceOpen?<><header ref={topbar} className="topbar page-head"><div className="hero"><h1 id="page-title" tabIndex={-1}>{step?.label??page}</h1></div>
    {step&&step.pages.length>1&&<div className="workspace-head">{/* Sub-pages are tabs, not buttons: a filled button read as the step's main action (docs/UI-CRITIQUE.md #1). */}<nav className="workspace-sections tabs" aria-label={`${step.label} pages`}>{step.pages.filter(name=>!s.packet||name!=='Toy sorting').map(name=><button type="button" key={name} className={name===page?'active':undefined} aria-current={name===page?'page':undefined} onClick={()=>navigate(name)}>{name}</button>)}</nav>{step.label==='Import'&&<Button primary={page==='Families'&&active.length===0} disabled={busy||!saved} title={!saved?'Importing works in a season you created or opened, not in the practice season.':undefined} onClick={()=>input.current?.click()}><Upload size={16}/>Import Airtable export (.csv)</Button>}</div>}<div id="page-actions"/></header>
- </>:<Welcome desktop={native} version={identity?.version??''} recents={native?recents:[]} onNew={newSeason} onOpen={()=>openSeason()} onOpenRecent={openRecent} onForget={forget} onGuide={()=>openGuide()}/>}
+ </>:<Welcome desktop={native} onPrint={startPrint} version={identity?.version??''} recents={native?recents:[]} onNew={newSeason} onOpen={()=>openSeason()} onOpenRecent={openRecent} onForget={forget} onGuide={()=>openGuide()}/>}
  {/* S01 A5: progress floats, so the page doesn't jump each time it appears and goes. */}{workspaceOpen&&lookupProgress&&<p className="lookup-status" role="status">{lookupProgress}</p>}
  <input ref={input} hidden tabIndex={-1} type="file" accept=".csv,.xlsx" onChange={e=>handleImport(e.target.files?.[0])}/>
  {offer&&<div className="update-offer" role="status"><div><strong>Version {offer.version} is ready.</strong>{offer.body&&<span>{offer.body}</span>}<small>Your season is saved; the app restarts after installing.</small></div><Button onClick={()=>setOffer(null)}>Later</Button><Button primary disabled={busy} onClick={()=>applyUpdate(offer)}>Install and restart</Button></div>}

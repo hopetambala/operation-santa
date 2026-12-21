@@ -2,6 +2,7 @@ import {routeMap} from './packet-map';
 export {routeMap,routeMapFont} from './packet-map';
 import QRCode from 'qrcode';
 import {paperEntryId,currentRoadRoute,type Season,type Route,type Family,noLetter,routeStats,addressLines,navAddress,clock,duration,checks,pickupErrors,bags,held,letterOf,diffSincePrint,phoneDisplay,printCheck,plural} from './model';
+import type {assetData} from './native';
 import {Doc,loadFont,W,H,M,CW,BOTTOM,GREEN} from './print-document';
 import {printWishList,printQA,printToyCategories} from './sorting-print';
 // 2025 template gift table, scaled to the 6.5" text width.
@@ -142,8 +143,15 @@ export async function replacement(r:Route,s:Season,o:Options={}){const d=diffSin
 // One family that isn't ready (an Airtable hold, a letter to look at) used to stop the whole packet, and the reason showed
 // at the top of the page, out of sight of the button (Nov 28 season run). Now the ready families print, and the check-in
 // sheet lists the rest with why, so the coordinator can print them once they're sorted out.
-export async function pickupPacket(s:Season,o:Options={}){const all=s.families.filter(f=>f.mode==='pickup'&&f.status!=='cancelled').sort((a,b)=>a.name.localeCompare(b.name));if(!all.length)throw Error('No pickup families yet.');// A family not ready in Airtable stays out the same way routes leave it off, with Airtable's reason on the check-in sheet.
-const checked=all.map(f=>({f,errors:pickupErrors(f,s)}));const fams=checked.filter(x=>!x.errors.length).map(x=>x.f);const excluded=checked.filter(x=>x.errors.length).map(x=>({f:x.f,reason:x.errors[0].replace(/^#\d+:\s*/,'')}));if(!fams.length)throw Error(`No pickup family is ready to print. ${checked.slice(0,12).map(x=>x.errors[0]).join(' ')}`);const doc=new Doc(await loadFont());const v=s.prints.filter(p=>p.route===0).length+1;doc.stamp=`Pickup event · v${v} · printed ${new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`;doc.newPage('Pickup check-in');doc.heading('Pickup event · Check-in',18);const guide=reservePrintGuide(doc,s,o.duplex);doc.table([{title:'ENTRY',w:52},{title:'FAMILY',w:120},{title:'RSVP',w:72},{title:'KIDS',w:34},{title:'BAGS',w:36},{title:'SIGNATURE',w:154}],fams.map(f=>[`#${paperEntryId(f)}`,f.name,f.rsvp.replaceAll('_',' '),String(f.children.length),String(bags(f,s.settings)),'\n_________________________']),10,false);if(excluded.length){doc.heading(`Not in this packet (${excluded.length})`,12);doc.table([{title:'ENTRY',w:52},{title:'FAMILY',w:120},{title:'WHY',w:296}],excluded.map(({f,reason})=>[`#${paperEntryId(f)}`,f.name,reason]),10,false);}for(const f of fams)await letter(doc,f,s,{title:`Pickup · ${f.name}`,continued:`Pickup · ${f.name}`,right:`#${paperEntryId(f)}`},o.duplex);doc.pad(o.duplex);const first=doc.pages+1;labels(doc,labelItems(fams.map(f=>({f,title:pickupTitle(f)})),s),s);guide({first,last:doc.pages},[{first:1,last:first-1}]);return {bytes:doc.finish(),version:v,pages:doc.pages,held:excluded.map(({f,reason})=>({id:f.id,name:f.name,reason}))};}
+export async function pickupPacket(s:Season,o:Options & {part?:'letters'|'labels';readAsset?:typeof assetData}={}){const all=s.families.filter(f=>f.mode==='pickup'&&f.status!=='cancelled').sort((a,b)=>a.name.localeCompare(b.name));if(!all.length)throw Error('No pickup families yet.');// A family not ready in Airtable stays out the same way routes leave it off, with Airtable's reason on the check-in sheet.
+const checked=all.map(f=>({f,errors:pickupErrors(f,s)}));const fams=checked.filter(x=>!x.errors.length).map(x=>x.f);const excluded=checked.filter(x=>x.errors.length).map(x=>({f:x.f,reason:x.errors[0].replace(/^#\d+:\s*/,'')}));if(!fams.length)throw Error(`No pickup family is ready to print. ${checked.slice(0,12).map(x=>x.errors[0]).join(' ')}`);const doc=new Doc(await loadFont(),o.readAsset);const v=s.prints.filter(p=>p.route===0).length+1;doc.stamp=`Pickup event · v${v} · printed ${new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`;
+const checkIn=()=>{doc.newPage('Pickup check-in');doc.heading('Pickup event · Check-in',18);const guide=reservePrintGuide(doc,s,o.duplex);doc.table([{title:'ENTRY',w:52},{title:'FAMILY',w:120},{title:'RSVP',w:72},{title:'KIDS',w:34},{title:'BAGS',w:36},{title:'SIGNATURE',w:154}],fams.map(f=>[`#${paperEntryId(f)}`,f.name,f.rsvp.replaceAll('_',' '),String(f.children.length),String(bags(f,s.settings)),'\n_________________________']),10,false);if(excluded.length){doc.heading(`Not in this packet (${excluded.length})`,12);doc.table([{title:'ENTRY',w:52},{title:'FAMILY',w:120},{title:'WHY',w:296}],excluded.map(({f,reason})=>[`#${paperEntryId(f)}`,f.name,reason]),10,false);}
+return guide;};
+const guide=o.part?undefined:checkIn();
+if(o.part!=='labels')for(const f of fams)await letter(doc,f,s,{title:`Pickup · ${f.name}`,continued:`Pickup · ${f.name}`,right:`#${paperEntryId(f)}`},o.duplex);
+if(o.part!=='letters'){
+doc.pad(o.duplex);const first=doc.pages+1;labels(doc,labelItems(fams.map(f=>({f,title:pickupTitle(f)})),s),s);guide?.({first,last:doc.pages},[{first:1,last:first-1}]);}
+return {bytes:doc.finish(),version:v,pages:doc.pages,held:excluded.map(({f,reason})=>({id:f.id,name:f.name,reason}))};}
 // Cleanup proof / coordinator holds: any set of families, letters only, by Entry ID.
 export async function letterProof(fams:Family[],s:Season,title:string){const doc=new Doc(await loadFont());doc.stamp=`${title} · ${new Date().toLocaleString()}`;for(const f of [...fams].sort((a,b)=>a.id.localeCompare(b.id)))await letter(doc,{...f,flags:f.flags.filter(x=>x!=='do_not_share_with_volunteers')},s,{title:`${title} · #${paperEntryId(f)}`,continued:`${title} · #${paperEntryId(f)}`,right:'',coordinator:true});return {bytes:doc.finish(),pages:doc.pages};}
 export async function labelTest(s:Season){const doc=new Doc(await loadFont());labels(doc,[],s,true);return doc.pdf.output('arraybuffer');}
@@ -152,8 +160,8 @@ export const fileStamp=()=>{const d=new Date();return `${d.getFullYear()}-${Stri
 import {sortingPlan,sortingIdError,qaRoster,packingList,stopTitle,pickupTitle,demand,ageBands,type Batch,type Output} from './sorting';
 
 // A separate sorting job. Never marks a route or pickup packet printed.
-export async function sortingPdf(s:Season,batch:Batch,output:Output){
-  const doc=new Doc(await loadFont());
+export async function sortingPdf(s:Season,batch:Batch,output:Output,readAsset?:typeof assetData){
+  const doc=new Doc(await loadFont(),readAsset);
   if(output==='categories')return {bytes:printToyCategories(doc),pages:doc.pages};
   const plan=sortingPlan(s);
   const stamp=fileStamp();
@@ -203,6 +211,18 @@ export async function sortingPdf(s:Season,batch:Batch,output:Output){
       labels(doc,stickers,s);
       return {bytes:doc.finish(),pages:doc.pages,paperPages,stickerPages:rangeText({first,last:doc.pages})};
     }
+  }
+  return {bytes:doc.finish(),pages:doc.pages};
+}
+
+// For a coordinator reviewing deliveries before routing. Never invent a route
+// number or strip the volunteer guards as the private holds proof does.
+export async function deliveryLetters(s:Season,readAsset:typeof assetData){
+  const doc=new Doc(await loadFont(),readAsset);
+  doc.stamp='Private · Coordinator letters · '+fileStamp();
+  for(const f of s.families){
+    const title='Delivery · '+f.name;
+    await letter(doc,f,s,{title,continued:title,right:'Coordinator only · #'+paperEntryId(f)});
   }
   return {bytes:doc.finish(),pages:doc.pages};
 }

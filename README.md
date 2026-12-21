@@ -64,6 +64,20 @@ The optional native end-to-end harness and its isolation rules are described in 
 - Team packets, pickup packets available before route planning, short Entry IDs on paper, manifests, letters, labels, navigation links, print snapshots, and replacement-page exports.
 - Change history, reprint call lists and post-season cleanup.
 
+## Print only (desktop, in development)
+
+1. From the welcome screen choose **Print only…**, then choose an Airtable CSV or Excel export. Check the pickup and delivery totals and import warnings. If Status or Flags is missing, verify the families in Airtable before continuing. A blank field in an incomplete export cannot establish clearance.
+2. Optionally choose **Add printed PDFs…** and select one or more previous Operation Santa PDFs. Review each file, unmatched IDs and checked families. Uncheck anyone you want to print again. Apply the exclusions. **Review excluded families** lets you reverse them or remove a file. Removing the last match makes a family available for selection again.
+3. Pick pickup or delivery, search by name or Entry ID, and narrow by priority. Select individual rows or all available matches. Search and priority changes retain selections. Changing between pickup and delivery clears them.
+4. Choose the PDF and **Preview**. Resolve letter warnings or deselect the family. Check the pages, then **Save PDF…**. You can save another format with the same selection. Only open the PDFs with the intended team. They are unencrypted.
+5. **End session** discards the roster, selection, exclusions, letter edits and drawings. The app creates no season, backup, Keychain item, recent season or print history. Keep any saved PDFs you need for a later comparison.
+
+Pickup needs no routes. Choose a complete packet, family letters, bag labels, volunteer wish lists with stickers, QA checklist or private coordinator letters. Keep coordinator material separate from volunteer sheets. Review uploaded images for personal details before sharing. Delivery families can have private letters before routing. For route packets, stop labels or delivery sorting, plan actual routes in a season.
+
+**Matching limits.** Comparison runs locally on text in Operation Santa packet letter headers and Avery bag label fields. Separate letters or labels in the same layouts work too. The app compares full and paper Entry IDs across the entire CSV and preserves leading zeros. It counts a family once across files, bags and continuation pages. Check-in lists, “Not in this packet” rows, private proofs, QA, sorting sheets and free text do not identify printed families. Unsupported pages are ignored and counted. Scans have no OCR. Review ambiguous IDs, conflicts and unreadable files manually. A match identifies a family in a PDF and cannot confirm physical printing or which materials were handed out.
+
+Only selected families’ uploads are fetched on preview. Refresh expired links by downloading a new export and starting again. There is no geocoding, Airtable sync or write-back in this mode.
+
 ## How routes are planned
 
 Set **Standard routes** and **Short routes** independently of the roster. A fresh draft of 55 standard and 5 short routes uses 02–61. The planner aims for half the standard round-trip time on a short route. **Split route…** previews two shorter trips and **Combine routes…** joins two short trips without re-planning other routes. A team can take multiple trips. Check the later start time and allow time to reload. Run `npx tsx scripts/check-short-routes.ts` for the synthetic road and packet check.
