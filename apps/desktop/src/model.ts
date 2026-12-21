@@ -17,7 +17,7 @@ export type GeoHit = {lat:number;lon:number;confidence:number;source:string;labe
 export type Season = {schema:1;id:string;name:string;demo:boolean;settings:Settings;families:Family[];routes:Route[];teams:Team[];changes:Change[];prints:PrintJob[];imports:Batch[];frozen:boolean;geocache:Record<string,GeoHit>;packet?:{type:'cleanup';path:string;base:Record<string,{clean:string;state:string}>};purgedAt?:string};
 // Pasadena Jaycees’ Operation Santa FAQ, “Where is Santa’s delivery range?”
 const defaultServiceZips = '91001, 91006, 91007, 91011, 91012, 91020, 91021, 91024, 91025, 91030, 91066, 91077, 91101, 91103, 91104, 91105, 91106, 91107, 91108, 91775, 91776, 91778';
-export const defaults:Settings = {year:2026,actor:'Coordinator',depot:'150 N Madison Ave, Pasadena, CA 91101',depotPhone:'',lat:34.1478,lon:-118.1445,start:'16:30',end:'20:30',target:195,max:225,fleet:8,shortRoutes:0,fleetMode:'fixed',base:12,extra:0,apartment:0,gate:0,toys:0,discount:0,speed:18,circuity:1.35,parking:4,kidsPerBag:3,serviceZips:defaultServiceZips,labelFormat:'5163',labelAddress:true,legSize:9,letterLimit:1500,airtableBase:'',airtableTable:'',airtableSync:false,helperPackets:false,airtableView:'Mail Merge Dev',assignmentSheet:false,extraPrints:false,proposedFlags:false};
+export const defaults:Settings = {year:2026,actor:'Coordinator',depot:'150 N Madison Ave, Pasadena, CA 91101',depotPhone:'',lat:34.148518524641,lon:-118.138339182749,start:'16:30',end:'20:30',target:195,max:225,fleet:8,shortRoutes:0,fleetMode:'fixed',base:12,extra:0,apartment:0,gate:0,toys:0,discount:0,speed:18,circuity:1.35,parking:4,kidsPerBag:3,serviceZips:defaultServiceZips,labelFormat:'5163',labelAddress:true,legSize:9,letterLimit:1500,airtableBase:'',airtableTable:'',airtableSync:false,helperPackets:false,airtableView:'Mail Merge Dev',assignmentSheet:false,extraPrints:false,proposedFlags:false};
 // Settings ▸ Advanced (Hope, 2026-11-05): features that could be useful but are unproven stay in the app, off by default. With a switch off, its buttons aren't rendered.
 // Proposed flags (S01, Dec 3): Airtable carries the corrected flags, so guessing them from notes and asking a person to
 // confirm 200+ families is off by default. With it off, proposals are still read at import but never shown or counted.
@@ -36,7 +36,15 @@ if(s.settings&&s.settings.airtableSync===undefined&&s.settings.airtableBase)s.se
 // Pickup is the family's own form answer now, never a proposal (Nov 30), so a waiting "Move to pickup" can't be accepted by Accept all.
 for(const f of s.families??[])if(f.proposals?.includes('mode:pickup'))f.proposals=f.proposals.filter(p=>p!=='mode:pickup');const {labelStart: _labelStart, serviceCities: _serviceCities, serviceBuffer: _serviceBuffer, ...saved} =
   (s.settings ?? {}) as Partial<Settings> & {labelStart?:number;serviceCities?:string;serviceBuffer?:number};
-s.settings={...defaults,...saved};s.teams=s.teams.map(t=>{const {seats:_,...rest}=t as Team&{seats?:number};return {...rest,notes:t.notes??'',backBy:t.backBy??''}});s.routes=s.routes.map(r=>({...r,pinned:r.pinned||[],kind:r.kind==='normal'?'normal':r.kind?'special':'normal'}));s.families=s.families.map(f=>{const legacy=f as Family&{uploads?:string[]};const next={...blankFamily(f.id),...f};next.children=f.children.map(c=>{const old=c as Child&{uploads?:string[]};const child={...blankChild(c.id),...c};if(old.uploads){child.files=old.uploads.map((u,i)=>attachmentFrom(`${c.id}-legacy${i}`,u,u,''));delete (child as Child&{uploads?:string[]}).uploads}return child});delete legacy.uploads;const st=next.status as string;if(st==='delivered'||st==='missed')next.status=s.routes.some(r=>r.ids.includes(next.id))?'routed':'verified';return next});return s;}
+s.settings={...defaults,...saved};
+// Only repair an unused default. Saved itineraries and printed routes must
+// keep their original depot until the coordinator chooses to change it.
+if(!s.frozen&&!s.routes.length&&!s.prints.length&&s.settings.depot===defaults.depot&&
+   saved.lat===34.1478&&saved.lon===-118.1445){
+  s.settings.lat=defaults.lat;
+  s.settings.lon=defaults.lon;
+}
+s.teams=s.teams.map(t=>{const {seats:_,...rest}=t as Team&{seats?:number};return {...rest,notes:t.notes??'',backBy:t.backBy??''}});s.routes=s.routes.map(r=>({...r,pinned:r.pinned||[],kind:r.kind==='normal'?'normal':r.kind?'special':'normal'}));s.families=s.families.map(f=>{const legacy=f as Family&{uploads?:string[]};const next={...blankFamily(f.id),...f};next.children=f.children.map(c=>{const old=c as Child&{uploads?:string[]};const child={...blankChild(c.id),...c};if(old.uploads){child.files=old.uploads.map((u,i)=>attachmentFrom(`${c.id}-legacy${i}`,u,u,''));delete (child as Child&{uploads?:string[]}).uploads}return child});delete legacy.uploads;const st=next.status as string;if(st==='delivered'||st==='missed')next.status=s.routes.some(r=>r.ids.includes(next.id))?'routed':'verified';return next});return s;}
 // Route swatches. Hex stays for canvas and PDF fills, which cannot resolve a CSS variable.
 // Screens use routeColor(), which points at --tk-dlite-semantic-color-route-N. model.test.ts locks the two together.
 export const colors=['#1f6b5c','#a64f1d','#3a5aa0','#8f3f6e','#6b6118','#24697a','#6a4a99','#a23a33','#4a6b25','#4d5a66'];
@@ -92,6 +100,10 @@ export const duration=(n:number)=>{const m=Math.round(n);return `${Math.floor(m/
 // Screens use sentence case; nothing in CSS capitalizes words (RELEASE-UX-PLAN item 10).
 export const sentence=(t:string)=>t?t[0].toUpperCase()+t.slice(1):t;
 export const plural=(n:number,one:string,many=`${one}s`)=>`${n} ${n===1?one:many}`;
+// The 2026 delivery window opens at 4:30. Teams can drive and park
+// beforehand. A subsequent trip never incurs the same wait again.
+export const firstVisitDelay=(st:Settings,start=mins(st.start))=>
+  st.year===2026 ? Math.max(0,mins('16:30')-start) : 0;
 export const startOf=(r:Route,s:Season)=>r.start||s.settings.start;
 // A second trip starts after the last return. Save the proposed time on
 // assignment so editing another trip never silently changes printed times.
@@ -182,6 +194,7 @@ export function routeStats(r:Route,season:Season) {
   let previousBuilding = '';
   let drive = 0, work = 0, miles = 0, longLeg = 0, parking = 0, betweenDoors = 0;
   const start = mins(startOf(r,season));
+  let waiting = 0;
   const stops = families.map(f => {
     const key = building(f);
     const stop = buildings.get(key)!;
@@ -191,7 +204,8 @@ export function routeStats(r:Route,season:Season) {
     drive += trip.min;
     miles += trip.miles;
     longLeg = Math.max(longLeg,trip.miles);
-    const eta = start+drive+work;
+    if(!previousBuilding)waiting=Math.max(0,firstVisitDelay(st,start)-drive);
+    const eta = start+drive+waiting+work;
     const firstAtBuilding = stop.visited===0;
     const svc = service(f,st,!firstAtBuilding);
     const stopLabel = String(stop.number)+(stop.count>1 ? stopSuffix(stop.visited) : '');
@@ -207,7 +221,7 @@ export function routeStats(r:Route,season:Season) {
     miles += back.miles;
   }
   return {
-    roadError,stops,places:buildings.size,drive,driving:Math.max(0,drive-parking-betweenDoors),parking,betweenDoors,work,miles,longLeg,total:drive+work,finish:start+drive+work,
+    roadError,stops,places:buildings.size,drive,driving:Math.max(0,drive-parking-betweenDoors),parking,betweenDoors,work,miles,longLeg,waiting,total:drive+waiting+work,finish:start+drive+waiting+work,
     kids:families.reduce((n,f)=>n+f.children.length,0),
     bags:families.reduce((n,f)=>n+bags(f,st),0),
   };
@@ -239,7 +253,7 @@ function roadPaper(r:Route,s:Season){
   const road=currentRoadRoute(r,s);if(!road)return;
   return {provider:road.provider,key:road.key,legs:road.legs};
 }
-export function snapshot(r:Route,s:Season){const t=s.teams.find(t=>t.id===r.team);return JSON.stringify({route:{number:r.number,label:r.label,ids:r.ids,start:startOf(r,s),road:roadPaper(r,s)},team:t?{name:t.name,lead:t.lead,phone:t.phone}:null,settings:Object.fromEntries(paperSettings.map(k=>[k,s.settings[k]])),families:printedStops(r,s)});}
+export function snapshot(r:Route,s:Season){const t=s.teams.find(t=>t.id===r.team);return JSON.stringify({route:{number:r.number,label:r.label,ids:r.ids,start:startOf(r,s),openingDelay:firstVisitDelay(s.settings,mins(startOf(r,s)))||undefined,road:roadPaper(r,s)},team:t?{name:t.name,lead:t.lead,phone:t.phone}:null,settings:Object.fromEntries(paperSettings.map(k=>[k,s.settings[k]])),families:printedStops(r,s)});}
 const oldStops=(snap:string)=>snap.replace(/("stop":"[^"]*?) of \d+"/g,'$1"');
 // The stop each family had on the route's last printed packet, so toy sorting can tell when a label's stop number moved.
 export function printedStopLabels(r:Route,s:Season){const last=s.prints.filter(p=>p.route===r.number).at(-1);if(!last)return null;try{const old=JSON.parse(oldStops(last.snapshot)) as {families?:{id:string;stop:string}[]};return new Map((old.families??[]).map(f=>[f.id,f.stop]));}catch{return new Map<string,string>();}}

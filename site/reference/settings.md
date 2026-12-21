@@ -52,7 +52,7 @@ Leave these as they are unless you know why.
 
 | Setting | Default | What it does |
 |---|---|---|
-| North Pole latitude / North Pole longitude | 34.1478 / -118.1445 | The North Pole on the map. **If you change the North Pole address, change these too.** |
+| North Pole latitude / North Pole longitude | 34.148518524641 / -118.138339182749 | The North Pole on the map. Existing route plans retain their saved pin. Verify the entrance before replanning. **If you change the North Pole address, change these too.** |
 | Stops per Google Maps link (max 9) | 9 | How many stops each phone link and QR code covers. |
 | Flag letters longer than (characters) | 1500 | Letters longer than this need a look in Letter review. |
 

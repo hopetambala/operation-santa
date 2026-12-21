@@ -16,7 +16,7 @@ description: "Plan balanced routes that fit the evening, then adjust them with l
 
 ## Before you start
 
-For **December 24, 2026**, teams leave at **4 PM**, begin deliveries at **4:30 PM** and return at **7:30 PM**. Check [Route timing](#route-timing) before planning. Set the departure to 4 PM and the window end to 7:30 PM. The app reserves a 15-minute buffer, so the hard limit is at most 195 minutes. Set the target below that limit. Check early stops separately because the app estimates travel from departure and does not wait for the first delivery time.
+For **December 24, 2026**, teams leave at **4 PM**, begin deliveries at **4:30 PM** and return at **7:30 PM**. Check [Route timing](#route-timing) before planning. Set the departure to 4 PM and the window end to 7:30 PM. The app reserves a 15-minute buffer, so the hard limit is at most 195 minutes. Set the target below that limit. The planner counts driving and parking before 4:30 PM, then adds any remaining wait before the first visit. A later trip that starts after 4:30 PM has no wait.
 
 - Click **Look up N addresses**, and clear the **Addresses** tab in [Address review]({{ '/sign-ups/address-review/' | relative_url }}). Families without a confirmed address can't be routed.
 - Check the North Pole address in [Settings]({{ '/reference/settings/' | relative_url }}), and the times in [Route timing](#route-timing).
