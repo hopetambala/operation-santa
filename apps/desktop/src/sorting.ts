@@ -1,5 +1,5 @@
-import {additionalInformation,NO_LETTER,pdfText,rudolphLabel} from './merge';
-import {plural,paperEntryId,type Child,type Family,type Route,type Season,held,notReady,needsLook,letterOf,routeStats,printedStopLabels} from './model';
+import {additionalInformation,pdfText,rudolphLabel} from './merge';
+import {bags,plural,paperEntryId,type Child,type Family,type Route,type Season,held,notReady,needsLook,letterOf,routeStats,printedStopLabels} from './model';
 
 // CSV, workbook and Airtable sync all preserve the source columns in raw.
 // Older seasons can use a Priority field even if it predates this feature.
@@ -8,7 +8,7 @@ export type Group=typeof groups[number];
 // Schedule (Hope, 2026-12-15): pickup families are packed on Day 1 (Dec 20) for the Dec 21 pickup event;
 // deliveries are packed on Day 2 (Dec 23), after routes are set when letters close at 5pm on Dec 20.
 export type Batch='pickup'|Group|'assigned';
-export type Output='volunteers'|'letters'|'demand';
+export type Output='volunteers'|'letters'|'demand'|'qa';
 
 export function priority(f:Family):Group {
   const keys=Object.keys(f.raw).filter(k=>k.trim().toLowerCase()==='priority');
@@ -16,14 +16,12 @@ export function priority(f:Family):Group {
   return value==='1'||value==='2'||value==='3'?value:'unassigned';
 }
 
-// The bag's name is the heading of its gift-bag label, so a packed bag matches its label with no lookup.
 // Route packets and the pickup packet print their labels from these same two functions.
 export const stopTitle=(route:number,stop:string)=>`Route ${route} – Stop ${stop}`;
 export const pickupTitle=(f:Family)=>`Pickup – #${paperEntryId(f)}`;
 // title: the label heading the bag is matched to. letter: the heading of the same family's packet letter page,
 // used on the coordinator's private letters so each matches its packet page.
 export type Bag={title:string;mark:string;letter:string};
-export const bagMark=(bag:Bag,count:number)=>`${bag.mark} · Bag ${count===1?'1':'_'} of ${count}`;
 
 // Airtable checkboxes the Letters table uses for toy sorting (2026 base field notes): a donor took the family's toy tag,
 // or the committee is buying a specific gift. Both come out of the volunteer stacks so no one fills them twice.
@@ -97,10 +95,9 @@ function childName(c:Child){
 }
 
 export const sortingName=(c:Child,index:number)=>childName(c).first||'Child '+(index+1);
-export const PACKING='Pack two toys, a book and a stocking stuffer for each child.';
+export const PACKING='Pack toy(s), stocking stuffer, and an age-appropriate book.';
 
-// Keep Day 2 text separate from the delivery merge. Uploaded pages may contain
-// handwritten contact details, so only the reviewed text and translation are used.
+// Mask known contact details in text. Scanned uploads print as submitted.
 function sortingText(f:Family){
   const words=(s:string)=>(s??'').match(/[\p{L}\p{N}]+/gu)??[];
   const privateValues=[f.street,f.name,f.email,f.phone,f.zip,...words(f.name).filter(w=>w.length>1),
@@ -115,30 +112,79 @@ function sortingText(f:Family){
   };
 }
 
-export function sortingInformation(f:Family){
-  return additionalInformation(f,sortingText(f));
+// ID-only stickers must be unambiguous even when priority groups print separately.
+export function sortingIdError(families:Family[],plan:ReturnType<typeof sortingPlan>){
+  const seen=new Set<string>();
+  const selected=new Set(families.map(f=>paperEntryId(f)));
+  for(const family of [...plan.batches.pickup,...plan.batches.assigned]){
+    const id=paperEntryId(family);
+    if(!selected.has(id))continue;
+    if(!id||pdfText(id)!==id||id.includes('\n'))return `Check the printable Entry ID for ${family.id} before printing.`;
+    if(seen.has(id))return `Two families share Entry ID ${id}. Correct the duplicate ID before printing.`;
+    seen.add(id);
+  }
 }
 
-export function dayTwoPacket(f:Family){
-  const n=f.children.length;
+export function qaRoster(families:Family[],plan:ReturnType<typeof sortingPlan>,s:Season){
+  const rows=families.map(f=>({
+    id:paperEntryId(f),name:pdfText(f.name),stop:f.mode==='pickup'?'Pickup':plan.bags.get(f.id)!.mark,
+    children:f.children.length,bags:bags(f,s.settings),
+  })).sort((a,b)=>a.id.localeCompare(b.id,'en',{numeric:true})||a.id.localeCompare(b.id));
+  const children=rows.reduce((sum,r)=>sum+r.children,0);
+  const count=rows.reduce((sum,r)=>sum+r.bags,0);
+  return {rows,children,count,summary:[plural(rows.length,'family','families'),plural(children,'child','children'),plural(count,'bag')].join(' · ')};
+}
+export const qaColumns=['Entry ID','Last name','Route / stop','Kids','Bags in','QA initials','Notes'];
+export const qaInstructions=[
+  'Match the sticker to the Entry ID on the wish list. Check one box per bag.',
+  'Verify the gifts against the wish list. Initial both sheets when all bags pass.',
+  'If anything is missing, note it here and leave the initials blank.',
+];
+
+type Upload={hash:string}|{text:string};
+// Word uploads are stored as extracted paragraphs alongside the typed signup response.
+// Only use the converted portion retained in the reviewed copy.
+function childUploads(c:Child):Upload[]{
+  const uploads:Upload[]=[];
+  if(!c.files.length)return uploads;
+  const docs=letterOf(c).split('[from uploaded document]').slice(1);
+  for(const file of c.files){
+    if(file.state!=='converted')continue;
+    for(const hash of file.renders)uploads.push({hash});
+    if(file.kind==='docx'&&!file.renders.length){
+      const text=docs.shift()?.trim();
+      if(text)uploads.push({text});
+    }
+  }
+  return uploads;
+}
+export const hasUploads=(f:Family)=>f.children.some(c=>childUploads(c).length>0);
+
+export function packingList(f:Family,per:number){
+  const id=paperEntryId(f);
   const redact=sortingText(f);
+  const uploads=f.children.flatMap(childUploads).map(u=>'text' in u?{text:redact(u.text)}:u);
+  const count=Math.ceil(f.children.length/per);
+  const sections=Array.from({length:count},(_,i)=>{
+    const start=i*per;
+    const rows=f.children.slice(start,start+per).map((child,j)=>({name:sortingName(child,start+j),...wish(child)}));
+    const n=rows.length;
+    return {title:`Bag ${i+1} of ${count}`,total:[plural(2*n,'toy'),plural(n,'book'),plural(n,'stocking stuffer')].join(' · '),rows};
+  });
+  const single=count===1;
   return {
-    total:[plural(2*n,'toy'),plural(n,'book'),plural(n,'stocking stuffer')].join(' · '),
-    instructions:PACKING,
-    entry:'Entry ID: '+paperEntryId(f),
-    questions:[
+    id,sections,uploads,
+    summary:plural(f.children.length,'child','children')+' · '+plural(count,'bag'),
+    read:uploads.length===0?'Review the wish list':uploads.length===1?'Read the letter':'Read the letters',
+    label:single?'Label the bag':'Label each bag',
+    stick:single?`Peel off the ${id} sticker and place it on the outside of the bag.`:
+      `Find ${count} stickers with Entry ID ${id}. Stick one on the outside of each bag.`,
+    bring:single?'Bring the bag and this wish list to the QA table.':'Bring all bags and this wish list to the QA table together.',
+    info:additionalInformation(f,redact),
+    questions:f.mode==='pickup'?[]:[
       'Is your household below the Los Angeles County low income limit? '+rudolphLabel(f.rudolph),
       'Was your household impacted by the Eaton Fire? '+(redact(f.hardship)||'No answer'),
     ],
-    letters:f.children.map((c,i)=>{
-      const translation=redact(c.translation);
-      const original=redact(letterOf(c));
-      return {
-        child:sortingName(c,i),
-        translation,
-        original:original||(!translation?(c.files.length?'Ask the lead about the uploaded letter.':NO_LETTER):''),
-      };
-    }),
   };
 }
 
@@ -188,13 +234,19 @@ export function ageBand(c:Child){
 export function wish(c:Child){
   const first=categories(c.first),second=categories(c.second);
   const choice=(raw:string,labels:string[])=>labels.slice(0,2).join(', ')||(raw.trim()?'Ask lead':'—');
-  return {age:ageBand(c),first:choice(c.first,first),second:choice(c.second,second)};
+  // Keep inventory bands out of the checklist and never copy arbitrary raw age text.
+  const raw=c.age.trim();
+  const months=raw.match(/^(\d|[12]\d|3[0-5])\s*(?:months?|mos?|meses)$/i);
+  const years=raw.match(/^(\d|1[0-8])\s*(\+|years?(?: old)?|yrs?|anos?|años?)?$/i);
+  const age=months?plural(+months[1],'month'):years?years[1]+(years[2]==='+'?'+':''):
+    /^(infant|infante|baby|bebe|bebé)\b/i.test(raw)?'Infant':'Ask lead';
+  return {age,first:choice(c.first,first),second:choice(c.second,second)};
 }
 
 export const ageBands=['Under 3','3–5','6–8','9–12','13–18','Ask lead'] as const;
 export const toyLabels=[...toys.map(([label])=>label),'Ask lead'];
 type Counts=Map<string,Map<string,number>>;
-// Day 1 inventory and the Dec 23 supply run: children per toy category and age band, in the wish lists' own words.
+// Day 1 inventory and the Dec 23 supply run: children per toy category and age band.
 // A choice that names two toys counts in both rows; a blank choice counts nowhere.
 export function demand(families:Family[]){
   const first:Counts=new Map(),second:Counts=new Map();

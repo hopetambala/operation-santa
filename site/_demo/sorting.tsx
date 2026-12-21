@@ -2,13 +2,10 @@ import React, { useState } from "react";
 import { PARENT_NOTES } from "../../apps/desktop/src/merge";
 import {
   PACKING,
-  sortingName,
   ageBands,
-  dayTwoPacket,
-  sortingInformation,
+  packingList,
   demand,
   groups,
-  wish,
   type Batch,
   type sortingPlan,
 } from "../../apps/desktop/src/sorting";
@@ -34,10 +31,8 @@ export function Sorting({ season, plan, packed, setPacked, onContinue, onFinish 
   const list = counting ? [] : batches[batch];
   const family = list[position];
   const bag = family && bags.get(family.id);
-  const packet = family && batch !== "pickup" ? dayTwoPacket(family) : null;
-  const info = family ? sortingInformation(family) : [];
   const per = season.settings.kidsPerBag;
-  const count = family && Math.ceil(family.children.length / per);
+  const packet = family && packingList(family, per);
   const complete = packed.size === totals.children;
   const next = list.findIndex((f) => f.children.some((c) => !packed.has(c.id)));
   const currentDone = family?.children.every((c) => packed.has(c.id));
@@ -83,6 +78,7 @@ export function Sorting({ season, plan, packed, setPacked, onContinue, onFinish 
           batch={counting ? "pickup" : batch}
           output={counting ? "demand" : "volunteers"}
         />
+        {!counting && <PdfButton key={"qa-" + batch} season={season} batch={batch} output="qa" />}
       </div>
       {planned && !counting && batch !== "pickup" && waiting && (
         <p role="status">One family is missing from the delivery PDF until you review their letter.</p>
@@ -126,68 +122,46 @@ export function Sorting({ season, plan, packed, setPacked, onContinue, onFinish 
           ))}
         </>
       ) : (
-        bag && (
-          <>
-            <p>{PACKING} Check off each child as you pack.</p>
-            <article className="sheet">
-              {info.length > 0 && (
-                <>
-                  <h3>{PARENT_NOTES}</h3>
-                  {info.map((line, i) => (
-                    <p key={i}>{line}</p>
-                  ))}
-                </>
-              )}
-              {packet && (
-                <>
-                  <b>
-                    {packet.entry} · {packet.total}
-                  </b>
-                  {packet.questions.map((q) => (
-                    <p key={q}>{q}</p>
-                  ))}
-                  <h3>Letters</h3>
-                  {packet.letters.map((l, i) => (
-                    <section key={i}>
-                      <b>{l.child}</b>
-                      {l.translation && <p>English translation · {l.translation}</p>}
-                      <p>{l.original}</p>
-                    </section>
-                  ))}
-                  <h3>Wish list</h3>
-                </>
-              )}
-              {Array.from({ length: count }, (_, b) => (
-                <section key={b}>
-                  <b>
-                    {bag.mark} · Bag {b + 1} of {count}
-                  </b>
-                  {family.children.slice(b * per, (b + 1) * per).map((child, i) => {
-                    const item = wish(child);
-                    return (
-                      <label key={child.id}>
-                        <input
-                          type="checkbox"
-                          checked={packed.has(child.id)}
-                          onChange={(e) => {
-                            const next = new Set(packed);
-                            if (e.target.checked) next.add(child.id);
-                            else next.delete(child.id);
-                            setPacked(next);
-                          }}
-                        />
-                        <span>
-                          {sortingName(child, b * per + i)} · Ages {item.age}
-                          <br />
-                          First choice: <b>{item.first}</b> · Second choice: <b>{item.second}</b>
-                        </span>
-                      </label>
-                    );
-                  })}
-                </section>
-              ))}
-            </article>
-          </>
+        bag && packet && (
+          <article className="sheet">
+            <h2>{batch === "pickup" ? "Pickup" : bag.title}</h2>
+            <h2>Entry ID {packet.id}</h2>
+            <h3>1. {packet.read}</h3>
+            {packet.info.length > 0 && <h3>{PARENT_NOTES}</h3>}
+            {packet.info.map((line, i) => <p key={i}>{line}</p>)}
+            <h3>2. Pack the toys</h3>
+            <p>{PACKING}</p>
+            {packet.sections.map(({ title, total, rows }, b) => (
+              <section key={b}>
+                <b>{title} · {total}</b>
+                {rows.map((item, i) => {
+                  const child = family.children[b * per + i];
+                  return (
+                    <label key={child.id}>
+                      <input
+                        type="checkbox"
+                        checked={packed.has(child.id)}
+                        onChange={(e) => {
+                          const next = new Set(packed);
+                          if (e.target.checked) next.add(child.id);
+                          else next.delete(child.id);
+                          setPacked(next);
+                        }}
+                      />
+                      <span>
+                        {item.name} · Age {item.age}
+                        <br />
+                        First choice: <b>{item.first}</b> · Second choice: <b>{item.second}</b>
+                      </span>
+                    </label>
+                  );
+                })}
+              </section>
+            ))}
+            <h3>3. {packet.label}</h3>
+            <p>{packet.stick} {packet.bring}</p>
+            {packet.questions.map((q) => <p key={q}>{q}</p>)}
+          </article>
         )
       )}
       <div className="stop-tools">

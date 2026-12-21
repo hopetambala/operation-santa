@@ -21,7 +21,7 @@ export function PdfButton(props: Props) {
       ? props.route.label + " packet"
       : "pickup" in props
         ? "Pickup packet"
-        : { demand: "Toy demand", volunteers: "Wish lists", letters: "Private letters" }[props.output];
+        : { qa: "QA check-in", demand: "Toy demand", volunteers: "Wish lists", letters: "Private letters" }[props.output];
   async function download() {
     setBusy(true);
     setFailed(false);

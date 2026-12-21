@@ -60,7 +60,7 @@ The optional native end-to-end harness and its isolation rules are described in 
 - Family review, address review, geocoding providers, Airtable integration, encrypted attachment storage and conversion.
 - Building-aware routing, manual adjustments, locks, offline road travel estimates, and route validation.
 - A mail merge preview of every family's letter page in route and stop order, printed from the same screen; letter review and encrypted volunteer packets with merge conflict review.
-- [Toy sorting](https://hopetambala.github.io/operation-santa/printing/toy-sorting/) with toy demand counts, a Day 1 pickup batch, optional Airtable Priority groups 1–3, private letters and Day 2 volunteer packets with packing instructions, letters, wish lists and family-specific page numbers.
+- [Toy sorting](https://hopetambala.github.io/operation-santa/printing/toy-sorting/) with toy demand counts, Day 1 pickup and Day 2 delivery batches, optional Airtable Priority groups 1–3 and private letters. Volunteer PDFs group each wish list with its uploaded letter pages and end with Entry ID stickers. A separate QA check-in sheet tracks every bag in the selected batch.
 - Team packets, pickup packets available before route planning, short Entry IDs on paper, manifests, letters, labels, navigation links, print snapshots, and replacement-page exports.
 - Change history, reprint call lists and post-season cleanup.
 

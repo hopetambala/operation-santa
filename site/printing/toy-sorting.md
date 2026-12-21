@@ -7,15 +7,10 @@ description: "Count toy demand, pack pickup families on Day 1, and give Day 2 so
 
 # Priority letters and toy sorting
 
-Open **Mail merge → Toy sorting** after importing sign-ups. Each bag is named the same way as its label, so a packed bag matches its label without a lookup:
-
-- **Deliveries:** `Route 12 – Stop 5`, the heading on the route packet's bag labels. Volunteers write **R12 S5** on the bag.
-- **Pickup families:** `Pickup – #1`, the heading on the pickup packet's bag labels. The committee writes **Pickup #1** on the bag.
-
-**On both days, pack two toys, a book and a stocking stuffer for each child.** Use the first and second choices when available. A family with three children gets 6 toys, 3 books and 3 stocking stuffers.
+Open **Mail merge → Toy sorting** after importing sign-ups. On both days, volunteers get a wish list for each family, followed by its uploaded letter pages. The last pages of the PDF are bag stickers. Match everything by **Entry ID**, including any leading zeros.
 
 {: .warning }
-Give volunteers **wish lists** only. Check free text for personal details before sharing. Keep private letters, pickup packets and labels with the committee.
+Check parent notes and uploaded pages before sharing. Handwritten details in photos and PDFs print as submitted. Keep the QA roster, private letters, pickup packet and detailed route labels with the committee.
 
 ## The week at a glance
 
@@ -27,7 +22,7 @@ Give volunteers **wish lists** only. Check free text for personal details before
 
 ## Count toy demand (Day 1)
 
-Before routes exist, Toy sorting opens on **Committee · Toy demand counts**. If you have a draft, select that option under **Print for**. Click **Save toy demand**. The page counts children by toy and age band, using the same words as the wish lists. First and second choices are separate tables. Use it to label the sorting tables, check the inventory and plan the Dec 23 supply run. It counts every family that needs toys, routed or not, including families still in Letter review, because review doesn't change a child's choices. Families on hold, not ready in Airtable, with a toy tag or with a special purchase are not counted, and the page says how many.
+Before routes exist, Toy sorting opens on **Committee · Toy demand counts**. If you have a draft, select that option under **Print for**. Click **Save toy demand**. The page counts children by toy and age band, using the same toy categories as the wish lists. Wish lists show the recorded age, including entries such as “Infant” or “14+”. First and second choices are separate tables. Use it to label the sorting tables, check the inventory and plan the Dec 23 supply run. It counts every family that needs toys, routed or not, including families still in Letter review, because review doesn't change a child's choices. Families on hold, not ready in Airtable, with a toy tag or with a special purchase are not counted, and the page says how many.
 
 A choice that names two toys counts in both rows. **Ask lead** means the app could not recognize the toy or the age.
 
@@ -36,11 +31,8 @@ A choice that names two toys counts in both rows. **Ask lead** means the app cou
 You can pack pickup bags and print their labels before planning any routes.
 
 1. Under **Print for**, choose **Volunteers · Wish lists** to enable **Batch**. Select **Pickup families · Day 1**. The families appear in check-in order.
-2. Check the first names, choices and any **Notes from the parent**. Click **Save wish lists**. Print single-sided on plain US Letter paper.
-3. Write the full marking on the bag, including leading zeros. For example, **Pickup #018 · Bag 1 of 1**. Check off each child as you pack. Have a second volunteer check the contents and initial the sheet.
-4. The committee matches the bag to its label from the [pickup packet]({{ '/printing/pickup-event/' | relative_url }}). For a separate set of full letters, choose **Coordinator · Private letters** and **Save private letters**.
-
-![Day 1 preview for Pickup #018 with two children, two choices each and a QA initials line]({{ '/assets/images/toy-sorting.png' | relative_url }})
+2. Check the preview and click **Save wish lists**. Follow the [printing steps](#print-the-packet-and-qa-sheet) below.
+3. For the committee’s full letters, choose **Coordinator · Private letters** and **Save private letters**. Use the separate [pickup packet]({{ '/printing/pickup-event/' | relative_url }}) for the event.
 
 ## Print the highest priority first (Day 2)
 
@@ -49,21 +41,25 @@ Delivery wish lists can print once routes are planned. Finalize and print the ro
 1. In Airtable, add **Priority** to the Letters table as a single select with options **1**, **2** and **3**, or use a number field with those values. Include the column in the export view, then import or sync again.
 2. Under **Print for**, choose **Volunteers · Wish lists**. In **Batch**, choose **Priority 1 → 2 → 3, then unassigned** for one PDF. To print in stages, choose **Priority 1**, **Priority 2**, **Priority 3** and **Unassigned** in turn. Within each group the app sorts by Entry ID. Pick one approach so no family prints twice.
 3. Check the number of families beside **Save wish lists**. Review any skipped families before sending sheets to the tables.
-4. Check the letters and translations for personal details, then click **Save wish lists**. Print single-sided on plain US Letter paper. Check which end of the stack your printer delivers first, so priority 1 reaches the tables first.
-5. Families without a valid Priority go into **Unassigned**, last in the full stack. To assign a group, update Airtable and import again. The app never guesses priority from a family's answers.
+4. Check the preview, then click **Save wish lists**. Check which end of the stack your printer delivers first so Priority 1 reaches the tables first.
+5. Families without a valid Priority go into **Unassigned**, last in the full stack. To assign a group, update Airtable and import again or sync.
 
-![Day 2 preview showing the short Entry ID, packing totals, household answers and children’s letters]({{ '/assets/images/day-two.png' | relative_url }})
+## Print the packet and QA sheet
+
+1. Use the two page ranges shown after saving. Print wish lists and letters on plain US Letter paper, single-sided.
+2. Print the sticker range separately on the selected [Avery sheets]({{ '/printing/labels/' | relative_url }}), single-sided at **Actual Size (100%)**. A two-bag family gets two identical Entry ID stickers.
+3. Click **Preview QA check-in**, then **Save QA check-in**. Print this separate PDF on plain paper for the QA table. To reopen the roster, choose **QA table · Family check-in** under **Print for**. Use the same batch as the wish lists, or choose **Priority 1 → 2 → 3, then unassigned** for all ready deliveries.
 
 ## At the tables (Day 2)
 
-1. Match pages by **Entry ID** and **Page 1 of 2**, **Page 2 of 2**, and so on. Page numbers restart for each family. Check the toy total and extras at the top. Read the letters before the wish list. Match each child’s first name to the same row on the wish list. Where available, the English translation comes first.
-2. Volunteers write the bag's name and number on each bag, for example **R12 S5 · Bag 1 of 2**. They pack from the first and second choices and check off each child.
-3. At a QA table, check each bag against its wish list and initial the **QA initials** line.
-4. QA puts on the label with the same heading and bag number from the route packet, then moves the bag to its route's pile for Christmas Eve loading.
+These steps also work for Day 1 pickup.
 
-The wish list shows the two choices on the sign-up form. A dash means no choice was entered. Read the letter for other ideas if a choice is unavailable.
+1. Keep each wish list with the letters that follow it. Check the Entry ID on each page. Page numbers restart for each family. Read the attached letters if present. Otherwise, start with the wish list.
+2. Use the children’s first names, ages and two choices. A dash means the choice was blank. Check the totals beside each bag and tick off each child as you pack toys, a stocking stuffer and an age-appropriate book.
+3. Place one matching Entry ID sticker on the outside of each bag. Bring all bags for that family and the wish list to QA.
+4. At QA, look up the Entry ID and last name. Check one box per bag received. Verify the contents against the wish list and initial both sheets when complete. Record missing items in **Notes** and leave initials blank until resolved. Use the route and stop to stage the bags for delivery.
 
-Both days show each child’s first name and print **Additional Information** as **Notes from the parent** when provided. Day 2 sheets also show the household’s income and Eaton Fire answers. They omit the family surname, contact and address fields, priority, internal notes, Notes for Santa and uploads. The app masks known contact details in letters, but free text can still identify a family. Check it before sharing. Treat every sheet as confidential. Shred them after December 26 and delete the PDFs.
+The volunteer PDF uses [converted uploads]({{ '/sign-ups/letter-cleanup/' | relative_url }}), including photos and up to four pages per PDF. It omits the typed signup letter and translation. **Additional Information** appears as **Notes from the parent**. Day 2 sheets also show the household’s income and Eaton Fire answers. Treat every sheet as confidential. Shred them after December 26 and delete the PDFs.
 
 ## When a family isn't in a batch
 
