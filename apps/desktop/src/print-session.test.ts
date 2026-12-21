@@ -161,3 +161,15 @@ it.each(['5163', '5160'] as const)('rejects a reused ID with a different name on
   expect(report.matches.size).toBe(0);
   expect(report.issues.join()).toContain('different name');
 });
+
+it.each(['5163','5160'] as const)('checks the full wrapped family name on Avery %s labels', async labelFormat => {
+  const previous = emptySeason();
+  previous.settings.labelFormat = labelFormat;
+  previous.families = [roster()[0]];
+  previous.families[0].name = 'Synthetic Long Name for a Test Household with Many Words';
+  const labels = await pickupPacket(previous, {part:'labels'});
+  const current = structuredClone(previous.families);
+  expect((await scan(labels.bytes, current)).matches.size).toBe(1);
+  current[0].name += ' Changed';
+  expect((await scan(labels.bytes, current)).matches.size).toBe(0);
+});
