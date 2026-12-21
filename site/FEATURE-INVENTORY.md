@@ -1,6 +1,6 @@
 # Feature inventory
 
-Every screen, button, setting, file format and flow a person can use in the Operation Santa desktop app, with pickup printing and toy sorting updated for 0.4.18. It's for maintainers: it's excluded from the public site build (see `_config.yml`).
+Every screen, button, setting, file format and flow a person can use in the Operation Santa desktop app, with pickup printing and toy sorting updated for 0.4.21. It's for maintainers: it's excluded from the public site build (see `_config.yml`).
 
 **How it was built:** by reading `apps/desktop/src/*.tsx|ts` and `apps/desktop/src-tauri/src/main.rs`, then checking each flow against the E2E specs in `e2e/specs/` and the unit tests in `apps/desktop/src/model.test.ts` and `updates.test.ts`.
 

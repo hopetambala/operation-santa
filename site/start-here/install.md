@@ -13,6 +13,8 @@ If you’re driving a route on Christmas Eve, use the [team packet]({{ '/christm
 1. TOC
 {:toc}
 
+The current GitHub release is [Operation Santa 0.4.21](https://github.com/hopetambala/operation-santa/releases/tag/v0.4.21). Click your initial in the app to check your version. In-app updates pause December 20–26. If you’ve printed packets, keep the same version through deliveries.
+
 ## Mac
 
 For the 2026 season, use the [Mac download (DMG)](#from-the-download-dmg) unless your coordinator has invited you to TestFlight. Check the version with your coordinator before printing. Apple may still be reviewing the latest build.

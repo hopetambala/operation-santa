@@ -2,7 +2,7 @@
 title: Priority letters and toy sorting
 parent: "3. Mail merge"
 nav_order: 3
-description: "Count toy demand, pack pickup families on Day 1, and give Day 2 sorters wish lists named by route and stop."
+description: "Print priority wish lists, bag stickers and the separate QA checklist. Match every family by Entry ID."
 ---
 
 # Priority letters and toy sorting
@@ -11,6 +11,23 @@ Open **Mail merge → Toy sorting**. On both days, volunteers get a wish list fo
 
 {: .warning }
 Check parent notes and uploaded pages before sharing. Handwritten details in photos and PDFs print as submitted. Keep the QA roster, private letters, pickup packet and detailed route labels with the committee.
+
+## Packing and QA video
+
+This 1:02 video follows fictional families in Operation Santa 0.4.21 Dev.
+
+<video controls playsinline preload="none" style="width:100%;height:auto" aria-label="Pack bags and check the QA master list" poster="{{ '/assets/videos/packing-0.4.21-dev-poster.jpg' | relative_url }}" src="{{ '/assets/videos/packing-0.4.21-dev.mp4' | relative_url }}">
+  <track kind="captions" srclang="en" label="English" src="{{ '/assets/videos/packing-0.4.21-dev.vtt' | relative_url }}">
+</video>
+
+[Read the transcript](https://github.com/hopetambala/operation-santa/blob/main/walkthroughs/CUE-SHEET.md#packing-and-qa) · [Practice with fictional families]({{ '/#sorting' | relative_url }})
+
+| Batch | Toys per child | Also pack for each child |
+|---|---|---|
+| Pickup or Priority 1 | 2, using both choices | 1 book and 1 stocking stuffer |
+| Priority 2, Priority 3 or Unassigned | 1, using the first choice | 1 book and 1 stocking stuffer |
+
+Blank or missing priorities count as Priority 3. Invalid entries appear under Unassigned. Check the total printed above each bag.
 
 ## The week at a glance
 
@@ -25,6 +42,8 @@ Check parent notes and uploaded pages before sharing. Handwritten details in pho
 Under **Print for**, choose **Sorting tables · Toy categories** and click **Save toy categories · 1 page**. In an empty season the sheet opens directly. Print it once on plain US Letter paper for both days. It lists all 15 sign-up choices alphabetically, including toys nobody requested. It contains no family details or demand counts.
 
 The wish lists and demand tables use the full English names from Airtable, such as **Blocks or Construction Toys**. Spanish selections use the matching English name. The print font omits emoji.
+
+![Toy categories preview with the 15 sign-up choices on a single sheet]({{ '/assets/images/toy-sorting.png' | relative_url }})
 
 ## Count toy demand (Day 1)
 
@@ -46,9 +65,11 @@ Delivery wish lists can print once routes are planned. Finalize and print the ro
 
 1. In Airtable, add **Priority** to the Letters table as a single select with options **1**, **2** and **3**, or use a number field with those values. Include the column in the export view, then import or sync again.
 2. Under **Print for**, choose **Volunteers · Wish lists**. In **Batch**, choose **Priority 1 → 2 → 3, then unassigned** for one PDF. To print in stages, choose **Priority 1**, **Priority 2**, **Priority 3** and **Unassigned** in turn. Within each group the app sorts by Entry ID. Pick one approach so no family prints twice.
-3. Check the number of families beside **Save wish lists**. Review any skipped families before sending sheets to the tables.
+3. Check the number of families beside **Save wish lists**. Review skipped families before sending sheets to the tables. The skipped list covers all batches, including pickup.
 4. Check the preview, then click **Save wish lists**. Check which end of the stack your printer delivers first so Priority 1 reaches the tables first.
 5. A blank cell or missing Priority column puts the family in **Priority 3**. Invalid values stay in **Unassigned** at the end of the stack. Correct them in Airtable and import or sync again.
+
+![A fictional Priority 1 wish list for Entry ID 004 shows two choices per child and totals for each bag]({{ '/assets/images/day-two.png' | relative_url }})
 
 ## Print the packet and QA sheet
 
@@ -57,6 +78,8 @@ Delivery wish lists can print once routes are planned. Finalize and print the ro
 3. Click **Preview QA checklist**, then **Save QA checklist**. Print this separate PDF on plain US Letter paper for the QA table. To reopen it, choose **QA table · Team checklist** under **Print for**. Match the batch to the wish lists. For one master list of all ready deliveries, choose **Priority 1 → 2 → 3, then unassigned**.
 
 The first page covers toy selection, packaging and sign-off. The master list follows in Entry ID order, with one row per family even when a family has several bags. Each page repeats **Entry ID**, **Family Name**, **Route #**, **Stop #** and **Initials**. For pickup families, the route reads **Pickup** and the stop is a dash.
+
+![The QA master list has one row per fictional family, with Entry ID, family name, route, stop and initials]({{ '/assets/images/qa-master-list.png' | relative_url }})
 
 ## At the tables (Day 2)
 

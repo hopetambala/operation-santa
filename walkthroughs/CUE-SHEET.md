@@ -1,27 +1,40 @@
 # Walkthrough cue sheet
 
-## From wish lists to packed bags · 0.4.18 Dev
+## From letters to delivery
 
-The [silent walkthrough](../site/assets/videos/walkthrough-0.4.18-dev.mp4) runs for 1:50. It uses fictional examples from the Dev app and synthetic PDFs. Page ranges and family numbers vary by packet. Always use the ranges on your own cover or first check-in sheet.
-
-[English captions](../site/assets/videos/walkthrough-0.4.18-dev.vtt)
+[Watch the silent video](../site/assets/videos/walkthrough-0.4.21-dev.mp4) · [English captions](../site/assets/videos/walkthrough-0.4.21-dev.vtt) · 1:50 · 0.4.21 Dev · Fictional families
 
 | Time | What to do |
 |---|---|
-| 00:00 | **From wish lists to packed bags** Follow fictional families through pickup, routing and delivery. |
-| 00:06 | **Check the import** Review the totals and warnings before you accept. Confirm delivery addresses in Address review. |
-| 00:14 | **Review letters** In Mail merge, open Letter review. Check flagged text and uploads before printing. |
-| 00:21 | **Count toys** In Toy sorting, save the committee demand counts. Use both choice tables to set up the shelves. |
-| 00:29 | **Print wish lists** Choose Volunteers · Wish lists, then Pickup families · Day 1. Check for personal details before sharing. |
-| 00:37 | **Pack for Nia** Pack two toys, a book and a stocking stuffer per child. Write “Pickup #007 · Bag 1 of 1”. |
-| 00:45 | **Print for pickup** Open Letter pages. You can print the pickup packet before planning routes. Check who is ready. |
-| 00:53 | **Check holds** Here #013 is ready. Resolve the Airtable issue for #012 and print again before check-in. |
-| 01:01 | **Match the label** Match the pickup number and bag number. The committee keeps labels and private letters off volunteer tables. |
-| 01:09 | **Freeze routes** Check the stops and return times. Freeze the final plan, then open Mail merge to print the team packets. |
-| 01:17 | **Read the cover** For this packet, print page 3 on Avery 5163 at 100%, single-sided. Use plain paper for pages 1–2 and 4–5. |
-| 01:26 | **Keep pages together** Save Day 2 wish lists in priority order. Check each Entry ID and page count. Read the letters and parent notes first. |
-| 01:35 | **Pack both choices** Match Quin’s first name to the wish list. Check off each child. A second volunteer checks the bag and initials the sheet. |
-| 01:43 | **Stage the bags** Match R1 S1 to Route 1, Stop 1. Check the bag number, apply the label and stage it with Route 1. |
+| 00:00 | **From letters to delivery** Follow a fictional season through address review, packing and team packets. |
+| 00:06 | **Check the import** Compare the family count with your export. Review warnings before accepting any changes. |
+| 00:14 | **Confirm the pins** In Address review, compare each address with the map. Correct the pin before planning routes. |
+| 00:22 | **Read flagged letters** In Mail merge, check each flagged letter and its uploads. Remove private details from the clean copy. |
+| 00:30 | **Set up the tables** In Toy sorting, choose Sorting tables. Print the 15 toy categories on one sheet of plain paper. |
+| 00:38 | **Count toy requests** Use both demand tables to plan supplies by age. The wish list tells you what to pack. |
+| 00:46 | **Pack for pickup** Pack both choices, a book and a stocking stuffer per child. Print the pickup packet in Letter pages before routing. |
+| 00:54 | **Check each route** Review standard and short trips, stops and return times. Resolve outstanding problems before freezing the plan. |
+| 01:02 | **Print team packets** In Letter pages, clear any blockers. Print each packet using the paper and sticker ranges on its cover. |
+| 01:10 | **Pack Priority 1** Start Day 2 with Priority 1. Pack both choices per child, plus a book and a stocking stuffer. |
+| 01:18 | **Pack one choice** For Priority 2, Priority 3 and Unassigned, pack the first choice, a book and a stocking stuffer per child. |
+| 01:26 | **Match the stickers** Print the sticker range at 100%, single-sided. Put one matching Entry ID sticker on each bag. |
+| 01:34 | **Check every bag** Save the QA checklist separately for the same batch. Keep the master list at the QA table. |
+| 01:42 | **Sign off once** Match the Entry ID. Initial one row per family and the volunteer’s sheet. Stage bags by route and stop. |
+
+## Packing and QA
+
+[Watch the silent video](../site/assets/videos/packing-0.4.21-dev.mp4) · [English captions](../site/assets/videos/packing-0.4.21-dev.vtt) · 1:02 · 0.4.21 Dev · Fictional families
+
+| Time | What to do |
+|---|---|
+| 00:00 | **Packing and QA** Start with the family’s Entry ID. Keep uploaded letters with the wish list and check the totals for each bag. |
+| 00:06 | **Day 1 pickup** Pack two toys, a book and a stocking stuffer per child. Check off each child on the wish list. |
+| 00:14 | **Pack Priority 1** Start Day 2 with Priority 1. Pack both choices per child, plus a book and a stocking stuffer. |
+| 00:22 | **Pack one choice** For Priority 2, Priority 3 and Unassigned, pack the first choice, a book and a stocking stuffer per child. |
+| 00:30 | **Check the priority** Blank or missing priorities count as Priority 3. Invalid values appear last under Unassigned. |
+| 00:38 | **Match the stickers** Print the sticker range at 100%, single-sided. Put one matching Entry ID sticker on each bag. |
+| 00:46 | **At the QA table** Check every bag against the list. Check the children’s names on toys and include batteries where needed. |
+| 00:54 | **Sign off once** Match the Entry ID. Initial one row per family and the volunteer’s sheet. Stage bags by route and stop. |
 
 ## Recorded runs (2026-12-03, both on ~/Desktop)
 

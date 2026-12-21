@@ -91,7 +91,7 @@ const scenes = [
   {
     id: "routes",
     title: "Compare team routes",
-    alt: "Route 01 has six stops and ten families. The route starts at the North Pole.",
+    alt: "Route 02 has six stops and ten families. The route starts at the North Pole.",
     focus: [762, 530, 1040],
     mobile: [933, 477, 686],
     target: [345, 445],
@@ -99,7 +99,7 @@ const scenes = [
   {
     id: "comparison",
     title: "See each stop",
-    alt: "Selecting Route 02 changes the map to show seven numbered stops.",
+    alt: "Selecting Route 03 changes the map to show seven numbered stops.",
     focus: [917, 480, 725],
     mobile: [924, 464, 700],
     target: [1201, 23],
@@ -107,7 +107,7 @@ const scenes = [
   {
     id: "letters",
     title: "Preview route letters",
-    alt: "Mail merge shows letters for Route 02 in stop order and flags a letter for review.",
+    alt: "Mail merge shows letters for Route 03 in stop order and flags a letter for review.",
     focus: [880, 512, 705],
     mobile: [774, 520, 486],
     target: [603, 23],
@@ -115,9 +115,9 @@ const scenes = [
   {
     id: "sorting",
     title: "Prepare toy wish lists",
-    alt: "Pickup #018 lists Alex and Sam, each with two toy choices and a box to check when packed.",
-    focus: [578, 432, 688],
-    mobile: [532, 429, 526],
+    alt: "The Priority 1 wish list for Entry ID 004 shows two toy choices per child and totals for two bags.",
+    focus: [578, 495, 688],
+    mobile: [563, 481, 580],
     target: [63, 78],
   },
   {
@@ -295,3 +295,6 @@ async function tryDemo(scene) {
 }
 select("#try").onclick = () => tryDemo();
 stage.onclick = () => tryDemo(scenes[current].id);
+if (location.hash === "#watch") select("#watch").click();
+if (location.hash === "#try") tryDemo();
+if (location.hash === "#sorting") tryDemo("sorting");

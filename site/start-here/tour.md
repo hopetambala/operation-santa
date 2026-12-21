@@ -11,7 +11,7 @@ description: "The three steps in the sidebar, and the reason prompt you'll see a
 1. TOC
 {:toc}
 
-[Try the sample season]({{ '/#try' | relative_url }}) to practice importing fictional sign-ups, checking an address, planning routes and saving a packet. Use the desktop app for your own files.
+[Watch the captioned tour]({{ '/#watch' | relative_url }}) or [try the sample season]({{ '/#try' | relative_url }}) to practice importing fictional sign-ups, checking an address, planning routes and saving a packet. Use the desktop app for your own files.
 
 ## The sidebar
 
@@ -23,7 +23,7 @@ The sidebar on the left holds the three steps, in the order the season happens. 
 |---|---|---|
 | **1 Import** | Import sign-ups, find families, and review addresses. Its pages: **Families** and **Address review**. | “N addresses to confirm” when only addresses remain. “N families to check” includes duplicates and out-of-area families. Click the step to open Address review while any are left. |
 | **2 Routes** | Add Santa teams, plan the routes, and adjust timing. Its pages: **Route planner** and **Teams**. | “N without a route” counts unrouted home deliveries. If those families are all waiting on an address, it shows “N routes” or “Plan routes” and the step isn't checked. |
-| **3 Mail merge** | Print [pickup packets]({{ '/printing/pickup-event/' | relative_url }}) before routing, review flagged letters, preview and print team packets, and reprint changed routes. Open **Letter pages**, **Letter review** or [Toy sorting]({{ '/printing/toy-sorting/' | relative_url }}) for demand counts, private letters and wish lists. | Before printing, check flagged letters and resolve any blockers. After the first print, the sidebar shows routes needing a reprint, then unprinted routes, then any remaining flagged letters. “All printed” refers to team packets. |
+| **3 Mail merge** | Print [pickup packets]({{ '/printing/pickup-event/' | relative_url }}) before routing, review flagged letters, preview and print team packets, and reprint changed routes. Open **Letter pages**, **Letter review** or [Toy sorting]({{ '/printing/toy-sorting/' | relative_url }}) for the one-page toy reference, demand counts, private letters, wish lists with stickers and a separate QA checklist. | Before printing, check flagged letters and resolve any blockers. After the first print, the sidebar shows routes needing a reprint, then unprinted routes, then any remaining flagged letters. “All printed” refers to team packets. |
 
 A step's pages are the tabs next to its name at the top of the window. The buttons at the top right are for that page; the filled one is the main thing to do next.
 
