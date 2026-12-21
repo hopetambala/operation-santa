@@ -108,7 +108,7 @@ describe('Readable and clickable at every size',()=>{
   const lum=(css:string)=>{const [r,g,b]=css.match(/[\d.]+/g)!.map(Number);const lin=(v:number)=>{const x=v/255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4;};return .2126*lin(r)+.7152*lin(g)+.0722*lin(b);};const [a,z]=[lum(c.color),lum(c.bg)].sort((x,y)=>y-x);const ratio=(a+.05)/(z+.05);assert.ok(ratio>=4.5&&c.opacity==='1',`${ratio.toFixed(2)}:1 (${c.color} on ${c.bg}), opacity ${c.opacity}`);
  });
  it('changing the team count and Fleet is one change-log line each, not one per keystroke',async()=>{
-  await nav('Route planner');await setInput($('input[aria-label="Team count"]'),'1');await setInput($('input[aria-label="Team count"]'),'12');await choose(field('How many routes'),'auto');
+  await nav('Route planner');await setInput($('input[aria-label="Standard routes"]'),'1');await setInput($('input[aria-label="Standard routes"]'),'12');await choose(field('How many routes'),'auto');
   await nav('Change log');const t=await pageText();assert.equal((t.match(/fleet: /g)||[]).length,1,t.slice(0,600));assert.match(t,/fleet: 8 → 12/);assert.match(t,/fleetMode/);await shot('change-log');
  });
 });

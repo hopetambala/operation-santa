@@ -32,7 +32,7 @@ Change any value under "Season settings", then click **Save** in the "Unsaved ch
 | North Pole address | 150 N Madison Ave, Pasadena, CA 91101 | Where every route starts and ends. Printed on covers and used in the QR codes for phones. If you change it, change "North Pole latitude" and "North Pole longitude" under Advanced too. |
 | North Pole phone (printed on packets) | blank | The number team leads call on the night. Printed on each packet cover and at the bottom of every route page. Fill it in. |
 
-The departure time, the end of the delivery window and the two route limits aren't here any more. This section points to **Route timing**. The number of teams and "How many routes" are set in the [Route planner]({{ '/routing/route-planner/' | relative_url }}), and so are all the times, in its [Route timing]({{ '/routing/route-planner/' | relative_url }}#route-timing) panel. The label sheet and "Street address on labels" are set in Mail merge ▸ [Print options]({{ '/printing/labels/' | relative_url }}). Each setting has one home.
+The departure time, the end of the delivery window and the two route limits aren't here any more. This section points to **Route timing**. Standard and short route counts are set in the [Route planner]({{ '/routing/route-planner/' | relative_url }}), and so are all the times, in its [Route timing]({{ '/routing/route-planner/' | relative_url }}#route-timing) panel. The label sheet and "Street address on labels" are set in Mail merge ▸ [Print options]({{ '/printing/labels/' | relative_url }}). Each setting has one home.
 
 ## Service area
 
@@ -52,7 +52,7 @@ Leave these as they are unless you know why.
 
 | Setting | Default | What it does |
 |---|---|---|
-| North Pole latitude / North Pole longitude | 34.1478 / -118.1445 | The North Pole on the map. **If you change the North Pole address, change these too.** |
+| North Pole latitude / North Pole longitude | 34.148518524641 / -118.138339182749 | The North Pole on the map. Existing route plans retain their saved pin. Verify the entrance before replanning. **If you change the North Pole address, change these too.** |
 | Stops per Google Maps link (max 9) | 9 | How many stops each phone link and QR code covers. |
 | Flag letters longer than (characters) | 1500 | Letters longer than this need a look in Letter review. |
 

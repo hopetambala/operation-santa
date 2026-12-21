@@ -34,7 +34,7 @@ export async function readRoutes(){
   }
   return routes;
 }
-export async function planRoutes(teams=2){await nav('Route planner');await setInput($('input[aria-label="Team count"]'),String(teams));await plan();await toast(new RegExp(`${teams} routes planned`));await noError();return readRoutes();}
+export async function planRoutes(teams=2){await nav('Route planner');await setInput($('input[aria-label="Standard routes"]'),String(teams));await plan();await toast(new RegExp(`${teams} routes planned`));await noError();return readRoutes();}
 export async function lockSeason(){await $('button.avatar').click();await click('Lock now');await toast(/Season locked/);}
 export async function openSeason(){await queueOpen(SEASON_PATH);await seasonAction('Open season…');await dialogText('Unlock your season');await newPassphrase(PASSPHRASE);await click('Open season');await toast(/Encrypted season open/);}
 // A fresh app with an encrypted season: sign-ups imported, addresses resolved, two teams, routes planned.

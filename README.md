@@ -1,6 +1,6 @@
 # Operation Santa
 
-Local desktop season and Christmas Eve delivery planning for the Pasadena Jaycees. Built with Tauri, React, TypeScript, and Rust. This checkout is Operation Santa 0.4.19. Releases use the production build identity; agents use Dev for development and the installed production app for live jobs.
+Local desktop season and Christmas Eve delivery planning for the Pasadena Jaycees. Built with Tauri, React, TypeScript, and Rust. This checkout is Operation Santa 0.4.20. Releases use the production build identity; agents use Dev for development and the installed production app for live jobs.
 
 ## Walkthrough · 0.4.18 Dev · 1:50
 
@@ -66,16 +66,18 @@ The optional native end-to-end harness and its isolation rules are described in 
 
 ## How routes are planned
 
+Set **Standard routes** and **Short routes** independently of the roster. A fresh draft of 55 standard and 5 short routes uses 02–61. The planner aims for half the standard round-trip time on a short route. **Split route…** previews two shorter trips and **Combine routes…** joins two short trips without re-planning other routes. A team can take multiple trips. Check the later start time and allow time to reload. Run `npx tsx scripts/check-short-routes.ts` for the synthetic road and packet check.
+
 Choose a route from the list or the route name menu in smaller windows. Select a stop to see it on the offline map. **Fit stops** shows the neighbourhood, **Round trip** includes the North Pole, and **Expand map** keeps the stop list beside the map. Choose **Done** or press Escape to return.
 
 The desktop app uses a bundled Pasadena-area OpenStreetMap car network to estimate travel time and miles in each direction. A local worker computes the cost matrix, and a second worker plans the routes in `apps/desktop/src/solver.ts`. Route planning sends no addresses or pins to a routing service. The volunteer version, with the same numbers, is in the guide: [How routes are planned](https://hopetambala.github.io/operation-santa/routing/how-routes-are-planned/).
 
 1. **Buildings become nodes.** Families at one building are one stop (`nodesFor`), so a building is never split or visited twice.
-2. **Neighbourhood build** (`build`). Seeds are chosen farthest-point first, starting from the stop farthest from the North Pole, one per team. Stops are assigned to the nearest seed in order of regret (gap between nearest and second-nearest seed), under a capacity of an equal share of work; a stop's work is its door time plus its share of the drive out and back, so far neighbourhoods take fewer stops. Each centre moves to the stop with the lowest sum of round-trip road times to the rest of its group. This repeats until the centres settle or 12 rounds complete. Both seeding and assignment use round-trip road times.
-3. **Initial order** (`Plan.sequence`). Nearest neighbour from the North Pole, then 2-opt and or-opt (segments of 1–3).
-4. **Improvement** (`improve`). Relocate and swap moves between routes, limited to each stop's 12 nearest neighbours' routes. Per-route cost: `10000·over hard limit + 50·(over target)² + 0.05·(minutes from the mean)² + drive minutes`.
+2. **Neighbourhood build** (`build`). Seeds are chosen farthest-point first, starting from the stop farthest from the North Pole, one per requested route. Stops are assigned to the nearest seed in order of regret (gap between nearest and second-nearest seed), under a capacity of an equal share of work; a stop's work is its door time plus its share of the drive out and back, so far neighbourhoods take fewer stops. Each centre moves to the stop with the lowest sum of round-trip road times to the rest of its group. This repeats until the centres settle or 12 rounds complete. Both seeding and assignment use round-trip road times.
+3. **Initial order** (`Plan.sequence`). Nearest neighbour from the North Pole, then 2-opt and or-opt (segments of 1–3). For 2026, the first leg includes any time left until 4:30 PM after driving and parking. The map and driving total still show actual road estimates.
+4. **Improvement** (`improve`, `workload`, `exchangeBuildings`). Try moving or swapping whole buildings among each stop’s 12 nearest neighbours’ routes. A short route aims for half a standard time share. When a mixed plan approaches the target, the planner gives extra weight to the last few minutes before the hard limit and lets short routes absorb some work. Before removing any stops, it tries exchanging runs of up to three neighbouring buildings. The hard limit and coverage checks still apply.
 5. **Round trips and coverage** (`finishOrder`, `eject`, `verify`). For up to 15 buildings, Held–Karp finds the fastest order under the directed time estimates, including the return to the North Pole. Larger routes use local search from both the current order and a nearest-neighbour order. If a route still exceeds the limit, the planner removes its most expensive unpinned stop and tries to fit it elsewhere. It reports any families still unserved.
-6. **Shorter drives** (`shortenDrives`). Once all eligible buildings fit, neighbouring road routes can exchange runs of one or two buildings. The planner accepts savings within the draft’s existing duration range, without adding routes above target. It checks the order again for both teams.
+6. **Shorter drives** (`exchangeBuildings`). Once all eligible buildings fit, neighbouring standard road routes can exchange runs of one or two buildings. The planner accepts savings within the draft’s existing duration range, without adding routes above target. It checks the order again for both teams.
 
 When an existing route keeps the same families, both re-planning and **Optimize stop order** compare the new order with the old one under the current road profile. For an on-target route, a change must save at least 15 seconds and 5% of the driving time on the changed legs. When the closest road differs from the address street, the saving must hold using either approach. This stability check leaves the exact search for a new route and the capacity checks intact.
 
