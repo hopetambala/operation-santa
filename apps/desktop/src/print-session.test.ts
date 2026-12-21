@@ -149,3 +149,15 @@ it('keeps review gates and selects exactly one family in every output', async ()
   s.dispose();
   await expect(prepare(s)).rejects.toThrow();
 }, 20000);
+
+it.each(['5163', '5160'] as const)('rejects a reused ID with a different name on Avery %s labels', async labelFormat => {
+  const previous = emptySeason();
+  previous.settings.labelFormat = labelFormat;
+  previous.families = [roster()[0]];
+  const labels = await pickupPacket(previous, {part: 'labels'});
+  const current = roster();
+  current[0].name = 'Other Test Family';
+  const report = await scan(labels.bytes, current);
+  expect(report.matches.size).toBe(0);
+  expect(report.issues.join()).toContain('different name');
+});
