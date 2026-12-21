@@ -48,7 +48,7 @@ Delivery wish lists can print once routes are planned. Finalize and print the ro
 2. Under **Print for**, choose **Volunteers · Wish lists**. In **Batch**, choose **Priority 1 → 2 → 3, then unassigned** for one PDF. To print in stages, choose **Priority 1**, **Priority 2**, **Priority 3** and **Unassigned** in turn. Within each group the app sorts by Entry ID. Pick one approach so no family prints twice.
 3. Check the number of families beside **Save wish lists**. Review any skipped families before sending sheets to the tables.
 4. Check the preview, then click **Save wish lists**. Check which end of the stack your printer delivers first so Priority 1 reaches the tables first.
-5. Families without a valid Priority go into **Unassigned**, last in the full stack. To assign a group, update Airtable and import again or sync.
+5. A blank cell or missing Priority column puts the family in **Priority 3**. Invalid values stay in **Unassigned** at the end of the stack. Correct them in Airtable and import or sync again.
 
 ## Print the packet and QA sheet
 
@@ -63,7 +63,7 @@ The first page covers toy selection, packaging and sign-off. The master list fol
 These steps also work for Day 1 pickup.
 
 1. Keep each wish list with the letters that follow it. Check the Entry ID on each page. Page numbers restart for each family. Read the attached letters if present. Otherwise, start with the wish list.
-2. Use the children’s first names, ages and two choices. A dash means the choice was blank. Check the totals beside each bag and tick off each child as you pack toys, a stocking stuffer and an age-appropriate book.
+2. Pack both toy choices for **Priority 1** and Day 1 pickup. Pack only the first choice for **Priority 2**, **Priority 3** and **Unassigned**. A dash means the choice was blank. Add a stocking stuffer and an age-appropriate book for each child. Check the bag totals and tick off each child as you go.
 3. Place one matching Entry ID sticker on the outside of each bag. Bring all bags for that family and the wish list to QA.
 4. At QA, match the Entry ID and family name to the master list. Follow the checklist on page one for all bags in the family. Once everything passes, initial the master list and the volunteer’s letter. For deliveries, use the route and stop on the list to send the bags to the correct route station.
 

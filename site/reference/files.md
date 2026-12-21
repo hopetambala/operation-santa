@@ -31,7 +31,7 @@ The Airtable sign-ups table, downloaded with the view's **Download CSV**, or an 
 | Family | Entry ID, Entry ID (No Prefix) for printed materials, Family Name, Contact Phone Number, Contact Email, Created On |
 | Address | House Number, Ordinal, Street Name, Suffix, Apartment/Unit, City & State, Zip Code, Gate Code / Additional Address Info (or a single Full Address column) |
 | Readiness | Status, Flags. Clear any Airtable issues before routing or printing the family. |
-| [Toy sorting]({{ '/printing/toy-sorting/' | relative_url }}) (optional) | Priority orders the Day 2 sorting sheets. The full batch includes groups 1, 2 and 3, then unassigned families. Toy Tag and Special Purchase exclude a family from demand counts and sorting sheets. |
+| [Toy sorting]({{ '/printing/toy-sorting/' | relative_url }}) (optional) | Priority orders the Day 2 sorting sheets. Blank priorities count as 3. Invalid entries print last as Unassigned. Toy Tag and Special Purchase exclude a family from demand counts and sorting sheets. |
 | Map position (optional) | Latitude, Longitude |
 | Questions | Below the Poverty Level? (printed as Rudolph Route), Pick-Up Event? and Eaton Fire Impact (2025: the hardship question ending in "Eaton Fire / Hardship", any year; Eaton Fire Impact prints as Eaton Status), Previous Participation, How did you hear about us?, Other Open Answer |
 | Notes | Jaycee Notes, Additional Information, Special Requests Notes, Notes for Santa (delivery packets only) |

@@ -53,7 +53,7 @@ description: "Words the app and the committee use."
 : Keeping one family on its route through re-plans.
 
 **Priority**
-: An optional Airtable field that orders [Day 2 wish lists]({{ '/printing/toy-sorting/' | relative_url }}). Groups 1, 2 and 3 come first, followed by families without an assigned group.
+: An optional Airtable field that orders [Day 2 wish lists]({{ '/printing/toy-sorting/' | relative_url }}). Priority 1 gets both toy choices per child. Priorities 2 and 3 get the first choice. Blank priorities default to 3. Invalid entries print last as Unassigned.
 
 **Proposed flag**
 : A flag the app suggests from the sign-up notes, off by default (Settings ▸ Advanced). Nothing changes until a person accepts it.
