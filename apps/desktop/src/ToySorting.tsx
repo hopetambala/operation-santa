@@ -1,13 +1,13 @@
 import React,{useMemo,useState} from 'react';
 import {paperEntryId,plural,type Family} from './model';
 import {PARENT_NOTES} from './merge';
-import {PACKING,packingList,qaRoster,hasUploads,qaColumns,qaInstructions,sortingPlan,sortingIdError,demand,ageBands,toyCategories,groups,type Batch,type Bag,type Output} from './sorting';
+import {PACKING,packingList,qaRoster,hasUploads,qaColumns,sortingPlan,sortingIdError,demand,ageBands,toyCategories,groups,type Batch,type Bag,type Output} from './sorting';
 import {fileStamp,sortingPdf} from './printing';
 import {saveFile} from './native';
 import {AssetImage,Button,Field,PageActions,errText,type Ctx} from './ui';
 import {MergePage} from './mailmerge';
 
-const titles={volunteers:'Wish lists',qa:'QA check-in',letters:'Private letters',demand:'Toy demand',categories:'Toy categories'};
+const titles={volunteers:'Wish lists',qa:'QA checklist',letters:'Private letters',demand:'Toy demand',categories:'Toy categories'};
 const familyCount=(n:number)=>plural(n,'family','families');
 const batchNames:Record<Batch,string>={pickup:'Pickup families · Day 1',assigned:'Priority 1 → 2 → 3, then unassigned','1':'Priority 1','2':'Priority 2','3':'Priority 3',unassigned:'Unassigned'};
 const choices:Batch[]=['pickup','assigned',...groups];
@@ -53,18 +53,24 @@ function WishPage({family,bag,per}:{family:Family;bag:Bag;per:number}){
 }
 
 function QAPage({roster}:{roster:ReturnType<typeof qaRoster>}){
-  return <article className="merge-page qa-page" aria-label="QA check-in preview">
-    <header className="merge-bar"><strong>Family check-in</strong><span>{roster.summary}</span></header>
-    {qaInstructions.map(line=><p key={line}>{line}</p>)}
-    <table className="merge-gifts">
-      <thead><tr>{qaColumns.map(label=><th scope="col" key={label}>{label}</th>)}</tr></thead>
-      <tbody>{roster.rows.map(({id,name,stop,children,bags})=><tr key={id}>
-        <td><strong>{id}</strong></td><td>{name||'—'}</td><td>{stop}</td><td>{children}</td>
-        <td aria-label={plural(bags,'bag')}>{'□ '.repeat(bags)}</td><td>______</td><td/>
-      </tr>)}</tbody>
-    </table>
-    <p>Checked in ______ of {plural(roster.count,'bag')} · QA complete ______ of {familyCount(roster.rows.length)}</p>
-  </article>;
+  return <>
+    <article className="merge-page qa-page" aria-label="QA checklist preview">
+      <header className="merge-bar"><strong>QA Team Checklist</strong></header>
+      {roster.sections.map(({title,items})=><section key={title}>
+        <h3 className="merge-heading">{title}</h3>
+        <ul>{items.map(item=><li key={item}>{item}</li>)}</ul>
+      </section>)}
+    </article>
+    <article className="merge-page qa-page" aria-label="QA master list preview">
+      <header className="merge-bar"><strong>Master List for QA Info</strong><span>{familyCount(roster.rows.length)}</span></header>
+      <table className="merge-gifts">
+        <thead><tr>{qaColumns.map(label=><th scope="col" key={label}>{label}</th>)}</tr></thead>
+        <tbody>{roster.rows.map(({id,name,route,stop})=><tr key={id}>
+          <td><strong>#{id}</strong></td><td>{name}</td><td>{route}</td><td>{stop}</td><td>________</td>
+        </tr>)}</tbody>
+      </table>
+    </article>
+  </>;
 }
 
 function DemandPage({families}:{families:Family[]}){
@@ -104,7 +110,7 @@ export function ToySorting({ctx}:{ctx:Ctx}){
   const bag=f&&plan.bags.get(f.id);
   const count=reference?'1 page':familyCount(list.length);
   const problem=(qa||volunteer)?sortingIdError(list,plan):undefined;
-  const saveLabel={volunteers:'Save wish lists',qa:'Save QA check-in',letters:'Save private letters',demand:'Save toy demand',categories:'Save toy categories'}[format];
+  const saveLabel={volunteers:'Save wish lists',qa:'Save QA checklist',letters:'Save private letters',demand:'Save toy demand',categories:'Save toy categories'}[format];
   // Toy demand lists only the families it leaves out; the others are counted.
   const skipped=reference?[]:counting?plan.skipped.filter(x=>!x.counted):plan.skipped;
   const reasons=new Set(skipped.map(x=>x.reason));
@@ -127,9 +133,9 @@ export function ToySorting({ctx}:{ctx:Ctx}){
     counting?`Children per toy and age band, to set up sorting tables and plan the supply run.${uncounted?` Not counted: ${familyCount(uncounted)} on hold, not ready, toy tag or special purchase.`:''}`:
     batch!=='pickup'&&!s.routes.length?'Delivery wish lists open once routes are planned, after letters close.':
     !list.length?'No families are ready in this batch.':
-    qa?'Keep this check-in sheet at the QA table.':
+    qa?'Keep the checklist and master list at the QA table.':
     format==='letters'?'Each letter matches its delivery or pickup label.':
-    saved?'Wish lists saved. Print the two ranges separately, then preview QA check-in.':
+    saved?'Wish lists saved. Print the two ranges separately, then preview the QA checklist.':
     `Wish lists${letters?' and uploaded letters':''} first, then Avery ${s.settings.labelFormat} stickers.`;
   const ranges=guide&&<div className="form-grid sorting-ranges">
     <Field label="Plain paper pages · single-sided"><input readOnly value={guide.plain} onFocus={e=>e.target.select()}/></Field>
@@ -137,7 +143,7 @@ export function ToySorting({ctx}:{ctx:Ctx}){
   </div>;
   return <>
     <PageActions>{(reference||list.length>0)&&(saved?
-      <Button primary disabled={busy||!!problem} onClick={()=>{setSelected('qa');setIndex(0)}}>Preview QA check-in · {count}</Button>:
+      <Button primary disabled={busy||!!problem} onClick={()=>{setSelected('qa');setIndex(0)}}>Preview QA checklist · {count}</Button>:
       <Button primary disabled={busy||!!problem} onClick={save}>{saveLabel} · {count}…</Button>)}</PageActions>
     <section className="panel first-panel merge-status">
       <div className="panel-head"><div><p className={problem?'inline-warning':undefined}>{problem||status}</p></div></div>
@@ -146,7 +152,7 @@ export function ToySorting({ctx}:{ctx:Ctx}){
           <Field label="Print for"><select value={format} disabled={busy} onChange={e=>{setSelected(e.target.value as Output);setIndex(0)}}>
             <option value="volunteers">Volunteers · Wish lists</option>
             <option value="categories">Sorting tables · Toy categories</option>
-            <option value="qa">QA table · Family check-in</option>
+            <option value="qa">QA table · Team checklist</option>
             <option value="letters">Coordinator · Private letters</option>
             <option value="demand">Committee · Toy demand counts</option>
           </select></Field>
@@ -178,7 +184,7 @@ export function ToySorting({ctx}:{ctx:Ctx}){
       </article>
     </div>}
     {counting&&wishing.length>0&&<div className="merge-preview"><DemandPage families={wishing}/></div>}
-    {qa&&f&&!problem&&<div className="merge-preview"><QAPage roster={qaRoster(list,plan,s)}/></div>}
+    {qa&&f&&!problem&&<div className="merge-preview"><QAPage roster={qaRoster(list,plan)}/></div>}
     {byBatch&&!qa&&f&&bag&&<div className="merge-preview">
       {list.length>1&&<div className="merge-toolbar"><Button disabled={pos===0} onClick={()=>setIndex(pos-1)}>Previous</Button>
         <span aria-live="polite">Family {pos+1} of {list.length}</span>

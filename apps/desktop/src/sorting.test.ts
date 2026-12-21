@@ -94,14 +94,19 @@ it('packs pickup families as their own Day 1 batch and holds deliveries until th
   expect(plan.wishing).toEqual([pickup,review,upload,plain]);
   expect(plan.uncounted).toBe(5);
   expect(plan.skipped).toHaveLength(7);
-  expect(plan.bags.get(pickup.id)).toEqual({title:`Pickup – #001`,mark:`Pickup #001`,letter:`Pickup · ${pickup.name}`});
+  expect(plan.bags.get(pickup.id)).toEqual({title:`Pickup – #001`,route:'Pickup',stop:'—',letter:`Pickup · ${pickup.name}`});
   s.routes=[{number:4,label:'Route 4',ids:[plain.id,pickup.id],kind:'normal',team:'',pinned:[],locked:false}];
   plan=sortingPlan(s);
   // A pickup family stays a pickup even if it slipped onto a route.
   expect(plan.batches.pickup).toEqual([pickup]);
   expect(plan.batches.unassigned).toEqual([plain]);
   expect(plan.batches.assigned).toEqual([plain]);
-  expect(plan.bags.get(plain.id)?.mark).toMatch(/^R4 S\d+$/);
+  expect(plan.bags.get(plain.id)).toMatchObject({route:'4',stop:'1'});
+  const [guide,master]=await read((await sortingPdf(s,'pickup','qa')).bytes);
+  expect(guide).toContain('QA Team Checklist');
+  expect(guide).not.toContain('route station');
+  expect(master).toContain(`#001 ${pickup.name} Pickup —`);
+  expect(master).not.toContain(plain.name);
   await expect(sortingPdf(s,'2','letters')).rejects.toThrow('No families');
   purge(s);
   expect(sortingPlan(s).wishing).toHaveLength(0);
@@ -397,7 +402,7 @@ it('prints each page of a converted upload after the checklist, even when only a
   expect([list,first,second,label].join(' ')).not.toMatch(/Example|note.pdf|26019|example.invalid/);
 });
 
-it('paginates the private QA roster by printed ID, with the same ready families and bags as the stickers',async()=>{
+it('paginates the QA master list by printed ID, once per ready family even with multiple bags',async()=>{
   const s=demoSeason(32);
   approve(s);
   s.settings.kidsPerBag=1;
@@ -411,11 +416,20 @@ it('paginates the private QA roster by printed ID, with the same ready families 
   const ready=sortingPlan(s).batches[1];
   const n=ready.reduce((sum,f)=>sum+f.children.length,0);
   const qa=await read((await sortingPdf(s,'1','qa')).bytes);
-  expect(qa.length).toBeGreaterThan(1);
-  expect(qa[0]).toMatch(/Entry ID Last name Route \/ stop Kids Bags in QA initials Notes 000 Williams A/);
+  expect(qa).toHaveLength(3);
+  expect(qa[0]).toMatch(/QA Team Checklist.*Toy Selection.*Every child received the right # of toys, books, and stocking stuffer.*Toy Packaging.*Once everything is good to go….*route station.*initials the volunteers letter/);
+  expect(qa[0]).not.toContain('Master List');
   for(const page of qa)expect(page).toContain('QA table only');
-  expect(qa.at(-1)).toContain('of '+n+' bags');
-  expect(qa.join(' ')).not.toMatch(/Dear Santa|Maple Ave|555-|Bag labels|Alder/);
+  for(const page of qa.slice(1))expect(page).toMatch(/Master List for QA Info.*Sorted by Entry ID ENTRY ID FAMILY NAME ROUTE # STOP # INITIALS/);
+  expect(qa[1]).toContain('Families 1–20 of '+ready.length);
+  expect(qa[1]).toContain('INITIALS #000 Williams A 30');
+  expect(qa[2]).toContain(`Families 21–${ready.length} of ${ready.length}`);
+  const master=qa.slice(1).join(' ');
+  expect([...master.matchAll(/#(\d+)/g)].map(m=>m[1])).toEqual(ready.map(paperEntryId).sort());
+  for(const {f,stopLabel} of routeStats(s.routes[0],s).stops){
+    if(ready.includes(f))expect(master).toContain(`#${paperEntryId(f)} ${f.name} 30 ${stopLabel}`);
+  }
+  expect(qa.join(' ')).not.toMatch(/Dear Santa|Maple Ave|555-|Bag labels|Alder|Bags in|Notes|QA complete|one box/);
   const result=await sortingPdf(s,'1','volunteers');
   const pages=await read(result.bytes);
   const labels=pages.filter(p=>p.includes('Bag labels'));
@@ -431,7 +445,26 @@ it('paginates the private QA roster by printed ID, with the same ready families 
   expect(s.prints).toEqual([]);
 });
 
-it('catches duplicate short IDs across priority stacks before saving stickers or a check-in sheet',async()=>{
+it('keeps wrapped names together and orders the combined QA list by numeric paper ID across priorities',async()=>{
+  const s=demoSeason(21);
+  approve(s);
+  for(const [i,f] of s.families.entries()){
+    f.mode='home';
+    f.raw.Priority=i%2?'1':'2';
+    f.raw['Entry ID (No Prefix)']=String(i+1);
+  }
+  s.routes=[{number:12,label:'Route 12',ids:s.families.map(f=>f.id).reverse(),kind:'normal',team:'',pinned:[],locked:false}];
+  s.families[19].name='Example Family With A Long Second Surname';
+  const [guide,first,last]=await read((await sortingPdf(s,'assigned','qa')).bytes);
+  expect(guide).not.toContain('Surname');
+  expect(first).toContain('Families 1–19 of 21');
+  expect(first).not.toContain('Example Family');
+  expect(last).toContain('Families 20–21 of 21');
+  expect(last).toContain('Second Surname');
+  expect([first,last].join(' ').match(/#\d+/g)).toEqual(s.families.map(f=>'#'+paperEntryId(f)));
+});
+
+it('catches duplicate short IDs across priority stacks before saving stickers or a QA checklist',async()=>{
   const s=demoSeason(3);
   approve(s);
   const [,a,b]=s.families;

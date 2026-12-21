@@ -12,7 +12,7 @@ Open **Mail merge** after importing sign-ups. Choose a tab for the job at hand.
 
 - **Letter pages** opens the [pickup packet]({{ '/printing/pickup-event/' | relative_url }}) as soon as you import pickup families. Once routes exist, choose a route to preview its letters in stop order or **Pickup event** to return to pickup.
 - **Letter review** shows [flagged letters and uploads]({{ '/sign-ups/letter-cleanup/' | relative_url }}).
-- **Toy sorting** prepares [toy counts, private letters, volunteer wish lists with uploads, bag stickers and QA check-in sheets]({{ '/printing/toy-sorting/' | relative_url }}). You can count toys and prepare pickup bags before planning routes.
+- **Toy sorting** prepares [toy counts, private letters, volunteer wish lists with uploads, bag stickers and QA checklists and master lists]({{ '/printing/toy-sorting/' | relative_url }}). You can count toys and prepare pickup bags before planning routes.
 
 ![Mail merge with the three tabs, the route list and a sample letter page]({{ '/assets/images/mail-merge.png' | relative_url }})
 

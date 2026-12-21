@@ -54,7 +54,9 @@ Delivery wish lists can print once routes are planned. Finalize and print the ro
 
 1. Use the two page ranges shown after saving. Print wish lists and letters on plain US Letter paper, single-sided.
 2. Print the sticker range separately on the selected [Avery sheets]({{ '/printing/labels/' | relative_url }}), single-sided at **Actual Size (100%)**. A two-bag family gets two identical Entry ID stickers.
-3. Click **Preview QA check-in**, then **Save QA check-in**. Print this separate PDF on plain paper for the QA table. To reopen the roster, choose **QA table · Family check-in** under **Print for**. Use the same batch as the wish lists, or choose **Priority 1 → 2 → 3, then unassigned** for all ready deliveries.
+3. Click **Preview QA checklist**, then **Save QA checklist**. Print this separate PDF on plain US Letter paper for the QA table. To reopen it, choose **QA table · Team checklist** under **Print for**. Match the batch to the wish lists. For one master list of all ready deliveries, choose **Priority 1 → 2 → 3, then unassigned**.
+
+The first page covers toy selection, packaging and sign-off. The master list follows in Entry ID order, with one row per family even when a family has several bags. Each page repeats **Entry ID**, **Family Name**, **Route #**, **Stop #** and **Initials**. For pickup families, the route reads **Pickup** and the stop is a dash.
 
 ## At the tables (Day 2)
 
@@ -63,7 +65,7 @@ These steps also work for Day 1 pickup.
 1. Keep each wish list with the letters that follow it. Check the Entry ID on each page. Page numbers restart for each family. Read the attached letters if present. Otherwise, start with the wish list.
 2. Use the children’s first names, ages and two choices. A dash means the choice was blank. Check the totals beside each bag and tick off each child as you pack toys, a stocking stuffer and an age-appropriate book.
 3. Place one matching Entry ID sticker on the outside of each bag. Bring all bags for that family and the wish list to QA.
-4. At QA, look up the Entry ID and last name. Check one box per bag received. Verify the contents against the wish list and initial both sheets when complete. Record missing items in **Notes** and leave initials blank until resolved. Use the route and stop to stage the bags for delivery.
+4. At QA, match the Entry ID and family name to the master list. Follow the checklist on page one for all bags in the family. Once everything passes, initial the master list and the volunteer’s letter. For deliveries, use the route and stop on the list to send the bags to the correct route station.
 
 The volunteer PDF uses [converted uploads]({{ '/sign-ups/letter-cleanup/' | relative_url }}), including photos and up to four pages per PDF. It omits the typed signup letter and translation. **Additional Information** appears as **Notes from the parent**. Day 2 sheets also show the household’s income and Eaton Fire answers. Treat every sheet as confidential. Shred them after December 26 and delete the PDFs.
 

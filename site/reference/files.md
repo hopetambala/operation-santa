@@ -59,7 +59,7 @@ Columns **Team**, **Lead**, **Phone**, **Spanish**, **Notes** and optionally **B
 | `Toy demand - ….pdf` | Counts by toy and age band for the committee | Toy sorting ▸ **Save toy demand** |
 | `Wish lists - Pickup families - ….pdf` | Day 1 wish lists and uploaded letters in pickup order, then Entry ID stickers | Toy sorting ▸ **Save wish lists** |
 | `Wish lists - ….pdf` | Day 2 wish lists and uploaded letters in priority order, then Entry ID stickers | Toy sorting ▸ **Save wish lists** |
-| `QA check-in - ….pdf` | Selected batch in Entry ID order, with last names and one checkbox per bag | Toy sorting ▸ **Save QA check-in** |
+| `QA checklist - ….pdf` | QA instructions and a private master list by Entry ID with family name, route, stop and initials | Toy sorting ▸ **Save QA checklist** |
 | `Private letters - ….pdf` | Full family letters for the coordinator | Toy sorting ▸ **Save private letters** |
 | `Route assignment sheet.csv` | Route summaries for the volunteer lead | Route planner ▸ **Assignment sheet (.csv)** |
 | `MyRouteOnline.csv` | Entry ID, address and planned stop minutes for every home-delivery family the app would route | Mail merge ▸ Extra printouts ▸ **MyRouteOnline CSV** |

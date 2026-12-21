@@ -1,7 +1,6 @@
 import {PARENT_NOTES,pdfText} from './merge';
-import {plural} from './model';
 import {Doc,W,M,CW,BOTTOM,GREEN} from './print-document';
-import {PACKING,qaColumns,qaInstructions,toyCategories,type packingList,type qaRoster} from './sorting';
+import {PACKING,qaColumns,toyCategories,type packingList,type qaRoster} from './sorting';
 
 const ink='#161c19',rule='#b9c8bd';
 const right=W-M;
@@ -180,42 +179,64 @@ export async function printWishList(doc:Doc,list:List,title:string,pickup:boolea
   doc.numberFamily(first,'Entry ID: '+id);
 }
 
-export function printQA(doc:Doc,roster:ReturnType<typeof qaRoster>){
-  const {rows,count,summary}=roster;
-  const xs=[78,132,218,292,331,384,452];
-  function heading(){
+export function printQA(doc:Doc,{sections,rows}:ReturnType<typeof qaRoster>){
+  const {pdf}=doc;
+  const margin=60,width=W-2*margin;
+  function page(title:string){
     doc.newPage();
-    doc.small('OPERATION SANTA / TOY SORTING');
-    write(doc,right,M,'QA table only',11,true,GREEN,'right');
-    write(doc,M,113,'Family check-in',24,true,GREEN);
-    write(doc,M,141,summary,14,true);
-    line(doc,163,M,CW,GREEN);
-    doc.y=179;
-    if(doc.pages===1){
-      for(const text of qaInstructions)doc.text(text,11,{gap:3});
-      doc.y+=12;
-    }
-    columns(doc,qaColumns,xs);
+    write(doc,margin,50,'OPERATION SANTA / TOY SORTING',10,true,GREEN);
+    write(doc,W-margin,50,'QA table only',10,true,GREEN,'right');
+    line(doc,60,margin,width,GREEN);
+    write(doc,margin,95,title,26,true,GREEN);
+    line(doc,735,margin,width);
   }
-  heading();
-  for(const row of rows){
-    const names=wrap(doc,row.name||'—',80);
-    const ids=wrap(doc,row.id,49,13);
-    const h=Math.max(42,14*Math.max(names.length,ids.length)+12,19*Math.ceil(row.bags/3)+9);
-    if(doc.y+h+36>BOTTOM)heading();
-    const y=doc.y+h/2;
-    for(const [i,lines] of [ids,names].entries()){
-      lines.forEach((ln,j)=>write(doc,xs[i],y+4+(j-(lines.length-1)/2)*14,ln,i?11:13,!i));
+  page('QA Team Checklist');
+  doc.y=121;
+  for(const {title,items} of sections){
+    pdf.setFillColor('#e8ede5').rect(margin,doc.y,width,34,'F');
+    write(doc,margin+13,doc.y+23,title,16,true,GREEN);
+    doc.y+=60;
+    for(const item of items){
+      pdf.setFillColor(GREEN).circle(margin+18,doc.y-5,2.5,'F');
+      for(const ln of wrap(doc,item,width-36,13)){
+        write(doc,margin+34,doc.y,ln,13);
+        doc.y+=19;
+      }
+      doc.y+=15;
     }
-    write(doc,xs[2],y+4,row.stop,11);
-    write(doc,xs[3]+8,y+4,String(row.children),12);
-    for(let b=0;b<row.bags;b++){
-      box(doc,xs[4]+17*(b%3),y-6+19*(Math.floor(b/3)-(Math.ceil(row.bags/3)-1)/2));
-    }
-    line(doc,y+9,xs[5],49,'#65726b');
-    doc.y+=h;
-    line(doc,doc.y);
   }
-  write(doc,M,doc.y+30,`Checked in  ______ of ${plural(count,'bag')}`,12,true,GREEN);
-  write(doc,right,doc.y+30,`QA complete  ______ of ${plural(rows.length,'family','families')}`,12,true,GREEN,'right');
+
+  // Twenty ordinary rows per sheet. Keep a wrapped name and its initials line together.
+  const xs=[70,144,358,425,504],widths=[66,174,60,58];
+  const top=159,bottom=719;
+  const measured=rows.map(row=>{
+    const cells=['#'+row.id,row.name,row.route,row.stop].map((v,i)=>wrap(doc,v,widths[i],12));
+    const height=Math.max(...cells.map(cell=>cell.length))*15+13;
+    if(height>bottom-top)throw Error('Check the family name and Entry ID. A QA row is too long to fit on one page.');
+    return {cells,height};
+  });
+  let first=0;
+  while(first<measured.length){
+    let end=first,remaining=bottom-top;
+    while(end<measured.length&&measured[end].height<=remaining){
+      remaining-=measured[end].height;
+      end++;
+    }
+    page('Master List for QA Info');
+    write(doc,margin,122,`Families ${first+1}–${end} of ${rows.length}`,11,true,GREEN);
+    write(doc,W-margin,122,'Sorted by Entry ID',10.5,false,GREEN,'right');
+    pdf.setFillColor('#e8ede5').rect(margin,133,width,26,'F');
+    qaColumns.forEach((label,i)=>write(doc,xs[i],150,label.toUpperCase(),10,true,GREEN,i<2?'left':'center'));
+    doc.y=top;
+    for(const {cells,height} of measured.slice(first,end)){
+      const mid=doc.y+height/2;
+      cells.forEach((cell,i)=>cell.forEach((ln,j)=>{
+        write(doc,xs[i],mid+4+(j-(cell.length-1)/2)*15,ln,12,i===0,i===0?GREEN:ink,i<2?'left':'center');
+      }));
+      line(doc,mid+6,xs[4]-32,64,'#455d55');
+      doc.y+=height;
+      line(doc,doc.y,margin,width);
+    }
+    first=end;
+  }
 }

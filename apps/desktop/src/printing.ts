@@ -189,7 +189,7 @@ export async function sortingPdf(s:Season,batch:Batch,output:Output){
     const day=pickup?'Day 1 · Pickup families':'Day 2 · Toy sorting';
     if(output==='qa'){
       doc.stamp=day+' · QA table';
-      printQA(doc,qaRoster(families,plan,s));
+      printQA(doc,qaRoster(families,plan));
     }else{
       doc.stamp=day+' · '+stamp;
       const stickers:string[]=[];

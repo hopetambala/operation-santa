@@ -1,5 +1,5 @@
 import {additionalInformation,pdfText,rudolphLabel} from './merge';
-import {bags,plural,paperEntryId,type Child,type Family,type Route,type Season,held,notReady,needsLook,letterOf,routeStats,printedStopLabels} from './model';
+import {plural,paperEntryId,type Child,type Family,type Route,type Season,held,notReady,needsLook,letterOf,routeStats,printedStopLabels} from './model';
 
 // CSV, workbook and Airtable sync all preserve the source columns in raw.
 // Older seasons can use a Priority field even if it predates this feature.
@@ -21,7 +21,7 @@ export const stopTitle=(route:number,stop:string)=>`Route ${route} – Stop ${st
 export const pickupTitle=(f:Family)=>`Pickup – #${paperEntryId(f)}`;
 // title: the label heading the bag is matched to. letter: the heading of the same family's packet letter page,
 // used on the coordinator's private letters so each matches its packet page.
-export type Bag={title:string;mark:string;letter:string};
+export type Bag={title:string;route:string;stop:string;letter:string};
 
 // Airtable checkboxes the Letters table uses for toy sorting (2026 base field notes): a donor took the family's toy tag,
 // or the committee is buying a specific gift. Both come out of the volunteer stacks so no one fills them twice.
@@ -68,14 +68,14 @@ export function sortingPlan(s:Season){
     const later=notYet(family,s);
     if(later){skipped.push({family,reason:later,counted:true});continue;}
     if(family.mode==='pickup'){
-      bags.set(family.id,{title:pickupTitle(family),mark:`Pickup #${paperEntryId(family)}`,letter:`Pickup · ${family.name}`});
+      bags.set(family.id,{title:pickupTitle(family),route:'Pickup',stop:'—',letter:`Pickup · ${family.name}`});
       ready.pickup.push(family);
       continue;
     }
     const at=stops.get(family.id);
     if(!at){waiting.push(family);continue;}
     if(!at.stop){skipped.push({family,reason:`Stop moved since ${at.route.label} printed. Reprint it so the labels match.`,counted:true});continue;}
-    bags.set(family.id,{title:stopTitle(at.route.number,at.stop),mark:`R${at.route.number} S${at.stop}`,letter:`${at.route.label} · Stop ${at.stop}`});
+    bags.set(family.id,{title:stopTitle(at.route.number,at.stop),route:String(at.route.number),stop:at.stop,letter:`${at.route.label} · Stop ${at.stop}`});
     ready[priority(family)].push(family);
   }
   const byId=(a:Family,b:Family)=>a.id.localeCompare(b.id,'en',{numeric:true})||a.id.localeCompare(b.id);
@@ -125,21 +125,32 @@ export function sortingIdError(families:Family[],plan:ReturnType<typeof sortingP
   }
 }
 
-export function qaRoster(families:Family[],plan:ReturnType<typeof sortingPlan>,s:Season){
-  const rows=families.map(f=>({
-    id:paperEntryId(f),name:pdfText(f.name),stop:f.mode==='pickup'?'Pickup':plan.bags.get(f.id)!.mark,
-    children:f.children.length,bags:bags(f,s.settings),
-  })).sort((a,b)=>a.id.localeCompare(b.id,'en',{numeric:true})||a.id.localeCompare(b.id));
-  const children=rows.reduce((sum,r)=>sum+r.children,0);
-  const count=rows.reduce((sum,r)=>sum+r.bags,0);
-  return {rows,children,count,summary:[plural(rows.length,'family','families'),plural(children,'child','children'),plural(count,'bag')].join(' · ')};
+export const qaColumns=['Entry ID','Family Name','Route #','Stop #','Initials'];
+export function qaRoster(families:Family[],plan:ReturnType<typeof sortingPlan>){
+  const rows=families.map(f=>{
+    const {route,stop}=plan.bags.get(f.id)!;
+    return {id:paperEntryId(f),name:pdfText(f.name).replace(/\s+/g,' ')||'—',route,stop};
+  }).sort((a,b)=>a.id.localeCompare(b.id,'en',{numeric:true})||a.id.localeCompare(b.id));
+  const pickup=families[0]?.mode==='pickup';
+  const sections=[
+    {title:'Toy Selection',items:[
+      'Every child received the right # of toys, books, and stocking stuffer (as indicated on the volunteer packet)',
+      'If a child wrote a letter, then toy selections should be chosen primarily based on that letter where possible',
+      'The toy selected is age-appropriate (no small parts for kids under 3)',
+      'All kids in one family are receiving roughly the same quality of toys (meaning, one kid’s toys are not “better” than the other kids)',
+    ]},
+    {title:'Toy Packaging',items:[
+      'Every toy is labeled with the kid’s name',
+      'There are no additional labels with another child’s name on the toy',
+      'All toys that require batteries are packaged with batteries',
+    ]},
+    {title:'Once everything is good to go…',items:[
+      ...(pickup?[]:['Instruct volunteers to tag the bag and drop it off at the route station']),
+      'QA Volunteer checks off that family’s entry ID from the master list and initials the volunteers letter',
+    ]},
+  ];
+  return {rows,sections};
 }
-export const qaColumns=['Entry ID','Last name','Route / stop','Kids','Bags in','QA initials','Notes'];
-export const qaInstructions=[
-  'Match the sticker to the Entry ID on the wish list. Check one box per bag.',
-  'Verify the gifts against the wish list. Initial both sheets when all bags pass.',
-  'If anything is missing, note it here and leave the initials blank.',
-];
 
 type Upload={hash:string}|{text:string};
 // Word uploads are stored as extracted paragraphs alongside the typed signup response.

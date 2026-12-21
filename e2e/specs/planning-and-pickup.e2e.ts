@@ -102,14 +102,22 @@ describe('Planning tools and the pickup event',()=>{
   assert.doesNotMatch(pages.map(p=>p.text).join(' '),/paint set|soccer cleats|Querido Santa|Family Name|Phone Number|Garfield|Alder Test|Gate code|Jaycee Notes|Rudolph Route|Eaton Status/);
  });
  it('saves the QA table separately with family names for this batch',async()=>{
-  await click('Preview QA check-in · 9 families');
-  await $('article[aria-label="QA check-in preview"]').waitForExist();
-  await shot('qa-check-in');
-  await click('Save QA check-in · 9 families…');
-  await toast(/QA check-in saved/);
+  await click('Preview QA checklist · 9 families');
+  await $('article[aria-label="QA checklist preview"]').waitForExist();
+  assert.equal((await $$('.qa-page li')).length,9);
+  assert.equal((await $$('.qa-page tbody tr')).length,9);
+  assert.equal((await $$('.qa-page th')).length,5);
+  await shot('qa-checklist');
+  await $('article[aria-label="QA master list preview"] tbody tr:last-child').click();
+  await shot('qa-master-list');
+  await click('Save QA checklist · 9 families…');
+  await toast(/QA checklist saved/);
   const pages=await readPdf(newestPdf());
   const text=pages.map(p=>p.text).join(' ');
-  assert.match(text,/Family check-in.*9 families.*Last name.*001 Alder Test/);
+  assert.equal(pages.length,2);
+  assert.match(pages[0].text,/QA Team Checklist.*Toy Selection.*Toy Packaging.*Once everything is good to go/);
+  assert.match(pages[1].text,/Master List for QA Info.*Families 1–9 of 9.*ENTRY ID FAMILY NAME ROUTE # STOP # INITIALS #001 Alder Test/);
+  assert.doesNotMatch(text,/Bags in|Check one box|QA complete|Notes/);
   assert.doesNotMatch(text,/Ginkgo|Garfield|Gate code|Bag labels|Dear Santa/);
   assert.ok(pages.every(p=>!p.images));
  });

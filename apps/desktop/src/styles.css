@@ -983,6 +983,9 @@ details[open] > summary::before { transform: rotate(90deg); }
 .demand-counts th:first-child { width: 32%; }
 .category-page ol { list-style: decimal-leading-zero; margin: 0; padding-inline-start: var(--tk-dlite-semantic-spacing-1000); }
 .category-page li { padding: var(--tk-dlite-semantic-spacing-200); border-bottom: 1px solid var(--merge-rule); font-weight: var(--tk-dlite-primitive-fontWeight-semibold); }
+.qa-page .merge-heading { background: color-mix(in srgb, var(--tk-dlite-semantic-color-letter-ink) 10%, var(--tk-dlite-semantic-color-letter-paper)); padding: var(--tk-dlite-semantic-spacing-200); }
+.qa-page li { margin-block: var(--tk-dlite-semantic-spacing-200); }
+.qa-page .merge-gifts :is(th, td):nth-child(n+3) { text-align: center; }
 .qa-page .merge-gifts { table-layout: auto; }
 .qa-page .merge-gifts th { overflow-wrap: anywhere; }
 .sorting-ranges input[readonly] {

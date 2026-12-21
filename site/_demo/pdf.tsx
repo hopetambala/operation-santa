@@ -22,7 +22,7 @@ export function PdfButton(props: Props) {
       : "pickup" in props
         ? "Pickup packet"
         : {
-            qa: "QA check-in",
+            qa: "QA checklist",
             demand: "Toy demand",
             categories: "Toy categories",
             volunteers: "Wish lists",
