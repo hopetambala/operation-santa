@@ -1,11 +1,12 @@
 // GitHub Release notes and SHA256SUMS.txt for release/<version>/ (docs/RELEASE.md § Installing).
-// The notes are what a volunteer sees on the download page, so they lead with how to install.
+// The notes are what a volunteer sees on the download page, so installers come first.
+// Add optional version highlights in .github/release-notes/<version>.md.
 //
 //   npm run release:notes [-- --dir release/0.1.0]     writes NOTES.md and SHA256SUMS.txt in that folder
 import {createHash} from 'node:crypto';
 import {existsSync,readFileSync,readdirSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {OUT,fail,tauriConf} from './release-common.mjs';
+import {OUT,ROOT,fail,tauriConf} from './release-common.mjs';
 
 const REPO='hopetambala/operation-santa';
 const {version}=tauriConf();
@@ -22,31 +23,40 @@ if(!hasDmg&&!hasExe)fail(`neither ${dmg} nor ${exe} is in ${dir}`);
 const sums=files.filter(f=>/\.(dmg|exe|tar\.gz)$/.test(f)).map(f=>`${createHash('sha256').update(readFileSync(join(dir,f))).digest('hex')}  ${f}`);
 writeFileSync(join(dir,'SHA256SUMS.txt'),sums.join('\n')+'\n');
 
-const download=f=>`[${f}](https://github.com/${REPO}/releases/download/v${version}/${f})`;
-const notes=[`Operation Santa ${version}, the Pasadena Jaycees' planner for letter sign-ups, delivery routes and team packets.`,''];
+const download=(label,file)=>`[${label}](https://github.com/${REPO}/releases/download/v${version}/${file})`;
+const notes=[`## Download Operation Santa ${version}`,''];
+if(hasDmg)notes.push(`- **${download('Download for Mac (.dmg)',dmg)}** · Apple silicon and Intel`);
+if(hasExe)notes.push(`- **${download('Download for Windows (.exe)',exe)}** · 64-bit (x64) · The installer is unsigned, so Windows may show a warning.`);
+notes.push('',
+  'Choose one installer above. You can skip the **Assets** list below.',
+  '',
+  '**Already installed from GitHub?** Click your initial in the app and choose **Check for updates**. In-app updates pause December 20–26. If you’ve printed packets, wait until deliveries are finished to update.',
+  '');
+
+notes.push('<details>','<summary>Installation instructions</summary>','');
 if(hasDmg)notes.push(
-  '## Install on a Mac',
+  '**Mac**',
   '',
-  `1. Download ${download(dmg)}. It runs on Apple silicon and Intel Macs.`,
-  '2. Open the downloaded file. A window shows **Operation Santa** and an **Applications** folder.',
-  '3. Drag **Operation Santa** onto **Applications**.',
-  '4. Eject the Operation Santa disk: click the eject button next to it in the Finder sidebar.',
-  '5. Open Operation Santa from Applications (or Launchpad). The first time, macOS asks whether to open an app downloaded from the internet. Click **Open**. That question is normal. The app is signed by the developer and checked by Apple.',
-  '',
-  "Updates: when a new version is out, Operation Santa offers it when it starts, or from Settings ▸ Check for updates. It installs only when you click **Install and restart**. Installing into Applications needs an administrator account on that Mac.",
+  '1. Open the downloaded `.dmg` file.',
+  '2. Drag **Operation Santa** to **Applications**. You may need an administrator password.',
+  '3. Eject the Operation Santa disk in Finder. Open **Operation Santa** from **Applications**.',
   '');
 if(hasExe)notes.push(
-  '## Install on Windows',
+  '**Windows**',
   '',
-  `1. Download ${download(exe)}.`,
-  '2. Open it. This first Windows build is not code-signed yet, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.',
-  '3. The installer sets up Operation Santa for your Windows account only (no administrator needed) and adds it to the Start menu.',
+  '1. If Windows shows a warning, use **Verify a download** below to check the installer before continuing.',
+  '2. Open the downloaded `.exe` file and follow the installer. Then open **Operation Santa** from the Start menu. It installs for your account only.',
   '');
-notes.push(
-  '## Check the download (optional)',
-  '',
-  'On a Mac: open Terminal and run `shasum -a 256 ~/Downloads/' + (hasDmg?dmg:exe) + '`. The result should match the line for that file:',
-  '',
-  '```',...sums,'```','');
+notes.push('</details>','',
+  '<details>','<summary>Verify a download (SHA-256)</summary>','',
+  'If you saved the file in Downloads, run the command for your computer. Compare the result with the checksum for your file below. If they differ, do not open the file.',
+  '');
+if(hasDmg)notes.push(`- **Mac (Terminal)** · \`shasum -a 256 ~/Downloads/${dmg}\``);
+if(hasExe)notes.push(`- **Windows (PowerShell)** · \`Get-FileHash "$HOME\\Downloads\\${exe}" -Algorithm SHA256\``);
+notes.push('','```',...sums,'```','','</details>','');
+
+const highlights=join(ROOT,'.github','release-notes',`${version}.md`);
+if(existsSync(highlights))notes.push(readFileSync(highlights,'utf8').trim(),'');
+
 writeFileSync(join(dir,'NOTES.md'),notes.join('\n'));
 console.log(`✓ ${join(dir,'NOTES.md')} and SHA256SUMS.txt (${sums.length} files)`);
