@@ -1,6 +1,7 @@
 import {browser, $} from '@wdio/globals';
 import assert from 'node:assert/strict';
-import {readFileSync, readdirSync} from 'node:fs';
+import {readFileSync, readdirSync, existsSync, statSync} from 'node:fs';
+import {join} from 'node:path';
 import Papa from 'papaparse';
 import {
   welcomeAction,
@@ -86,11 +87,25 @@ async function exportPdf(n: number, job: string) {
   await $('[role=dialog]').waitForExist({reverse: true, timeout: 30000});
   return newestPdf();
 }
+// WDIO shares one isolated data directory across specs in the same run.
+// Detect new or modified files even when a previous spec saved a season.
+function appFiles() {
+  const dir = process.env.OPSANTA_DATA_DIR;
+  if (!dir || !existsSync(dir)) return [];
+  return readdirSync(dir, {recursive: true, encoding: 'utf8'})
+    .filter(name => name !== 'window.json')
+    .sort()
+    .map(name => {
+      const {size, mtimeMs} = statSync(join(dir, name));
+      return [name, size, mtimeMs];
+    });
+}
 const recents = () => browser.execute(() => localStorage.getItem('opsanta.recents'));
 describe('Print only', () => {
   it('subtracts two earlier PDFs, saves only the selection, then opens a clean season', async () => {
     const mocks = await installMocks();
     const before = await recents();
+    const filesBefore = appFiles();
     assert.equal(
       range(1, 43).reduce((n, i) => n + childCount(i), 0),
       101
@@ -153,12 +168,7 @@ describe('Print only', () => {
       await mock.update();
       assert.equal(mock.mock.calls.length, 0);
     }
-    const dir = process.env.OPSANTA_DATA_DIR;
-    if (dir)
-      assert.deepEqual(
-        readdirSync(dir, {recursive: true}).filter((f) => /opsanta|backup|sqlite/i.test(String(f))),
-        []
-      );
+    assert.deepEqual(appFiles(), filesBefore);
     await welcomeAction('Print only…').click();
     await button('Choose Airtable export…').waitForDisplayed();
     assert.doesNotMatch(await pageText(), /Synthetic 040/);

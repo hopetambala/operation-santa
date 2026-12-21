@@ -62,7 +62,12 @@ function pageEvidence(items: TextItem[]): Evidence[] {
         (pickup ? titles[0] !== `Pickup – #${id}` : !/^Route \d+ – Stop [\w.-]+$/.test(titles[0]))
       )
         throw Error(conflict);
-      const name = compact ? fields[0].match(/^#[\w-]+ · (.+) · Bag \d+ of \d+$/)?.[1] : undefined;
+      // On 5163 the name is on the next line. A truncated or wrapped
+      // identity is unsafe to match by ID alone.
+      const name = compact
+        ? fields[0].match(/^#[\w-]+ · (.+) · Bag \d+ of \d+$/)?.[1]
+        : at(x, y + 58.5, 10)[0]?.match(/^Family Name: (.+)$/)?.[1];
+      if (!name) throw Error(conflict);
       result.push({kind: 'label', id, pickup, name});
     }
     return result;
