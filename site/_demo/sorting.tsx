@@ -77,8 +77,12 @@ export function Sorting({ season, plan, packed, setPacked, onContinue, onFinish 
           batch={counting ? "pickup" : batch}
           output={counting ? "demand" : "volunteers"}
         />
+        {counting && <PdfButton season={season} batch="pickup" output="categories" />}
         {!counting && <PdfButton key={"qa-" + batch} season={season} batch={batch} output="qa" />}
       </div>
+      {!counting && batch !== "pickup" && (
+        <p>Pack both choices for Priority 1 and the first choice for all other deliveries. A blank priority counts as 3.</p>
+      )}
       {planned && !counting && batch !== "pickup" && waiting && (
         <p role="status">One family is missing from the delivery PDF until you review their letter.</p>
       )}

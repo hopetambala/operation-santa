@@ -17,10 +17,13 @@ describe("sample season handouts", () => {
     expect(preview).toContain("Pickup · #018");
     expect(preview).toContain("Notes from the parent");
     expect(sorting(imported)).toContain("Toy demand · 39 children");
+    expect(sorting(imported)).toContain("Toy categories PDF");
     const delivery = sorting(plan(confirmAddress(imported), 3));
     expect(delivery).toContain("Priority 1");
     expect(delivery).toContain("Pack 2 toys, a stocking stuffer, and an age-appropriate book per child.");
     expect(delivery).toContain("Ready deliveries");
+    expect(delivery).toContain("QA checklist PDF");
+    expect(delivery).toContain("A blank priority counts as 3.");
     expect(delivery).toContain("One family is missing");
     expect(delivery).not.toContain("Pickup packet PDF");
     expect(delivery).not.toContain("555-0100");

@@ -70,6 +70,7 @@
             <a href="{{ '/roles/#toy-sorting-lead' | relative_url }}"
               >Toy sorting lead</a
             >
+            <a href="{{ '/roles/#qa-volunteer' | relative_url }}">QA volunteer</a>
             <a href="{{ '/christmas-eve/team-lead/' | relative_url }}"
               >Santa team lead</a
             >
@@ -103,7 +104,7 @@
             at every door.</span
           >
         </h1>
-        <p>Plan Christmas Eve deliveries in Pasadena. Practice with fictional families.</p>
+        <p>Plan Christmas Eve deliveries in Pasadena. Practice with fictional families in Operation Santa 0.4.21.</p>
         <div class="actions">
           <button class="primary" id="try" aria-controls="practice" aria-expanded="false">Try the app <svg><use href="#arrow"/></svg></button>
           <button id="watch">
@@ -119,6 +120,7 @@
         </div>
       </section>
 
+      <span id="sorting" aria-hidden="true"></span>
       <section id="demo" class="panorama" aria-label="Operation Santa demo with fictional families">
         <div class="window" id="preview">
           <div class="titlebar">
@@ -140,7 +142,7 @@
           </div>
           <div id="chapters" role="group" aria-label="Choose a demo step"></div>
           <button class="stage" aria-label="Try this step with sample families" aria-controls="practice">
-            <img class="screen" src="{{ '/assets/home/demo/routes.webp' | relative_url }}" alt="Route 01 and six numbered stops on the map" />
+            <img class="screen" src="{{ '/assets/home/demo/routes.webp' | relative_url }}" alt="Route 02 and six numbered stops on the map" />
             <svg id="pointer" viewBox="0 0 32 36" aria-hidden="true">
               <path d="M3 2L28 20L16 21L10 32Z" fill="#191a19" stroke="white" stroke-width="2.2" />
             </svg>
@@ -172,7 +174,7 @@
           <a href="{{ '/mail-merge/' | relative_url }}"
             ><strong
               >3. Mail merge <svg><use href="#arrow" /></svg></strong
-            >Check letters, prepare toy lists and print team packets.</a
+            >Print team packets, priority wish lists and the QA checklist.</a
           >
         </div>
       </section>
@@ -196,18 +198,18 @@
         controls
         playsinline
         preload="none"
-        poster="{{ '/assets/videos/walkthrough-0.4.18-dev-poster.jpg' | relative_url }}"
-        src="{{ '/assets/videos/walkthrough-0.4.18-dev.mp4' | relative_url }}"
+        poster="{{ '/assets/videos/walkthrough-0.4.21-dev-poster.jpg' | relative_url }}"
+        src="{{ '/assets/videos/walkthrough-0.4.21-dev.mp4' | relative_url }}"
       >
         <track
           kind="captions"
           srclang="en"
           label="English"
-          src="{{ '/assets/videos/walkthrough-0.4.18-dev.vtt' | relative_url }}"
+          src="{{ '/assets/videos/walkthrough-0.4.21-dev.vtt' | relative_url }}"
         />
       </video>
       <p>
-        Silent tour · 0.4.18 Dev · Fictional families ·
+        Silent tour · 0.4.21 Dev · Fictional families ·
         <a href="{{ '/printing/toy-sorting/' | relative_url }}">Toy sorting guide</a> ·
         <a href="https://github.com/hopetambala/operation-santa/blob/main/walkthroughs/CUE-SHEET.md">Transcript</a>
       </p>

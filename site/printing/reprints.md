@@ -56,4 +56,4 @@ Choose one:
 Replacement pages are stamped "replacement pages" and carry the new version number, so the team can see which pages are current. After printing, the route's row goes back to "Up to date".
 
 {: .tip }
-Replace the cover, route sheet, labels and any manifest. Keep only unchanged letters for families still on the route. Shred superseded pages. If stop numbers changed, check the bags against the new labels and save fresh [wish lists]({{ '/printing/toy-sorting/' | relative_url }}).
+Replace the cover, route sheet, labels and any manifest. Keep only unchanged letters for families still on the route. Shred superseded pages. If stop numbers changed, check the bags against the new labels and save a fresh [QA checklist and wish lists]({{ '/printing/toy-sorting/' | relative_url }}).

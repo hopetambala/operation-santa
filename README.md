@@ -2,13 +2,16 @@
 
 Local desktop season and Christmas Eve delivery planning for the Pasadena Jaycees. Built with Tauri, React, TypeScript, and Rust. This checkout is Operation Santa 0.4.21. Releases use the production build identity; agents use Dev for development and the installed production app for live jobs.
 
-## Walkthrough · 0.4.18 Dev · 1:50
+[Download Operation Santa 0.4.21](https://github.com/hopetambala/operation-santa/releases/tag/v0.4.21) · [Volunteer guide](https://hopetambala.github.io/operation-santa/) · [Practice toy sorting](https://hopetambala.github.io/operation-santa/#sorting)
 
-[![From wish lists to packed bags](site/assets/videos/walkthrough-0.4.18-dev-poster.jpg)](site/assets/videos/walkthrough-0.4.18-dev.mp4)
+## Video guides · 0.4.21 Dev
 
-Follow fictional families through toy sorting, pickup before routing and team packet printing. The silent walkthrough shows how to match a wish list to its bag label and which pages to print on sticker sheets.
+[![From letters to delivery](site/assets/videos/walkthrough-0.4.21-dev-poster.jpg)](https://hopetambala.github.io/operation-santa/#watch)
 
-[Watch the tour](https://hopetambala.github.io/operation-santa/#watch) · [Open the MP4](site/assets/videos/walkthrough-0.4.18-dev.mp4) · [English captions](site/assets/videos/walkthrough-0.4.18-dev.vtt) · [Transcript and timestamps](walkthroughs/CUE-SHEET.md)
+- **[From letters to delivery](https://hopetambala.github.io/operation-santa/#watch)** · 1:50 · Review fictional sign-ups, check addresses, plan routes and print packets. [MP4](site/assets/videos/walkthrough-0.4.21-dev.mp4) · [English captions](site/assets/videos/walkthrough-0.4.21-dev.vtt)
+- **[Packing and QA](https://hopetambala.github.io/operation-santa/printing/toy-sorting/#packing-and-qa-video)** · 1:02 · Check toy quantities by priority, match Entry ID stickers and initial one row per family. [MP4](site/assets/videos/packing-0.4.21-dev.mp4) · [English captions](site/assets/videos/packing-0.4.21-dev.vtt)
+
+[Transcripts and timestamps](walkthroughs/CUE-SHEET.md)
 
 ## Run locally
 
@@ -41,7 +44,7 @@ The contract, including how the app follows the Mac’s Light or Dark appearance
 
 For a local macOS bundle, run `npm run desktop:dev-app`. Launch the Dev app by its full path under `target/debug/bundle/macos/`.
 
-Production packaging uses the guarded scripts. Use `npm run release:mac` for the Developer ID macOS distribution, `npm run release:mas` for the Mac App Store channel, and `npm run release:windows` on Windows for the installer. The v0.4.18 release workflow built the notarized universal Mac distribution and the unsigned Windows installer. Installation on the coordinator’s device, packet checks, and physical print acceptance are separate from packaging. [v0.4.18 release workflow](https://github.com/hopetambala/operation-santa/actions/runs/50547299247)
+Production packaging uses the guarded scripts. Use `npm run release:mac` for the Developer ID macOS distribution, `npm run release:mas` for the Mac App Store channel, and `npm run release:windows` on Windows for the installer. The tag workflow builds the notarized universal Mac distribution and the unsigned Windows installer. Installation on the coordinator’s device, packet checks, and physical print acceptance are separate from packaging. [Release workflows](https://github.com/hopetambala/operation-santa/actions/workflows/release.yml)
 
 ## Verify
 

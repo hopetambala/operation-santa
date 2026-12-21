@@ -29,7 +29,11 @@ Owns the season file and its passphrase, imports sign-ups, decides on late chang
 
 ## Toy sorting lead
 
-[Count toy demand, pack pickup families on Day 1 and prepare the Day 2 tables]({{ '/printing/toy-sorting/' | relative_url }}). Review the wish lists and uploaded letters before giving them to sorters with the Entry ID stickers. Match bags by Entry ID on both days. Give the check-in sheet to the QA table. Keep private letters and detailed labels with the committee.
+[Count toy demand, pack pickup families on Day 1 and prepare the Day 2 tables]({{ '/printing/toy-sorting/' | relative_url }}). Review the wish lists and uploaded letters before giving them to sorters with the Entry ID stickers. Match bags by Entry ID on both days. Print the **QA checklist** separately for the same batch. Give the checklist and its master list to the QA table. The pickup check-in sheet stays at check-in. Keep private letters and detailed labels with the committee.
+
+## QA volunteer
+
+[Watch the packing and QA video]({{ '/printing/toy-sorting/' | relative_url }}#packing-and-qa-video). Match every bag to the Entry ID on the wish list. Check the quantities for each child, then initial one master-list row per family and the volunteer’s sheet. For deliveries, use the route and stop on the master list to stage the bags.
 
 ## Route planner
 
