@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { PARENT_NOTES } from "../../apps/desktop/src/merge";
 import {
-  PACKING,
   ageBands,
   packingList,
   demand,
@@ -125,12 +124,12 @@ export function Sorting({ season, plan, packed, setPacked, onContinue, onFinish 
         bag && packet && (
           <article className="sheet">
             <h2>{batch === "pickup" ? "Pickup" : bag.title}</h2>
-            <h2>Entry ID {packet.id}</h2>
+            <h2>Entry ID {packet.id}{packet.priorityLabel && " · " + packet.priorityLabel}</h2>
             <h3>1. {packet.read}</h3>
             {packet.info.length > 0 && <h3>{PARENT_NOTES}</h3>}
             {packet.info.map((line, i) => <p key={i}>{line}</p>)}
             <h3>2. Pack the toys</h3>
-            <p>{PACKING}</p>
+            <p>{packet.packing}</p>
             {packet.sections.map(({ title, total, rows }, b) => (
               <section key={b}>
                 <b>{title} · {total}</b>
@@ -151,7 +150,8 @@ export function Sorting({ season, plan, packed, setPacked, onContinue, onFinish 
                       <span>
                         {item.name} · Age {item.age}
                         <br />
-                        First choice: <b>{item.first}</b> · Second choice: <b>{item.second}</b>
+                        First choice: <b>{item.choices[0]}</b>
+                        {item.choices.length > 1 && <> · Second choice: <b>{item.choices[1]}</b></>}
                       </span>
                     </label>
                   );

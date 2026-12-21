@@ -66,8 +66,14 @@ it('previews the Day 2 volunteer text in print order with delivery details remov
  const preview=text(html(ToySorting as never,s).split('<article').pop()!);
  expect(preview).toContain('Entry ID: 89');
  expect(preview).toMatch(/Review the wish list.*Pack the toys.*Done Luz .*Label the bag/);
- expect(preview).toContain((2*f.children.length)+' toys');
- expect(preview).toContain('Pack toy(s), stocking stuffer, and an age-appropriate book.');
+ expect(preview).toContain('Priority 3');
+ expect(preview).toContain('Pack 1 toy, a stocking stuffer, and an age-appropriate book per child.');
+ expect(preview).not.toContain('Second choice');
+ f.raw.Priority='1';
+ const two=text(html(ToySorting as never,s).split('<article').pop()!);
+ expect(two).toContain('Priority 1');
+ expect(two).toContain((2*f.children.length)+' toys');
+ expect(two).toContain('Second choice');
  expect(preview).toContain('Is your household below the Los Angeles County low income limit? No');
  expect(preview).toContain('Was your household impacted by the Eaton Fire? Yes');
  expect(preview).not.toMatch(/English translation|I want a train|Quiero un tren/);

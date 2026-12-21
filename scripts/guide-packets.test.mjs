@@ -1,7 +1,7 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { sortingPlan, PACKING } from "../apps/desktop/src/sorting";
+import { sortingPlan } from "../apps/desktop/src/sorting";
 import { Pickup } from "../site/_demo/demo";
 import { Sorting } from "../site/_demo/sorting";
 import { acceptImport, confirmAddress, plan, sample } from "../site/_demo/season";
@@ -18,7 +18,8 @@ describe("sample season handouts", () => {
     expect(preview).toContain("Notes from the parent");
     expect(sorting(imported)).toContain("Toy demand · 39 children");
     const delivery = sorting(plan(confirmAddress(imported), 3));
-    expect(delivery).toContain(PACKING);
+    expect(delivery).toContain("Priority 1");
+    expect(delivery).toContain("Pack 2 toys, a stocking stuffer, and an age-appropriate book per child.");
     expect(delivery).toContain("Ready deliveries");
     expect(delivery).toContain("One family is missing");
     expect(delivery).not.toContain("Pickup packet PDF");

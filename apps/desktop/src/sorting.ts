@@ -12,7 +12,10 @@ export type Output='volunteers'|'letters'|'demand'|'qa'|'categories';
 
 export function priority(f:Family):Group {
   const keys=Object.keys(f.raw).filter(k=>k.trim().toLowerCase()==='priority');
-  const value=keys.length===1?String(f.raw[keys[0]]).trim():'';
+  if(keys.length>1)return 'unassigned';
+  const value=keys.length?String(f.raw[keys[0]]??'').trim():'';
+  // Airtable omits empty fields on sync. A missing column and a blank cell both mean Priority 3.
+  if(!value)return '3';
   return value==='1'||value==='2'||value==='3'?value:'unassigned';
 }
 
@@ -95,7 +98,6 @@ function childName(c:Child){
 }
 
 export const sortingName=(c:Child,index:number)=>childName(c).first||'Child '+(index+1);
-export const PACKING='Pack toy(s), stocking stuffer, and an age-appropriate book.';
 
 // Mask known contact details in text. Scanned uploads print as submitted.
 function sortingText(f:Family){
@@ -173,18 +175,27 @@ export const hasUploads=(f:Family)=>f.children.some(c=>childUploads(c).length>0)
 
 export function packingList(f:Family,per:number){
   const id=paperEntryId(f);
+  const group=f.mode==='pickup'?null:priority(f);
+  const priorityLabel=group===null?'':group==='unassigned'?'Unassigned':`Priority ${group}`;
+  const toysPerChild=group===null||group==='1'?2:1;
+  const packing=group===null?'Pack toy(s), stocking stuffer, and an age-appropriate book.':
+    `Pack ${plural(toysPerChild,'toy')}, a stocking stuffer, and an age-appropriate book per child.`;
+  const columns=['Child','Age','First choice',...(toysPerChild===2?['Second choice']:[]),'Done'];
   const redact=sortingText(f);
   const uploads=f.children.flatMap(childUploads).map(u=>'text' in u?{text:redact(u.text)}:u);
   const count=Math.ceil(f.children.length/per);
   const sections=Array.from({length:count},(_,i)=>{
     const start=i*per;
-    const rows=f.children.slice(start,start+per).map((child,j)=>({name:sortingName(child,start+j),...wish(child)}));
+    const rows=f.children.slice(start,start+per).map((child,j)=>{
+      const {age,first,second}=wish(child);
+      return {name:sortingName(child,start+j),age,choices:toysPerChild===2?[first,second]:[first]};
+    });
     const n=rows.length;
-    return {title:`Bag ${i+1} of ${count}`,total:[plural(2*n,'toy'),plural(n,'book'),plural(n,'stocking stuffer')].join(' · '),rows};
+    return {title:`Bag ${i+1} of ${count}`,total:[plural(toysPerChild*n,'toy'),plural(n,'book'),plural(n,'stocking stuffer')].join(' · '),rows};
   });
   const single=count===1;
   return {
-    id,sections,uploads,
+    id,sections,uploads,priorityLabel,packing,columns,toysPerChild,
     summary:plural(f.children.length,'child','children')+' · '+plural(count,'bag'),
     read:uploads.length===0?'Review the wish list':uploads.length===1?'Read the letter':'Read the letters',
     label:single?'Label the bag':'Label each bag',

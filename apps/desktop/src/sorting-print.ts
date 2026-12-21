@@ -1,6 +1,6 @@
 import {PARENT_NOTES,pdfText} from './merge';
 import {Doc,W,M,CW,BOTTOM,GREEN} from './print-document';
-import {PACKING,qaColumns,toyCategories,type packingList,type qaRoster} from './sorting';
+import {qaColumns,toyCategories,type packingList,type qaRoster} from './sorting';
 
 const ink='#161c19',rule='#b9c8bd';
 const right=W-M;
@@ -76,12 +76,13 @@ export async function printWishList(doc:Doc,list:List,title:string,pickup:boolea
     line(doc,161,M,CW,GREEN);
     doc.y=179;
   }
+  const heading=list.priorityLabel?'Wish list · '+list.priorityLabel:'Wish list';
   function space(h:number){
     if(doc.y+h<=BOTTOM)return false;
-    page('Wish list (continued)');
+    page(heading+' (continued)');
     return true;
   }
-  page('Wish list');
+  page(heading);
   const first=doc.pages;
   step(doc,1,list.read);
   doc.y+=19;
@@ -97,17 +98,17 @@ export async function printWishList(doc:Doc,list:List,title:string,pickup:boolea
   }
   space(146);
   step(doc,2,'Pack the toys');
-  doc.text(PACKING,12,{gap:18});
+  doc.text(list.packing,12,{gap:18});
   for(const section of sections){
-    const xs=[78,165,220,357,501];
+    const xs=list.toysPerChild===2?[78,165,220,357,501]:[78,165,220,501];
     function bagHeading(){
       write(doc,M,doc.y+12,section.title,12,true,GREEN);
       write(doc,M+94,doc.y+12,section.total,11,true);
       doc.y+=21;
-      columns(doc,['Child','Age','First choice','Second choice','Done'],xs);
+      columns(doc,list.columns,xs);
     }
     const rows=section.rows.map(r=>{
-      const cells=[r.name,r.age,r.first,r.second].map((text,i)=>wrap(doc,text,xs[i+1]-xs[i]-6));
+      const cells=[r.name,r.age,...r.choices].map((text,i)=>wrap(doc,text,xs[i+1]-xs[i]-6));
       const h=Math.max(sections.length>1?24:32,Math.max(...cells.map(c=>c.length))*14+9);
       return {cells,h};
     });

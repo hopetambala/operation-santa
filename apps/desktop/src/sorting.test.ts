@@ -65,8 +65,10 @@ it('imports optional Priority from CSV and sync, then follows edits and clears w
   mergeImport(s,parseRows([{...row,Priority:1}],'Sync','h',[],{api:true}),'');
   expect(priority(s.families[0])).toBe('1');
   mergeImport(s,parseRows([row],'Sync','h2',[],{api:true}),'');
-  expect(priority(s.families[0])).toBe('unassigned');
-  for(const value of ['0','11','1, 2','3rd','','4','yes','01']){
+  expect(priority(s.families[0])).toBe('3');
+  for(const value of ['','  '])expect(priority({...s.families[0],raw:{Priority:value}})).toBe('3');
+  expect(priority({...s.families[0],raw:{Priority:'1',priority:'2'}})).toBe('unassigned');
+  for(const value of ['0','11','1, 2','3rd','4','yes','01']){
     expect(priority({...s.families[0],raw:{Priority:value},rudolph:'yes'})).toBe('unassigned');
   }
 });
@@ -99,7 +101,7 @@ it('packs pickup families as their own Day 1 batch and holds deliveries until th
   plan=sortingPlan(s);
   // A pickup family stays a pickup even if it slipped onto a route.
   expect(plan.batches.pickup).toEqual([pickup]);
-  expect(plan.batches.unassigned).toEqual([plain]);
+  expect(plan.batches['3']).toEqual([plain]);
   expect(plan.batches.assigned).toEqual([plain]);
   expect(plan.bags.get(plain.id)).toMatchObject({route:'4',stop:'1'});
   const [guide,master]=await read((await sortingPdf(s,'pickup','qa')).bytes);
@@ -268,7 +270,12 @@ it('keeps Day 2 checklists in priority order without typed letters or delivery d
   // Priority 1, then 2, then 3, whatever the stop order.
   const starts=volunteers.filter(p=>p.includes('Page 1 of '));
   expect(starts).toHaveLength(3);
-  order.forEach((title,i)=>expect(starts[i]).toContain(title+' '));
+  order.forEach((title,i)=>expect(starts[i]).toContain(`Wish list · Priority ${i+1} ${title} `));
+  for(const sheet of starts.slice(1)){
+    expect(sheet).toContain('First choice Done');
+    expect(sheet).not.toMatch(/Second choice|Games or Puzzles/);
+    expect(sheet).toContain('1 toy · 1 book · 1 stocking stuffer');
+  }
   for(const f of [a,b,c]){
     expect(volunteers.join(' ')).not.toContain('#'+f.id);
     // Private letters carry the packet letter's heading, so each matches its packet page.
@@ -285,7 +292,7 @@ it('keeps Day 2 checklists in priority order without typed letters or delivery d
   expect(volunteers.join(' ')).toContain('QA initials');
   expect(volunteers.join(' ')).not.toContain('On each bag write');
   expect(volunteers[0]).toContain('Find 3 stickers with Entry ID 42');
-  expect(volunteers.join(' ')).not.toMatch(/Hidden|PrivateSurname|SecretGate|555.?01|Priority|Rudolph|Eaton Status|Maple|example.invalid/i);
+  expect(volunteers.join(' ')).not.toMatch(/Hidden|PrivateSurname|SecretGate|555.?01|Rudolph|Eaton Status|Maple|example.invalid/i);
   b.raw.Priority='3';
   expect(snapshot(s.routes[0],s)).toEqual(before);
   expect(s.prints).toHaveLength(0);
@@ -313,6 +320,7 @@ it('numbers each Day 2 family separately through letter and bag breaks, includin
     expect(page.match(/Page \d+ of \d+/g)).toEqual([`Page ${i+1} of ${pages.length}`]);
     expect(page).not.toContain('26002');
   }
+  for(const page of pages)expect(page).toContain('Wish list · Priority 3');
   expect(pages.join(' ')).toMatch(/Wish list.*Bag 10 of 10/);
   expect(pages.join(' ')).not.toContain('End9');
   expect(last).toContain('Entry ID: 003');
@@ -322,16 +330,19 @@ it('numbers each Day 2 family separately through letter and bag breaks, includin
   expect(last).not.toContain('Entry ID: 77');
 });
 
-it('packs two toys plus a book and stocking stuffer for every child, independent of priority and flags',async()=>{
+it('packs both choices only for Priority 1 on Day 2, with a book and stocking stuffer per child',async()=>{
   const s=demoSeason(3);
   const [,a,b]=s.families;
-  a.flags=['extra_toys'];
   a.raw.Priority='1';
+  b.flags=['extra_toys'];
+  b.raw.Priority='';
   b.children=[blankChild('noChoices')];
   s.routes=[{number:1,label:'Route 1',ids:[a.id,b.id],kind:'normal',team:'',pinned:[],locked:false}];
   const [first,second]=await read((await sortingPdf(s,'assigned','volunteers')).bytes);
-  expect(first).toMatch(/Pack toy\(s\), stocking stuffer, and an age-appropriate book.*Bag 1 of 1 4 toys · 2 books · 2 stocking stuffers/);
-  expect(second).toMatch(/Pack the toys.*2 toys · 1 book · 1 stocking stuffer/);
+  expect(first).toMatch(/Priority 1.*Pack 2 toys, a stocking stuffer, and an age-appropriate book per child.*Bag 1 of 1 4 toys · 2 books · 2 stocking stuffers/);
+  expect(first).toMatch(/First choice Second choice Done.*Games or Puzzles/);
+  expect(second).toMatch(/Priority 3.*Pack 1 toy, a stocking stuffer, and an age-appropriate book per child.*1 toy · 1 book · 1 stocking stuffer/);
+  expect(second).not.toContain('Second choice');
   expect(second).toContain('Ask lead');
 });
 
@@ -344,6 +355,8 @@ it('shows only the first name and explicit choices on pickup wish lists, even wi
   expect(wish(child)).toEqual({age:'6',first:'Books',second:'Art Supplies'});
   const pages=(await read((await sortingPdf(s,'pickup','volunteers')).bytes)).join(' ');
   expect(pages).toMatch(/Done Luz 6 Books Art Supplies/);
+  expect(pages).toContain('2 toys · 1 book · 1 stocking stuffer');
+  expect(pages).not.toContain('Priority');
   expect(pages).not.toMatch(/PrivateSurname|Letter mentions|Bike|Soccer|Dolls|Basketball/i);
 });
 

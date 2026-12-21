@@ -75,8 +75,10 @@ describe('Planning tools and the pickup event',()=>{
   await $('article[aria-label="Letter attachment"] img').waitForExist();
   await shot('day-two-preview');
   const text=await preview.getText();
-  assert.match(text,/4 toys · 2 books · 2 stocking stuffers/);
-  assert.match(text,/Pack toy\(s\), stocking stuffer, and an age-appropriate book/);
+  assert.match(text,/Priority 3/);
+  assert.doesNotMatch(text,/Second choice/);
+  assert.match(text,/2 toys · 2 books · 2 stocking stuffers/);
+  assert.match(text,/Pack 1 toy, a stocking stuffer, and an age-appropriate book per child/);
   assert.match(text,/Read the letter[\s\S]*Ava[\s\S]*Ben[\s\S]*Label the bag/);
   assert.match(text,/We have a friendly dog/);
   assert.doesNotMatch(text,/paint set|recital|Alder|Garfield|Gate code|555-0001/);
@@ -90,6 +92,8 @@ describe('Planning tools and the pickup event',()=>{
   const paper=pages.slice(0,pages.length-sheets.length);
   assert.equal(paper.length,10);
   assert.match(paper.map(p=>p.text).join(' '),/Plushes or Stuffed Animals/);
+  assert.match(paper[0].text,/Priority 3.*First choice Done/);
+  assert.doesNotMatch(paper[0].text,/Second choice/);
   assert.match(paper[0].text,/Done Ava 7 .* Ben 5 /);
   assert.match(paper[0].text,/Notes from the parent We have a friendly dog/);
   assert.match(paper[0].text,/Entry ID: 001 · Page 1 of 2/);

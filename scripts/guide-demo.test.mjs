@@ -57,7 +57,8 @@ describe("public sample season", () => {
       expect(sortingPlan(s).bags.size).toBe(s.families.length);
       const { batches } = sortingPlan(s);
       expect(batches.assigned).toEqual(groups.flatMap((group) => batches[group]));
-      expect(batches.unassigned.length).toBeGreaterThan(0);
+      expect(batches.unassigned).toHaveLength(0);
+      expect(batches["3"].some((f) => !f.raw.Priority)).toBe(true);
       for (const route of s.routes) {
         expect(checks(route, s).errors).toEqual([]);
         expect(route.road?.legs.length).toBe(route.ids.length + 1);

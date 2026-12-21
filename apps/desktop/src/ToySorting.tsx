@@ -1,7 +1,7 @@
 import React,{useMemo,useState} from 'react';
 import {paperEntryId,plural,type Family} from './model';
 import {PARENT_NOTES} from './merge';
-import {PACKING,packingList,qaRoster,hasUploads,qaColumns,sortingPlan,sortingIdError,demand,ageBands,toyCategories,groups,type Batch,type Bag,type Output} from './sorting';
+import {packingList,qaRoster,hasUploads,qaColumns,sortingPlan,sortingIdError,demand,ageBands,toyCategories,groups,type Batch,type Bag,type Output} from './sorting';
 import {fileStamp,sortingPdf} from './printing';
 import {saveFile} from './native';
 import {AssetImage,Button,Field,PageActions,errText,type Ctx} from './ui';
@@ -20,19 +20,19 @@ function WishPage({family,bag,per}:{family:Family;bag:Bag;per:number}){
   </header>;
   return <>
     <article className="merge-page sorting-page" aria-label="Wish list preview">
-      {header(list.summary)}
+      {header([list.priorityLabel,list.summary].filter(Boolean).join(' · '))}
       <h3 className="merge-heading">1. {list.read}</h3>
       {list.info.length>0&&<>
         <p className="merge-label">{PARENT_NOTES}</p>
         {list.info.map((line,i)=><p key={i} className="merge-text">{line}</p>)}
       </>}
       <h3 className="merge-heading">2. Pack the toys</h3>
-      <p>{PACKING}</p>
+      <p>{list.packing}</p>
       {sections.map(({title,total,rows})=><section key={title}>
         <p><strong>{title}</strong> · {total}</p>
-        <table className="merge-gifts"><thead><tr>{['Child','Age','First choice','Second choice','Done'].map(label=><th scope="col" key={label}>{label}</th>)}</tr></thead>
+        <table className="merge-gifts"><thead><tr>{list.columns.map(label=><th scope="col" key={label}>{label}</th>)}</tr></thead>
           <tbody>{rows.map((row,i)=><tr key={i}>
-            <td>{row.name}</td><td>{row.age}</td><td>{row.first}</td><td>{row.second}</td><td>□</td>
+            <td>{row.name}</td><td>{row.age}</td>{row.choices.map((choice,j)=><td key={j}>{choice}</td>)}<td>□</td>
           </tr>)}</tbody>
         </table>
       </section>)}

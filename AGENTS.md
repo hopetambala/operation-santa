@@ -28,6 +28,11 @@ The sandbox proof (`npm run e2e:sandbox`) uses its own `org.pasadenajaycees.opsa
 - The E2E WebDriver server listens on `127.0.0.1:4445`, so only one E2E app can run at a time on a machine.
 - Uploading to TestFlight (`release:mas -- --upload`), notarizing (`release:mac -- --notarize`) and publishing a GitHub Release send things to Apple or the public. Do them only when Hope has said to.
 
+## Mockups
+
+- Always use the current production output as the starting point. For a printed page, use the released version’s actual renderer and bundled fonts with synthetic data. For a screen, use the released layout with the same synthetic state in Dev. Identify the production version. If the baseline is unavailable, say so before substituting anything.
+- Always show **Before** (production) and **After** (proposed) side by side at the same scale, with the same data. Include both full outputs for print mockups. Change only what Hope requested and briefly identify each difference. Keep unrelated wording, fields and layout intact.
+
 ## UI changes
 
 - Follow `apps/desktop/UI-PRINCIPLES.md`: subtract before adding, one primary action per screen chosen by state, every count names its unit, and the macOS Human Interface Guidelines.
