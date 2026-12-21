@@ -1,58 +1,14 @@
 import {routeMap} from './packet-map';
 export {routeMap,routeMapFont} from './packet-map';
-import {jsPDF} from 'jspdf';
 import QRCode from 'qrcode';
 import {paperEntryId,currentRoadRoute,type Season,type Route,type Family,noLetter,routeStats,addressLines,navAddress,clock,duration,checks,pickupErrors,bags,held,letterOf,diffSincePrint,phoneDisplay,printCheck,plural} from './model';
-import {assetData,packetFontUrl} from './native';
-// US Letter in points, 1" margins (R-MRG-1).
-const W=612,H=792,M=72,CW=W-2*M,BOTTOM=H-54;
-const GREEN='#214c3e';
+import {Doc,loadFont,W,H,M,CW,BOTTOM,GREEN} from './print-document';
+import {printWishList,printQA} from './sorting-print';
 // 2025 template gift table, scaled to the 6.5" text width.
 const GIFT_COLS=GIFT_TABLE.map(([title,tw])=>({title,w:tw/9300*CW}));
-import {PARENT_NOTES,pdfText,rudolphLabel,accessText,NO_LETTER,heldNote,GIFT_TABLE,giftRow,familyTags,familyNotes,HELD_FAMILY,UNSUPPORTED_UPLOAD} from './merge';
+import {pdfText,rudolphLabel,accessText,NO_LETTER,heldNote,GIFT_TABLE,giftRow,familyTags,familyNotes,HELD_FAMILY,UNSUPPORTED_UPLOAD} from './merge';
 export {pdfText,rudolphLabel,accessText,NO_LETTER,heldNote};
-let font: string | undefined;
-async function loadFont() {
-  if (font) return font;
-  let bytes: Uint8Array;
-  if (typeof window !== 'undefined' && typeof process === 'undefined') {
-    const response = await fetch(packetFontUrl);
-    if (!response.ok) throw Error('Bundled print font missing.');
-    bytes = new Uint8Array(await response.arrayBuffer());
-  } else {
-    const fs = await import(/* @vite-ignore */ 'node:fs');
-    // The desktop bundles public/fonts directly. Keep the Node test lookup
-    // opaque to Vite so the same font is not copied into assets twice.
-    const name = 'OperationSantaPacket.ttf';
-    bytes = fs.readFileSync(new URL(/* @vite-ignore */ '../public/fonts/' + name, import.meta.url));
-  }
-  const chunks: string[] = [];
-  for (let i = 0; i < bytes.length; i += 0x8000) {
-    chunks.push(String.fromCharCode(...bytes.subarray(i, i + 0x8000)));
-  }
-  font = btoa(chunks.join(''));
-  return font;
-}
 export type Options={duplex?:boolean;includeManifest?:boolean;only?:Set<string>;title?:string;season?:boolean};
-class Doc{pdf:jsPDF;y=M;header='';stamps:string[]=[];stamp='';phone='';bare=new Set<number>();images=0;started=false;constructor(fontData:string){this.pdf=new jsPDF({unit:'pt',format:'letter',compress:true});this.pdf.addFileToVFS('OperationSantaPacket.ttf',fontData);this.pdf.addFont('OperationSantaPacket.ttf','OperationSantaPacket','normal');this.pdf.setFont('OperationSantaPacket');this.pdf.setLineHeightFactor(1.3);}
- get pages(){return this.pdf.getNumberOfPages()}
- newPage(header=''){if(this.started)this.pdf.addPage();this.started=true;this.stamps[this.pages]=this.stamp;this.y=M;this.header=header;this.images=0;}
- pad(duplex?:boolean){if(duplex&&this.started&&this.pages%2===1){this.pdf.addPage();this.stamps[this.pages]=this.stamp;}}
- room(h:number){if(this.y+h>BOTTOM){this.newPage(this.header);if(this.header){this.small(`${this.header} (continued)`,10,'#667');this.y+=6;}return true;}return false;}
- small(t:string,size=10,color='#333'){this.pdf.setFontSize(size);this.pdf.setTextColor(color);this.pdf.text(pdfText(t),M,this.y);this.y+=size*1.4;this.pdf.setTextColor('#000');}
- text(t:string,size=11,o:{bold?:boolean;x?:number;width?:number;color?:string;gap?:number}={}){const x=o.x??M,width=o.width??CW;this.pdf.setFontSize(size);this.pdf.setTextColor(o.color||'#111');this.pdf.setLineWidth(size/40);for(const ln of this.pdf.splitTextToSize(pdfText(t),width) as string[]){this.room(size*1.35);this.pdf.text(ln,x,this.y+size*.9,o.bold?{renderingMode:'fillThenStroke'}:undefined);this.y+=size*1.35;}this.y+=o.gap??4;this.pdf.setTextColor('#000');}
- heading(t:string,size=15){this.room(size*2.4);this.y+=4;this.text(t,size,{bold:true,color:GREEN,gap:6});}
- box(t:string,size=12){const lines=this.pdf.setFontSize(size).splitTextToSize(pdfText(t),CW-20) as string[];const h=lines.length*size*1.35+14;this.room(h+6);this.pdf.setLineWidth(2);this.pdf.setDrawColor('#000');this.pdf.rect(M,this.y,CW,h);this.pdf.setLineWidth(size/40);lines.forEach((ln,i)=>this.pdf.text(ln,M+10,this.y+9+size*.9+i*size*1.35,{renderingMode:'fillThenStroke'}));this.y+=h+8;this.pdf.setLineWidth(.5);}
- table(cols:{title:string;w:number}[],rows:string[][],size=10,check=false){const head=()=>{this.pdf.setFontSize(10);const titles=cols.map(c=>this.pdf.splitTextToSize(c.title,c.w-4) as string[]);const hh=Math.max(...titles.map(x=>x.length))*12+6;this.pdf.setFillColor('#e9eee6');this.pdf.rect(M,this.y,CW,hh,'F');this.pdf.setTextColor('#333');let x=M;cols.forEach((c,i)=>{titles[i].forEach((ln,j)=>this.pdf.text(ln,x+3,this.y+12+j*12));x+=c.w;});this.y+=hh+2;this.pdf.setTextColor('#000');};head();for(const row of rows){this.pdf.setFontSize(size);const cells=row.map((v,i)=>this.pdf.splitTextToSize(pdfText(v),cols[i].w-6) as string[]);const h=Math.max(...cells.map(c=>c.length))*size*1.3+8;if(this.room(h))head();let x=M;cells.forEach((c,i)=>{c.forEach((ln,j)=>this.pdf.text(ln,x+3,this.y+size+2+j*size*1.3));x+=cols[i].w;});if(check){this.pdf.setLineWidth(.8);this.pdf.rect(M+CW-13,this.y+3,9,9);}this.pdf.setDrawColor('#ccd3c8');this.pdf.setLineWidth(.4);this.pdf.line(M,this.y+h-2,M+CW,this.y+h-2);this.pdf.setDrawColor('#000');this.y+=h;}this.y+=6;}
- async image(hash:string,whose='A child'){const a=await assetData(hash);if(!a)throw Error(`${whose}’s drawing is missing from this computer. In Mail merge ▸ Letter review ▸ All letters, open their letter and click Download again.`);const url=`data:${a.mime};base64,${a.data}`;const p=this.pdf.getImageProperties(url);const maxH=(H-2*M)*.6;let w=CW,h=p.height*CW/p.width;if(h>maxH){h=maxH;w=p.width*h/p.height;}if(this.images>=2||this.y+h>BOTTOM){this.newPage(this.header);if(this.header){this.small(`${this.header} (continued)`,9,'#667');this.y+=6;}}this.pdf.addImage(url,'JPEG',M+(CW-w)/2,this.y,w,h);this.y+=h+10;this.images++;}
- // Day 2 packets are split among volunteers. Number only the sheets they receive.
- familyPages=new Map<number,string>();
- numberFamily(first:number,entry:string){
-   const total=this.pages-first+1;
-   for(let i=first;i<=this.pages;i++)this.familyPages.set(i,entry+' · Page '+(i-first+1)+' of '+total);
- }
- finish(){const n=this.pages;for(let i=1;i<=n;i++){this.pdf.setPage(i);this.pdf.setFontSize(this.bare.has(i)?7.5:10);this.pdf.setTextColor('#666');if(this.stamps[i])this.pdf.text(this.stamps[i],M,H-30);if(this.bare.has(i))this.pdf.text(`Page ${i} of ${n} · Confidential family information. Shred after December 26.`,W-M,H-30,{align:'right'});else{this.pdf.text(this.familyPages.get(i)??`Page ${i} of ${n}`,W-M,H-30,{align:'right'});this.pdf.text('Confidential family information. Shred after December 26.',M,H-18);}/* U2: the North Pole number on every page a team carries, on its own line between the content (BOTTOM) and the footer. Not on label sheets: the 5163 grid runs to 756pt. */if(this.phone&&!this.bare.has(i)){this.pdf.setFontSize(10);this.pdf.setTextColor(GREEN);this.pdf.text(`North Pole phone: ${this.phone}`,M,H-42);this.pdf.setTextColor('#666');}}this.pdf.setTextColor('#000');return this.pdf.output('arraybuffer');}
-}
 export function navigation(r:Route,s:Season){const st=routeStats(r,s);const stops=st.stops.filter(x=>x.firstAtBuilding).map(x=>navAddress(x.f));const size=Math.max(1,Math.min(9,s.settings.legSize));const urls:{url:string;from:number;to:number}[]=[];let origin=s.settings.depot,i=0;while(i<stops.length){const left=stops.length-i;const take=left<=size?left:Math.min(size+1,left-1);const seg=stops.slice(i,i+take);const dest=left<=size?s.settings.depot:seg.pop()!;urls.push({url:`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(dest)}${seg.length?`&waypoints=${encodeURIComponent(seg.join('|'))}`:''}&travelmode=driving`,from:i+1,to:i+take});origin=dest;i+=take;}return urls;}
 export const navigationText=(r:Route,s:Season)=>[`Operation Santa ${r.label}. Open each link in the Google Maps app.`,...navigation(r,s).map((l,i)=>`Leg ${i+1} (stops ${l.from}–${l.to}${l.to===routeStats(r,s).places?' + back to the North Pole':''}): ${l.url}`)].join('\n');
 type PageRange={first:number;last:number};
@@ -86,7 +42,7 @@ async function letter(doc:Doc,f:Family,s:Season,o:{title:string;continued:string
    for(const n of section.lines)doc.text(n,10);
  }doc.heading('Letters:',13);for(const c of f.children){doc.text(c.name||'Child',12,{bold:true,gap:2});const note=heldNote(c,!!o.coordinator);if(note)doc.text(note,11,{color:'#555'});if(note&&!o.coordinator)continue;if(noLetter(c))doc.text(NO_LETTER,11,{color:'#555'});const t=letterOf(c);if(t.trim())doc.text(t,11.5);if(c.translation?.trim()){doc.text('English translation',10,{bold:true,color:'#555',gap:2});doc.text(c.translation,11.5);}for(const a of c.files){if(a.state==='converted')for(const h of a.renders)await doc.image(h,`#${f.id}: ${c.name||'a child'}`);else if(a.state==='unsupported')doc.text(UNSUPPORTED_UPLOAD,10,{color:'#555'});}doc.y+=6;}}
 type BagLabel={title:string;id:string;name:string;bag:number;of:number;kids:string;address:string};
-function labels(doc:Doc,items:BagLabel[],s:Season,test=false){
+function labels(doc:Doc,items:(BagLabel|string)[],s:Season,test=false){
   const fmt=s.settings.labelFormat;
   const compact=fmt==='5160';
   const g=compact?{cols:3,rows:10,w:189,h:72,x:13.5,y:36,dx:198}:{cols:2,rows:5,w:288,h:144,x:11.2,y:36,dx:301.5};
@@ -108,6 +64,16 @@ function labels(doc:Doc,items:BagLabel[],s:Season,test=false){
       pdf.rect(x,y,g.w,g.h);
       pdf.setFontSize(9);
       pdf.text(`Avery ${fmt} · slot ${slot+1}`,x+10,y+20);
+      continue;
+    }
+    if(typeof it==='string'){
+      // Sorting stickers contain only the paper ID, even when delivery labels include addresses.
+      const size=compact?46:96;
+      pdf.setFontSize(size);
+      const fit=Math.min(size,size*(g.w-26)/pdf.getTextWidth(it));
+      if(fit<10)throw Error(`Entry ID ${it} is too long for Avery ${fmt} stickers.`);
+      pdf.setFontSize(fit).setLineWidth(fit*.03).setDrawColor('#111').setTextColor('#111');
+      pdf.text(it,x+g.w/2,y+g.h/2+fit*.36,{align:'center',renderingMode:'fillThenStroke'});
       continue;
     }
     pdf.setFontSize(compact?11:18);
@@ -183,9 +149,9 @@ export async function letterProof(fams:Family[],s:Season,title:string){const doc
 export async function labelTest(s:Season){const doc=new Doc(await loadFont());labels(doc,[],s,true);return doc.pdf.output('arraybuffer');}
 export const fileStamp=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}`};
 
-import {PACKING,sortingName,sortingInformation,dayTwoPacket,sortingPlan,bagMark,stopTitle,pickupTitle,wish,demand,ageBands,type Batch,type Output} from './sorting';
+import {sortingPlan,sortingIdError,qaRoster,packingList,stopTitle,pickupTitle,demand,ageBands,type Batch,type Output} from './sorting';
 
-// A separate plain-paper job. Never marks a route or pickup packet printed.
+// A separate sorting job. Never marks a route or pickup packet printed.
 export async function sortingPdf(s:Season,batch:Batch,output:Output){
   const plan=sortingPlan(s);
   const doc=new Doc(await loadFont());
@@ -196,7 +162,7 @@ export async function sortingPdf(s:Season,batch:Batch,output:Output){
     doc.stamp='Toy demand · '+stamp;
     doc.newPage('Toy demand');
     doc.heading('Toy demand · children per toy and age',17);
-    doc.text(`${plural(d.children,'child','children')} in ${plural(plan.wishing.length,'family','families')}, including families still in Letter review. Same toy and age words as the wish lists.`,11);
+    doc.text(`${plural(d.children,'child','children')} in ${plural(plan.wishing.length,'family','families')}, including families still in Letter review. Grouped by age band for inventory.`,11);
     const cols=[{title:'Toy',w:104},...ageBands.map(a=>({title:a,w:48})),{title:'Total',w:48}];
     for(const [name,rows] of [['First choices',d.first],['Second choices',d.second]] as const){
       doc.heading(name+' · children',14);
@@ -215,59 +181,27 @@ export async function sortingPdf(s:Season,batch:Batch,output:Output){
       const title=plan.bags.get(f.id)!.letter;
       await letter(doc,f,s,{title,continued:title,right:'Coordinator only · #'+paperEntryId(f)});
     }
-  }else if(output==='volunteers'){
-    const day=batch==='pickup'?'DAY 1    /    PICKUP FAMILIES':'DAY 2    /    TOY SORTING';
-    doc.stamp=(batch==='pickup'?'Day 1 · Pickup families · ':'Day 2 · Toy sorting · ')+stamp;
-    const per=Math.max(1,s.settings.kidsPerBag);
-    for(const f of families){
-      const bag=plan.bags.get(f.id)!;
-      const count=bags(f,s.settings);
-      doc.newPage(bag.title);
-      const first=doc.pages;
-      const packet=batch==='pickup'?null:dayTwoPacket(f);
-      doc.small('OPERATION SANTA    /    '+day+(packet?'    /    '+packet.entry:''));
-      doc.heading(bag.title,24);
-      if(packet){
-        doc.text(packet.total,16,{bold:true,gap:2});
-        doc.text(packet.instructions,12,{gap:8});
-        for(const q of packet.questions)doc.text(q,10,{gap:2});
+  }else{
+    const error=sortingIdError(families,plan);
+    if(error)throw Error(error);
+    const pickup=batch==='pickup';
+    const day=pickup?'Day 1 · Pickup families':'Day 2 · Toy sorting';
+    if(output==='qa'){
+      doc.stamp=day+' · QA table';
+      printQA(doc,qaRoster(families,plan,s));
+    }else{
+      doc.stamp=day+' · '+stamp;
+      const stickers:string[]=[];
+      for(const f of families){
+        const list=packingList(f,Math.max(1,s.settings.kidsPerBag));
+        await printWishList(doc,list,pickup?'Pickup':plan.bags.get(f.id)!.title,pickup);
+        for(const _bag of list.sections)stickers.push(list.id);
       }
-      const info=sortingInformation(f);
-      if(info.length){
-        doc.room(52);
-        doc.heading(PARENT_NOTES,13);
-        for(const line of info)doc.text(line,11);
-      }
-      if(packet){
-        doc.room(72);
-        doc.heading('Letters',14);
-        for(const {child,translation,original} of packet.letters){
-          doc.room(38);
-          doc.text(child+(translation?' · English translation':''),11,{bold:true,gap:2});
-          if(translation)doc.text(translation,11);
-          if(translation&&original){
-            doc.room(38);
-            doc.text('Spanish original',11,{bold:true,gap:2});
-          }
-          if(original)doc.text(original,11,{gap:8});
-        }
-        doc.room(218);
-        doc.heading('Wish list',14);
-      }
-      doc.text(`On each bag write "${bagMark(bag,count)}". Check off each child as you pack.`,12);
-      if(!packet)doc.text(PACKING,11);
-      const cols=[{title:'Child',w:112},{title:'Age',w:56},{title:'First choice',w:130},{title:'Second choice',w:130},{title:'Done',w:40}];
-      for(let b=0;b<count;b++){
-        doc.room(150);
-        doc.heading('Bag '+(b+1)+' of '+count,15);
-        doc.table(cols,f.children.slice(b*per,(b+1)*per).map((c,i)=>{
-          const w=wish(c);
-          return [sortingName(c,b*per+i),w.age,w.first,w.second,''];
-        }),11,true);
-        doc.text('QA initials  ________',11,{gap:8});
-      }
-      if(packet)doc.numberFamily(first,packet.entry);
+      const paperPages=rangeText({first:1,last:doc.pages});
+      const first=doc.pages+1;
+      labels(doc,stickers,s);
+      return {bytes:doc.finish(),pages:doc.pages,paperPages,stickerPages:rangeText({first,last:doc.pages})};
     }
-  }else throw Error('Choose a print format.');
+  }
   return {bytes:doc.finish(),pages:doc.pages};
 }

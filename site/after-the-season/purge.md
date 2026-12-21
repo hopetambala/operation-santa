@@ -60,7 +60,7 @@ After January 31, every page reminds you: "The January 31 retention deadline has
 
 The purge only reaches the season file and its backups. Delete these yourself, and empty the Trash or Recycle Bin:
 
-- every exported PDF: team packets, replacement pages, the pickup packet, coordinator holds, label tests, toy demand counts, private letters and wish lists;
+- every exported PDF, including team packets, replacement pages, the pickup packet, coordinator holds, label tests, toy demand counts, private letters, wish lists with stickers and QA check-in sheets
 - `Route assignment sheet.csv`, `MyRouteOnline.csv` and `Operation Santa change log.csv`;
 - the Airtable CSV downloads;
 - cleanup packets (`.opsanta-packet`), on your computer and on each cleaner's;

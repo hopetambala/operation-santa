@@ -969,3 +969,21 @@ details[open] > summary::before { transform: rotate(90deg); }
 .stable-label{display:inline-grid}
 .stable-label>span,.stable-label::after{grid-area:1/1}
 .stable-label::after{content:attr(data-hold) attr(data-hold-extra);visibility:hidden;white-space:nowrap;height:0;overflow:hidden}
+
+/* Toy sorting uses the same paper surface as the delivery preview. */
+.sorting-page .merge-bar strong { font-size: var(--tk-dlite-semantic-typography-size-700); }
+.sorting-page .letter-image { max-height: none; max-width: 100%; height: auto; }
+.sorting-page section, .sorting-page p:not(.merge-small) + .merge-small, .sorting-page .merge-label { margin-top: var(--tk-dlite-semantic-spacing-300); }
+.sorting-stickers summary { cursor: default; color: inherit; }
+.sorting-stickers div { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--gap-panels); margin-top: var(--gap-panels); }
+.sorting-stickers strong { text-align: center; font-size: var(--tk-dlite-semantic-typography-size-800); overflow-wrap: anywhere; }
+.qa-page .merge-gifts { table-layout: auto; }
+.qa-page .merge-gifts th { overflow-wrap: anywhere; }
+.sorting-ranges input[readonly] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  padding-inline: 0;
+  font-weight: var(--tk-dlite-primitive-fontWeight-semibold);
+  cursor: text;
+}

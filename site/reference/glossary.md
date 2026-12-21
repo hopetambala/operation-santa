@@ -86,7 +86,7 @@ description: "Words the app and the committee use."
 : The printed set a Santa team takes on Christmas Eve: cover, route sheet, bag labels, optional packing manifest and letters.
 
 **Wish list**
-: A toy sorting sheet with a bag label heading, age bands and toy choices. Keep private letters with the committee.
+: A packing checklist with the family’s Entry ID, children’s ages and toy choices. The family’s uploaded letters follow it. The sticker sheets come last in the PDF.
 
 **Version**
 : The number on a printed packet. It goes up each time that route is printed.
