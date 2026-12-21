@@ -33,7 +33,7 @@ type Evidence = {kind: 'letter' | 'label'; id: string; name?: string; pickup: bo
 // Coordinates in points from the top left of US Letter. Only read fixed
 // identity fields. Check-in rows, QA lists, proof pages, continuations,
 // sorting stickers and anything in a child's text are never evidence.
-function pageEvidence(items: TextItem[]): Evidence[] {
+function pageEvidence(items: TextItem[], index: ReturnType<typeof rosterIndex>): Evidence[] {
   const lines = items
     .filter((i) => i.str.trim())
     .map((i) => ({x: i.transform[4], y: 792 - i.transform[5], size: i.height, text: i.str.trim()}));
@@ -62,11 +62,26 @@ function pageEvidence(items: TextItem[]): Evidence[] {
         (pickup ? titles[0] !== `Pickup – #${id}` : !/^Route \d+ – Stop [\w.-]+$/.test(titles[0]))
       )
         throw Error(conflict);
-      // On 5163 the name is on the next line. A truncated or wrapped
-      // identity is unsafe to match by ID alone.
-      const name = compact
-        ? fields[0].match(/^#[\w-]+ · (.+) · Bag \d+ of \d+$/)?.[1]
-        : at(x, y + 58.5, 10)[0]?.match(/^Family Name: (.+)$/)?.[1];
+      // The compact label ends the name with the bag count. On 5163 it
+      // starts on its own line. Only join wrapped lines while the printed
+      // name is a prefix of the candidate. Never look for IDs in those lines.
+      let name: string | undefined;
+      if (compact) {
+        let identity = fields[0];
+        for (let i = 1; i <= 5; i++) {
+          name = identity.match(/^#[\w-]+ · (.+) · Bag \d+ of \d+$/)?.[1];
+          if (name || i === 5) break;
+          identity += ' ' + (at(x, y + 30 + i * 8.5, 7)[0] ?? '');
+        }
+      } else {
+        name = at(x, y + 58.5, 10)[0]?.match(/^Family Name: (.+)$/)?.[1];
+        const expected = normalized(pdfText(index.get(id)?.name ?? ''));
+        for (let i = 2; name && i < 8 && expected.startsWith(normalized(name) + ' '); i++) {
+          const next = at(x, y + 46 + i * 12.5, 10)[0];
+          if (!next) break;
+          name += ' ' + next;
+        }
+      }
       if (!name) throw Error(conflict);
       result.push({kind: 'label', id, pickup, name});
     }
@@ -112,7 +127,7 @@ export async function readPrior(file: File, index: ReturnType<typeof rosterIndex
         const vp = page.getViewport({scale: 1});
         const evidence =
           near(vp.width, 612) && near(vp.height, 792) && !vp.rotation
-            ? pageEvidence((await page.getTextContent()).items.filter((i): i is TextItem => 'str' in i))
+            ? pageEvidence((await page.getTextContent()).items.filter((i): i is TextItem => 'str' in i), index)
             : [];
         page.cleanup();
         if (!evidence.length) report.ignored++;
