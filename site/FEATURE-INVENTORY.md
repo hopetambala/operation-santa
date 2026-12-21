@@ -93,7 +93,7 @@ Features cut on 2026-10-30 aren't listed and aren't documented anywhere on the s
 
 | Feature | Where in the app | Code | Who | Evidence | Guide |
 |---|---|---|---|---|---|
-| "How many routes": **One per team** / **As few as fit**, "Teams going out", **Plan for N** when the Teams list differs, "This draft needs N teams." in As few as fit | planner controls | `planner.tsx`, `solver.ts` | RP | `airtable-export.e2e.ts`, unit | `routing/route-planner.md` |
+| **Choose counts** for standard and short routes or **As few as fit** | planner controls | `planner.tsx`, `solver.ts` | RP | `airtable-export.e2e.ts`, unit | `routing/route-planner.md` |
 | Read-outs: Aim for, Maximum, Back by (**Route timing**); coverage note ("N addresses to confirm…" + **Confirm addresses**, or the reasons + **Show them**); unrouted table holds only families you can add; main button by state (**Confirm N addresses**, **Re-plan** while families don't fit, **Give Route N a team** / **Assign teams to N routes**, **Go to Mail merge**, **Insert new families** when frozen); before the first draft, a setup screen ("Plan routes in three steps": addresses, teams going out, leave and back times) ending in **Draft N routes** | planner controls | `planner.tsx` | RP | `airtable-export.e2e.ts` | `routing/route-planner.md` |
 | **Plan routes** / **Re-plan unlocked routes**, shown only before the freeze (keeps locked and special routes, pinned families, route numbers and teams) | planner | `planner.tsx` `rebalance`, `solver.ts` (neighbourhood build since 0.4.6), `solver.worker.ts` | RP | `journey.e2e.ts`, `planning-and-pickup.e2e.ts`, unit | `routing/how-routes-are-planned.md`, `routing/route-planner.md` |
 | "Families don't fit" note | planner | `planner.tsx`, `model.ts` `seasonWarnings` | RP | `airtable-export.e2e.ts` | `routing/route-planner.md` |
@@ -105,6 +105,7 @@ Features cut on 2026-10-30 aren't listed and aren't documented anywhere on the s
 | **Optimize stop order** on one route | route detail | `planner.tsx`, `solver.ts` `resequence` | RP | unit | `routing/route-planner.md` |
 | **Lock** / **Unlock** a route | route detail | `planner.tsx` | RP | `planning-and-pickup.e2e.ts`, unit | `routing/route-planner.md` |
 | **Delete** an empty route | route detail | `planner.tsx` | RP | none | `routing/route-planner.md` |
+| **Split route…** and **Combine routes…**, with return times and team assignments | route detail | `RouteLengthSheet.tsx`, `route-length.ts` | RP | `short-routes.e2e.ts`, unit | `routing/route-planner.md` |
 | **Special route** ("New special route", **Create route**) | planner | `planner.tsx` | RP | unit (special routes kept) | `routing/route-planner.md` |
 | Unrouted table: **Add to route** ("Choose…"), out-of-area guard | planner, below the routes | `planner.tsx` | RP | none | `routing/route-planner.md`, `routing/late-changes.md` |
 | **Insert new families**, shown only after the freeze (cheapest fit into unlocked routes; suggests adding a team) | planner | `planner.tsx`, `solver.ts` `insertNew` | RP | unit | `routing/late-changes.md` |

@@ -78,7 +78,7 @@ describe('What the real-data run found (Nov 28)',()=>{
   assert.equal(await $('//*[contains(text(),"Team 3")]').isExisting(),false);
  });
  it('the first plan says how many families were routed, not how many changed route',async()=>{
-  await nav('Route planner');await setInput($('input[aria-label="Team count"]'),'2');await plan();await toast(/2 routes planned\..* \d+ families routed\./);await noError();
+  await nav('Route planner');await setInput($('input[aria-label="Standard routes"]'),'2');await plan();await toast(/2 routes planned\..* \d+ families routed\./);await noError();
  });
  it('a child with no letter isn’t in the list to look at, and has a tab',async()=>{
   await lookAtFlagged();await click('No letter (1)');

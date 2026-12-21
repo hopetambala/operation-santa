@@ -85,15 +85,15 @@ describe('B9 · Import says what is ready to plan',()=>{
 });
 describe('C1–C3 · planning inputs say what they do',()=>{
  const s=demo();const t=text(html(<Planner ctx={ctxOf(s)}/>));
- it('Fleet and its options are gone, in plain words',()=>{expect(t).not.toMatch(/Fleet|Fixed count|Fewest that fit/);expect(t).toMatch(/One per team/);expect(t).toMatch(/As few as fit/);});
+ it('Fleet and its options are gone, in plain words',()=>{expect(t).not.toMatch(/Fleet|Fixed count|Fewest that fit/);expect(t).toMatch(/Choose counts/);expect(t).toMatch(/As few as fit/);});
  it('inputs are labelled; the longest route is in the plan message and each route, not a second tile (UX review)',()=>{expect(t).toMatch(/Aim for .*Maximum .*Back by/);expect(t).not.toMatch(/Longest route/);expect(t).not.toMatch(/SPREAD|SHORTEST|LATEST BACK/);expect(t).toMatch(/Route timing/);});
  it('the plan message and the season warning use the shortest route, not “spread”',()=>{expect(planMessage({routes:44,longest:151,shortest:140,spread:11,unserved:0,outOfArea:0,moved:322,first:true,waiting:4})).toBe('44 routes planned. Longest 2h 31m, shortest 2h 20m. 322 families routed. 4 home deliveries aren’t routed yet: they’re waiting on an address in Import.');const d=demo();const r=d.routes.filter(r=>r.ids.length);d.settings.base=25;d.routes=[r[0],{...r[1],ids:r[1].ids.slice(0,1)}];expect(seasonWarnings(d).join(' ')).not.toMatch(/spread/);});
  it('no note anywhere still says “Set Fleet”',async()=>{const {readFileSync}=await import('node:fs');for(const f of ['./planner.tsx','./solver.ts','./model.ts'])expect(readFileSync(new URL(f,import.meta.url),'utf8')).not.toMatch(/Set Fleet|Fewest that fit/);});
- it('says when the Teams list and the team count disagree',()=>{const d=demo();d.settings.fleet=3;const m=text(html(<Planner ctx={ctxOf(d)}/>));expect(m).toMatch(/Teams list has 8 teams/);expect(m).toMatch(/Plan for 8/);});
+ it('keeps the route mix independent of roster size',()=>{const d=demo();d.settings.fleet=3;const m=text(html(<Planner ctx={ctxOf(d)}/>));expect(m).toMatch(/Next draft · 3 routes/);expect(m).not.toMatch(/Plan for 8|One per team/);});
 });
 describe('C2, row 11 · with no routes, Routes shows the order of work',()=>{
- it('numbers the steps and links Teams and timing',()=>{const s=demo();s.routes=[];s.teams=[];const t=text(html(<Planner ctx={ctxOf(s)}/>));expect(t).toMatch(/1 Addresses/);expect(t).toMatch(/2 Teams going out/);expect(t).toMatch(/3 When teams leave and get back/);expect(t).toMatch(/Draft \d+ routes/);expect(t).toMatch(/Open Teams/);expect(t).toMatch(/can wait/);});
- it('the empty Teams list says the count is enough for a draft',()=>{const s=demo();s.teams=[];const t=text(html(<Teams ctx={ctxOf(s)}/>));expect(t).toMatch(/team count is enough/);expect(t).toMatch(/assign/);});
+ it('numbers the steps and links Teams and timing',()=>{const s=demo();s.routes=[];s.teams=[];const t=text(html(<Planner ctx={ctxOf(s)}/>));expect(t).toMatch(/1 Addresses/);expect(t).toMatch(/2 How many routes/);expect(t).toMatch(/3 When teams leave and get back/);expect(t).toMatch(/Draft \d+ routes/);expect(t).toMatch(/Open Teams/);expect(t).toMatch(/Short routes aim for half the time/);});
+ it('the empty Teams list explains planning without teams',()=>{const s=demo();s.teams=[];const t=text(html(<Teams ctx={ctxOf(s)}/>));expect(t).toMatch(/plan routes before adding teams/);expect(t).toMatch(/assign/);});
 });
 describe('C4, C5, U4 · timing comes before the routes, everyday numbers first, and edits are guarded',()=>{
  it('the window, target and limit live with the route timing, not in a second place',()=>{const keys=routeTimingGroups.flatMap(g=>g.fields.map(f=>f.key));for(const k of ['start','end','target','max','base','parking'])expect(keys).toContain(k);expect(settingsGroups.flatMap(g=>g.fields.map(f=>f.key))).not.toContain('target');});

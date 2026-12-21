@@ -20,7 +20,7 @@ For **December 24, 2026**, teams leave at **4 PM**, begin deliveries at **4:30 P
 
 - Click **Look up N addresses**, and clear the **Addresses** tab in [Address review]({{ '/sign-ups/address-review/' | relative_url }}). Families without a confirmed address can't be routed.
 - Check the North Pole address in [Settings]({{ '/reference/settings/' | relative_url }}), and the times in [Route timing](#route-timing).
-- Enter a team count for the first draft. Add names and phone numbers in **Teams** before assigning routes.
+- Choose how many standard and short routes to draft. Add names and phone numbers in **Teams** before assigning routes.
 
 ## How the app times a route
 
@@ -37,13 +37,11 @@ Newly planned routes use estimated driving times on the bundled regional road ne
 
 1. Open **2 Routes**. Before the first draft, it shows "Plan routes in three steps":
    - **Addresses**: how many home deliveries are on the map, with a link to confirm the rest in Import.
-   - **Teams going out**: type the number of teams. A rough count is fine; the Teams list can wait.
+   - **How many routes** lets you enter separate counts for **Standard routes** and **Short routes**. Leave short routes at zero for an all-standard draft.
    - **When teams leave and get back**: "Teams leave at" and "Delivery window ends".
 2. Click **Draft N routes**. The Route planner opens with the draft.
-3. At the top of the Route planner, "How many routes" chooses how to plan from then on:
-   - **One per team**: the app plans one route for each team. Change the number in "Teams going out".
-   - **As few as fit**: the app works out the smallest number of teams that gets every family home within the hard limit.
-4. If the Teams list has a different number of teams, the top of the route list says so and offers a **Plan for N** button. With **As few as fit**, it says how many teams the draft needs.
+3. After the first draft, use **Choose counts** to change the mix, or **As few as fit** to let the app estimate how many routes fit the time limit. The automatic option sets aside the requested mix and keeps locked routes.
+4. Compare the draft with the teams available. The roster can be smaller than the route count. A team can take a short route alone or take a second trip if time allows.
 5. To update a draft, click **Re-plan unlocked routes**. After the [freeze]({{ '/routing/late-changes/' | relative_url }}#freeze-the-plan), use **Insert new families**.
 6. Read the message: for example "44 routes planned. Longest 2h 31m, shortest 2h 20m. 322 families routed." If some home deliveries are still waiting on an address, the message says how many.
 
@@ -53,13 +51,21 @@ Once routes exist, the main button at the right of the title row is the next job
 
 ![The planner shows Route 41 in the route list and highlights stop 8 on the offline map]({{ '/assets/images/route-planner.png' | relative_url }})
 
+### Standard and short routes
+
+For **55 standard routes and 5 short routes**, enter **55** and **5**, then click **Draft 60 routes**. A fresh plan numbers the standard routes 02–56 and the short routes 57–61. Use these same numbers for bags, letters and team packets. Route 01 stays retired.
+
+A short route aims for half the **time** of a standard route, including the drive out and back, parking and time at doors. Click the short route count at the top of the list to jump to the first unassigned short route. Check the actual estimate beside each route. A long drive or several families in one building can make an exact half impossible. New routes in a mixed draft start without teams. [Assign teams]({{ '/routing/teams/' | relative_url }}#give-each-route-a-team) after you review the estimates.
+
+### Split or combine without re-planning
+
+- Select an unlocked standard route with at least two buildings. Click **Split route…** and review both trips. The recommended split keeps the longer trip as short as possible. Use **Split after** to choose another stop. The first trip keeps its number and team. The second gets its own number and needs a team. Both become short routes.
+- To make one standard route, select the short route whose number and team you want to keep. Click **Combine routes…**, choose the short route to append and check the return time. The app removes the second route when you confirm. A printed route cannot be removed this way.
+- Each change keeps buildings together and leaves the other routes alone. Locked routes and pinned stops cannot be moved. If the retained route has printed, enter a reason and check the reprint list.
+
 ### When families don't fit
 
-If there aren't enough teams, a yellow note stays under the controls: "12 families don't fit on 45 teams within the 3h 45m limit." You can:
-
-- choose **As few as fit** and plan again to see how many teams you need, then recruit to that number;
-- add teams and re-plan; or
-- if more teams are unavailable, review the stop assignments with the coordinator before finalizing the plan.
+Review the home deliveries still waiting for a route. Increase the route count or choose **As few as fit** and re-plan. Check that the available teams can finish all trips before the return deadline.
 
 ### What re-planning keeps
 
@@ -69,7 +75,7 @@ If there aren't enough teams, a yellow note stays under the controls: "12 famili
 - **special routes** and their families;
 - **pinned families** on the route they're pinned to;
 - **buildings together**: every family at one address stays on one route, one after another, with labels like 3a, 3b and 3c. Navigation uses one stop for the building.
-- **route numbers** start at 02. For example, 22 teams get Routes 02–23. Stop numbers start at 1 on each route. Re-planning closes gaps unless a route has printed, a family is pinned, or a route is locked or special. In those cases, routes keep their numbers when they keep most of their families. A printed, pinned, locked or special Route 01 from an older season keeps its number.
+- **route numbers** start at 02. For example, 22 routes run from 02–23. Stop numbers start at 1 on each route. Re-planning closes gaps unless a route has printed, a family is pinned, or a route is locked or special. In those cases, routes keep their numbers when they keep most of their families. A printed, pinned, locked or special Route 01 from an older season keeps its number.
 - each route's **team**, on the same terms.
 
 Out-of-area families are never put on ordinary routes; they wait for a special route or pickup.
@@ -110,7 +116,7 @@ A special route keeps its families through every re-plan. Use one for:
 
 - a named apartment complex or site that one team covers;
 - an out-of-area run for families outside the service area;
-- a second, short route for a team that finishes early.
+- a manually assembled route that should stay together when you re-plan.
 
 To make one:
 
@@ -123,7 +129,7 @@ Out-of-area families can only go on special routes, unless they're marked **Incl
 
 ## Route timing
 
-Open **Route timing** beside the team count. **Aim for** is the preferred length. **Maximum** is the shorter of the hard limit and the available time, including the 15-minute check-in buffer. **Back by** is the return deadline. Compare it with **Est. return** for the selected route.
+Open **Route timing** beside the route counts. **Aim for** is the preferred length. **Maximum** is the shorter of the hard limit and the available time, including the 15-minute check-in buffer. **Back by** is the return deadline. Compare it with **Est. return** for the selected route.
 
 After editing, click **Save** to update the estimates. Individual start times stay in place. Re-plan to change how the planner groups stops.
 
@@ -167,4 +173,4 @@ A team can have a "Back by" time, in [Santa teams]({{ '/routing/teams/' | relati
 
 ## Assignment sheet (optional)
 
-Turn on **Assignment sheet for the volunteer lead** in Settings ▸ Advanced. After planning, choose **Assignment sheet (.csv)** in Route planner. The file includes Route, Area, Stops, Families, Children, Bags, Spanish-speaking families, Rudolph families, Leaves, Back, Team and Team lead. It has no street names.
+Turn on **Assignment sheet for the volunteer lead** in Settings ▸ Advanced. After planning, choose **Assignment sheet (.csv)** in Route planner. For mixed drafts, the file includes a Route length column. The other columns include Route, Area, Stops, Families, Children, Bags, Spanish-speaking families, Rudolph families, Leaves, Back, Team and Team lead. It has no street names.

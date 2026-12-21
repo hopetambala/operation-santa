@@ -678,3 +678,21 @@ body:has(.big-map) {
     min-height: 280px;
   }
 }
+
+.route-controls .route-total {
+  align-self: center;
+}
+.route-controls .field:has(select) {
+  min-width: 9rem;
+}
+.trip-preview {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 12px 0;
+  border-top: 1px solid var(--tk-dlite-semantic-color-border-subtle);
+}
+.trip-preview span {
+  font-variant-numeric: tabular-nums;
+}

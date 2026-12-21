@@ -34,7 +34,7 @@ Teams are one table: team, lead, phone, Spanish speaker and route. A **Back by**
 
 If a route gets back later than its team's back-by time, that's a blocking check on the route: "<Team> must be back by 4:45 PM, but this route gets back at …". Choose another team for the route, or shorten it.
 
-An empty Teams page says the team count is enough to plan a draft; add each team's lead and phone when you're ready to assign routes. Hover over **Import teams (.csv)** to see the columns it reads.
+You can plan before adding teams. Enter each team's lead and phone when you're ready to assign routes. Hover over **Import teams (.csv)** to see the columns it reads.
 
 ## Import teams from a spreadsheet
 
@@ -47,7 +47,7 @@ If the volunteer sign-up sheet is a spreadsheet, save it as CSV or Excel with th
 
 - "Spanish" counts as yes for `yes`, `y`, `sí`, `si`, `true` or `1`.
 - A row whose team name matches an existing team updates that team. New names add new teams.
-- If the sheet leaves out teams the season already has (a 22-team sheet after a 45-team one, say), the app asks "Remove teams that aren't in this sheet?". **Remove** takes them off their routes, and the next plan gives those routes a team from the sheet. **Keep them** leaves everything as it was.
+- If the sheet leaves out teams the season already has (a 22-team sheet after a 45-team one, say), the app asks "Remove teams that aren't in this sheet?". **Remove** takes them off their routes, and leaves those routes available for reassignment. **Keep them** leaves everything as it was.
 - An optional **Back by** column (also read from "Must be back by" or "Return by") sets a time that team must be back, such as `6:30 PM`, when it's earlier than everyone else. Leave it empty for teams that stay out with everyone.
 - Other columns, such as seats in the car, are ignored.
 
@@ -56,9 +56,13 @@ Click **Import teams (.csv)**, beside **Add team**, and choose the file. The mes
 ## Give each route a team
 
 1. Open **2 Routes** and click a route in the list.
-2. Under **Assign a team**, choose a team. Each choice shows the lead's name, "ES" if the team has a Spanish speaker, and "(also Route 5)" if the team already has a route.
+2. Under **Team**, choose a team. Each choice shows the lead's name, "ES" if the team has a Spanish speaker, and "(also Route 5)" if the team already has a route.
 3. If the route has been printed, the app asks for a reason, and the route will need a reprint, because the team is on the cover.
 
-A team can run two short routes: give both routes the same team. A route without a team still prints. Its note says "No team yet", and the packet cover has blank lines for the team, lead and phone, so you can write them in with a marker. While a team is still free, the main button on Routes (**Give Route N a team**, or **Assign teams to N routes**) takes you to each route without one. In the **Team** dropdown, routes without a team show "No team yet".
+A team can take a short route by itself. To give a team a standard route and a short route, assign the standard route first. Then select the same team on the short route. The planner suggests a start after the team's last return, rounded up to the next minute. Adjust **Start** to allow time for reloading bags. Check **Est. return** against the team's deadline.
+
+The start time stays in place if an earlier trip changes. Overlapping trips or a late return block printing. Adjust the time or team before printing both packets.
+
+A route without a team still prints. Its note says "No team yet", and the packet cover has blank lines for the team, lead and phone, so you can write them in with a marker. While a team is still free, the main button on Routes (**Give Route N a team**, or **Assign teams to N routes**) takes you to each route without one. In the **Team** dropdown, routes without a team show "No team yet".
 
 Rebalancing keeps each route's team when the route keeps most of its families.

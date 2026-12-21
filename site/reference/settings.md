@@ -32,7 +32,7 @@ Change any value under "Season settings", then click **Save** in the "Unsaved ch
 | North Pole address | 150 N Madison Ave, Pasadena, CA 91101 | Where every route starts and ends. Printed on covers and used in the QR codes for phones. If you change it, change "North Pole latitude" and "North Pole longitude" under Advanced too. |
 | North Pole phone (printed on packets) | blank | The number team leads call on the night. Printed on each packet cover and at the bottom of every route page. Fill it in. |
 
-The departure time, the end of the delivery window and the two route limits aren't here any more. This section points to **Route timing**. The number of teams and "How many routes" are set in the [Route planner]({{ '/routing/route-planner/' | relative_url }}), and so are all the times, in its [Route timing]({{ '/routing/route-planner/' | relative_url }}#route-timing) panel. The label sheet and "Street address on labels" are set in Mail merge ▸ [Print options]({{ '/printing/labels/' | relative_url }}). Each setting has one home.
+The departure time, the end of the delivery window and the two route limits aren't here any more. This section points to **Route timing**. Standard and short route counts are set in the [Route planner]({{ '/routing/route-planner/' | relative_url }}), and so are all the times, in its [Route timing]({{ '/routing/route-planner/' | relative_url }}#route-timing) panel. The label sheet and "Street address on labels" are set in Mail merge ▸ [Print options]({{ '/printing/labels/' | relative_url }}). Each setting has one home.
 
 ## Service area
 

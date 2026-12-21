@@ -180,7 +180,7 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
 
  it('adds 45 teams, plans, and handles families that don’t fit the committee’s way',async()=>{step='5 Routes';
   await nav('Teams');writeFileSync(path.join(RUN_DIR,'teams-45.csv'),teamSheet(45));start();await importCsv(teamSheet(45),'teams-45.csv','.planner-actions input[type=file]');await $('//*[contains(text(),"Team 45")]').waitForExist();stop('import 45 teams');messages.teamsImported=await toastText();
-  await nav('Route planner');await setInput($('input[aria-label="Team count"]'),'45');start();const p45=await planAndWait(45);stop('plan 45 routes');facts.plan45=p45;await snap('routes-45');
+  await nav('Route planner');await setInput($('input[aria-label="Standard routes"]'),'45');start();const p45=await planAndWait(45);stop('plan 45 routes');facts.plan45=p45;await snap('routes-45');
   if(deferRouteSettings)await checkRouteSettings();
   if(p45.unrouted>leftOffRoutes)note('observation',`45 teams leave ${p45.unrouted} home deliveries unrouted. Planner note: ${p45.warning}`);
   // The committee: more teams first. Fewest that fit says how many to recruit.
@@ -195,7 +195,7 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
   // A smaller sheet than the first one (22 after 45) asks whether to drop the teams it leaves out; the coordinator just
   // recruited to this number, so they go.
   const drop=$('//*[@role="dialog"]//button[starts-with(normalize-space(.),"Remove ")]');if(await drop.isExisting()){messages.teamRemoval=(await $('[role="dialog"]').getText()).replace(/\s+/g,' ').slice(0,300);await snap('remove-teams');await drop.click();await $('[role="dialog"]').waitForExist({reverse:true});}
-  await nav('Route planner');await choose(field('How many routes'),'fixed');await setInput($('input[aria-label="Team count"]'),String(needed));start();let fin=await planAndWait(needed);stop(`plan ${needed} routes`);facts.planFinal=fin;
+  await nav('Route planner');await choose(field('How many routes'),'fixed');await setInput($('input[aria-label="Standard routes"]'),String(needed));start();let fin=await planAndWait(needed);stop(`plan ${needed} routes`);facts.planFinal=fin;
   if(fin.unrouted>leftOffRoutes){note('problem',`Fewest that fit said ${needed} teams, but planning ${needed} fixed teams leaves ${fin.unrouted} unrouted`,fin.warning);await choose(field('How many routes'),'auto');fin=await planAndWait();facts.planFinalAuto=fin;}
   const noTeam=await browser.execute(()=>[...document.querySelectorAll('.route-card')].filter(c=>/No team yet/.test(c.textContent||'')).length);expect(noTeam===0,'A route has no team after recruiting to the number Fewest that fit gave');
   await snap('routes-final');

@@ -53,7 +53,7 @@ describe('First-time setup on every step',()=>{
  it('Routes: before any route, the three things a plan needs and a button that drafts it',()=>{
   const s=demoSeason();s.routes=[];
   const t=text(html(<Planner ctx={ctxOf(s)}/>));
-  expect(t).toMatch(/Plan routes in three steps.*150 N Madison Ave.*Addresses.*Teams going out.*The Teams list can wait.*When teams leave and get back/);
+  expect(t).toMatch(/Plan routes in three steps.*150 N Madison Ave.*Addresses.*How many routes.*Short routes aim for half the time.*When teams leave and get back/);
   expect(t).toContain(`Draft ${s.settings.fleet} routes`);expect(t).not.toContain('Freeze plan');
  });
  it('Routes: with no families yet, the button goes to Import',()=>{
