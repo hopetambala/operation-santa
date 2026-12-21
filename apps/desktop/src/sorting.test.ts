@@ -2,7 +2,7 @@ import {expect,it} from 'vitest';
 import {getDocument} from 'pdfjs-dist/legacy/build/pdf.mjs';
 import {paperEntryId,diffSincePrint,demoSeason,emptySeason,blankChild,snapshot,attachmentFrom,routeStats,issues} from './model';
 import {parseRows,parseImport,mergeImport} from './importer';
-import {priority,sortingPlan,wish,demand,stopTitle} from './sorting';
+import {priority,sortingPlan,wish,demand,stopTitle,toyCategories} from './sorting';
 import {sortingPdf,combined,pickupPacket,packet,replacement} from './printing';
 import {demo} from './solver';
 import {assetPreload} from './native';
@@ -149,18 +149,20 @@ it('holds a family whose stop moved after its route printed until the route is r
 
 it('uses constant categories, including Spanish, and never copies unrecognized free text',()=>{
   const child={...blankChild('id'),age:'12 months',first:'Muñeca para Ana',second:'private',letter:'Quiero una bicicleta y un libro'};
-  expect(wish(child)).toEqual({age:'12 months',first:'Dolls',second:'Ask lead'});
+  expect(wish(child)).toEqual({age:'12 months',first:'Dolls or Barbies',second:'Ask lead'});
   expect(wish({...child,age:'555-0133',state:'approved',clean:'Juegos de mesa'})).toMatchObject({age:'Ask lead'});
 });
 
 it('recognizes every 2026 form toy choice and age choice',()=>{
   // The Toys table's 15 choices, English and Spanish, and the form's age options.
-  const choices=[['🫟 Play-Doh or Slime','Play-Doh o Slime','Play-Doh or slime'],['💃 Dolls or Barbies','Muñecas o Barbies','Dolls'],['🍏 Food or Kitchen Toys','Comida o Juguetes de Cocina','Kitchen or food toys'],
-    ['🎩 Dress Up','Disfraces','Dress up'],['📘 Books','Libros','Books'],['⚽ Balls or Sports Equipment','Pelotas o Equipo Deportivo','Sports gear'],['🎒 Backpack','Mochila','Backpack'],
-    ['🧩 Games or Puzzles','Juegos o Rompecabezas','Games or puzzles'],['🚧 Blocks or Construction Toys','Bloques o Juguetes de Construcción','Building sets'],['🎵 Music','Música','Music toys'],
-    ['🔬 Science','Ciencia','Science kit'],['🧸 Plushes or Stuffed Animals','Peluches o Animales de Peluche','Stuffed animals'],['🚗 Cars or Vehicle Toys',' Autos o Juguetes de Vehículos','Cars or trucks'],
-    ['🦸 Action Figures','Figuras de Acción','Action figures'],['🎨 Art Supplies','Materiales de Arte','Art supplies']];
-  for(const [en,es,label] of choices){
+  const choices=[['🫟 Play-Doh or Slime','Play-Doh o Slime'],['💃 Dolls or Barbies','Muñecas o Barbies'],['🍏 Food or Kitchen Toys','Comida o Juguetes de Cocina'],
+    ['🎩 Dress Up','Disfraces'],['📘 Books','Libros'],['⚽ Balls or Sports Equipment','Pelotas o Equipo Deportivo'],['🎒 Backpack','Mochila'],
+    ['🧩 Games or Puzzles','Juegos o Rompecabezas'],['🚧 Blocks or Construction Toys','Bloques o Juguetes de Construcción'],['🎵 Music','Música'],
+    ['🔬 Science','Ciencia'],['🧸 Plushes or Stuffed Animals','Peluches o Animales de Peluche'],['🚗 Cars or Vehicle Toys',' Autos o Juguetes de Vehículos'],
+    ['🦸 Action Figures','Figuras de Acción'],['🎨 Art Supplies','Materiales de Arte']];
+  expect(toyCategories).toEqual(choices.map(([en])=>en.slice(en.indexOf(' ')+1)).sort());
+  for(const [en,es] of choices){
+    const label=en.slice(en.indexOf(' ')+1);
     expect(wish({...blankChild('x'),first:en}).first).toBe(label);
     expect(wish({...blankChild('x'),first:es}).first).toBe(label);
   }
@@ -170,6 +172,33 @@ it('recognizes every 2026 form toy choice and age choice',()=>{
   expect(age('13')).toBe('13');
   expect(age('14+')).toBe('14+');
   expect(age('Teen')).toBe('Ask lead');
+});
+
+it('prints just the numbered form categories on one page, before import or with private data',async()=>{
+  const expected=['OPERATION SANTA Toy categories',...toyCategories.map((name,i)=>String(i+1).padStart(2,'0')+' '+name)].join(' ');
+  for(const season of [emptySeason(),demoSeason(4)]){
+    const result=await sortingPdf(season,'pickup','categories');
+    expect(result.pages).toBe(1);
+    expect((await read(result.bytes)).map(page=>page.trim())).toEqual([expected]);
+  }
+});
+
+it('keeps the full Airtable names in both choice columns and both demand tables',async()=>{
+  const s=demoSeason(1);
+  const f=s.families[0];
+  f.children=toyCategories.map((name,i)=>({
+    ...blankChild(String(i)),name:'Sample',age:'8',state:'approved',
+    first:name,second:toyCategories.at(-1-i)!,
+  }));
+  const totals=demand([f]);
+  for(const rows of [totals.first,totals.second]){
+    expect(rows.map(r=>r.label)).toEqual(toyCategories);
+    expect(rows.every(r=>r.total===1)).toBe(true);
+  }
+  for(const output of ['volunteers','demand'] as const){
+    const pdf=(await read((await sortingPdf(s,'pickup',output)).bytes)).join(' ');
+    for(const name of toyCategories)expect(pdf.split(name).length-1,name).toBe(2);
+  }
 });
 
 it('pulls donor toy tags and special purchases out of the volunteer stacks',()=>{
@@ -199,18 +228,18 @@ it('counts children per toy and age band for Day 1 inventory and the supply run'
   expect(d.children).toBe(4);
   expect(d.blankFirst).toBe(1);
   expect(d.first).toEqual([
-    {label:'Dolls',cells:[0,2,0,0,0,0],total:2},
+    {label:'Dolls or Barbies',cells:[0,2,0,0,0,0],total:2},
     {label:'Ask lead',cells:[0,0,0,1,0,0],total:1},
   ]);
   expect(d.second).toEqual([
-    {label:'Building sets',cells:[0,1,0,0,0,0],total:1},
+    {label:'Blocks or Construction Toys',cells:[0,1,0,0,0,0],total:1},
     {label:'Books',cells:[0,1,0,0,0,0],total:1},
     {label:'Bike',cells:[0,0,0,1,0,1],total:2},
   ]);
   for(const c of f.children)c.state='approved';
   const pdf=(await read((await sortingPdf(s,'assigned','demand')).bytes)).join(' ');
   expect(pdf).toContain('4 children in 1 family');
-  expect(pdf).toContain('Dolls');
+  expect(pdf).toContain('Dolls or Barbies');
   expect(pdf).not.toContain('private');
   expect(pdf).not.toContain(f.name);
 });
@@ -307,9 +336,9 @@ it('shows only the first name and explicit choices on pickup wish lists, even wi
   const f=s.families[0];
   const child={...blankChild('x'),name:'PrivateSurname, Luz',age:'6',first:'Books',second:'Art',letter:'Bike, scooter, dolls, piano, soccer cleats, basketball',translation:'Soccer ball'};
   f.children=[child];
-  expect(wish(child)).toEqual({age:'6',first:'Books',second:'Art supplies'});
+  expect(wish(child)).toEqual({age:'6',first:'Books',second:'Art Supplies'});
   const pages=(await read((await sortingPdf(s,'pickup','volunteers')).bytes)).join(' ');
-  expect(pages).toMatch(/Done Luz 6 Books Art supplies/);
+  expect(pages).toMatch(/Done Luz 6 Books Art Supplies/);
   expect(pages).not.toMatch(/PrivateSurname|Letter mentions|Bike|Soccer|Dolls|Basketball/i);
 });
 
@@ -392,7 +421,7 @@ it('paginates the private QA roster by printed ID, with the same ready families 
   const labels=pages.filter(p=>p.includes('Bag labels'));
   expect(labels).toHaveLength(Math.ceil(n/30));
   expect(labels.every(p=>p.includes('Avery 5160'))).toBe(true);
-  expect(labels.join(' ')).not.toMatch(/Bag 1|Route|Address|Family Name|Alex|Art supplies|#|Entry ID/);
+  expect(labels.join(' ')).not.toMatch(/Bag 1|Route|Address|Family Name|Alex|Art Supplies|#|Entry ID/);
   const printed=labels.flatMap(p=>p.split('Single-sided')[1].split('Day 2')[0].trim().split(/\s+/));
   expect(printed).toEqual(ready.flatMap(f=>f.children.map(()=>paperEntryId(f))));
   for(const f of s.families){

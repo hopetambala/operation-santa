@@ -1,7 +1,7 @@
 import {PARENT_NOTES,pdfText} from './merge';
 import {plural} from './model';
 import {Doc,W,M,CW,BOTTOM,GREEN} from './print-document';
-import {PACKING,qaColumns,qaInstructions,type packingList,type qaRoster} from './sorting';
+import {PACKING,qaColumns,qaInstructions,toyCategories,type packingList,type qaRoster} from './sorting';
 
 const ink='#161c19',rule='#b9c8bd';
 const right=W-M;
@@ -16,6 +16,32 @@ function write(doc:Doc,x:number,y:number,text:string,size:number,bold=false,colo
 }
 function line(doc:Doc,y:number,x=M,width=CW,color=rule){
   doc.pdf.setDrawColor(color).setLineWidth(.65).line(x,y,x+width,y).setDrawColor('#000');
+}
+
+// A shared reference sheet, independent of the season, batch and family packet footer.
+export function printToyCategories(doc:Doc){
+  doc.newPage();
+  const {pdf}=doc;
+  const red='#b72539',green='#095749',margin=48,top=118,rowHeight=(748-top)/toyCategories.length;
+  pdf.setProperties({title:'Toy categories | Operation Santa'});
+  write(doc,margin,50,'OPERATION SANTA',11,true,red);
+  write(doc,margin-2,97,'Toy categories',38,true,green);
+  // Gift mark in the top right, drawn as vectors for printing.
+  pdf.setDrawColor(red).setLineWidth(3).setLineJoin('round');
+  pdf.roundedRect(516,65,44,29,2,2).roundedRect(513,55,50,10,2,2).line(538,55,538,94);
+  for(const side of [-1,1]){
+    pdf.lines([[side,-20,20*side,-16,16*side,-6],[-2*side,5,-8*side,6,-16*side,6]],538,55);
+  }
+  const border=(y:number)=>pdf.setDrawColor(green).setLineWidth(2).line(margin,y,W-margin,y);
+  border(top);
+  toyCategories.forEach((name,i)=>{
+    const y=top+i*rowHeight;
+    if(i)line(doc,y,margin,W-2*margin);
+    write(doc,margin+5,y+rowHeight/2+5,String(i+1).padStart(2,'0'),14,true,green);
+    write(doc,margin+52,y+rowHeight/2+7,name,20,true);
+  });
+  border(top+toyCategories.length*rowHeight);
+  return pdf.output('arraybuffer');
 }
 function box(doc:Doc,x:number,y:number){
   doc.pdf.setDrawColor('#34493e').setLineWidth(.85).rect(x,y,12,12).setDrawColor('#000');

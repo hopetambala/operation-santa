@@ -3,7 +3,7 @@ export {routeMap,routeMapFont} from './packet-map';
 import QRCode from 'qrcode';
 import {paperEntryId,currentRoadRoute,type Season,type Route,type Family,noLetter,routeStats,addressLines,navAddress,clock,duration,checks,pickupErrors,bags,held,letterOf,diffSincePrint,phoneDisplay,printCheck,plural} from './model';
 import {Doc,loadFont,W,H,M,CW,BOTTOM,GREEN} from './print-document';
-import {printWishList,printQA} from './sorting-print';
+import {printWishList,printQA,printToyCategories} from './sorting-print';
 // 2025 template gift table, scaled to the 6.5" text width.
 const GIFT_COLS=GIFT_TABLE.map(([title,tw])=>({title,w:tw/9300*CW}));
 import {pdfText,rudolphLabel,accessText,NO_LETTER,heldNote,GIFT_TABLE,giftRow,familyTags,familyNotes,HELD_FAMILY,UNSUPPORTED_UPLOAD} from './merge';
@@ -153,8 +153,9 @@ import {sortingPlan,sortingIdError,qaRoster,packingList,stopTitle,pickupTitle,de
 
 // A separate sorting job. Never marks a route or pickup packet printed.
 export async function sortingPdf(s:Season,batch:Batch,output:Output){
-  const plan=sortingPlan(s);
   const doc=new Doc(await loadFont());
+  if(output==='categories')return {bytes:printToyCategories(doc),pages:doc.pages};
+  const plan=sortingPlan(s);
   const stamp=fileStamp();
   if(output==='demand'){
     if(!plan.wishing.length)throw Error('No families need toys yet.');
@@ -163,7 +164,7 @@ export async function sortingPdf(s:Season,batch:Batch,output:Output){
     doc.newPage('Toy demand');
     doc.heading('Toy demand · children per toy and age',17);
     doc.text(`${plural(d.children,'child','children')} in ${plural(plan.wishing.length,'family','families')}, including families still in Letter review. Grouped by age band for inventory.`,11);
-    const cols=[{title:'Toy',w:104},...ageBands.map(a=>({title:a,w:48})),{title:'Total',w:48}];
+    const cols=[{title:'Toy',w:CW-(ageBands.length+1)*45},...ageBands.map(a=>({title:a,w:45})),{title:'Total',w:45}];
     for(const [name,rows] of [['First choices',d.first],['Second choices',d.second]] as const){
       doc.heading(name+' · children',14);
       doc.table(cols,rows.map(r=>[r.label,...r.cells.map(n=>n?String(n):''),String(r.total)]),10,false);

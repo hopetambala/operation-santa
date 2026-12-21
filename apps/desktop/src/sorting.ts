@@ -8,7 +8,7 @@ export type Group=typeof groups[number];
 // Schedule (Hope, 2026-12-15): pickup families are packed on Day 1 (Dec 20) for the Dec 21 pickup event;
 // deliveries are packed on Day 2 (Dec 23), after routes are set when letters close at 5pm on Dec 20.
 export type Batch='pickup'|Group|'assigned';
-export type Output='volunteers'|'letters'|'demand'|'qa';
+export type Output='volunteers'|'letters'|'demand'|'qa'|'categories';
 
 export function priority(f:Family):Group {
   const keys=Object.keys(f.raw).filter(k=>k.trim().toLowerCase()==='priority');
@@ -188,34 +188,47 @@ export function packingList(f:Family,per:number){
   };
 }
 
-// Both days use categories for the wish table, never raw gift fields.
-// Match whole words and emit only constant vocabulary, even for the gift columns.
-const toys:[string,RegExp][]=[
-  ['Building sets',/\b(legos?|building (blocks|sets?)|blocks|bloques|construccion)\b/],
-  ['Art supplies',/\b(arts?|arte|crafts?|drawing|crayons?|markers?|paint(s|ing)?|coloring|dibujo|pinturas?|colorear|manualidades)\b/],
-  ['Books',/\b(books?|libros?|cuentos?|lectura|reading)\b/],
-  ['Science kit',/\b(science|stem|ciencia|experiments?)\b/],
-  ['Games or puzzles',/\b(board games?|games?|puzzles?|juegos?|rompecabezas)\b/],
-  ['Play-Doh or slime',/\b(play-?doh|slime|plastilina)\b/],
-  ['Dolls',/\b(dolls?|barbies?|munecas?)\b/],
-  ['Stuffed animals',/\b(plush(ies|ie)?|stuffed animals?|teddy bears?|peluches?)\b/],
-  ['Cars or trucks',/\b(cars?|trucks?|vehicles?|hot wheels|autos?|vehiculos?|carritos?|carros?|camiones?|coches?)\b/],
-  ['Action figures',/\b(action figures?|superheroes?|figuras de accion)\b/],
-  ['Soccer ball',/\b(soccer|futbol)\b/],
-  ['Basketball',/\b(basketballs?|baloncesto)\b/],
-  ['Sports gear',/\b(sports?|balls?|baseball|football|pelotas?|deportes?|balon)\b/],
-  ['Bike',/\b(bikes?|bicycles?|bicicletas?)\b/],
-  ['Scooter',/\b(scooters?|patinetes?)\b/],
-  ['Music toys',/\b(music|musical|guitars?|pianos?|musica|guitarras?)\b/],
-  ['Kitchen or food toys',/\b(kitchen|cocina|cocinita|play food)\b/],
-  ['Dress up',/\b(pretend|dress up|disfraz|disfraces)\b/],
-  ['Baby toys',/\b(baby toys?|rattles?|sonajas?)\b/],
-  ['Electronics',/\b(electronics?|video games?|electronicos?|videojuegos?)\b/],
-  ['Backpack',/\b(backpacks?|mochilas?)\b/],
+// Full Airtable option names are shared by the reference sheet, wish lists and demand.
+// Spanish options map to the same sorting table. A null translation marks a legacy-only
+// rule, never a current form option. Never put unrecognized free text on volunteer sheets.
+const toys:[name:string,spanish:string|null,legacy:RegExp][]=[
+  ['Blocks or Construction Toys','Bloques o Juguetes de Construcción',/\b(legos?|building (blocks|sets?)|blocks|bloques|construccion)\b/],
+  ['Art Supplies','Materiales de Arte',/\b(arts?|arte|crafts?|drawing|crayons?|markers?|paint(s|ing)?|coloring|dibujo|pinturas?|colorear|manualidades)\b/],
+  ['Books','Libros',/\b(books?|libros?|cuentos?|lectura|reading)\b/],
+  ['Science','Ciencia',/\b(science|stem|ciencia|experiments?)\b/],
+  ['Games or Puzzles','Juegos o Rompecabezas',/\b(board games?|games?|puzzles?|juegos?|rompecabezas)\b/],
+  ['Play-Doh or Slime','Play-Doh o Slime',/\b(play-?doh|slime|plastilina)\b/],
+  ['Dolls or Barbies','Muñecas o Barbies',/\b(dolls?|barbies?|munecas?)\b/],
+  ['Plushes or Stuffed Animals','Peluches o Animales de Peluche',/\b(plush(ies|ie)?|stuffed animals?|teddy bears?|peluches?)\b/],
+  ['Cars or Vehicle Toys','Autos o Juguetes de Vehículos',/\b(cars?|trucks?|vehicles?|hot wheels|autos?|vehiculos?|carritos?|carros?|camiones?|coches?)\b/],
+  ['Action Figures','Figuras de Acción',/\b(action figures?|superheroes?|figuras de accion)\b/],
+  ['Soccer ball',null,/\b(soccer|futbol)\b/],
+  ['Basketball',null,/\b(basketballs?|baloncesto)\b/],
+  ['Balls or Sports Equipment','Pelotas o Equipo Deportivo',/\b(sports?|balls?|baseball|football|pelotas?|deportes?|balon)\b/],
+  ['Bike',null,/\b(bikes?|bicycles?|bicicletas?)\b/],
+  ['Scooter',null,/\b(scooters?|patinetes?)\b/],
+  ['Music','Música',/\b(music|musical|guitars?|pianos?|musica|guitarras?)\b/],
+  ['Food or Kitchen Toys','Comida o Juguetes de Cocina',/\b(kitchen|cocina|cocinita|play food)\b/],
+  ['Dress Up','Disfraces',/\b(pretend|dress up|disfraz|disfraces)\b/],
+  ['Baby toys',null,/\b(baby toys?|rattles?|sonajas?)\b/],
+  ['Electronics',null,/\b(electronics?|video games?|electronicos?|videojuegos?)\b/],
+  ['Backpack','Mochila',/\b(backpacks?|mochilas?)\b/],
 ];
+export const toyCategories=toys.filter(([,spanish])=>spanish!==null).map(([name])=>name).sort();
+const normalizeChoice=(text:string)=>pdfText(text).toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
+const formChoices=new Map<string,string>();
+for(const [name,spanish] of toys){
+  if(spanish===null)continue;
+  formChoices.set(normalizeChoice(name),name);
+  formChoices.set(normalizeChoice(spanish),name);
+}
+
 export function categories(text:string){
-  const normalized=text.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
-  return toys.filter(([,pattern])=>pattern.test(normalized)).map(([label])=>label);
+  const normalized=normalizeChoice(text);
+  const choice=formChoices.get(normalized);
+  if(choice)return [choice];
+  // Older seasons also accepted free text and more than one toy per field.
+  return toys.filter(([,,pattern])=>pattern.test(normalized)).map(([label])=>label);
 }
 export function ageBand(c:Child){
   const age=c.age.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
@@ -244,7 +257,7 @@ export function wish(c:Child){
 }
 
 export const ageBands=['Under 3','3–5','6–8','9–12','13–18','Ask lead'] as const;
-export const toyLabels=[...toys.map(([label])=>label),'Ask lead'];
+export const toyLabels=[...toyCategories,...toys.filter(([,es])=>es===null).map(([name])=>name),'Ask lead'];
 type Counts=Map<string,Map<string,number>>;
 // Day 1 inventory and the Dec 23 supply run: children per toy category and age band.
 // A choice that names two toys counts in both rows; a blank choice counts nowhere.

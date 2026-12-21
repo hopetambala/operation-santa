@@ -131,7 +131,7 @@ Features cut on 2026-10-30 aren't listed and aren't documented anywhere on the s
 
 | Feature | Where in the app | Code | Who | Evidence | Guide |
 |---|---|---|---|---|---|
-| Toy demand, Day 1 pickup and Day 2 priority batches, recorded ages, toy choices, parent notes, private letters, per-family uploaded pages, Entry ID bag stickers and separate QA check-in | Mail merge → Toy sorting | `sorting.ts`, `ToySorting.tsx`, `sorting-print.ts`, `printing.ts` | C, PL | `sorting.test.ts` | `printing/toy-sorting.md` |
+| One-page toy categories reference, toy demand, Day 1 pickup and Day 2 priority batches, recorded ages, toy choices, parent notes, private letters, per-family uploaded pages, Entry ID bag stickers and separate QA check-in | Mail merge → Toy sorting | `sorting.ts`, `ToySorting.tsx`, `sorting-print.ts`, `printing.ts` | C, PL | `sorting.test.ts` | `printing/toy-sorting.md` |
 | Banner: "Ready to print N routes" or "Before printing: …", **Details**; job button (**Review N letters**, **Confirm N addresses**, …) | Mail merge | `mailmerge.tsx`, `printing.ts` `printCheck`, `model.ts` `checks` | PL | `airtable-export.e2e.ts`, unit | `printing/print-center.md` |
 | **Print all routes…** / **One PDF per route…** (Print options) / **Print full route packet…** | Mail merge | `mailmerge.tsx`, `printing.ts` | PL | `airtable-export.e2e.ts`, `journey.e2e.ts` | `printing/print-center.md` |
 | "Two-sided on plain paper (each family starts on a new sheet)" | Mail merge ▸ Print options | `mailmerge.tsx`, `printing.ts` `pad` | PL | none | `printing/print-center.md` |

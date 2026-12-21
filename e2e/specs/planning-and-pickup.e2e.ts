@@ -28,8 +28,33 @@ describe('Planning tools and the pickup event',()=>{
   assert.ok((await $('.merge-bar').getText()).includes('#007'));
   await shot('pickup-preview');
   await click('Print pickup packet…');await toast(/Pickup packet saved \(\d+ pages\)/,60000);const pages=await readPdf(newestPdf());const all=pages.map(p=>p.text).join(' ');const checkin=pages[0].text;for(const expected of ['Pickup event · Check-in',pickup.name,`#${pickup.id.slice(2)}`,'waiting','SIGNATURE'])assert.ok(checkin.includes(expected),`check-in sheet missing "${expected}"`);assert.ok(all.includes(`Pickup · ${pickup.name}`)&&all.includes(`Family Name: ${pickup.name}`),'pickup letter page');assert.ok(all.includes(`Pickup – #${pickup.id.slice(2)}`),'pickup bag label');for(const f of families.filter(f=>f.id!==pickup.id))assert.ok(!all.includes(f.name),`${f.name} is a home delivery and must not be in the pickup packet`);});
- it('matches the pickup wish list to the short ID on the label',async()=>{
+ it('saves one category reference for all sorting tables without selecting a batch',async()=>{
   await $('//nav[contains(@class,"workspace-sections")]/button[normalize-space(.)="Toy sorting"]').click();
+  await choose(field('Print for'),'categories');
+  await $('article[aria-label="Toy categories preview"]').waitForExist();
+  assert.equal(await field('Batch').isExisting(),false);
+  assert.equal((await $$('.category-page li')).length,15);
+  await shot('toy-categories');
+  await click('Save toy categories · 1 page…');
+  await toast(/Toy categories saved · 1 page/);
+  const pages=await readPdf(newestPdf());
+  assert.equal(pages.length,1);
+  assert.match(pages[0].text,/Toy categories 01 Action Figures .* 15 Science$/);
+  assert.doesNotMatch(pages[0].text,/Entry ID|Confidential|Bag labels|Priority/);
+ });
+ it('uses full choice names for inventory before switching back to wish lists',async()=>{
+  await choose(field('Print for'),'demand');
+  await $('article[aria-label="Toy demand preview"]').waitForExist();
+  assert.match(await $('.demand-counts').getText(),/Plushes or Stuffed Animals/);
+  await shot('toy-demand');
+  await click('Save toy demand · 10 families…');
+  await toast(/Toy demand saved/);
+  const text=(await readPdf(newestPdf())).map(page=>page.text).join(' ');
+  assert.match(text,/Plushes or Stuffed Animals/);
+  assert.doesNotMatch(text,/Sports gear|Science kit|Music toys|Cars or trucks/);
+  await choose(field('Print for'),'volunteers');
+ });
+ it('matches the pickup wish list to the short ID on the label',async()=>{
   await choose(field('Batch'),'pickup');
   await $('article[aria-label="Wish list preview"]').waitForExist();
   assert.ok((await $('.merge-bar').getText()).includes('Entry ID: 007'));
@@ -64,6 +89,7 @@ describe('Planning tools and the pickup event',()=>{
   const sheets=pages.filter(p=>p.text.includes('Bag labels · Avery'));
   const paper=pages.slice(0,pages.length-sheets.length);
   assert.equal(paper.length,10);
+  assert.match(paper.map(p=>p.text).join(' '),/Plushes or Stuffed Animals/);
   assert.match(paper[0].text,/Done Ava 7 .* Ben 5 /);
   assert.match(paper[0].text,/Notes from the parent We have a friendly dog/);
   assert.match(paper[0].text,/Entry ID: 001 · Page 1 of 2/);

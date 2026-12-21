@@ -7,7 +7,7 @@ description: "Count toy demand, pack pickup families on Day 1, and give Day 2 so
 
 # Priority letters and toy sorting
 
-Open **Mail merge → Toy sorting** after importing sign-ups. On both days, volunteers get a wish list for each family, followed by its uploaded letter pages. The last pages of the PDF are bag stickers. Match everything by **Entry ID**, including any leading zeros.
+Open **Mail merge → Toy sorting**. On both days, volunteers get a wish list for each family, followed by its uploaded letter pages. The last pages of the PDF are bag stickers. Match everything by **Entry ID**, including any leading zeros.
 
 {: .warning }
 Check parent notes and uploaded pages before sharing. Handwritten details in photos and PDFs print as submitted. Keep the QA roster, private letters, pickup packet and detailed route labels with the committee.
@@ -20,9 +20,15 @@ Check parent notes and uploaded pages before sharing. Handwritten details in pho
 - **December 22** — Check the final import, [freeze the routes]({{ '/routing/late-changes/' | relative_url }}#freeze-the-plan) and [print team packets]({{ '/printing/print-center/' | relative_url }}).
 - **December 23** — Set up at 12:30 PM. Volunteers pack, label and check delivery bags from 1 to 7 PM, starting with Priority 1.
 
+## Toy categories for the sorting tables
+
+Under **Print for**, choose **Sorting tables · Toy categories** and click **Save toy categories · 1 page**. In an empty season the sheet opens directly. Print it once on plain US Letter paper for both days. It lists all 15 sign-up choices alphabetically, including toys nobody requested. It contains no family details or demand counts.
+
+The wish lists and demand tables use the full English names from Airtable, such as **Blocks or Construction Toys**. Spanish selections use the matching English name. The print font omits emoji.
+
 ## Count toy demand (Day 1)
 
-Before routes exist, Toy sorting opens on **Committee · Toy demand counts**. If you have a draft, select that option under **Print for**. Click **Save toy demand**. The page counts children by toy and age band, using the same toy categories as the wish lists. Wish lists show the recorded age, including entries such as “Infant” or “14+”. First and second choices are separate tables. Use it to label the sorting tables, check the inventory and plan the Dec 23 supply run. It counts every family that needs toys, routed or not, including families still in Letter review, because review doesn't change a child's choices. Families on hold, not ready in Airtable, with a toy tag or with a special purchase are not counted, and the page says how many.
+After import and before routing, Toy sorting opens on **Committee · Toy demand counts**. If you have a draft, select that option under **Print for**. Click **Save toy demand**. The page counts children by toy and age band, using the same toy categories as the wish lists. Wish lists show the recorded age, including entries such as “Infant” or “14+”. First and second choices are separate tables. Use it to label the sorting tables, check the inventory and plan the Dec 23 supply run. It counts every family that needs toys, routed or not, including families still in Letter review, because review doesn't change a child's choices. Families on hold, not ready in Airtable, with a toy tag or with a special purchase are not counted, and the page says how many.
 
 A choice that names two toys counts in both rows. **Ask lead** means the app could not recognize the toy or the age.
 

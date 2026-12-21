@@ -56,7 +56,7 @@ export function stepWork(c:StepCounts){
     Routes:c.unrouted&&c.unrouted===(c.waiting??0)?(c.routes?`${c.routes} ${c.routes===1?'route':'routes'}`:'Plan routes'):`${c.unrouted} without a route`,
     // Letters to look at are this step's own work, so they count first. U3: otherwise, before the first print, it waits on
     // steps 1–2 instead of re-counting their work as its own blockers.
-    'Mail merge':!c.routes&&c.pickups?`${c.pickups} pickup ${c.pickups===1?'family':'families'}`:c.printed>0?(c.stale?`${c.stale} to reprint`:c.unprinted?`${c.unprinted} not printed`:c.pendingLetters?`${c.pendingLetters} ${c.pendingLetters===1?'letter':'letters'} to look at`:'All printed'):c.pendingLetters?`${c.pendingLetters} ${c.pendingLetters===1?'letter':'letters'} to look at`:(!c.routes||c.importWork||c.unrouted)?'After steps 1–2':c.printBlockers?`${c.printBlockers} to fix`:'Ready to print',
+    'Mail merge':!c.families&&!c.routes?'Toy categories available':!c.routes&&c.pickups?`${c.pickups} pickup ${c.pickups===1?'family':'families'}`:c.printed>0?(c.stale?`${c.stale} to reprint`:c.unprinted?`${c.unprinted} not printed`:c.pendingLetters?`${c.pendingLetters} ${c.pendingLetters===1?'letter':'letters'} to look at`:'All printed'):c.pendingLetters?`${c.pendingLetters} ${c.pendingLetters===1?'letter':'letters'} to look at`:(!c.routes||c.importWork||c.unrouted)?'After steps 1–2':c.printBlockers?`${c.printBlockers} to fix`:'Ready to print',
   };
 }
 // One line per step for "How the three steps work" (Help menu, and once on first opening a season; it floats over Families).
