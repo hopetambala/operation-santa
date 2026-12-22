@@ -2,6 +2,10 @@
 
 Read `README.md` first. These rules keep agents' builds apart from the real app (`docs/ONBOARDING-AND-ENVIRONMENTS-PLAN.md` §2, kept locally).
 
+## Project release shortcut
+
+When Hope's message starts with the exact token `/santa-app-release`, read and follow [the project release skill](.agents/skills/santa-app-release/SKILL.md). The command alone requests the full autonomous app release, website, guide, videos, verification and archive. Honor any scope or limits that follow it. Questions, status checks, dry runs, examples and quoted commands never start a release. Keep `/santa-production-run` separate for live printing.
+
 ## Two identities
 
 | | Bundle ID | Name | Used by |

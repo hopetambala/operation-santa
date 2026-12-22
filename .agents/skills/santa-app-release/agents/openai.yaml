@@ -1,0 +1,4 @@
+interface:
+  display_name: "Santa App Release"
+  short_description: "Release Operation Santa, verify downloads and update guides"
+  default_prompt: "Use $santa-app-release to ship the next Operation Santa release, update the guide and videos, verify all channels, and archive when finished."
