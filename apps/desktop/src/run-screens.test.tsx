@@ -65,7 +65,8 @@ it('previews the Day 2 volunteer text in print order with delivery details remov
  Object.assign(f.children[0],{name:'Luz PrivateSurname',state:'approved',letter:'Discarded draft',clean:'Quiero un tren. PrivateSurname (626) 555-0100',translation:'I want a train. 123 Maple Ave'});
  const preview=text(html(ToySorting as never,s).split('<article').pop()!);
  expect(preview).toContain('Entry ID: 89');
- expect(preview).toMatch(/Review the wish list.*Pack the toys.*Done Luz .*Label the bag/);
+ expect(preview).toContain('2 stickers for Entry ID 89');
+ expect(preview).toMatch(/Review the wish list.*Pack the toys.*Done Luz .*Label each bag/);
  expect(preview).toContain('Priority 3');
  expect(preview).toContain('Pack 1 toy, a stocking stuffer, and an age-appropriate book per child.');
  expect(preview).not.toContain('Second choice');
@@ -77,7 +78,7 @@ it('previews the Day 2 volunteer text in print order with delivery details remov
  expect(preview).toContain('Is your household below the Los Angeles County low income limit? No');
  expect(preview).toContain('Was your household impacted by the Eaton Fire? Yes');
  expect(preview).not.toMatch(/English translation|I want a train|Quiero un tren/);
- expect(preview).toContain('Peel off the 89 sticker');
+ expect(preview).toContain('Use an Entry ID 89 sticker');
  expect(preview).not.toMatch(/Letter mentions|Discarded draft|PrivateSurname|Maple|555-0100/);
 });
 

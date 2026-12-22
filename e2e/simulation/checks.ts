@@ -5,7 +5,7 @@ import type {Page} from '../support/pdf';
 
 export type SheetStop={route:number;stop:string;id:string;page:number};
 export type LetterStart={route:number;stop:string;id:string;page:number};
-export type Label={route:number;stop:string;id:string;bag:number;of:number;kidLines:number;held:boolean;page:number};
+export type Label={route:number;stop:string;id:string;referToLetter:boolean;kidLines:number;held:boolean;page:number};
 
 // Every packet page carries "Route 07 · v1" in its stamp.
 const routeOf=(p:Page)=>Number(p.text.match(/Route (\d+) · v\d+/)?.[1]??NaN);
@@ -34,7 +34,7 @@ export function letterStarts(pages:Page[]):LetterStart[]{
   return m&&id&&!/\(continued\)/.test(p.text.slice(0,200))?[{route:Number(m[1]),stop:m[2],id,page:p.n}]:[];});
 }
 
-// Avery 5163 label: "Route 7 – Stop 3a" in large type, then "Entry ID: 26001 · Bag 1 of 2" 20 pt lower in the same
+// Avery 5163 label: "Route 7 – Stop 3a" in large type, then "Entry ID: 26001" 20 pt lower in the same
 // column, then the children ("Ana, 7: Art Supplies") and the address.
 export function labels(pages:Page[]):{labels:Label[];problems:string[]}{
  const out:Label[]=[],problems:string[]=[];
@@ -42,11 +42,11 @@ export function labels(pages:Page[]):{labels:Label[];problems:string[]}{
   for(const t of p.lines.filter(l=>/^Route \d+ – Stop \d+[a-z]?$/.test(l.str.trim()))){
    const [,route,stop]=t.str.trim().match(/^Route (\d+) – Stop (\d+[a-z]?)$/)!;
    const block=p.lines.filter(l=>Math.abs(l.x-t.x)<1&&l.y<t.y&&l.y>t.y-130);
-   const entry=block.find(l=>/^Entry ID: \d{5,6} · Bag \d+ of \d+$/.test(l.str.trim()));
+   const entry=block.find(l=>/^Entry ID: \d{5,6}$/.test(l.str.trim()));
    if(!entry){problems.push(`page ${p.n}: label "${t.str}" has no Entry ID line`);continue;}
-   const [,id,bag,of]=entry.str.trim().match(/^Entry ID: (\d{5,6}) · Bag (\d+) of (\d+)$/)!;
+   const [,id]=entry.str.trim().match(/^Entry ID: (\d{5,6})$/)!;
    const kidLines=block.filter(l=>/^[^,:]+, (Infant|\d)[^:]*: /.test(l.str.trim())).length;
-   out.push({route:Number(route),stop,id,bag:Number(bag),of:Number(of),kidLines,held:block.some(l=>/See coordinator/.test(l.str)),page:p.n});
+   out.push({route:Number(route),stop,id,referToLetter:block.some(l=>l.str.includes("See family letter for all children")),kidLines,held:block.some(l=>/See coordinator/.test(l.str)),page:p.n});
   }
  }
  return {labels:out,problems};

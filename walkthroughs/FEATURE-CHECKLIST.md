@@ -72,7 +72,7 @@ Airtable/keychain/dialogs, and no real season file, keychain entry, or network c
 - [ ] Read-outs: **TARGET · LIMIT** + **Change timing**, **LONGEST ROUTE**, coverage note ("N addresses to confirm… **Confirm addresses / Show them**"), one state-driven primary button, "Families don't fit" note
 - [ ] **Route timing** panel (above routes): leave time, window end, target, hard limit, minutes at door, parking; folded Advanced (per extra child, apartment, gate, extra toys, same-building discount, speed, road multiplier, each with help), **Save route timing** (guarded form, S01 C4–C5)
 - [ ] **Plan routes / Re-plan unlocked routes** (worker solver, progress → toast with longest/shortest, S01 C3)
-- [ ] Route cards: stops, children, miles, duration bar, team, finish, **area / Spanish / Rudolph / bags facts** (S01 H3)
+- [ ] Route cards: stops, children, miles, duration bar, team, finish, **area / Spanish / Rudolph facts** (S01 H3)
 - [ ] Route detail: named blocking checks ("Assign a team" etc., S01 C7–C9), team picker "(also Route N)" + ES, zoomable/pannable map (Zoom in/out/Fit route, numbered stops), stop list with ETAs, start time, back-by check
 - [ ] Stop controls: move earlier/later (building moves together), move to another route, **Remove from route**, pin ("Pin: keep on this route when you re-plan"), **Re-sequence**, **Lock/Unlock** route, **Delete** empty route
 - [ ] **New special route** modal → Create route; Unrouted table **Add to route** (out-of-area guard)
@@ -103,7 +103,7 @@ Airtable/keychain/dialogs, and no real season file, keychain entry, or network c
 ## 10. Change log, Settings, purge
 
 - [ ] **Change log**: search, newest 500, before → after, reason, **Export change log (.csv)**
-- [ ] **Settings** groups: Season (display name, year, Airtable view), North Pole (address, phone), Service area (ZIPs), Printing (children per bag), Advanced (North Pole lat/lon, Maps link size, letter-length flag, switches: **Airtable Sync / Send letters to helpers / Assignment sheet**), Airtable (read-only) base+table, **Airtable connection** token Save/Remove (keychain; mocked in E2E), **Save settings** with validation, **Leave without saving?** guard (Keep editing / Discard changes)
+- [ ] **Settings** groups: Season (display name, year, Airtable view), North Pole (address, phone), Service area (ZIPs), Advanced (North Pole lat/lon, Maps link size, letter-length flag, switches: **Airtable Sync / Send letters to helpers / Assignment sheet**), Airtable (read-only) base+table, **Airtable connection** token Save/Remove (keychain; mocked in E2E), **Save settings** with validation, **Leave without saving?** guard (Keep editing / Discard changes)
 - [ ] **Check for updates** (Settings / season menu) — *no updater in E2E/MAS builds; narration cue*
 - [ ] **Purge sensitive records** modal: type `PURGE CHILD DATA`, **Purge now** — *not in the recording (it deletes backups; Jan 31 reminder); covered by `e2e/specs/season-security.e2e.ts`*
 

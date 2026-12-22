@@ -24,7 +24,7 @@ function roster() {
 }
 const file = (bytes: ArrayBuffer) => new File([bytes], 'synthetic.pdf');
 const scan = (bytes: ArrayBuffer, f = roster()) => readPrior(file(bytes), rosterIndex(f));
-const options = (job: Job) => ({job, kidsPerBag: 3, labelAddress: false, labelFormat: '5163' as const, duplex: false});
+const options = (job: Job) => ({job, labelAddress: false, labelFormat: '5163' as const, duplex: false});
 const prepare = (s: PrintSession, f = roster(), job: Job = 'letters', excluded = new Set<string>()) =>
   s.prepare(f, new Set([f[0].id]), excluded, options(job), () => {});
 async function text(bytes: ArrayBuffer) {
@@ -40,18 +40,24 @@ async function text(bytes: ArrayBuffer) {
   }
 }
 
-it('reads real packets, separate labels and letters, counting continuation pages and bags once', async () => {
+it('reads real packets, separate labels and letters, counting each family once', async () => {
   const s = emptySeason();
   s.families = roster();
   const [one, two, three] = s.families;
   two.airtableFlags = 'Issue';
   three.airtableStatus = 'Issue, Investigating';
-  one.children.push(...Array.from({length: 6}, (_, i) => ({...blankChild('child' + i), name: 'Test', letter: 'Toy '.repeat(310)})));
+  one.children.push(...Array.from({length: 6}, (_, i) => ({...blankChild('child' + i), name: 'Test', first: 'Blocks or Construction Toys', letter: 'Toy '.repeat(310)})));
   for (const part of [undefined, 'letters', 'labels'] as const) {
     for (const fmt of ['5160', '5163'] as const) {
       s.settings.labelFormat = fmt;
       const pdf = await pickupPacket(s, {part, duplex: true});
       if (part !== 'labels') expect(pdf.pages).toBeGreaterThan(1);
+      const contents = await text(pdf.bytes.slice(0));
+      expect(contents).not.toMatch(/\bBAGS\b|Bag \d+ of \d+/);
+      if (part !== 'letters') {
+        expect(contents).toContain('See family letter for all children');
+        expect(contents.match(/Pickup – #001/g)).toHaveLength(1);
+      }
       const report = await scan(pdf.bytes);
       expect(report.issues).toEqual([]);
       expect([...report.matches]).toEqual([['26001', '001']]);
@@ -114,7 +120,7 @@ it('keeps review gates and selects exactly one family in every output', async ()
   const s = new PrintSession(),
     f = roster();
   expect(missingChecks(f)).toEqual(['Status', 'Flags']);
-  for (const job of ['packet', 'letters', 'labels', 'volunteers', 'qa', 'private'] as Job[]) {
+  for (const job of ['packet', 'letters', 'labels', 'volunteers', 'stickers', 'qa', 'private'] as Job[]) {
     const pdf = await prepare(s, f, job);
     const pages = await text(pdf.bytes);
     expect(pages).toContain(paperEntryId(f[0]));
@@ -172,4 +178,57 @@ it.each(['5163','5160'] as const)('checks the full wrapped family name on Avery 
   expect((await scan(labels.bytes, current)).matches.size).toBe(1);
   current[0].name += ' Changed';
   expect((await scan(labels.bytes, current)).matches.size).toBe(0);
+});
+
+it.each(['5160', '5163'])('recognizes earlier numbered Avery %s labels once per family', async (fmt) => {
+  const d = new Doc(await loadFont());
+  d.stamp = 'Pickup event · v1 · printed Dec 1';
+  d.newPage();
+  d.bare.add(d.pages);
+  d.pdf.setFontSize(10).text(`Bag labels · Avery ${fmt} · US Letter · Actual Size (100%) · Single-sided`, 306, 25, {align: 'center'});
+  for (const i of [0, 1]) {
+    if (fmt === '5160') {
+      const x = 25.5 + 198 * i;
+      d.pdf.setFontSize(11).text('Pickup – #001', x, 54);
+      d.pdf.setFontSize(7).text(i ? '#001 · Test 001 · Bag 2' : '#001 · Test 001 · Bag 1 of 2', x, 66);
+      if (i) d.pdf.text('of 2', x, 74.5);
+    } else {
+      const x = 23.2 + 301.5 * i;
+      d.pdf.setFontSize(18).text('Pickup – #001', x, 62);
+      d.pdf.setFontSize(10).text(`Entry ID: 001 · Bag ${i + 1} of 2`, x, 82).text('Family Name: Test 001', x, 94.5);
+    }
+  }
+  const report = await scan(d.finish());
+  expect(report.issues).toEqual([]);
+  expect([...report.matches]).toEqual([['26001', '001']]);
+});
+
+it('prints selected ID stickers independently of letters, never including excluded families', async () => {
+  const session = new PrintSession(), families = roster();
+  const selected = new Set(['26001', '26003']);
+  const optionsForExtras = {...options('stickers'), extras: new Map([['26001', 3], ['26002', 7]])};
+  const run = () => session.prepare(families, selected, new Set(['26002']), optionsForExtras, () => {});
+  const page = await text((await run()).bytes);
+  expect(page).toContain('Single-sided 001 001 001 003');
+  expect(page).not.toMatch(/\b002\b|Test |Wish list|bag|Check-in/i);
+  families[0].mode = families[2].mode = 'home';
+  expect(await text((await run()).bytes)).toContain('Single-sided 001 001 001 003');
+  families[0].airtableFlags = 'Issue';
+  await expect(run()).rejects.toThrow(/Issue/);
+  session.dispose();
+});
+
+it('uses two stickers per family by default and applies print-only overrides without duplicating wishes', async () => {
+  const session = new PrintSession(), families = roster();
+  const selected = new Set(['26001', '26003']);
+  for (const stickerCopies of [undefined, 1, 6]) {
+    const pdf = await session.prepare(families, selected, new Set(), {...options('volunteers'), stickerCopies}, () => {});
+    expect(pdf.paperPages).toBe('1-2');
+    expect(pdf.stickerPages).toBe(stickerCopies === 6 ? '3-4' : '3');
+    const pages = await text(pdf.bytes);
+    const ids = pages.split('ID stickers · Avery').slice(1).flatMap(sheet =>
+      sheet.split('Single-sided')[1].split('Day 1')[0].trim().split(/\s+/));
+    expect(ids).toEqual(['001', '003'].flatMap(id => Array(stickerCopies ?? 2).fill(id)));
+  }
+  session.dispose();
 });

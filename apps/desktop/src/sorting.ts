@@ -32,7 +32,7 @@ export type Bag={title:string;route:string;stop:string;letter:string};
 const checked=(f:Family,name:string)=>Object.entries(f.raw).some(([k,v])=>k.trim().toLowerCase()===name&&['true','checked','yes','1'].includes(String(v).trim().toLowerCase()));
 
 // Reasons a family needs no toys from the shelves. These families are left out of the toy demand counts too.
-function noToys(f:Family){
+export function noToys(f:Family){
   if(held(f)||f.children.some(c=>c.state==='do_not_print'))return 'Coordinator hold';
   if(notReady(f))return 'Not ready in Airtable';
   if(f.missing)return 'Missing from latest import';
@@ -173,7 +173,11 @@ function childUploads(c:Child):Upload[]{
 }
 export const hasUploads=(f:Family)=>f.children.some(c=>childUploads(c).length>0);
 
-export function packingList(f:Family,per:number){
+export const defaultStickerCopies=2;
+export const maxStickerCopies=99;
+export const validStickerCopies=(n:number)=>Number.isInteger(n)&&n>=1&&n<=maxStickerCopies;
+
+export function packingList(f:Family){
   const id=paperEntryId(f);
   const group=f.mode==='pickup'?null:priority(f);
   const priorityLabel=group===null?'':group==='unassigned'?'Unassigned':`Priority ${group}`;
@@ -183,25 +187,19 @@ export function packingList(f:Family,per:number){
   const columns=['Child','Age','First choice',...(toysPerChild===2?['Second choice']:[]),'Done'];
   const redact=sortingText(f);
   const uploads=f.children.flatMap(childUploads).map(u=>'text' in u?{text:redact(u.text)}:u);
-  const count=Math.ceil(f.children.length/per);
-  const sections=Array.from({length:count},(_,i)=>{
-    const start=i*per;
-    const rows=f.children.slice(start,start+per).map((child,j)=>{
-      const {age,first,second}=wish(child);
-      return {name:sortingName(child,start+j),age,choices:toysPerChild===2?[first,second]:[first]};
-    });
-    const n=rows.length;
-    return {title:`Bag ${i+1} of ${count}`,total:[plural(toysPerChild*n,'toy'),plural(n,'book'),plural(n,'stocking stuffer')].join(' · '),rows};
+  const rows=f.children.map((child,i)=>{
+    const {age,first,second}=wish(child);
+    return {name:sortingName(child,i),age,choices:toysPerChild===2?[first,second]:[first]};
   });
-  const single=count===1;
+  const n=rows.length;
   return {
-    id,sections,uploads,priorityLabel,packing,columns,toysPerChild,
-    summary:plural(f.children.length,'child','children')+' · '+plural(count,'bag'),
+    id,rows,uploads,priorityLabel,packing,columns,toysPerChild,
+    total:[plural(toysPerChild*n,'toy'),plural(n,'book'),plural(n,'stocking stuffer')].join(' · '),
+    summary:plural(n,'child','children'),
     read:uploads.length===0?'Review the wish list':uploads.length===1?'Read the letter':'Read the letters',
-    label:single?'Label the bag':'Label each bag',
-    stick:single?`Peel off the ${id} sticker and place it on the outside of the bag.`:
-      `Find ${count} stickers with Entry ID ${id}. Stick one on the outside of each bag.`,
-    bring:single?'Bring the bag and this wish list to the QA table.':'Bring all bags and this wish list to the QA table together.',
+    label:'Label each bag',
+    stick:`Use an Entry ID ${id} sticker on each bag. Ask for extra stickers as needed.`,
+    bring:'Bring all bags for this family and the wish list to the QA table together.',
     info:additionalInformation(f,redact),
     questions:f.mode==='pickup'?[]:[
       'Is your household below the Los Angeles County low income limit? '+rudolphLabel(f.rudolph),

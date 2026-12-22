@@ -1,10 +1,11 @@
 import React,{useMemo,useState} from 'react';
 import {paperEntryId,plural,type Family} from './model';
 import {PARENT_NOTES} from './merge';
-import {packingList,qaRoster,hasUploads,qaColumns,sortingPlan,sortingIdError,demand,ageBands,toyCategories,groups,type Batch,type Bag,type Output} from './sorting';
-import {fileStamp,sortingPdf} from './printing';
+import {defaultStickerCopies,validStickerCopies,maxStickerCopies,packingList,qaRoster,hasUploads,qaColumns,sortingPlan,sortingIdError,demand,ageBands,toyCategories,groups,type Batch,type Bag,type Output} from './sorting';
+import {StickerQuantity} from './StickerQuantity';
+import {extraStickersPdf,fileStamp,sortingPdf} from './printing';
 import {saveFile} from './native';
-import {AssetImage,Button,Field,PageActions,errText,type Ctx} from './ui';
+import {AssetImage,Button,Field,Modal,PageActions,errText,type Ctx} from './ui';
 import {MergePage} from './mailmerge';
 
 const titles={volunteers:'Wish lists',qa:'QA checklist',letters:'Private letters',demand:'Toy demand',categories:'Toy categories'};
@@ -12,9 +13,9 @@ const familyCount=(n:number)=>plural(n,'family','families');
 const batchNames:Record<Batch,string>={pickup:'Pickup families · Day 1',assigned:'Priority 1 → 2 → 3, then unassigned','1':'Priority 1','2':'Priority 2','3':'Priority 3',unassigned:'Unassigned'};
 const choices:Batch[]=['pickup','assigned',...groups];
 
-function WishPage({family,bag,per}:{family:Family;bag:Bag;per:number}){
-  const list=packingList(family,per);
-  const {id,sections,uploads}=list;
+function WishPage({family,bag,copies}:{family:Family;bag:Bag;copies:number}){
+  const list=packingList(family);
+  const {id,rows,uploads}=list;
   const header=(detail:string)=><header className="merge-bar">
     <div>{family.mode==='pickup'?'Pickup':bag.title}<br/><strong>Entry ID: {id}</strong></div><span>{detail}</span>
   </header>;
@@ -28,27 +29,27 @@ function WishPage({family,bag,per}:{family:Family;bag:Bag;per:number}){
       </>}
       <h3 className="merge-heading">2. Pack the toys</h3>
       <p>{list.packing}</p>
-      {sections.map(({title,total,rows})=><section key={title}>
-        <p><strong>{title}</strong> · {total}</p>
+      <section>
+        <p><strong>{list.total}</strong></p>
         <table className="merge-gifts"><thead><tr>{list.columns.map(label=><th scope="col" key={label}>{label}</th>)}</tr></thead>
           <tbody>{rows.map((row,i)=><tr key={i}>
             <td>{row.name}</td><td>{row.age}</td>{row.choices.map((choice,j)=><td key={j}>{choice}</td>)}<td>□</td>
           </tr>)}</tbody>
         </table>
-      </section>)}
+      </section>
       <h3 className="merge-heading">3. {list.label}</h3>
       <p>{list.stick}</p><p>{list.bring}</p>
       {list.questions.map(q=><p className="merge-small" key={q}>{q}</p>)}
-      <p className="merge-label">QA initials {sections.map((_,i)=><span key={i}> · Bag {i+1} ________</span>)}</p>
+      <p className="merge-label">QA initials ____________</p>
     </article>
     {uploads.map((upload,i)=><article className="merge-page sorting-page" key={i} aria-label="Letter attachment">
       {header(`Letter ${i+1} of ${uploads.length}`)}
       {'hash' in upload?<AssetImage key={upload.hash} hash={upload.hash} alt={`Entry ID ${id}, uploaded letter ${i+1}`}/>:<p className="merge-text">{upload.text}</p>}
     </article>)}
-    <details className="merge-page sorting-stickers">
-      <summary>{plural(sections.length,'bag sticker')} for Entry ID {id}</summary>
-      <div>{sections.map((_,i)=><strong key={i}>{id}</strong>)}</div>
-    </details>
+    {validStickerCopies(copies)&&<details className="merge-page sorting-stickers">
+      <summary>{plural(copies,'sticker')} for Entry ID {id}</summary>
+      <div>{Array.from({length:copies},(_,i)=><strong key={i}>{id}</strong>)}</div>
+    </details>}
   </>;
 }
 
@@ -95,6 +96,8 @@ export function ToySorting({ctx}:{ctx:Ctx}){
   const hasFamilies=wishing.length>0||plan.skipped.length>0;
   const format=hasFamilies?selected:'categories';
   const reference=format==='categories';
+  const [copies,setCopies]=useState(defaultStickerCopies);
+  const [extras,setExtras]=useState(false);
   const [index,setIndex]=useState(0);
   const [guide,setGuide]=useState<{plain:string;stickers:string;format:string}|null>(null);
   const counting=format==='demand';
@@ -109,7 +112,8 @@ export function ToySorting({ctx}:{ctx:Ctx}){
   const f=list[pos];
   const bag=f&&plan.bags.get(f.id);
   const count=reference?'1 page':familyCount(list.length);
-  const problem=(qa||volunteer)?sortingIdError(list,plan):undefined;
+  const problem=volunteer&&!validStickerCopies(copies)?`Choose 1 to ${maxStickerCopies} stickers per family.`:
+    (qa||volunteer)?sortingIdError(list,plan):undefined;
   const saveLabel={volunteers:'Save wish lists',qa:'Save QA checklist',letters:'Save private letters',demand:'Save toy demand',categories:'Save toy categories'}[format];
   // Toy demand lists only the families it leaves out; the others are counted.
   const skipped=reference?[]:counting?plan.skipped.filter(x=>!x.counted):plan.skipped;
@@ -118,7 +122,7 @@ export function ToySorting({ctx}:{ctx:Ctx}){
   async function save(){
     setBusy(true);
     try{
-      const result=await sortingPdf(s,batch,format);
+      const result=await sortingPdf(s,batch,format,{stickerCopies:copies});
       const {bytes,pages}=result;
       // Volunteer filenames must not disclose the priority group.
       const suffix=format==='letters'||qa?' - '+batchNames[batch]:format==='volunteers'&&batch==='pickup'?' - Pickup families':'';
@@ -142,7 +146,10 @@ export function ToySorting({ctx}:{ctx:Ctx}){
     <Field label={`Avery ${guide.format} stickers · 100% · single-sided`}><input readOnly value={guide.stickers} onFocus={e=>e.target.select()}/></Field>
   </div>;
   return <>
-    <PageActions>{(reference||list.length>0)&&(saved?
+    {extras&&<ExtraStickers ctx={ctx} plan={plan} close={()=>setExtras(false)}/>}
+    <PageActions>
+      {plan.bags.size>0&&<Button disabled={busy} onClick={()=>setExtras(true)}>Print extra stickers…</Button>}
+      {(reference||list.length>0)&&(saved?
       <Button primary disabled={busy||!!problem} onClick={()=>{setSelected('qa');setIndex(0)}}>Preview QA checklist · {count}</Button>:
       <Button primary disabled={busy||!!problem} onClick={save}>{saveLabel} · {count}…</Button>)}</PageActions>
     <section className="panel first-panel merge-status">
@@ -160,6 +167,7 @@ export function ToySorting({ctx}:{ctx:Ctx}){
             {counting&&<option value="">Every family that needs toys · {familyCount(wishing.length)}</option>}
             {choices.map(b=><option key={b} value={b} disabled={!batches[b].length}>{batchNames[b]} · {familyCount(batches[b].length)}</option>)}
           </select></Field>}
+          {volunteer&&<StickerQuantity value={copies} disabled={busy} onChange={n=>{setCopies(n);setGuide(null)}}/>}
         </div>
         {format==='letters'&&<p className="inline-warning">Private letters include names, addresses and original family details. Keep them off sorting tables.</p>}
         {(letters||notes)&&!saved&&<p className="small-note">
@@ -189,8 +197,74 @@ export function ToySorting({ctx}:{ctx:Ctx}){
       {list.length>1&&<div className="merge-toolbar"><Button disabled={pos===0} onClick={()=>setIndex(pos-1)}>Previous</Button>
         <span aria-live="polite">Family {pos+1} of {list.length}</span>
         <Button disabled={pos===list.length-1} onClick={()=>setIndex(pos+1)}>Next</Button></div>}
-      {format==='volunteers'?<WishPage family={f} bag={bag} per={Math.max(1,s.settings.kidsPerBag)}/>:
+      {format==='volunteers'?<WishPage family={f} bag={bag} copies={copies}/>:
        <MergePage f={f} title={bag.letter} right={'Coordinator only · #'+paperEntryId(f)}/>}
     </div>}
   </>;
+}
+
+function ExtraStickers({ctx,plan,close}:{ctx:Ctx;plan:ReturnType<typeof sortingPlan>;close:()=>void}){
+  const {s,busy,setBusy,setToast}=ctx;
+  const [query,setQuery]=useState('');
+  const [counts,setCounts]=useState(new Map<string,number>());
+  const [error,setError]=useState('');
+  const [format,setFormat]=useState(s.settings.labelFormat);
+  const families=useMemo(()=>[...plan.batches.pickup,...plan.batches.assigned].sort((a,b)=>a.name.localeCompare(b.name)),[plan]);
+  const selected=families.filter(f=>counts.has(f.id));
+  const term=query.trim().replace(/^#/,'').toLowerCase();
+  const rows=families.filter(f=>[f.name,f.id,paperEntryId(f)].some(v=>v.toLowerCase().includes(term)));
+  const total=[...counts.values()].reduce((sum,n)=>sum+n,0);
+  const problem=[...counts.values()].some(n=>!validStickerCopies(n))?`Enter 1 to ${maxStickerCopies} stickers for each selected family.`:
+    sortingIdError(selected,plan);
+  function update(id:string,n?:number){
+    const next=new Map(counts);
+    if(n===undefined)next.delete(id);else next.set(id,n);
+    setCounts(next);
+    setError('');
+  }
+  async function save(){
+    if(busy||!counts.size||problem)return;
+    setBusy(true);
+    try{
+      const {bytes}=await extraStickersPdf({...s,settings:{...s.settings,labelFormat:format}},counts);
+      if(await saveFile(bytes,'Extra ID stickers - '+fileStamp()+'.pdf','application/pdf')){
+        setToast(`Saved ${plural(total,'sticker')} for ${familyCount(counts.size)}.`);
+        close();
+      }
+    }catch(e){setError(errText(e))}finally{setBusy(false)}
+  }
+  return <Modal title="Print extra stickers" wide onClose={()=>{if(!busy)close()}}>
+    <div className="print-row">
+      <Field label="Search families"><input type="search" value={query} placeholder="Name or Entry ID" autoComplete="off"
+        disabled={busy} onChange={e=>setQuery(e.target.value)}/></Field>
+      <Field label="Label sheets"><select disabled={busy} value={format} onChange={e=>{setFormat(e.target.value as typeof format);setError('')}}>
+        <option value="5163">Avery 5163</option><option value="5160">Avery 5160</option>
+      </select></Field>
+    </div>
+    <div className="print-table extra-stickers">
+      <table>
+        <thead><tr><th>Family</th><th>Entry ID</th><th>Stickers</th></tr></thead>
+        <tbody>{rows.map(f=>{
+          const id=paperEntryId(f);
+          return <tr key={f.id}>
+            <td><label className="checkbox"><input type="checkbox" disabled={busy} checked={counts.has(f.id)}
+              onChange={e=>update(f.id,e.target.checked?1:undefined)}/>{f.name}</label></td>
+            <td>{id}</td>
+            <td>{counts.has(f.id)&&<StickerQuantity name={`Stickers for ${id}`} disabled={busy}
+              value={counts.get(f.id)!} onChange={n=>update(f.id,n)}/>}</td>
+          </tr>;
+        })}</tbody>
+      </table>
+      {!rows.length&&<p>No ready families match this search.</p>}
+    </div>
+    {(problem||error)&&<p role="alert" className="inline-warning">{problem||error}</p>}
+    <div className="form-footer">
+      {query&&selected.some(f=>!rows.includes(f))&&<button className="text-button" onClick={()=>setQuery('')}>Show all families</button>}
+      <span aria-live="polite">{familyCount(counts.size)} selected</span>
+      <Button disabled={busy} onClick={close}>Cancel</Button>
+      <Button primary disabled={busy||!!problem||!counts.size} onClick={save}>
+        {counts.size&&!problem?`Save ${plural(total,'sticker')}…`:'Save stickers…'}
+      </Button>
+    </div>
+  </Modal>;
 }

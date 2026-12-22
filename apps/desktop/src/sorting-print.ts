@@ -62,7 +62,7 @@ function step(doc:Doc,n:number,title:string){
 }
 
 export async function printWishList(doc:Doc,list:List,title:string,pickup:boolean){
-  const {id,sections,uploads}=list;
+  const {id,uploads}=list;
   const day=pickup?'DAY 1 / PICKUP FAMILIES':'DAY 2 / TOY SORTING';
   function page(label:string,detail=list.summary){
     doc.newPage();
@@ -99,40 +99,35 @@ export async function printWishList(doc:Doc,list:List,title:string,pickup:boolea
   space(146);
   step(doc,2,'Pack the toys');
   doc.text(list.packing,12,{gap:18});
-  for(const section of sections){
-    const xs=list.toysPerChild===2?[78,165,220,357,501]:[78,165,220,501];
-    function bagHeading(){
-      write(doc,M,doc.y+12,section.title,12,true,GREEN);
-      write(doc,M+94,doc.y+12,section.total,11,true);
-      doc.y+=21;
-      columns(doc,list.columns,xs);
-    }
-    const rows=section.rows.map(r=>{
-      const cells=[r.name,r.age,...r.choices].map((text,i)=>wrap(doc,text,xs[i+1]-xs[i]-6));
-      const h=Math.max(sections.length>1?24:32,Math.max(...cells.map(c=>c.length))*14+9);
-      return {cells,h};
-    });
-    // Move a whole bag to the next sheet if it will fit there. Repeat headings for larger bags.
-    const height=42+rows.reduce((sum,r)=>sum+r.h,0);
-    space(height<=BOTTOM-179?height:42+rows[0].h);
-    bagHeading();
-    for(const {cells,h} of rows){
-      if(space(h))bagHeading();
-      cells.forEach((lines,i)=>lines.forEach((ln,j)=>{
-        write(doc,xs[i],doc.y+(h-lines.length*14)/2+11+j*14,ln,11,i===0);
-      }));
-      box(doc,508,doc.y+h/2-6);
-      doc.y+=h;
-      line(doc,doc.y);
-    }
-    doc.y+=sections.length>1?12:24;
+  const xs=list.toysPerChild===2?[78,165,220,357,501]:[78,165,220,501];
+  function familyHeading(){
+    write(doc,M,doc.y+12,list.total,11,true);
+    doc.y+=21;
+    columns(doc,list.columns,xs);
   }
+  const rows=list.rows.map(r=>{
+    const cells=[r.name,r.age,...r.choices].map((text,i)=>wrap(doc,text,xs[i+1]-xs[i]-6));
+    const h=Math.max(32,Math.max(...cells.map(c=>c.length))*14+9);
+    return {cells,h};
+  });
+  space(42+(rows[0]?.h??0));
+  familyHeading();
+  for(const {cells,h} of rows){
+    if(space(h))familyHeading();
+    cells.forEach((lines,i)=>lines.forEach((ln,j)=>{
+      write(doc,xs[i],doc.y+(h-lines.length*14)/2+11+j*14,ln,11,i===0);
+    }));
+    box(doc,508,doc.y+h/2-6);
+    doc.y+=h;
+    line(doc,doc.y);
+  }
+  doc.y+=24;
   space(72);
   step(doc,3,list.label);
   doc.text(list.stick,12,{gap:3});
   doc.text(list.bring,11,{gap:12});
   const questions=list.questions.flatMap(q=>wrap(doc,q,CW,10));
-  const qaHeight=30*Math.ceil(sections.length/3);
+  const qaHeight=30;
   if(questions.length*15+qaHeight+8<=BOTTOM-179){
     space(questions.length*15+qaHeight+8);
     doc.y=Math.max(doc.y,BOTTOM-qaHeight-questions.length*15-20);
@@ -143,17 +138,11 @@ export async function printWishList(doc:Doc,list:List,title:string,pickup:boolea
     doc.y+=15;
   }
   doc.y+=8;
-  for(let i=0;i<sections.length;i+=3){
-    space(30);
-    line(doc,doc.y);
-    write(doc,M,doc.y+20,'QA initials',11,true,GREEN);
-    sections.slice(i,i+3).forEach((_,j)=>{
-      const x=M+84+j*127;
-      write(doc,x,doc.y+20,'Bag '+(i+j+1),11);
-      line(doc,doc.y+22,x+45,66,ink);
-    });
-    doc.y+=30;
-  }
+  space(qaHeight);
+  line(doc,doc.y);
+  write(doc,M,doc.y+20,'QA initials',11,true,GREEN);
+  line(doc,doc.y+22,M+84,110,ink);
+  doc.y+=qaHeight;
 
   // Only the attached pages follow the checklist. Never duplicate the typed signup response.
   const wishPages=doc.pages-first+1;

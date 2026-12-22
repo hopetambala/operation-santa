@@ -13,7 +13,7 @@ description: "Every setting in the Settings page, its default, and what it chang
 1. TOC
 {:toc}
 
-Change any value under "Season settings", then click **Save** in the "Unsaved changes" bar (or **Save settings** at the bottom). Settings is the one page that doesn't save by itself, because these values change every route. **Discard** puts the saved values back, and opening another page with unsaved changes asks first. If the change alters a printed packet (North Pole address, children per bag, street address on labels), the app asks for a reason, and every changed setting is recorded in the [Change log]({{ '/reference/change-log/' | relative_url }}).
+Change any value under "Season settings", then click **Save** in the "Unsaved changes" bar (or **Save settings** at the bottom). Settings is the one page that doesn't save by itself, because these values change every route. **Discard** puts the saved values back, and opening another page with unsaved changes asks first. If the change alters a printed packet (North Pole address or street address on labels), the app asks for a reason, and every changed setting is recorded in the [Change log]({{ '/reference/change-log/' | relative_url }}).
 
 ![The Settings page on the demo season]({{ '/assets/images/settings.png' | relative_url }})
 
@@ -40,12 +40,6 @@ The departure time, the end of the delivery window and the two route limits aren
 |---|---|---|
 | ZIP codes served | The 22 ZIP codes in the [Operation Santa FAQ](https://pasadenajaycees.org/operation-santa/) | Enter five-digit ZIP codes separated by commas. A home delivery outside the list appears in Address review ▸ **Out of area**. A missing or incomplete ZIP stays in **Addresses**. |
 
-## Printing
-
-| Setting | Default | What it does |
-|---|---|---|
-| Children per bag | 3 | How many children's gifts go in one bag; sets the bag count on manifests and labels. |
-
 ## Advanced
 
 Leave these as they are unless you know why.
@@ -62,7 +56,7 @@ The five optional features below start **off**. Tick a switch and click **Save s
 |---|---|---|
 | Airtable Sync | off | **Sync Airtable** on Families, the "Airtable (read-only)" settings below, the "Airtable connection" token panel, and fresh links for expired drawings. See [Sync from Airtable]({{ '/sign-ups/airtable-sync/' | relative_url }}). |
 | Send letters to helpers | off | **Cleanup packet** and **Import returned packet** on Letter review. See [Cleanup packets]({{ '/sign-ups/cleanup-packets/' | relative_url }}). |
-| Assignment sheet for the volunteer lead | off | A team assignment CSV you can download from the [Route planner]({{ '/routing/route-planner/' | relative_url }}). It has Route, Area, Stops, Families, Children, Bags, Spanish-speaking families, Rudolph families, Leaves, Back, Team and Team lead, and no street names. |
+| Assignment sheet for the volunteer lead | off | A team assignment CSV you can download from the [Route planner]({{ '/routing/route-planner/' | relative_url }}). It has Route, Area, Stops, Families, Children, Spanish-speaking families, Rudolph families, Leaves, Back, Team and Team lead, and no street names. |
 | Extra printouts in Mail merge | off | [Coordinator holds]({{ '/printing/pickup-event/' | relative_url }}#coordinator-holds) and the [MyRouteOnline CSV]({{ '/printing/myrouteonline-fallback/' | relative_url }}) under Letter pages. |
 | Proposed flags from Jaycee Notes | off | Suggestions from sign-up notes and answers to review in [Address review]({{ '/sign-ups/address-review/' | relative_url }}#proposed-flags-off-by-default). |
 
@@ -89,4 +83,4 @@ The Airtable token isn't a season setting; it's saved on the right under "Airtab
 |---|---|
 | Target must be below the hard limit, and the limit must leave 15 minutes before the window ends. | Lower the target or the limit, or move the window's end later. Both are in the Route planner's **Route timing**. |
 | Google Maps links hold 1 to 9 stops. | Set Advanced ▸ "Stops per Google Maps link" between 1 and 9. |
-| Minutes at the door, speed, multiplier and children per bag must be above zero. | Fix whichever is 0 or blank (minutes at the door, speed and multiplier are in the Route planner's **Route timing**). |
+| Base time, speed and multiplier must be above zero. | Fix whichever is 0 or blank (minutes at the door, speed and multiplier are in the Route planner's **Route timing**). |

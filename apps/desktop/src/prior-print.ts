@@ -54,7 +54,7 @@ function pageEvidence(items: TextItem[], index: ReturnType<typeof rosterIndex>):
       const titles = at(x, y + (compact ? 18 : 26), compact ? 11 : 18);
       const fields = at(x, y + (compact ? 30 : 46), compact ? 7 : 10);
       if (!titles.length && !fields.length) continue;
-      const id = fields[0]?.match(compact ? /^#([\w-]+) · / : /^Entry ID: ([\w-]+) · Bag \d+ of \d+$/)?.[1];
+      const id = fields[0]?.match(compact ? /^#([\w-]+) · / : /^Entry ID: ([\w-]+)(?: · Bag \d+ of \d+)?$/)?.[1];
       if (
         !id ||
         titles.length !== 1 ||
@@ -62,26 +62,22 @@ function pageEvidence(items: TextItem[], index: ReturnType<typeof rosterIndex>):
         (pickup ? titles[0] !== `Pickup – #${id}` : !/^Route \d+ – Stop [\w.-]+$/.test(titles[0]))
       )
         throw Error(conflict);
-      // The compact label ends the name with the bag count. On 5163 it
-      // starts on its own line. Only join wrapped lines while the printed
-      // name is a prefix of the candidate. Never look for IDs in those lines.
-      let name: string | undefined;
-      if (compact) {
-        let identity = fields[0];
-        for (let i = 1; i <= 5; i++) {
-          name = identity.match(/^#[\w-]+ · (.+) · Bag \d+ of \d+$/)?.[1];
-          if (name || i === 5) break;
-          identity += ' ' + (at(x, y + 30 + i * 8.5, 7)[0] ?? '');
-        }
-      } else {
-        name = at(x, y + 58.5, 10)[0]?.match(/^Family Name: (.+)$/)?.[1];
-        const expected = normalized(pdfText(index.get(id)?.name ?? ''));
-        for (let i = 2; name && i < 8 && expected.startsWith(normalized(name) + ' '); i++) {
-          const next = at(x, y + 46 + i * 12.5, 10)[0];
-          if (!next) break;
-          name += ' ' + next;
-        }
+      // Older sheets included a numbered suffix. Read those as well as family labels.
+      // Join wrapped text only while it matches the beginning of the roster name.
+      const expected = normalized(pdfText(index.get(id)?.name ?? ''));
+      let name = compact
+        ? fields[0].match(/^#[\w-]+ · (.+)$/)?.[1]
+        : at(x, y + 58.5, 10)[0]?.match(/^Family Name: (.+)$/)?.[1];
+      for (let i = compact ? 1 : 2; name && i < (compact ? 5 : 8); i++) {
+        if (normalized(name) === expected) break;
+        // On old compact labels even the numbered suffix could wrap.
+        if (compact && / · Bag \d+ of \d+$/.test(name)) break;
+        if (!expected.startsWith(normalized(name) + ' ') && !(compact && / ·(?: Bag(?: \d+(?: of)?)?)?$/.test(name))) break;
+        const next = at(x, y + (compact ? 30 + i * 8.5 : 46 + i * 12.5), compact ? 7 : 10)[0];
+        if (!next) break;
+        name += ' ' + next;
       }
+      if (compact && name && normalized(name) !== expected) name = name.replace(/ · Bag \d+ of \d+$/, '');
       if (!name) throw Error(conflict);
       result.push({kind: 'label', id, pickup, name});
     }

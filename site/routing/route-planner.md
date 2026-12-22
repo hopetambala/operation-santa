@@ -84,7 +84,7 @@ Out-of-area families are never put on ordinary routes; they wait for a special r
 
 Choose a route from the list on the left. In a smaller window, click the route name above the stops to choose from all routes. The heading shows the total time, driving, parking, time at doors and estimated return. Check **Team** and **Start** for this route.
 
-Open the **stops and bags** summary above the list for the family and child counts, miles and any Spanish-speaking or Rudolph Route families. A building with several families counts as one stop.
+Open the **stops and families** summary above the list for the child count, miles and any Spanish-speaking or Rudolph Route families. A building with several families counts as one stop.
 
 The map opens on the round trip from the North Pole. Follow the arrows on the blue line. Each white dot is a stop. **Fit stops** brings the delivery neighbourhood into view. **Round trip** includes the return drive. The app uses local OpenStreetMap streets. Older routes with straight-line estimates need a new plan to show driving directions.
 
@@ -173,4 +173,4 @@ A team can have a "Back by" time, in [Santa teams]({{ '/routing/teams/' | relati
 
 ## Assignment sheet (optional)
 
-Turn on **Assignment sheet for the volunteer lead** in Settings ▸ Advanced. After planning, choose **Assignment sheet (.csv)** in Route planner. For mixed drafts, the file includes a Route length column. The other columns include Route, Area, Stops, Families, Children, Bags, Spanish-speaking families, Rudolph families, Leaves, Back, Team and Team lead. It has no street names.
+Turn on **Assignment sheet for the volunteer lead** in Settings ▸ Advanced. After planning, choose **Assignment sheet (.csv)** in Route planner. For mixed drafts, the file includes a Route length column. The other columns include Route, Area, Stops, Families, Children, Spanish-speaking families, Rudolph families, Leaves, Back, Team and Team lead. It has no street names.

@@ -30,11 +30,11 @@ Families who aren't ready yet (a letter still to look at, an upload still downlo
 
 The packet holds, sorted by family name:
 
-1. A **check-in sheet**: Entry ID, family, RSVP, children, bags, and a line for a signature.
+1. A **check-in sheet**: Entry ID, family, RSVP, children, and a line for a signature.
 2. Each family's **letter**, in the same layout as the team packets.
 3. **Bag labels**, titled "Pickup – #14". The check-in sheet, letters, labels and pickup wish lists use **Entry ID (No Prefix)** from Airtable. The original Entry ID still identifies the family in the app.
 
-Read the page ranges on the check-in sheet. Print the [labels]({{ '/printing/labels/' | relative_url }}) single-sided on US Letter at **Actual Size (100%)**. Use plain paper for the other pages. Match the pickup number and bag number, keeping any leading zeros. Each new export gets a new version number.
+Read the page ranges on the check-in sheet. Print the [labels]({{ '/printing/labels/' | relative_url }}) single-sided on US Letter at **Actual Size (100%)**. Use plain paper for the other pages. Match every bag by Entry ID, keeping any leading zeros. Each new export gets a new version number.
 
 ## Coordinator holds
 
