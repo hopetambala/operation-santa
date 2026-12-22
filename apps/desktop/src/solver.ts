@@ -1,8 +1,9 @@
+import {fulfillmentAudit} from './sorting';
 import {deliveryPoint,roads,type Point} from './roads/network';
 import {clearDrivingGain,exactStopLimit,fastestRoundTrip,reliableOrder} from './stop-order';
-import {retainRoadRoute,type Season,type Route,type Family,building,service,leg,mins,firstVisitDelay,routeReady,addressReady,outOfArea,routeStats,family,audit,needsReason,reasonRequired,demoSeason,duration,plural} from './model';
+import {assignmentErrors,retainRoadRoute,type Season,type Route,type Family,building,service,leg,mins,firstVisitDelay,notReady,routeReady,addressReady,outOfArea,routeStats,family,audit,needsReason,reasonRequired,demoSeason,duration,plural} from './model';
 // Deterministic VRP heuristic (§10.4): neighbourhood (cluster) build, then relocate / swap / 2-opt / or-opt on building-group
-// nodes with a duration-balance objective, then eject anything still over the hard limit as unserved.
+// nodes with a duration-balance objective, with exact family coverage. Overtime is reported, never repaired by removing a stop.
 // Operation Santa reserves Route 01. Team counts and stop numbers still start at one.
 const firstRouteNumber=2;
 export const routeLabel=(number:number)=>`Route ${String(number).padStart(2,'0')}`;
@@ -13,7 +14,7 @@ export function nextRouteNumber(used:ReadonlySet<number>){
 }
 
 type Node=Point & {ids:string[];svc:number;pin:number|null};
-type Slot={seq:number[];fixed:number|null;short?:boolean};
+type Slot={seq:number[];fixed:number|null;short?:boolean;dedicated?:boolean};
 export type Metrics={longest:number;shortest:number;spread:number;over:number;miles:number;finish:number};
 export type SolveResult={routes:Route[];unserved:string[];outOfArea:string[];metrics:Metrics;feasible:boolean;fleet:number};
 export const limitOf=(s:Season)=>Math.min(s.settings.max,mins(s.settings.end)-mins(s.settings.start)-15);
@@ -75,9 +76,20 @@ class Plan{T:Float64Array;n:number;svc:Float64Array;near:number[][];constructor(
 // Now each route starts as one compact neighbourhood (capacity-limited k-means on miles, seeded from the farthest stops),
 // and balance counts for less. On 265 and 740 synthetic families: 7–17% fewer miles, fewer unrouted families, about a
 // third as many stops sitting inside another route's area, longest-to-shortest gap still under 35 min.
-function build(plan:Plan,n:number):Slot[]{const {s}=plan;const c0=Math.cos(s.settings.lat*Math.PI/180);const P=plan.nodes.map(x=>[(x.lon-s.settings.lon)*c0*69.17,(x.lat-s.settings.lat)*69.17]);const m=P.length;const slots:Slot[]=Array.from({length:n},()=>({seq:[],fixed:null}));if(!m)return slots;
+function cluster(plan:Plan,n:number,shorts:number):Slot[]{const {s}=plan;const c0=Math.cos(s.settings.lat*Math.PI/180);const P=plan.nodes.map(x=>[(x.lon-s.settings.lon)*c0*69.17,(x.lat-s.settings.lat)*69.17]);const m=P.length;const slots:Slot[]=Array.from({length:n},()=>({seq:[],fixed:null}));if(!m)return slots;
  // A stop's share of a route: its door time plus its share of the drive out and back, so far neighbourhoods get fewer stops.
- const L=P.map((_,i)=>plan.svc[i+1]+s.settings.parking+(plan.t(0,i+1)-s.settings.parking+plan.t(i+1,0))/Math.max(1,m/n));const cap=L.reduce((a,b)=>a+b,0)/n*1.08;
+ const L=P.map((_,i)=>plan.svc[i+1]+s.settings.parking+(plan.t(0,i+1)-s.settings.parking+plan.t(i+1,0))/Math.max(1,m/n));const overhead=Math.max(0,plan.opening-s.settings.parking);
+ const mean=(L.reduce((a,b)=>a+b,0)+n*overhead)/(n-shorts/2);
+ const cap=(k:number)=>Math.max(0,mean*(slots[k].short ? .5 : 1)-overhead)*1.08;
+ // Choose the short centres before the first building assignment. They
+ // share the same departure overhead as a full trip.
+ function markShort(centres:number[]){
+   const previous=new Set(s.routes.filter(r=>r.short&&!r.locked).flatMap(r=>r.ids));
+   const rank=centres.map((i,k)=>({k,minutes:plan.dur([i+1]),prior:plan.nodes[i].ids.some(id=>previous.has(id))}));
+   rank.sort((a,b)=>Number(a.minutes>mean/2)-Number(b.minutes>mean/2)||Number(b.prior)-Number(a.prior)||a.minutes-b.minutes);
+   for(const {k} of rank.slice(0,shorts))slots[k].short=true;
+ }
+ const heavy=(i:number)=>L[i]>mean*.54?L[i]:0;
  const own=new Int32Array(m);
  if(s.settings.travelMode==='roads'){
    // Road medoids keep clusters on the same side of a barrier. Each candidate
@@ -89,13 +101,14 @@ function build(plan:Plan,n:number):Slot[]{const {s}=plan;const c0=Math.cos(s.set
      let best=-1;for(let i=0;i<m;i++)if(!centres.includes(i)&&(best<0||nearest[i]>nearest[best]))best=i;
      centres.push(best);nearest=nearest.map((v,i)=>centres.length===1?proximity(i,best):Math.min(v,proximity(i,best)));
    }
+   markShort(centres);
    for(let round=0;round<12;round++){
      const used=centres.map(()=>0);
      const order=P.map((_,i)=>{
        const ranks=centres.map((c,k)=>({k,d:proximity(i,c)})).sort((a,b)=>a.d-b.d||a.k-b.k);
        return {i,ranks,regret:(ranks[1]?.d??ranks[0].d)-ranks[0].d};
-     }).sort((a,b)=>b.regret-a.regret||a.i-b.i);
-     for(const {i,ranks} of order){const k=(ranks.find(c=>used[c.k]+L[i]<=cap)??ranks[0]).k;own[i]=k;used[k]+=L[i];}
+     }).sort((a,b)=>heavy(b.i)-heavy(a.i)||b.regret-a.regret||a.i-b.i);
+     for(const {i,ranks} of order){const k=(ranks.find(c=>used[c.k]+L[i]<=cap(c.k))??ranks[0]).k;own[i]=k;used[k]+=L[i];}
      let changed=false;
      for(let k=0;k<centres.length;k++){
        const group=P.map((_,i)=>i).filter(i=>own[i]===k);if(!group.length)continue;
@@ -106,41 +119,60 @@ function build(plan:Plan,n:number):Slot[]{const {s}=plan;const c0=Math.cos(s.set
    }
  }else{
  const d2=(a:number[],b:number[])=>(a[0]-b[0])**2+(a[1]-b[1])**2;let first=0;for(let i=1;i<m;i++)if(d2(P[i],[0,0])>d2(P[first],[0,0]))first=i;const C:number[][]=[P[first]];const near=P.map(p=>d2(p,P[first]));while(C.length<Math.min(n,m)){let b=0;for(let i=1;i<m;i++)if(near[i]>near[b])b=i;C.push(P[b]);for(let i=0;i<m;i++)near[i]=Math.min(near[i],d2(P[i],P[b]));}
+ markShort(C.map(c=>P.indexOf(c)));
  // Stops with the clearest choice go first; a full neighbourhood sends the rest to the next closest. Centres then move to their stops.
- for(let it=0;it<12;it++){const used=new Float64Array(C.length);const order=P.map((p,i)=>{const ds=C.map(c=>d2(p,c)).sort((a,b)=>a-b);return {i,reg:(ds[1]??ds[0])-ds[0]}}).sort((a,b)=>b.reg-a.reg||a.i-b.i);for(const {i} of order){let best=-1,bd=Infinity,fb=0,fd=Infinity;for(let k=0;k<C.length;k++){const d=d2(P[i],C[k]);if(d<fd){fd=d;fb=k}if(used[k]+L[i]<=cap&&d<bd){bd=d;best=k}}const k=best>=0?best:fb;own[i]=k;used[k]+=L[i];}
+ for(let it=0;it<12;it++){const used=new Float64Array(C.length);const order=P.map((p,i)=>{const ds=C.map(c=>d2(p,c)).sort((a,b)=>a-b);return {i,reg:(ds[1]??ds[0])-ds[0]}}).sort((a,b)=>heavy(b.i)-heavy(a.i)||b.reg-a.reg||a.i-b.i);for(const {i} of order){let best=-1,bd=Infinity,fb=0,fd=Infinity;for(let k=0;k<C.length;k++){const d=d2(P[i],C[k]);if(d<fd){fd=d;fb=k}if(used[k]+L[i]<=cap(k)&&d<bd){bd=d;best=k}}const k=best>=0?best:fb;own[i]=k;used[k]+=L[i];}
   for(let k=0;k<C.length;k++){let x=0,y=0,c=0;for(let i=0;i<m;i++)if(own[i]===k){x+=P[i][0];y+=P[i][1];c++}if(c)C[k]=[x/c,y/c];}}
  }
  for(let i=0;i<m;i++)slots[own[i]].seq.push(i+1);for(const sl of slots)sl.seq=plan.sequence(sl.seq);return slots;}
-// Prefer the same neighbourhood on a re-plan, then the shortest trips. A pin
-// or an indivisible building may put a trip over its preferred duration.
-function chooseShortRoutes(slots:Slot[],plan:Plan,count:number){
-  if(!count)return;
-  const previous=new Set(plan.s.routes.filter(r=>r.short&&!r.locked).flatMap(r=>r.ids));
-  const ranked=slots.filter(sl=>sl.seq.length).map(sl=>({
-    sl,minutes:plan.dur(sl.seq),
-    overlap:sl.seq.flatMap(x=>plan.nodes[x-1].ids).filter(id=>previous.has(id)).length,
-  })).sort((a,b)=>b.overlap-a.overlap||a.minutes-b.minutes);
-  for(const {sl} of ranked.slice(0,count))sl.short=true;
+// Reserve a standard trip for a single building that consumes at least
+// 90% of the target on its own. Never separate a pinned group or take
+// the only available slot for the rest of the roster.
+function build(plan:Plan,n:number,shorts:number){
+  const pins=new Map<number,number>();
+  for(const {pin} of plan.nodes)if(pin!==null)pins.set(pin,(pins.get(pin)??0)+1);
+  const candidates=plan.nodes.map((node,i)=>({node,i,minutes:plan.dur([i+1])}))
+    .filter(({node,minutes})=>node.ids.length>1&&minutes>=.9*Math.min(plan.limit,plan.s.settings.target)
+      &&(node.pin===null||pins.get(node.pin)===1))
+    .sort((a,b)=>b.minutes-a.minutes);
+  const reserve=new Set<number>();
+  for(const {node,i} of candidates){
+    const free=n-reserve.size-1;
+    if(free<shorts||free<pins.size-Number(node.pin!==null)||(!free&&plan.nodes.length>n))continue;
+    reserve.add(i);
+    if(node.pin!==null)pins.delete(node.pin);
+  }
+  if(!reserve.size)return cluster(plan,n,shorts);
+  const indexes=plan.nodes.map((_,i)=>i).filter(i=>!reserve.has(i));
+  const sub=new Plan(indexes.map(i=>plan.nodes[i]),plan.s,plan.limit);
+  const slots=cluster(sub,n-reserve.size,shorts);
+  for(const sl of slots)sl.seq=sl.seq.map(x=>indexes[x-1]+1);
+  for(const i of reserve)slots.push({seq:[i+1],fixed:plan.nodes[i].pin,dedicated:true});
+  return slots;
 }
-// Once the standard share reaches the target, rigidly pricing every
-// minute over target can turn short trips into full trips. Give high
-// priority to the last few minutes before the cutoff instead.
+
+// Price a short route against half of the actual standard workload.
+// Pricing both types against one cutoff can turn a short trip into a
+// full trip just to save a few minutes on each of its neighbours.
 function workload(plan:Plan,slots:Slot[],times:number[]){
   const shares=slots.reduce((n,sl)=>n+(!sl.seq.length?0:sl.short ? .5 : 1),0)||1;
   const mean=times.reduce((a,b)=>a+b,0)/shares;
   const target=plan.s.settings.target;
-  // Reserve at most half of the target-to-limit margin (up to 7 min)
-  // for uncertainty in the offline road estimates. This is a soft cost.
   const buffer=Math.min(7,Math.max(0,(plan.limit-target)/2));
-  const tight=slots.some(sl=>sl.short)&&mean>target-buffer;
+  const mixed=slots.some(sl=>sl.short);
+  const tight=mixed&&mean>target-buffer;
+  const margin=Math.max(0,Math.min(1,(plan.limit-mean)/Math.max(1,buffer)));
   function cost(slot:Slot,u:number){
     if(!u)return 0;
     const balance=u-(slot.short?mean/2:mean);
-    const excess=Math.max(0,u-target);
-    const risk=Math.max(0,u-plan.limit+buffer);
-    const weight=tight&&slot.short ? .14 : .05;
-    return 1e4*Math.max(0,u-plan.limit)+weight*balance**2+
-      (tight ? .35*excess**2+8*risk**2 : 50*excess**2)+u;
+    if(mixed){
+      // Above capacity the expected share moves with the workload.
+      // Still discourage outliers beyond that share.
+      const risk=Math.max(0,u-Math.max(mean,plan.limit-buffer));
+      return u+(slot.short ? .35 : .10)*balance**2+2*margin*risk**2;
+    }
+    if(mean>=plan.limit)return .10*balance**2+u;
+    return 1e4*Math.max(0,u-plan.limit)+.05*balance**2+50*Math.max(0,u-target)**2+u;
   }
   return {tight,cost};
 }
@@ -236,43 +268,82 @@ function exchangeBuildings(plan:Plan,slots:Slot[],mode:'balance'|'shorten'){
     if(!changed)break;
   }
 }
-function eject(plan:Plan,slots:Slot[]){
-  const out:number[]=[];
-  for(const sl of slots){
-    while(sl.seq.length){
-      // Don't give up a building if a better order fits the same team.
-      // When service and parking alone exceed the limit, no order can fit.
-      if(plan.work(sl.seq)+sl.seq.length*plan.s.settings.parking<=plan.limit){
-        sl.seq=plan.finishOrder(sl.seq);
-        if(plan.dur(sl.seq)<=plan.limit+1e-9)break;
+// Fast preflight before the road worker runs. Approximate compact trips
+// with a nearest-neighbour sweep and the configured speed and circuity.
+// Count only the opening wait that remains after the first drive and park.
+export function fleetEstimate(s:Season){
+  const st={...s.settings,travelMode:undefined};
+  const fixed=s.routes.filter(r=>r.locked||r.kind!=='normal');
+  const taken=new Set(fixed.flatMap(r=>r.ids));
+  const free=Math.max(0,st.fleet-fixed.filter(r=>r.kind==='normal').length);
+  const shorts=Math.max(0,(st.shortRoutes??0)-fixed.filter(r=>r.kind==='normal'&&r.short).length);
+  const nodes=nodesFor(s.families.filter(f=>routeReady(f)&&addressReady(f)&&
+    !outOfArea(f,st)&&!taken.has(f.id)),s,new Map());
+  const service=nodes.reduce((sum,n)=>sum+n.svc,0),parking=nodes.length*st.parking;
+  const opening=firstVisitDelay(st),limit=limitOf(s),shares=free-shorts/2;
+  const travel=(a:Point,b:Point)=>leg(a,b,st,false).min;
+  const solo=nodes.map(n=>n.svc+Math.max(opening,travel(st,n)+st.parking)+travel(n,st));
+  const pending=[...nodes];
+  const scale=Math.cos(st.lat*Math.PI/180);
+  let driving=0,waiting=0,returnTravel=0,outbound=0;
+  const trips=Math.min(nodes.length,Math.max(1,free));
+  for(let i=0;i<trips;i++){
+    let prev:Point=st;
+    const left=trips-i,short=Math.min(left,shorts);
+    const count=Math.min(pending.length-left+1,Math.max(1,Math.round(pending.length*(left===short ? .5 : 1)/(left-short/2))));
+    for(let j=0;j<count;j++){
+      let best=0,distance=j?Infinity:-Infinity;
+      for(let k=0;k<pending.length;k++){
+        const d=(prev.lat-pending[k].lat)**2+((prev.lon-pending[k].lon)*scale)**2;
+        if(j?d<distance:d>distance){best=k;distance=d;}
       }
-      let best=-1,gain=-Infinity;
-      sl.seq.forEach((x,i)=>{
-        if(plan.nodes[x-1].pin!==null)return;
-        const a=i?sl.seq[i-1]:0,b=i<sl.seq.length-1?sl.seq[i+1]:0;
-        const g=plan.t(a,x)+plan.t(x,b)-plan.t(a,b)+plan.svc[x];
-        if(g>gain){gain=g;best=i;}
-      });
-      if(best<0)throw Error('Pinned stops exceed the route limit. Adjust the limit or unpin a building before replanning.');
-      out.push(...sl.seq.splice(best,1));
+      const [next]=pending.splice(best,1),minutes=travel(prev,next);
+      if(!j){waiting+=Math.max(0,opening-minutes-st.parking);outbound+=minutes;}
+      driving+=minutes;prev=next;
+    }
+    returnTravel+=travel(prev,st);
+  }
+  const total=service+parking+driving+waiting+returnTravel;
+  const perTrip=(waiting+outbound+returnTravel)/Math.max(1,trips);
+  const overtime=Math.max(0,total-limit*shares);
+  const extra=limit>perTrip?Math.ceil(overtime/(limit-perTrip)):0;
+  return {extra,service,parking,driving,waiting,returnTravel,total,overtime,buildings:nodes.length,
+    oversized:solo.filter(t=>t>limit).length};
+}
+
+function validatePlan(s:Season,routes:Route[]){
+  const problem=assignmentErrors(s,routes)[0];
+  if(problem)throw Error(problem);
+  const giftProblem=fulfillmentAudit({...s,routes}).errors[0];
+  if(giftProblem)throw Error(giftProblem);
+  const assigned=new Map<string,Route>();
+  for(const r of routes)for(const id of r.ids)assigned.set(id,r);
+  for(const f of s.families){
+    const route=assigned.get(f.id);
+    if(route&&notReady(f))throw Error('Family #'+f.id+' is on hold in Airtable. Update the route before continuing.');
+    if(route&&(f.mode==='pickup'||f.status==='cancelled'))
+      throw Error('Family #'+f.id+' is no longer a delivery. Update the route before continuing.');
+    if(routeReady(f)&&addressReady(f)&&!outOfArea(f,s.settings)&&!route)
+      throw Error('Missing route for family #'+f.id+'. Plan again before continuing.');
+  }
+  for(const old of s.routes){
+    for(const id of old.pinned){
+      if(assigned.has(id)&&assigned.get(id)!.number!==old.number)
+        throw Error('Conflicting pins for one building. Unpin it before planning again.');
     }
   }
-  const left:number[]=[],changed=new Set<Slot>();
-  for(const v of out){
-    let best:{sl:Slot;pos:number;d:number}|null=null;
-    for(const sl of slots){
-      const before=plan.dur(sl.seq);
-      for(let pos=0;pos<=sl.seq.length;pos++){
-        const trial=[...sl.seq.slice(0,pos),v,...sl.seq.slice(pos)];
-        const d=plan.dur(trial);
-        if(d<=plan.limit&&(!best||d-before<best.d))best={sl,pos,d:d-before};
-      }
-    }
-    if(best){best.sl.seq.splice(best.pos,0,v);changed.add(best.sl);}
-    else left.push(v);
+}
+
+// Pinning or several identical map points can leave empty clusters. Fill
+// them from whole movable buildings before allocating the short routes.
+function fillSlots(plan:Plan,slots:Slot[]){
+  for(const empty of slots.filter(sl=>!sl.seq.length)){
+    const donors=slots.filter(sl=>sl.seq.length>1&&sl.seq.some(x=>plan.nodes[x-1].pin===null));
+    if(!donors.length)break;
+    const donor=donors.sort((a,b)=>plan.dur(b.seq)-plan.dur(a.seq))[0];
+    const i=donor.seq.findIndex(x=>plan.nodes[x-1].pin===null);
+    empty.seq=donor.seq.splice(i,1);
   }
-  for(const sl of changed)sl.seq=plan.finishOrder(sl.seq);
-  return left;
 }
 export function metrics(routes:Route[],s:Season):Metrics{const stats=routes.map(r=>({r,st:routeStats(r,s)}));const normal=stats.filter(x=>x.r.kind==='normal'&&x.r.ids.length).map(x=>x.st.total);const longest=Math.max(0,...normal),shortest=normal.length?Math.min(...normal):0;return {longest,shortest,spread:longest-shortest,over:stats.filter(x=>x.st.total>s.settings.target).length,miles:stats.reduce((a,x)=>a+x.st.miles,0),finish:Math.max(0,...stats.map(x=>x.st.finish))};}
 export function solve(s:Season,opts:{fleet?:number;passes?:number}={}):SolveResult{if(s.frozen)throw Error('Unfreeze the season before solving.');if(!(limitOf(s)>0))throw Error('Allow more than 15 minutes for the delivery window.');const fixed:Route[]=s.routes.filter(r=>r.locked||r.kind!=='normal').map(r=>structuredClone(r));const taken=new Set(fixed.flatMap(r=>r.ids));const pins=new Map<string,number>();for(const r of s.routes)if(!r.locked&&r.kind==='normal')for(const id of r.pinned)pins.set(id,r.number);const all=s.families.filter(f=>routeReady(f)&&addressReady(f)&&!taken.has(f.id));const away=all.filter(f=>outOfArea(f,s.settings));const pool=all.filter(f=>!outOfArea(f,s.settings));const nodes=nodesFor(pool,s,pins);const plan=new Plan(nodes,s,limitOf(s));const fixedNormal=fixed.filter(r=>r.kind==='normal').length;
@@ -282,17 +353,31 @@ export function solve(s:Season,opts:{fleet?:number;passes?:number}={}):SolveResu
  const remaining=requested-lockedShort;
  if(!Number.isInteger(requested)||remaining<0||(!auto&&requested>0&&remaining>(opts.fleet??s.settings.fleet)-fixedNormal))
    throw Error('Check the route counts. Leave room for all locked standard and short routes.');
- const run=(n:number)=>{const slots=build(plan,n);const pinNums=[...new Set(nodes.map(x=>x.pin).filter((x):x is number=>x!==null))].sort((a,b)=>a-b);for(const P of pinNums){const prev=s.routes.find(r=>r.number===P);let best:Slot|undefined,score=-1;for(const sl of slots){if(sl.fixed!==null)continue;const sc=sl.seq.reduce((a,x)=>a+(plan.nodes[x-1].pin===P?100:0)+plan.nodes[x-1].ids.filter(id=>prev?.ids.includes(id)).length,0);if(sc>score){score=sc;best=sl;}}if(!best){best={seq:[],fixed:null};slots.push(best);}best.fixed=P;}for(const sl of slots)for(const x of [...sl.seq]){const P=plan.nodes[x-1].pin;if(P!==null&&sl.fixed!==P){sl.seq.splice(sl.seq.indexOf(x),1);const to=slots.find(t=>t.fixed===P)!;to.seq.push(x);}}for(const sl of slots)sl.seq=plan.sequence(sl.seq);
- chooseShortRoutes(slots,plan,remaining);
- improve(plan,slots,opts.passes??60);
- // Trade neighbouring runs before ejecting stops. Never discard a whole
- // building when a two-for-one exchange can free up the necessary time.
+ const run=(n:number)=>{const slots=build(plan,n,remaining);const pinNums=[...new Set(nodes.map(x=>x.pin).filter((x):x is number=>x!==null))].sort((a,b)=>a-b);for(const P of pinNums){if(slots.some(sl=>sl.fixed===P))continue;const prev=s.routes.find(r=>r.number===P);let best:Slot|undefined,score=-1;for(const sl of slots){if(sl.fixed!==null||sl.dedicated)continue;const sc=sl.seq.reduce((a,x)=>a+(plan.nodes[x-1].pin===P?100:0)+plan.nodes[x-1].ids.filter(id=>prev?.ids.includes(id)).length,0);if(sc>score){score=sc;best=sl;}}if(!best)throw Error('More pinned routes than available routes. Unpin a building or increase the count.');best.fixed=P;}for(const sl of slots)for(const x of [...sl.seq]){const P=plan.nodes[x-1].pin;if(P!==null&&sl.fixed!==P){sl.seq.splice(sl.seq.indexOf(x),1);const to=slots.find(t=>t.fixed===P)!;to.seq.push(x);}}for(const sl of slots)sl.seq=plan.sequence(sl.seq);
+ const flexible=slots.filter(sl=>!sl.dedicated);
+ if(remaining)fillSlots(plan,flexible);
+ improve(plan,flexible,opts.passes??60);
+ // Trade neighbouring runs while preserving each building.
  if(remaining&&s.settings.travelMode==='roads'&&opts.passes!==0){
-   exchangeBuildings(plan,slots,'balance');
+   exchangeBuildings(plan,flexible,'balance');
  }
- const left=eject(plan,slots);verify(plan,slots,left);return {slots,left};};const lower=Math.max(1,Math.ceil(nodes.reduce((a,x)=>a+x.svc,0)/plan.limit));let n=auto?lower:Math.max(1,(opts.fleet??s.settings.fleet)-fixedNormal);let out=run(n);if(auto){while(out.left.length&&n<150){n++;out=run(n);}}
- // Only after coverage is settled. Fixed routes are outside these slots.
- if(s.settings.travelMode==='roads'&&!out.left.length&&opts.passes!==0)exchangeBuildings(plan,out.slots.filter(sl=>!sl.short),'shorten');
+ for(const sl of slots)sl.seq=plan.finishOrder(sl.seq);
+ return {slots};
+ };
+ const available=(opts.fleet??s.settings.fleet)-fixedNormal;
+ if(!auto&&(available<0||(!available&&nodes.length)))
+   throw Error('Unlock a route to place the remaining families or increase the route count.');
+ const pinCount=new Set(nodes.map(node=>node.pin).filter(pin=>pin!==null)).size;
+ const lower=Math.ceil(nodes.reduce((a,x)=>a+x.svc+s.settings.parking,0)/plan.limit);
+ let n=auto?Math.max(pinCount,Math.min(nodes.length,150,lower)):available;
+ let out=run(n);
+ // Auto mode may try more teams, but an indivisible building or pinned
+ // group cannot benefit from another team once it is on its own.
+ while(auto&&n<Math.min(nodes.length,150)&&out.slots.some(sl=>
+   sl.seq.length>1&&sl.seq.some(x=>plan.nodes[x-1].pin===null)&&plan.dur(sl.seq)>plan.limit+1e-6)){
+   out=run(++n);
+ }
+ if(s.settings.travelMode==='roads'&&opts.passes!==0)exchangeBuildings(plan,out.slots.filter(sl=>!sl.short&&!sl.dedicated),'shorten');
  // Give a fresh plan consecutive standard routes followed by the short ones.
  if(remaining&&!s.routes.length)out.slots.sort((a,b)=>Number(!!a.short)-Number(!!b.short));
  // Stable numbers (R-RTE-7): keep each route's number when it keeps most of its families.
@@ -345,10 +430,10 @@ export function solve(s:Season,opts:{fleet?:number;passes?:number}={}):SolveResu
  if(requested&&!auto&&(routes.filter(r=>r.short).length!==requested ||
     routes.filter(r=>r.kind==='normal').length!==(opts.fleet??s.settings.fleet)))
    throw Error('Could not fill every standard and short route. Check the number of buildings, route counts and pins.');
- for(const r of routes)retainRoadRoute(r,s);const unserved=out.left.flatMap(x=>plan.nodes[x-1].ids);return {routes,unserved,outOfArea:away.map(f=>f.id),metrics:metrics(routes,s),feasible:!unserved.length,fleet:n+fixedNormal};}
-// The plan times a building as one point, but routeStats (and the print check) follow each family's own pin.
-// When units of one building are pinned apart, re-check with routeStats and shed the building that saves most.
-function verify(plan:Plan,slots:Slot[],left:number[]){const {s}=plan;const total=(seq:number[])=>routeStats({ids:seq.flatMap(x=>plan.nodes[x-1].ids)} as Route,s).total;for(const sl of slots){while(sl.seq.length&&total(sl.seq)>plan.limit+1e-6){let best=-1,bestT=Infinity;sl.seq.forEach((x,i)=>{if(plan.nodes[x-1].pin!==null)return;const t=total(sl.seq.filter((__,j)=>j!==i));if(t<bestT){bestT=t;best=i;}});if(best<0)throw Error('Pinned stops exceed the route limit.');left.push(sl.seq.splice(best,1)[0]);}}}
+ validatePlan(s,routes);
+ for(const r of routes)retainRoadRoute(r,s);
+ return {routes,unserved:[],outOfArea:away.map(f=>f.id),metrics:metrics(routes,s),feasible:true,fleet:n+fixedNormal};
+}
 function familyPlan(s:Season,ids:string[]){const fams=ids.map(id=>family(s,id)).filter((f):f is Family=>!!f&&addressReady(f));return new Plan(nodesFor(fams,s,new Map()),s,limitOf(s));}
 // R-RTE-6: re-optimize the order within one route only.
 export function resequence(s:Season,number:number,reason:string){const r=s.routes.find(r=>r.number===number);if(!r)throw Error('Route not found.');if(r.locked)throw Error('Unlock the route first.');if(needsReason(s,[number])&&!reason.trim())throw Error(reasonRequired);const plan=familyPlan(s,r.ids);const missing=r.ids.filter(id=>!plan.nodes.some(x=>x.ids.includes(id)));const current=plan.nodes.map((_,i)=>i+1);
@@ -362,8 +447,49 @@ export function resequence(s:Season,number:number,reason:string){const r=s.route
  audit(s,`Route ${number}`,'re-sequenced',before,r.ids.join(','),reason);
  return true;
 }
-// R-RTE-8: cheapest feasible insertion into unlocked normal routes; never touches locked routes.
-export function insertNew(s:Season,reason:string){const routed=new Set(s.routes.flatMap(r=>r.ids));const todo=s.families.filter(f=>routeReady(f)&&addressReady(f)&&!routed.has(f.id)&&!outOfArea(f,s.settings));const limit=limitOf(s);const inserted:{id:string;route:number}[]=[],failed:string[]=[];const groups=new Map<string,Family[]>();for(const f of todo)groups.set(building(f),[...(groups.get(building(f))||[]),f]);for(const g of groups.values()){const ids=g.map(f=>f.id);const home=s.routes.find(r=>r.ids.some(id=>{const o=family(s,id);return o&&building(o)===building(g[0])}));const candidates=home?[home]:s.routes.filter(r=>!r.locked&&!r.short&&r.kind==='normal');let best:{r:Route;pos:number;cost:number}|null=null;for(const r of candidates){if(r.locked)continue;const before=routeStats(home?r:{...r,road:undefined},s).total;const positions=home?[r.ids.findLastIndex(id=>building(family(s,id)!)===building(g[0]))+1]:Array.from({length:r.ids.length+1},(_,i)=>i).filter(i=>!(i>0&&i<r.ids.length&&building(family(s,r.ids[i-1])!)===building(family(s,r.ids[i])!)));for(const pos of positions){const trial={...r,ids:[...r.ids.slice(0,pos),...ids,...r.ids.slice(pos)]};const t=routeStats(trial,s).total;if(t>limit)continue;const cost=t-before+Math.max(0,t-s.settings.target)*4;if(!best||cost<best.cost)best={r,pos,cost};}}if(best){if(needsReason(s,[best.r.number])&&!reason.trim())throw Error(reasonRequired);best.r.ids.splice(best.pos,0,...ids);ids.forEach(id=>{inserted.push({id,route:best!.r.number});audit(s,id,'route','Unrouted',best!.r.label,reason||'added_late');});}else failed.push(...ids);}let suggestion='';if(failed.length){const f=family(s,failed[0])!;const near=s.routes.filter(r=>!r.locked&&r.kind==='normal').map(r=>({r,st:routeStats(r,s)})).sort((a,b)=>Math.min(...a.st.stops.map(x=>Math.hypot(x.f.lat!-f.lat!,x.f.lon!-f.lon!)))-Math.min(...b.st.stops.map(x=>Math.hypot(x.f.lat!-f.lat!,x.f.lon!-f.lon!))))[0];suggestion=near?`No route has room; the closest, ${near.r.label}, already runs ${duration(near.st.total)}. Add a route and re-plan.`:'No route has room. Add a route and re-plan.';}return {inserted,failed,suggestion};}
+// Insert late arrivals by building. Only a lock or the absence of a
+// destination may prevent insertion. Prefer standard routes for new stops.
+export function insertNew(s:Season,reason:string){
+  const routed=new Set(s.routes.flatMap(r=>r.ids));
+  const todo=s.families.filter(f=>routeReady(f)&&addressReady(f)&&!routed.has(f.id)&&!outOfArea(f,s.settings));
+  const inserted:{id:string;route:number}[]=[],failed:string[]=[];
+  const open=s.routes.filter(r=>!r.locked&&r.kind==='normal');
+  const standard=open.filter(r=>!r.short);
+  const protectedTrips=new Set(standard.filter(r=>{
+    if(r.ids.length<2)return false;
+    const st=routeStats(r,s);
+    return st.places===1&&st.total>=.9*Math.min(limitOf(s),s.settings.target);
+  }));
+  const flexible=standard.filter(r=>!protectedTrips.has(r));
+  const key=(id:string)=>building(family(s,id)!);
+  for(const {ids} of nodesFor(todo,s,new Map()).sort((a,b)=>b.svc-a.svc)){
+    const home=s.routes.find(r=>r.ids.some(id=>key(id)===key(ids[0])));
+    const candidates=home?[home]:flexible.length?flexible:standard.length?standard:open;
+    let best:{r:Route;pos:number;cost:number}|undefined;
+    for(const r of candidates){
+      if(r.locked)continue;
+      const before=routeStats(home?r:{...r,road:undefined},s).total;
+      const positions=home?[r.ids.findLastIndex(id=>key(id)===key(ids[0]))+1]:
+        Array.from({length:r.ids.length+1},(_,i)=>i).filter(i=>!i||i===r.ids.length||key(r.ids[i-1])!==key(r.ids[i]));
+      for(const pos of positions){
+        const trial={...r,ids:[...r.ids.slice(0,pos),...ids,...r.ids.slice(pos)]};
+        const t=routeStats(trial,s).total;
+        const cost=t-before+Math.max(0,t-s.settings.target)*4;
+        if(!best||cost<best.cost)best={r,pos,cost};
+      }
+    }
+    if(!best){failed.push(...ids);continue;}
+    const {r,pos}=best;
+    if(needsReason(s,[r.number])&&!reason.trim())throw Error(reasonRequired);
+    r.ids.splice(pos,0,...ids);
+    for(const id of ids){
+      inserted.push({id,route:r.number});
+      audit(s,id,'route','Unrouted',r.label,reason||'added_late');
+    }
+  }
+  const suggestion=failed.length?'Unlock the route serving this building or plan a route for the remaining families.':'';
+  return {inserted,failed,suggestion};
+}
 export function demo(count=96){const s=demoSeason(count);s.routes=solve(s).routes;return s;}
 // D5 / LR-6: what a solve changed, so the change log explains a rerun without storing whole plans.
 export function planChanges(before:Route[],after:Route[]){const was=new Map<string,number>(),now=new Map<string,number>();for(const r of before)for(const id of r.ids)was.set(id,r.number);for(const r of after)for(const id of r.ids)now.set(id,r.number);const added=[...now.keys()].filter(id=>!was.has(id)),removed=[...was.keys()].filter(id=>!now.has(id)),moved=[...now.keys()].filter(id=>was.has(id)&&was.get(id)!==now.get(id));return {added,removed,moved};}
@@ -371,5 +497,10 @@ export function planChanges(before:Route[],after:Route[]){const was=new Map<stri
 // The planner's message after a plan. On the first plan nobody had a route, so it says how many families were routed.
 // S01 C3, C10: "spread" wasn't understood, so the message names the shortest route; and it says how many home deliveries
 // are still waiting on an address, which the old "322 families routed" left out.
-export function planMessage(o:{routes:number;longest:number;shortest?:number;spread:number;unserved:number;outOfArea:number;moved:number;first:boolean;waiting?:number}){const w=o.waiting??0;return [o.unserved?`${plural(o.unserved,'family','families')} could not fit within the hard limit. Add routes first. If needed, extend the delivery window and hard limit in Route timing, up to 8:45 PM.`:`${plural(o.routes,'route','routes')} planned. Longest ${duration(o.longest)}, shortest ${duration(o.shortest??Math.max(0,o.longest-o.spread))}. ${o.first?`${plural(o.moved,'family','families')} routed.`:`${o.moved} ${o.moved===1?'family':'families'} changed route.`}`,w?`${w===1?'1 home delivery isn’t routed yet: it’s':`${w} home deliveries aren’t routed yet: they’re`} waiting on an address in Import.`:'',o.outOfArea?`${o.outOfArea} out-of-area families were left for special delivery or a special route.`:''].filter(Boolean).join(' ');}
-export function applySolve(d:Season,result:SolveResult,reason:string){const c=planChanges(d.routes,result.routes);d.routes=result.routes;if(result.routes.some(r=>r.road))d.settings.travelMode='roads';/* Hope's Routes recording: “As few as fit” used to write the draft's team count over the one typed (44 became 28). The route list says what the draft needs. */const routedIds=new Set(d.routes.flatMap(r=>r.ids));d.families.forEach(f=>{if(routedIds.has(f.id)&&['new','verified'].includes(f.status))f.status='routed'});const n=c.added.length+c.removed.length+c.moved.length;const st=d.settings;const count=d.routes.filter(r=>r.kind==='normal').length;const what=n?`${c.added.length} added, ${c.removed.length} removed, ${c.moved.length} moved to another route`:'0 families changed route';audit(d,'Season','route solve',null,`${what} · ${count} routes · ${d.routes.filter(r=>r.short).length} short · limit ${duration(limitOf(d))} · base ${st.base} · parking ${st.parking} · longest ${duration(result.metrics.longest)} · spread ${Math.round(result.metrics.spread)} min`,reason);return c;}
+export function planMessage(o:{routes:number;longest:number;shortest?:number;spread:number;unserved:number;outOfArea:number;moved:number;first:boolean;waiting?:number}){const w=o.waiting??0;return [o.unserved?`${plural(o.unserved,'family','families')} still need a route. Check locks and plan again.`:`${plural(o.routes,'route','routes')} planned. Longest ${duration(o.longest)}, shortest ${duration(o.shortest??Math.max(0,o.longest-o.spread))}. ${o.first?`${plural(o.moved,'family','families')} routed.`:`${o.moved} ${o.moved===1?'family':'families'} changed route.`}`,w?`${w===1?'1 home delivery isn’t routed yet: it’s':`${w} home deliveries aren’t routed yet: they’re`} waiting on an address in Import.`:'',o.outOfArea?`${o.outOfArea} out-of-area families were left for special delivery or a special route.`:''].filter(Boolean).join(' ');}
+export function applySolve(d:Season,result:SolveResult,reason:string){validatePlan(d,result.routes);
+ const normal=result.routes.filter(r=>r.kind==='normal');
+ if(d.settings.fleetMode==='fixed'&&d.settings.shortRoutes&&
+   (normal.length!==d.settings.fleet||normal.filter(r=>r.short).length!==d.settings.shortRoutes))
+   throw Error('The standard and short route counts changed. Plan again before continuing.');
+ const c=planChanges(d.routes,result.routes);d.routes=result.routes;if(result.routes.some(r=>r.road))d.settings.travelMode='roads';/* Hope's Routes recording: “As few as fit” used to write the draft's team count over the one typed (44 became 28). The route list says what the draft needs. */const routedIds=new Set(d.routes.flatMap(r=>r.ids));d.families.forEach(f=>{if(routedIds.has(f.id)&&['new','verified'].includes(f.status))f.status='routed'});const n=c.added.length+c.removed.length+c.moved.length;const st=d.settings;const count=d.routes.filter(r=>r.kind==='normal').length;const what=n?`${c.added.length} added, ${c.removed.length} removed, ${c.moved.length} moved to another route`:'0 families changed route';audit(d,'Season','route solve',null,`${what} · ${count} routes · ${d.routes.filter(r=>r.short).length} short · limit ${duration(limitOf(d))} · base ${st.base} · parking ${st.parking} · longest ${duration(result.metrics.longest)} · spread ${Math.round(result.metrics.spread)} min`,reason);return c;}

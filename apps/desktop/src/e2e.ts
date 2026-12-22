@@ -28,3 +28,16 @@ export function plannerSeason(){
   });
   return s;
 }
+
+// Exercise all three packing batches, one overlap and an Airtable hold.
+export function packingSeason(){
+ const s=demoSeason(36);
+ s.settings.fleet=4;s.settings.shortRoutes=1;
+ s.families.forEach((f,i)=>{
+  f.status='verified';f.geo='manual';
+  f.raw={Priority:String(i%3+1),'Toy Tag':i===1?'checked':'','No Toys':i===2?'checked':'','Special Purchase':i===0||i===3?'checked':''};
+  for(const c of f.children)c.state='approved';
+ });
+ s.families[10].airtableFlags='Possible duplicate';
+ return s;
+}

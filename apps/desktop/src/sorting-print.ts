@@ -1,6 +1,6 @@
 import {PARENT_NOTES,pdfText} from './merge';
 import {Doc,W,M,CW,BOTTOM,GREEN} from './print-document';
-import {qaColumns,toyCategories,type packingList,type qaRoster} from './sorting';
+import {qaColumns,sortingCategories,type packingList,type qaRoster} from './sorting';
 
 const ink='#161c19',rule='#b9c8bd';
 const right=W-M;
@@ -21,7 +21,7 @@ function line(doc:Doc,y:number,x=M,width=CW,color=rule){
 export function printToyCategories(doc:Doc){
   doc.newPage();
   const {pdf}=doc;
-  const red='#b72539',green='#095749',margin=48,top=118,rowHeight=(748-top)/toyCategories.length;
+  const red='#b72539',green='#095749',margin=48,top=118,rowHeight=(748-top)/sortingCategories.length;
   pdf.setProperties({title:'Toy categories | Operation Santa'});
   write(doc,margin,50,'OPERATION SANTA',11,true,red);
   write(doc,margin-2,97,'Toy categories',38,true,green);
@@ -33,13 +33,13 @@ export function printToyCategories(doc:Doc){
   }
   const border=(y:number)=>pdf.setDrawColor(green).setLineWidth(2).line(margin,y,W-margin,y);
   border(top);
-  toyCategories.forEach((name,i)=>{
+  sortingCategories.forEach((name,i)=>{
     const y=top+i*rowHeight;
     if(i)line(doc,y,margin,W-2*margin);
     write(doc,margin+5,y+rowHeight/2+5,String(i+1).padStart(2,'0'),14,true,green);
     write(doc,margin+52,y+rowHeight/2+7,name,20,true);
   });
-  border(top+toyCategories.length*rowHeight);
+  border(top+sortingCategories.length*rowHeight);
   return pdf.output('arraybuffer');
 }
 function box(doc:Doc,x:number,y:number){
@@ -61,9 +61,9 @@ function step(doc:Doc,n:number,title:string){
   doc.y=y+8;
 }
 
-export async function printWishList(doc:Doc,list:List,title:string,pickup:boolean){
+export async function printWishList(doc:Doc,list:List,title:string,pickup:boolean,pull?:string,controlList=false){
   const {id,uploads}=list;
-  const day=pickup?'DAY 1 / PICKUP FAMILIES':'DAY 2 / TOY SORTING';
+  const day=pickup?'DAY 1 / PICKUP FAMILIES':pull?'DAY 2 / SPECIAL PULL':'DAY 2 / TOY SORTING';
   function page(label:string,detail=list.summary){
     doc.newPage();
     doc.small('OPERATION SANTA / '+day);
@@ -76,7 +76,7 @@ export async function printWishList(doc:Doc,list:List,title:string,pickup:boolea
     line(doc,161,M,CW,GREEN);
     doc.y=179;
   }
-  const heading=list.priorityLabel?'Wish list · '+list.priorityLabel:'Wish list';
+  const heading=pull?pull:list.priorityLabel?'Wish list · '+list.priorityLabel:'Wish list';
   function space(h:number){
     if(doc.y+h<=BOTTOM)return false;
     page(heading+' (continued)');
@@ -97,7 +97,7 @@ export async function printWishList(doc:Doc,list:List,title:string,pickup:boolea
     doc.y+=12;
   }
   space(146);
-  step(doc,2,'Pack the toys');
+  step(doc,2,pull&&pull!=='Special Purchase'?'Check every child':'Pack the toys');
   doc.text(list.packing,12,{gap:18});
   const xs=list.toysPerChild===2?[78,165,220,357,501]:[78,165,220,501];
   function familyHeading(){
@@ -127,7 +127,7 @@ export async function printWishList(doc:Doc,list:List,title:string,pickup:boolea
   doc.text(list.stick,12,{gap:3});
   doc.text(list.bring,11,{gap:12});
   const questions=list.questions.flatMap(q=>wrap(doc,q,CW,10));
-  const qaHeight=30;
+  const qaHeight=controlList?0:30;
   if(questions.length*15+qaHeight+8<=BOTTOM-179){
     space(questions.length*15+qaHeight+8);
     doc.y=Math.max(doc.y,BOTTOM-qaHeight-questions.length*15-20);
@@ -137,12 +137,14 @@ export async function printWishList(doc:Doc,list:List,title:string,pickup:boolea
     write(doc,M,doc.y+10,ln,10,false,'#424c46');
     doc.y+=15;
   }
-  doc.y+=8;
-  space(qaHeight);
-  line(doc,doc.y);
-  write(doc,M,doc.y+20,'QA initials',11,true,GREEN);
-  line(doc,doc.y+22,M+84,110,ink);
-  doc.y+=qaHeight;
+  if(!controlList){
+    doc.y+=8;
+    space(qaHeight);
+    line(doc,doc.y);
+    write(doc,M,doc.y+20,'QA initials',11,true,GREEN);
+    line(doc,doc.y+22,M+84,110,ink);
+    doc.y+=qaHeight;
+  }
 
   // Only the attached pages follow the checklist. Never duplicate the typed signup response.
   const wishPages=doc.pages-first+1;

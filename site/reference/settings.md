@@ -81,6 +81,6 @@ The Airtable token isn't a season setting; it's saved on the right under "Airtab
 
 | Message | Fix |
 |---|---|
-| Target must be below the hard limit, and the limit must leave 15 minutes before the window ends. | Lower the target or the limit, or move the window's end later. Both are in the Route planner's **Route timing**. |
+| Set the target at or below the overtime threshold. Leave 15 minutes before the window ends. | Lower the target or the limit, or move the window's end later. Both are in the Route planner's **Route timing**. |
 | Google Maps links hold 1 to 9 stops. | Set Advanced ▸ "Stops per Google Maps link" between 1 and 9. |
 | Base time, speed and multiplier must be above zero. | Fix whichever is 0 or blank (minutes at the door, speed and multiplier are in the Route planner's **Route timing**). |

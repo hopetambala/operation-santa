@@ -1,5 +1,5 @@
 import {additionalInformation,pdfText,rudolphLabel} from './merge';
-import {plural,paperEntryId,type Child,type Family,type Route,type Season,held,notReady,needsLook,letterOf,routeStats,printedStopLabels} from './model';
+import {dispatchRosterErrors,resolutionScope,saveResolution,plural,paperEntryId,type Child,type Family,type Route,type Season,held,notReady,needsLook,letterOf,routeStats,printedStopLabels} from './model';
 
 // CSV, workbook and Airtable sync all preserve the source columns in raw.
 // Older seasons can use a Priority field even if it predates this feature.
@@ -11,12 +11,14 @@ export type Batch='pickup'|Group|'assigned';
 export type Output='volunteers'|'letters'|'demand'|'qa'|'categories';
 
 export function priority(f:Family):Group {
-  const keys=Object.keys(f.raw).filter(k=>k.trim().toLowerCase()==='priority');
+  const keys=Object.keys(f.raw).filter(k=>/^priority(?:\s+level)?$/i.test(k.trim()));
   if(keys.length>1)return 'unassigned';
   const value=keys.length?String(f.raw[keys[0]]??'').trim():'';
   // Airtable omits empty fields on sync. A missing column and a blank cell both mean Priority 3.
   if(!value)return '3';
-  return value==='1'||value==='2'||value==='3'?value:'unassigned';
+  // Airtable single-select labels can include the word "Priority".
+  const level=value.replace(/^priority\s+/i,'');
+  return level==='1'||level==='2'||level==='3'?level:'unassigned';
 }
 
 // Route packets and the pickup packet print their labels from these same two functions.
@@ -31,16 +33,20 @@ export type Bag={title:string;route:string;stop:string;letter:string};
 // CSV exports write "checked"; sync sends true.
 const checked=(f:Family,name:string)=>Object.entries(f.raw).some(([k,v])=>k.trim().toLowerCase()===name&&['true','checked','yes','1'].includes(String(v).trim().toLowerCase()));
 
-// Reasons a family needs no toys from the shelves. These families are left out of the toy demand counts too.
-export function noToys(f:Family){
-  if(held(f)||f.children.some(c=>c.state==='do_not_print'))return 'Coordinator hold';
-  if(notReady(f))return 'Not ready in Airtable';
-  if(f.missing)return 'Missing from latest import';
-  if(!f.children.length)return 'No children listed';
-  if(checked(f,'toy tag'))return 'Toy tag: a donor is covering these gifts';
-  if(checked(f,'special purchase'))return 'Special purchase: the committee packs this family';
-  return '';
+// Keep the destination separate from the wording on screen. A hold
+// always wins over a checked donor or committee box.
+export function giftException(f:Family):{status:'donor'|'special'|'none'|'review';reason:string}|undefined{
+  if(held(f)||f.children.some(c=>c.state==='do_not_print'))return {status:'review',reason:'Coordinator hold'};
+  if(notReady(f))return {status:'review',reason:'Not ready in Airtable'};
+  if(f.missing)return {status:'review',reason:'Missing from latest import'};
+  if(!f.children.length)return {status:'review',reason:'No children listed'};
+  if(['toy tag','special purchase','no toys'].filter(key=>checked(f,key)).length>1)
+    return {status:'review',reason:'Conflicting gift arrangements. Confirm one in Airtable and import again.'};
+  if(checked(f,'no toys'))return {status:'none',reason:'No Toys marked in Airtable. Pull separately.'};
+  if(checked(f,'toy tag'))return {status:'donor',reason:'Toy tag: a donor is covering these gifts'};
+  if(checked(f,'special purchase'))return {status:'special',reason:'Special purchase: the committee packs this family'};
 }
+export const noToys=(f:Family)=>giftException(f)?.reason??'';
 // Letter review doesn't change a child's choices or age, so these families still count toward demand.
 function notYet(f:Family,s:Season){
   if(f.children.some(c=>needsLook(c,s.settings.letterLimit)))return 'Needs letter review';
@@ -48,7 +54,8 @@ function notYet(f:Family,s:Season){
   return '';
 }
 
-export function sortingPlan(s:Season){
+export type GiftStatus='pickup'|'delivery'|'waiting'|'donor'|'special'|'none'|'review'|'cancelled';
+export function sortingPlan(s:Season,includePulls=false){
   const ready:Record<Group|'pickup',Family[]>={pickup:[],'1':[],'2':[],'3':[],unassigned:[]};
   const skipped:{family:Family;reason:string;counted:boolean}[]=[];
   // Every family that needs toys from the shelves, routed or not. The toy demand counts use these.
@@ -63,31 +70,45 @@ export function sortingPlan(s:Season){
     for(const {f,stopLabel} of routeStats(route,s).stops)stops.set(f.id,{route,stop:stopLabel});
     if(printed)for(const id of route.ids){const now=stops.get(id);if(now&&printed.get(id)!==now.stop)stops.set(id,{...now,stop:''});}
   }
-  if(!s.packet&&!s.purgedAt)for(const family of s.families){
-    if(family.status==='cancelled')continue;
-    const none=noToys(family);
-    if(none){skipped.push({family,reason:none,counted:false});uncounted++;continue;}
+  // Classify each family once, including the children who must stay off
+  // volunteer pages. Waiting deliveries still receive a sorting packet.
+  function classify(family:Family):GiftStatus{
+    if(family.status==='cancelled')return 'cancelled';
+    const exception=giftException(family);
+    if(exception&&(!includePulls||exception.status==='review')){
+      skipped.push({family,reason:exception.reason,counted:false});
+      uncounted++;
+      return exception.status;
+    }
     wishing.push(family);
-    const later=notYet(family,s);
-    if(later){skipped.push({family,reason:later,counted:true});continue;}
+    const at=family.mode==='pickup'?undefined:stops.get(family.id);
+    const later=notYet(family,s)||(at&&!at.stop?`Stop moved since ${at.route.label} printed. Reprint it so the labels match.`:'');
+    if(later){
+      skipped.push({family,reason:later,counted:true});
+      return 'review';
+    }
     if(family.mode==='pickup'){
       bags.set(family.id,{title:pickupTitle(family),route:'Pickup',stop:'—',letter:`Pickup · ${family.name}`});
       ready.pickup.push(family);
-      continue;
+      return 'pickup';
     }
-    const at=stops.get(family.id);
-    if(!at){waiting.push(family);continue;}
-    if(!at.stop){skipped.push({family,reason:`Stop moved since ${at.route.label} printed. Reprint it so the labels match.`,counted:true});continue;}
-    bags.set(family.id,{title:stopTitle(at.route.number,at.stop),route:String(at.route.number),stop:at.stop,letter:`${at.route.label} · Stop ${at.stop}`});
     ready[priority(family)].push(family);
+    if(!at){
+      waiting.push(family);
+      bags.set(family.id,{title:'Awaiting route',route:'Pending',stop:'—',letter:'Awaiting route'});
+      return 'waiting';
+    }
+    bags.set(family.id,{title:stopTitle(at.route.number,at.stop),route:String(at.route.number),stop:at.stop,letter:`${at.route.label} · Stop ${at.stop}`});
+    return 'delivery';
   }
+  const accounting=s.packet||s.purgedAt?[]:s.families.map(family=>({family,status:classify(family)}));
   const byId=(a:Family,b:Family)=>a.id.localeCompare(b.id,'en',{numeric:true})||a.id.localeCompare(b.id);
   for(const group of groups)ready[group].sort(byId);
   // Same order as the pickup packet's check-in sheet.
   ready.pickup.sort((a,b)=>a.name.localeCompare(b.name)||byId(a,b));
   // The default batch ends with unassigned families so no routed family is left without a bag.
   const assigned=[...ready[1],...ready[2],...ready[3],...ready.unassigned];
-  return {batches:{...ready,assigned},skipped,waiting,wishing,uncounted,bags};
+  return {accounting,batches:{...ready,assigned},skipped,waiting,wishing,uncounted,bags};
 }
 
 // Match the first name on the bag label. Also accept “Last, First” imports.
@@ -114,7 +135,7 @@ function sortingText(f:Family){
   };
 }
 
-// ID-only stickers must be unambiguous even when priority groups print separately.
+// Entry ID stickers must be unambiguous even when priority groups print separately.
 export function sortingIdError(families:Family[],plan:ReturnType<typeof sortingPlan>){
   const seen=new Set<string>();
   const selected=new Set(families.map(f=>paperEntryId(f)));
@@ -147,7 +168,8 @@ export function qaRoster(families:Family[],plan:ReturnType<typeof sortingPlan>){
       'All toys that require batteries are packaged with batteries',
     ]},
     {title:'Once everything is good to go…',items:[
-      ...(pickup?[]:['Instruct volunteers to tag the bag and drop it off at the route station']),
+      ...(pickup||!rows.some(row=>row.route!=='Pending')?[]:['For bags with a route number, tag each bag and send it to its route station.']),
+      ...(rows.some(row=>row.route==='Pending')?['Keep pending bags at QA by Entry ID. Check the updated roster before sending them to a route.']:[]),
       'QA Volunteer checks off that family’s entry ID from the master list and initials the volunteers letter',
     ]},
   ];
@@ -189,7 +211,7 @@ export function packingList(f:Family){
   const uploads=f.children.flatMap(childUploads).map(u=>'text' in u?{text:redact(u.text)}:u);
   const rows=f.children.map((child,i)=>{
     const {age,first,second}=wish(child);
-    return {name:sortingName(child,i),age,choices:toysPerChild===2?[first,second]:[first]};
+    return {name:sortingName(child,i),age,choices:(toysPerChild===2?[first,second]:[first]).map(choice=>choice==='—'?'Ask lead':choice)};
   });
   const n=rows.length;
   return {
@@ -197,9 +219,11 @@ export function packingList(f:Family){
     total:[plural(toysPerChild*n,'toy'),plural(n,'book'),plural(n,'stocking stuffer')].join(' · '),
     summary:plural(n,'child','children'),
     read:uploads.length===0?'Review the wish list':uploads.length===1?'Read the letter':'Read the letters',
-    label:'Label each bag',
-    stick:`Use an Entry ID ${id} sticker on each bag. Ask for extra stickers as needed.`,
-    bring:'Bring all bags for this family and the wish list to the QA table together.',
+    label:group===null?'Label each bag':'Get your sticker at QA',
+    stick:group===null?`Use an Entry ID ${id} sticker on each bag. Ask for extra stickers as needed.`:
+      `Use an Entry ID ${id} sticker from QA on each bag.`,
+    bring:group===null?'Bring all bags for this family and the wish list to the QA table together.':
+      'Bring every bag and this packet to QA together. Check the route and stop before leaving.',
     info:additionalInformation(f,redact),
     questions:f.mode==='pickup'?[]:[
       'Is your household below the Los Angeles County low income limit? '+rudolphLabel(f.rudolph),
@@ -235,6 +259,7 @@ const toys:[name:string,spanish:string|null,legacy:RegExp][]=[
   ['Backpack','Mochila',/\b(backpacks?|mochilas?)\b/],
 ];
 export const toyCategories=toys.filter(([,spanish])=>spanish!==null).map(([name])=>name).sort();
+export const sortingCategories=[...toyCategories,'Infant','Teen'];
 const normalizeChoice=(text:string)=>pdfText(text).toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
 const formChoices=new Map<string,string>();
 for(const [name,spanish] of toys){
@@ -280,7 +305,7 @@ export const ageBands=['Under 3','3–5','6–8','9–12','13–18','Ask lead'] 
 export const toyLabels=[...toyCategories,...toys.filter(([,es])=>es===null).map(([name])=>name),'Ask lead'];
 type Counts=Map<string,Map<string,number>>;
 // Day 1 inventory and the Dec 23 supply run: children per toy category and age band.
-// A choice that names two toys counts in both rows; a blank choice counts nowhere.
+// A choice that names two toys counts in both rows; a missing required choice needs the lead.
 export function demand(families:Family[]){
   const first:Counts=new Map(),second:Counts=new Map();
   let children=0,blankFirst=0;
@@ -289,7 +314,11 @@ export function demand(families:Family[]){
     children++;
     const age=ageBand(c);
     for(const [m,raw] of [[first,c.first],[second,c.second]] as const){
-      if(!raw.trim()){if(m===first)blankFirst++;continue;}
+      if(!raw.trim()){
+        if(m===first)blankFirst++;
+        if(m===first||f.mode==='pickup'||priority(f)==='1')add(m,'Ask lead',age);
+        continue;
+      }
       const labels=categories(raw).slice(0,2);
       for(const label of labels.length?labels:['Ask lead'])add(m,label,age);
     }
@@ -300,4 +329,50 @@ export function demand(families:Family[]){
     return {label,cells,total:cells.reduce((a,b)=>a+b,0)};
   });
   return {children,blankFirst,first:rows(first),second:rows(second)};
+}
+
+export function recordResolution(s:Season,id:string,note:string){
+  const row=sortingPlan(s).accounting.find(row=>row.family.id===id);
+  if(!row||!['donor','special','none','cancelled'].includes(row.status))
+    throw Error('Clear the source issue in Airtable, Letter review or Routes first.');
+  if(!note.trim())throw Error('Enter the reason or who confirmed the gifts.');
+  saveResolution(s,row.family,row.status,note);
+
+}
+
+export function fulfillmentAudit(s:Season,plan=sortingPlan(s)){
+  const errors=dispatchRosterErrors(s);
+  const packed=new Map<string,string>(),classified=new Map<string,GiftStatus>();
+  const outstanding:typeof plan.accounting=[];
+  if(s.purgedAt||s.packet)return {errors,outstanding,children:0};
+  for(const row of plan.accounting){
+    const {family:f,status}=row;
+    if(classified.has(f.id))errors.push('Duplicate gift status for #'+f.id);
+    classified.set(f.id,status);
+    if(status==='waiting'||status==='review'||(['donor','special','none','cancelled'].includes(status)&&
+      !s.resolutions?.some(r=>r.id===f.id&&r.scope===resolutionScope(f,status)&&r.note.trim())))outstanding.push(row);
+  }
+  for(const group of ['pickup','assigned'] as const)for(const f of plan.batches[group]){
+    if(!plan.bags.has(f.id)||!classified.has(f.id)||(group==='pickup')!==(f.mode==='pickup'))
+      errors.push('Incorrect packing destination for #'+f.id);
+    for(const c of f.children){
+      if(packed.has(c.id))errors.push('Duplicate child in packing for #'+f.id);
+      packed.set(c.id,f.id);
+    }
+  }
+  let children=0;
+  for(const f of s.families){
+    const status=classified.get(f.id);
+    if(!status)errors.push('No gift status for #'+f.id);
+    const expected=f.status!=='cancelled'&&!giftException(f)&&!notYet(f,s)&&
+      !plan.skipped.some(skip=>skip.family.id===f.id&&skip.reason.startsWith('Stop moved'));
+    for(const c of f.children){
+      children++;
+      if(expected&&packed.get(c.id)!==f.id)errors.push('Missing child on packing list for #'+f.id);
+      if(!expected&&packed.has(c.id))errors.push('Unexpected packing assignment for #'+f.id);
+      packed.delete(c.id);
+    }
+  }
+  if(packed.size)errors.push('Packing includes children outside the roster.');
+  return {errors,outstanding,children};
 }

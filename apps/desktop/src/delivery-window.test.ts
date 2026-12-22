@@ -2,7 +2,7 @@ import {installCosts} from './roads/network';
 import {prepareRoadCosts} from './roads/planning';
 import {describe,expect,it} from 'vitest';
 import {
-  blankFamily, defaults, emptySeason, migrate, mins, nextTrip, routeStats, type Route,
+  overtime, blankFamily, defaults, emptySeason, migrate, mins, nextTrip, routeStats, type Route,
 } from './model';
 import {solve} from './solver';
 
@@ -37,7 +37,10 @@ describe('2026 delivery window',()=>{
     s.settings.max=40;
     expect(solve(s).unserved).toEqual([]);
     s.settings.max=39;
-    expect(solve(s).unserved).toEqual(['first']);
+    const planned=solve(s);
+    expect(planned.unserved).toEqual([]);
+    expect(planned.routes[0].ids).toEqual(['first']);
+    expect(overtime(planned.routes[0],s)).toBe(1);
   });
 
   it('does not double count the outbound leg or impose the opening in other years',()=>{

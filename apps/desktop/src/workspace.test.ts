@@ -4,7 +4,7 @@ import {workspaceSteps,stepForPage} from './workspace';
 describe('three-step workspace',()=>{
   it('opens the three steps in coordinator order; Mail merge opens on the merge, not letter review (Hope, 2026-12-03)',()=>{
     expect(workspaceSteps.map(step=>[step.label,...step.pages])).toEqual([
-      ['Import','Families','Address review'],['Routes','Route planner','Teams'],['Mail merge','Letter pages','Letter review','Toy sorting']
+      ['Import','Families','Address review'],['Routes','Route planner','Teams'],['Mail merge','Letter pages','Letter review','Toy sorting','Production Run']
     ]);
   });
   it('identifies a step from its secondary page and keeps season tools separate',()=>{

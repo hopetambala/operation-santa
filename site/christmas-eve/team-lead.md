@@ -47,12 +47,11 @@ Your coordinator may also text you the same links. They contain addresses only, 
 One row per stop, in order. Each row has:
 
 - the estimated **arrival time** (an estimate; don't worry if you're a little early or late);
-- the **family** name and Entry ID;
+- the **Entry ID** and **family** name in separate columns;
 - the **address and unit**;
 - the **gate code or access notes**;
 - the family's **phone**;
 - the **number of children**;
-- flags: **ES** someone at the house speaks Spanish, **+T** extra toys, **AF** adopt-a-family;
 - a **box** to tick when you've delivered.
 
 ## 3. The bag labels

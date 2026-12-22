@@ -977,6 +977,8 @@ details[open] > summary::before { transform: rotate(90deg); }
 .sticker-quantity { max-width: 6rem; }
 .print-table.extra-stickers { height: min(42vh, 26rem); }
 .extra-stickers th:last-child { width: 8rem; }
+.sorting-stickers small { display: block; font-size: var(--tk-dlite-semantic-typography-size-300); }
+.sorting-stickers b { display: inline-block; border: 1px solid; border-radius: 50%; width: 1.5em; line-height: 1.5; }
 .sorting-stickers summary { cursor: default; color: inherit; }
 .sorting-stickers div { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--gap-panels); margin-top: var(--gap-panels); }
 .sorting-stickers strong { text-align: center; font-size: var(--tk-dlite-semantic-typography-size-800); overflow-wrap: anywhere; }
@@ -1018,3 +1020,16 @@ details[open] > summary::before { transform: rotate(90deg); }
 .prior-matches, .prior-file details { max-height: 32vh; overflow: auto; }
 .print-paper { overflow: auto; max-height: 56vh; background: var(--tk-dlite-semantic-color-surface-sunken); }
 .print-paper canvas { width: 100%; }
+
+.production { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: var(--tk-dlite-semantic-spacing-400); overflow-wrap: anywhere; }
+.production .panel { margin: 0; min-width: 0; }
+.production-line { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--tk-dlite-semantic-spacing-200); }
+.production-line h2 { margin: 0; }
+.production summary { padding-block: var(--tk-dlite-semantic-spacing-200); cursor: pointer; font-weight: 500; }
+.production-folder summary svg { vertical-align: middle; margin-inline: var(--tk-dlite-semantic-spacing-100); }
+.production-folder summary span { margin-left: var(--tk-dlite-semantic-spacing-200); font-weight: 400; }
+.production-folder > div { margin: 0 0 var(--tk-dlite-semantic-spacing-200) var(--tk-dlite-semantic-spacing-800); }
+.production-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr)); align-items: end; gap: var(--tk-dlite-semantic-spacing-300); margin: var(--tk-dlite-semantic-spacing-200) 0 var(--tk-dlite-semantic-spacing-400); }
+.production label { min-width: 0; margin: 0; }
+.production label:not(.field) { display: flex; align-items: center; gap: var(--tk-dlite-semantic-spacing-200); min-height: 2rem; }
+.production :is(input:not([type=checkbox]),select) { min-width: 0; width: 100%; }

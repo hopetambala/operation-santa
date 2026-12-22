@@ -9,8 +9,7 @@ export type RouteEdit = {first: Route; second: Route; combined: Route};
 function fits(route: Route, s: Season) {
   const stats = routeStats(route, s);
   const deadline = s.teams.find(t => t.id === route.team)?.backBy;
-  return !stats.roadError && stats.total <= s.settings.max &&
-    stats.finish <= mins(s.settings.end) - 15 && (!deadline || stats.finish <= mins(deadline));
+  return !stats.roadError && (!deadline || stats.finish <= mins(deadline));
 }
 
 // Only evaluate cuts between buildings. Independent return trips can make a

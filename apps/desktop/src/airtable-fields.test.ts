@@ -46,7 +46,7 @@ describe('Families not ready in Airtable (Status “Issue, Investigating” or a
  const addr=(f:Family)=>({'Entry ID':f.id,'House Number':'','Street Name':f.street,'Suffix':'','City & State':f.city,'Zip Code':f.zip,'Apartment/Unit':f.unit});
  const season=()=>{const s=demoSeason(24);s.demo=false;const homes=s.families.filter(f=>f.mode==='home'&&f.geo==='ok'&&f.status!=='cancelled');return {s,f:homes[0],other:homes[1]};};
  // A new families array afterwards, as the app's update() gives, so byId's cache (keyed on the array) sees the merged records.
- const imp=(s:Season,fs:[Family,Record<string,unknown>][],hash:string,reason='')=>{const out=mergeImport(s,parseRows(fs.map(([f,extra])=>row({...addr(f),...extra} as Record<string,string>)),'Letters.csv',hash),reason);s.families=[...s.families];return out;};
+ const imp=(s:Season,fs:[Family,Record<string,unknown>][],hash:string,reason='')=>{const out=mergeImport(s,parseRows(fs.map(([f,extra])=>row({...addr(f),...Object.fromEntries(f.children.map((c,i)=>['Child #'+(i+1)+': Name',c.name])),...extra} as Record<string,string>)),'Letters.csv',hash),reason);s.families=[...s.families];return out;};
  const flagged={'Status':'Checked','Flags':'Address problem,Possible duplicate'};
  const clean={'Status':'Checked','Flags':''};
  it('reads Flags from a CSV export and from the Airtable API, and keeps the reason',()=>{
@@ -81,9 +81,9 @@ describe('Families not ready in Airtable (Status “Issue, Investigating” or a
   for(const r of s.routes){expect(r.ids).not.toContain(f.id);expect(checks(r,s).errors.join('\n')).not.toMatch(/Airtable|hold/);}
   const all=printCheck(s.routes,s,{season:true});expect(all.errors.join('\n')).not.toMatch(/Airtable|hold/);
   const note=all.warnings.find(w=>/ready in Airtable/.test(w))!;expect(note).toMatch(/^Not ready in Airtable, so not printed: /);expect(note.match(/#\d+ \(/g)).toHaveLength(3);for(const id of [f.id,other.id,pickup.id])expect(note).toContain(`#${id}`);expect(note).toContain('Address problem, Possible duplicate');expect(note).toContain('Fix in Airtable, then import again.');});
- it('a held family left on a locked route is a note on that route, not a block',()=>{
-  const {s,f}=season();imp(s,[[f,clean]],'h1');s.routes=solve(s).routes;const r=s.routes.find(r=>r.ids.includes(f.id))!;const before=checks(r,s).errors;
-  Object.assign(s.families.find(x=>x.id===f.id)!,{airtableStatus:'Issue, Investigating'});const c=checks(r,s);expect(c.errors).toEqual(before);expect(c.warnings.join('\n')).toContain(`#${f.id}: Not ready in Airtable: Status “Issue, Investigating”. Take it off this route`);});
+ it('a newly held family blocks its stale route until removed or cleared',()=>{
+  const {s,f}=season();imp(s,[[f,clean]],'h1');s.routes=solve(s).routes;const r=s.routes.find(r=>r.ids.includes(f.id))!;r.locked=true;
+  Object.assign(s.families.find(x=>x.id===f.id)!,{airtableStatus:'Issue, Investigating'});const c=checks(r,s);expect(c.errors.join('\n')).toContain(`#${f.id}: Not ready in Airtable: Status “Issue, Investigating”. Take it off this route`);});
 });
 // The season-size synthetic export in the 2026 Letters table's shape (e2e/support/airtable-export.ts, form '2026').
 // Its default 2025 shape is what the season E2E spec imports; both must give the same pickups and Eaton flags.

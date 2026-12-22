@@ -22,7 +22,8 @@ describe("public sample season", () => {
     expect(reviewQueue(ready)).toHaveLength(0);
     const before = sortingPlan(imported);
     expect(before.batches.pickup).toHaveLength(2);
-    expect(before.batches.assigned).toHaveLength(0);
+    expect(before.batches.assigned).toHaveLength(13);
+    expect(new Set(before.waiting)).toEqual(new Set(before.batches.assigned));
     expect(demand(before.wishing).children).toBe(39);
     expect(flagged).toHaveLength(1);
     expect(letterOf(flagged[0])).toContain("555-0100");

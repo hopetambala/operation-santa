@@ -60,7 +60,7 @@ describe('The map',()=>{
   const s=placed();s.settings.end='19:30';
   expect(planner(s)).toContain('2h 45m per route');
   s.routes=solve(s).routes;
-  expect(planner(s)).toContain('Aim for <b>2h 45m</b> · Maximum <b>2h 45m</b>');
+  expect(planner(s)).toContain('Aim for <b>2h 45m</b> · Overtime after <b>2h 45m</b>');
   s.settings.end='16:45';
   expect(()=>solve(s)).toThrow('15 minutes');
  });
@@ -105,4 +105,22 @@ describe('The map',()=>{
   for(const t of all){expect(t.size*800/800).toBeGreaterThan(128);expect(t.size*800/800).toBeLessThan(512);}
   for(const t of close){expect(t.size*800/100).toBeGreaterThan(128);expect(t.size*800/100).toBeLessThan(512);}
  });
+});
+
+it('prioritizes drafting the requested mix and distinguishes overtime from a team deadline',()=>{
+  const s=demo();
+  Object.assign(s.settings,{fleet:5,shortRoutes:1,max:90});
+  expect(nextAfterPlan(s,true)).toBe('fit');
+  expect(planner(s)).toContain('Expect overtime');
+  expect(planner(s)).not.toContain('too late for this route');
+  s.teams[0].backBy='16:31';
+  expect(planner(s)).toContain('too late for this route');
+});
+
+it('reports coverage independently of overtime and explains short route timing',()=>{
+ const s=demo();
+ s.routes[0].short=true;
+ const page=planner(s);
+ expect(page.includes('eligible delivery families assigned')).toBe(true);
+ expect(page.includes('Half the average standard trip')).toBe(true);
 });

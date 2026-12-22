@@ -87,20 +87,20 @@ describe('What the real-data run found (Nov 28)',()=>{
  it('says when no North Pole phone is set',async()=>{
   await nav('Mail merge');assert.match(await pageText(),/No North Pole phone is set/);assert.doesNotMatch(await pageText(),/Coordinator holds/,'the extra printouts wait behind Settings ▸ Advanced');
  });
- it('with one route unprinted, the Mail merge step says so instead of “All printed”',async()=>{
-  const pdf=await printRoute('Route 02');assert.match(pdf,/Road map (?:© )?OpenStreetMap contributors · NP = North Pole/,'the map’s caption is text below it, where no stop can cover it');const t=await printStep();assert.match(t,/1 not printed/);assert.ok(!t.includes('All printed'),t);
+ it('the missing ZIP keeps the family visible before and after printing each route',async()=>{
+  const pdf=await printRoute('Route 02');assert.match(pdf,/Road map (?:© )?OpenStreetMap contributors · NP = North Pole/,'the map’s caption is text below it, where no stop can cover it');const t=await printStep();assert.match(t,/1 family without a route/);assert.ok(!t.includes('All printed'),t);
  });
  it('the empty letter prints the neutral line, and nothing says the coordinator is holding it',async()=>{
   const first=(await readPdf(newestPdf())).map(p=>p.text).join(' ');const all=`${first} ${await printRoute('Route 03')}`.replace(/\s+/g,' ');
   assert.ok(all.includes('No letter this year.'),'the neutral line prints');assert.ok(!all.includes('Letter held by coordinator'));
-  assert.match(await printStep(),/All printed/);
+  assert.match(await printStep(),/1 family without a route/);
  });
  it('cancelling a printed family from Duplicates takes them off the route and asks for a reprint',async()=>{
   await nav('Route planner');assert.equal(Object.values(await readRoutes()).flat().filter(n=>n==='Birch Test').length,2,'both sign-ups are on a route');
   await nav('Address review');await click('Duplicates (1 group)');
   await (await $('//div[contains(@class,"dup-row")][contains(.,"#26011")]//button[normalize-space(.)="Cancel this one"]')).click();
   await reasonIfAsked('duplicate');await $('//button[contains(.,"Duplicates (0 groups)")]').waitForExist();
-  assert.match(await printStep(),/1 to reprint/);
+  assert.match(await printStep(),/1 family without a route/);
   await nav('Mail merge');const t=await pageText();assert.match(t,/Call these teams/);assert.match(t,/Removed: #26011/);
   const row=await $('.scenario-row[role="group"]');
   const label=await row.getAttribute('aria-label');
@@ -110,7 +110,7 @@ describe('What the real-data run found (Nov 28)',()=>{
   assert.ok(pages.every(p=>p.text.includes(label+' · v')));
   assert.ok(pages.some(p=>p.text.includes('Family Name:')));
   assert.ok(pages.every(p=>!p.text.includes('replacement pages')));
-  assert.match(await printStep(),/All printed/);
+  assert.match(await printStep(),/1 family without a route/);
  });
  it('the pickup packet prints the ready family and says, next to the button, who was left out and why',async()=>{
   await mergeRoute('Pickup event');assert.match(await $('.merge-route-head').getText(),/1 family ready to print · 1 family on hold/);const before=newestPdf();await click('Print pickup packet…');

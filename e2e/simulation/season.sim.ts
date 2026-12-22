@@ -57,10 +57,10 @@ async function nextPdf(before:string|undefined,timeout=600000){let size=-1;const
 async function readPlanner(){const routes:Record<string,{stop:string;name:string;address:string}[]>={};for(const card of await $$('.route-card')){await card.click();const label=(await card.$('strong').getText()).trim();const stops=[];for(const s of await $$('.stop'))stops.push({stop:(await s.$('.stop-index').getText()).trim(),name:(await s.$('.stop-family strong').getText()).trim(),address:(await s.$('.stop-family small').getText()).trim()});routes[label]=stops;}return routes;}
 const teamSheet=(n:number)=>Papa.unparse(Array.from({length:n},(_,i)=>({Team:`Team ${String(i+1).padStart(2,'0')}`,Lead:`Lead ${i+1}`,Phone:`(626) 555-${String(100+i).padStart(4,'0')}`,Spanish:i%4===0?'Yes':'No',Notes:''})));
 async function dismissToast(){const close=await $('.toast button[aria-label="Dismiss"]');if(await close.isExisting()){await close.click();await $('.toast').waitForExist({reverse:true,timeout:5000}).catch(()=>{});}}
-// Planning ends with "45 routes planned. …" or, when families are left over, "154 families could not fit within the hard limit. …".
+// A successful plan must cover the eligible roster.
 // Each poll also times how long the window takes to answer, since a busy main thread freezes the app for the coordinator.
 let slowest=0;
-async function planAndWait(expectRoutes?:number){await dismissToast();slowest=0;await plan();await browser.waitUntil(async()=>{const q=Date.now();const t=await toastText();slowest=Math.max(slowest,Date.now()-q);return /routes? planned|could not fit/.test(t)||(await $('.error-banner').isExisting());},{timeout:900000,interval:1000,timeoutMsg:'planning did not finish'});const msg=await toastText();const frozen=slowest;await noError();if(expectRoutes)await browser.waitUntil(async()=>(await $$('.route-card')).length===expectRoutes,{timeout:30000});const t=await pageText();return {msg,routes:Number((await $$('.route-card')).length),unrouted:await unroutedCount(),waitingOnAddress:Number(t.match(/(\d+) addresses? to confirm/)?.[1]??0),longest:msg.match(/Longest (\d+h \d+m|\d+m)/)?.[1],latest:t.match(/LATEST BACK\s*(\S+ \S+)/)?.[1],warning:await $('.inline-warning').isExisting()?(await $('.inline-warning').getText()).replace(/\s+/g,' '):'',slowestResponseMs:frozen};}
+async function planAndWait(expectRoutes?:number){await dismissToast();slowest=0;await plan();await browser.waitUntil(async()=>{const q=Date.now();const t=await toastText();slowest=Math.max(slowest,Date.now()-q);return /routes? planned/.test(t)||(await $('.error-banner').isExisting());},{timeout:900000,interval:1000,timeoutMsg:'planning did not finish'});const msg=await toastText();const frozen=slowest;await noError();if(expectRoutes)await browser.waitUntil(async()=>(await $$('.route-card')).length===expectRoutes,{timeout:30000});const t=await pageText();return {msg,routes:Number((await $$('.route-card')).length),unrouted:await unroutedCount(),waitingOnAddress:Number(t.match(/(\d+) addresses? to confirm/)?.[1]??0),longest:msg.match(/Longest (\d+h \d+m|\d+m)/)?.[1],latest:t.match(/LATEST BACK\s*(\S+ \S+)/)?.[1],warning:await $('.inline-warning').isExisting()?(await $('.inline-warning').getText()).replace(/\s+/g,' '):'',slowestResponseMs:frozen};}
 // The native Open and Save panels answer with paths in the run folder, as support/app.ts installMocks does, and nothing else is mocked.
 async function installDialogMocks(){await browser.execute((d:object)=>{(window as unknown as {__e2e:object}).__e2e=d},{dir:RUN_DIR,sep:path.sep,openQueue:[] as string[]});
  type E={dir:string;sep:string;openQueue:string[]};
@@ -167,10 +167,10 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
   await nav('Settings');const s:Record<string,string>={};for(const k of ['ZIP codes served'])s[k]=await field(k).getValue();await snap('settings');
   // Before the first plan, Routes is a three-step setup (PR 36): the two times, and "Routes aim for …, never over …".
   // The full Route timing panel, with stop times, appears once routes exist, so those are checked after the first plan.
-  await nav('Route planner');if(!(await $('.route-timing').isExisting())){s['Teams leave at']=await $('#setup-start').getValue();s['Delivery window ends']=await $('#setup-end').getValue();const limit=(await pageText()).match(/never over ([\dh m]+?)\./)?.[1]??'?';s['Hard limit']=limit;facts.settings=s;
-   expect(s['Teams leave at']==='16:30'&&s['Delivery window ends']==='20:30'&&limit==='3h 45m',`Window/limit are ${s['Teams leave at']}–${s['Delivery window ends']}, never over ${limit} (committee: 4:30–8:30, 3h 45m)`);deferRouteSettings=true;return;}
-  await openTiming();for(const k of ['Teams leave at','Delivery window ends','Target route (minutes)','Hard limit (minutes)'])s[k]=await field(k).getValue();facts.settings=s;
-  expect(s['Teams leave at']==='16:30'&&s['Delivery window ends']==='20:30'&&s['Hard limit (minutes)']==='225',`Window/limit are ${s['Teams leave at']}–${s['Delivery window ends']}, max ${s['Hard limit (minutes)']} (committee: 4:30–8:30, 3h 45m)`);
+  await nav('Route planner');if(!(await $('.route-timing').isExisting())){s['Teams leave at']=await $('#setup-start').getValue();s['Delivery window ends']=await $('#setup-end').getValue();const limit=(await pageText()).match(/Allow ([\dh m]+?) per route/)?.[1]??'?';s['Overtime after']=limit;facts.settings=s;
+   expect(s['Teams leave at']==='16:30'&&s['Delivery window ends']==='20:30'&&limit==='3h 45m',`Window/limit are ${s['Teams leave at']}–${s['Delivery window ends']}, overtime after ${limit} (committee: 4:30–8:30, 3h 45m)`);deferRouteSettings=true;return;}
+  await openTiming();for(const k of ['Teams leave at','Delivery window ends','Target route (minutes)','Overtime after (minutes)'])s[k]=await field(k).getValue();facts.settings=s;
+  expect(s['Teams leave at']==='16:30'&&s['Delivery window ends']==='20:30'&&s['Overtime after (minutes)']==='225',`Window/limit are ${s['Teams leave at']}–${s['Delivery window ends']}, max ${s['Overtime after (minutes)']} (committee: 4:30–8:30, 3h 45m)`);
   await checkRouteSettings();
  });
  async function checkRouteSettings(){await openTiming();
@@ -178,18 +178,18 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
   expect(r['Minutes at the door']==='12'&&r['Parking per stop (min)']==='4',`Route timing is ${r['Minutes at the door']} min + ${r['Parking per stop (min)']} parking (committee: 12 + 4)`);
  }
 
- it('adds 45 teams, plans, and handles families that don’t fit the committee’s way',async()=>{step='5 Routes';
+ it('covers every eligible delivery with 45 teams before comparing automatic plans',async()=>{step='5 Routes';
   await nav('Teams');writeFileSync(path.join(RUN_DIR,'teams-45.csv'),teamSheet(45));start();await importCsv(teamSheet(45),'teams-45.csv','.planner-actions input[type=file]');await $('//*[contains(text(),"Team 45")]').waitForExist();stop('import 45 teams');messages.teamsImported=await toastText();
   await nav('Route planner');await setInput($('input[aria-label="Standard routes"]'),'45');start();const p45=await planAndWait(45);stop('plan 45 routes');facts.plan45=p45;await snap('routes-45');
   if(deferRouteSettings)await checkRouteSettings();
-  if(p45.unrouted>leftOffRoutes)note('observation',`45 teams leave ${p45.unrouted} home deliveries unrouted. Planner note: ${p45.warning}`);
+  expect(p45.unrouted===leftOffRoutes,`45 teams leave ${p45.unrouted} home deliveries unrouted. Planner note: ${p45.warning}`);
   // The committee: more teams first. Fewest that fit says how many to recruit.
   await choose(field('How many routes'),'auto');start();const auto=await planAndWait();stop('plan fewest that fit');facts.fewestThatFit=auto;const needed=Number(auto.routes);await snap('routes-fewest');
   // Families left off routes in Address review stay unrouted by choice; only the rest count against Fewest that fit.
   expect(auto.unrouted===leftOffRoutes,`Fewest that fit still leaves ${auto.unrouted} unrouted (${leftOffRoutes} left off routes on purpose)`);
   // What the later window would buy if recruiting falls short: 8:45 PM and a 4h limit, then back.
-  await saveTiming({'Delivery window ends':'20:45','Hard limit (minutes)':'240'});start();const late=await planAndWait();stop('plan fewest that fit, 8:45 window');facts.fewestThatFit845=late;
-  await saveTiming({'Delivery window ends':'20:30','Hard limit (minutes)':'225'});
+  await saveTiming({'Delivery window ends':'20:45','Overtime after (minutes)':'240'});start();const late=await planAndWait();stop('plan fewest that fit, 8:45 window');facts.fewestThatFit845=late;
+  await saveTiming({'Delivery window ends':'20:30','Overtime after (minutes)':'225'});
   // Recruit to that number: the volunteer sheet grows to `needed` teams, imported again (existing names update).
   await nav('Teams');writeFileSync(path.join(RUN_DIR,`teams-${needed}.csv`),teamSheet(needed));await importCsv(teamSheet(needed),`teams-${needed}.csv`,'.planner-actions input[type=file]');await $(`//*[contains(text(),"Team ${needed}")]`).waitForExist();messages.teamsReimported=await toastText();
   // A smaller sheet than the first one (22 after 45) asks whether to drop the teams it leaves out; the coordinator just

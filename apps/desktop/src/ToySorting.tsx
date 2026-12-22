@@ -1,17 +1,78 @@
 import React,{useMemo,useState} from 'react';
 import {paperEntryId,plural,type Family} from './model';
 import {PARENT_NOTES} from './merge';
-import {defaultStickerCopies,validStickerCopies,maxStickerCopies,packingList,qaRoster,hasUploads,qaColumns,sortingPlan,sortingIdError,demand,ageBands,toyCategories,groups,type Batch,type Bag,type Output} from './sorting';
+import {priority,fulfillmentAudit,recordResolution,defaultStickerCopies,validStickerCopies,maxStickerCopies,packingList,qaRoster,hasUploads,qaColumns,sortingPlan,sortingIdError,demand,ageBands,sortingCategories,groups,type GiftStatus,type Batch,type Bag,type Output} from './sorting';
 import {StickerQuantity} from './StickerQuantity';
 import {extraStickersPdf,fileStamp,sortingPdf} from './printing';
 import {saveFile} from './native';
-import {AssetImage,Button,Field,Modal,PageActions,errText,type Ctx} from './ui';
+import {AssetImage,Button,Field,Modal,PageActions,errText,useCommand,type Ctx} from './ui';
 import {MergePage} from './mailmerge';
 
 const titles={volunteers:'Wish lists',qa:'QA checklist',letters:'Private letters',demand:'Toy demand',categories:'Toy categories'};
 const familyCount=(n:number)=>plural(n,'family','families');
-const batchNames:Record<Batch,string>={pickup:'Pickup families · Day 1',assigned:'Priority 1 → 2 → 3, then unassigned','1':'Priority 1','2':'Priority 2','3':'Priority 3',unassigned:'Unassigned'};
+const batchNames:Record<Batch,string>={pickup:'Pickup families · Day 1',assigned:'All delivery priorities','1':'Priority 1','2':'Priority 2','3':'Priority 3',unassigned:'Unassigned'};
 const choices:Batch[]=['pickup','assigned',...groups];
+
+const giftLabels:Record<GiftStatus,string>={
+  pickup:'Pickup',delivery:'Delivery',waiting:'Awaiting route',donor:'Donor toy tag',
+  special:'Committee purchase',none:'No Toys',review:'Needs review',cancelled:'Cancelled',
+};
+
+function FollowUp({ctx,plan}:{ctx:Ctx;plan:ReturnType<typeof sortingPlan>}){
+  const {s}=ctx;
+  const {errors,outstanding}=fulfillmentAudit(s,plan);
+  const followUp=React.useRef<HTMLDetailsElement>(null);
+  useCommand('production-gifts',()=>{
+    const section=followUp.current;
+    if(section){section.open=true;section.querySelector('summary')?.focus();section.scrollIntoView({block:'start'})}
+  });
+  const reasons=new Map(plan.skipped.map(x=>[x.family.id,x.reason]));
+  const pending=new Set(outstanding.map(x=>x.family.id));
+  const saved=(s.resolutions??[]).filter(x=>!pending.has(x.id)&&plan.accounting.some(row=>
+    row.family.id===x.id&&['donor','special','none','cancelled'].includes(row.status)));
+  const actions:Partial<Record<GiftStatus,string>>={none:'Confirm No Toys instruction',donor:'Confirm donor gifts',special:'Confirm committee purchase',cancelled:'Cancellation reason'};
+  return <>
+    {errors.map((error,i)=><p key={i} role="alert" className="inline-warning">{error}</p>)}
+    {outstanding.length>0&&<details ref={followUp} className="merge-options">
+      <summary>Committee follow-up · {familyCount(outstanding.length)} · {plural(outstanding.reduce((n,r)=>n+r.family.children.length,0),'child','children')}</summary>
+      {outstanding.map(({family:f,status})=>{
+        const action=actions[status];
+        const reason=reasons.get(f.id)??giftLabels[status];
+        return <div key={f.id+status}>
+          <p><button type="button" className="text-button" onClick={()=>ctx.openFamily(f)}>#{paperEntryId(f)} · {f.name} · {plural(f.children.length,'child','children')}</button> · {reason}{reason==='Not ready in Airtable'&&'. Resolve in Airtable, then import again.'}</p>
+          {status==='waiting'&&<button className="text-button" onClick={()=>ctx.navigate('Route planner')}>Open Route planner</button>}
+          {/letter review/i.test(reason)&&<button className="text-button" onClick={()=>ctx.navigate('Letter review')}>Open Letter review</button>}
+          {action&&<form onSubmit={event=>{
+            event.preventDefault();
+            const note=String(new FormData(event.currentTarget).get('note')??'').trim();
+            if(note)ctx.update(d=>recordResolution(d,f.id,note));
+          }}>
+            <Field label={action}><input name="note" required pattern=".*\\S.*" placeholder={status==='cancelled'?'Why was this cancelled?':'Who confirmed gifts for every child?'}/></Field>
+            <button type="submit" disabled={ctx.busy} className="text-button">Save note for #{paperEntryId(f)}</button>
+          </form>}
+        </div>;
+      })}
+    </details>}
+    {saved.length>0&&<details className="merge-options"><summary>Recorded decisions · {familyCount(saved.length)}</summary>
+      {saved.map(item=><p key={item.id}>#{item.id} · {item.note} · {item.actor}</p>)}
+    </details>}
+  </>;
+}
+
+function GiftSummary({plan}:{plan:ReturnType<typeof sortingPlan>}){
+  const reviews=plan.accounting.filter(row=>row.status==='review').length;
+  const count=(status?:GiftStatus)=>plan.accounting.reduce((n,row)=>
+    n+(!status||row.status===status?row.family.children.length:0),0);
+  return <details className="merge-options">
+    <summary>Gift status · {plural(count(),'child','children')} on file
+      {reviews>0&&` · ${plural(reviews,'family needs','families need')} review`}
+    </summary>
+    {(Object.keys(giftLabels) as GiftStatus[]).map(status=>{
+      const families=plan.accounting.filter(row=>row.status===status).length;
+      return families>0&&<p key={status}>{giftLabels[status]} · {familyCount(families)} · {plural(count(status),'child','children')}</p>;
+    })}
+  </details>;
+}
 
 function WishPage({family,bag,copies}:{family:Family;bag:Bag;copies:number}){
   const list=packingList(family);
@@ -48,7 +109,9 @@ function WishPage({family,bag,copies}:{family:Family;bag:Bag;copies:number}){
     </article>)}
     {validStickerCopies(copies)&&<details className="merge-page sorting-stickers">
       <summary>{plural(copies,'sticker')} for Entry ID {id}</summary>
-      <div>{Array.from({length:copies},(_,i)=><strong key={i}>{id}</strong>)}</div>
+      <div>{Array.from({length:copies},(_,i)=><strong key={i}>{id}
+        {family.mode==='home'&&bag.route!=='Pending'&&<small>{bag.title} <b>{priority(family)==='unassigned'?'?':priority(family)}</b></small>}
+      </strong>)}</div>
     </details>}
   </>;
 }
@@ -89,7 +152,7 @@ function DemandPage({families}:{families:Family[]}){
 export function ToySorting({ctx}:{ctx:Ctx}){
   const {s,busy,setBusy,setError,setToast}=ctx;
   const plan=useMemo(()=>sortingPlan(s),[s]);
-  const {batches,waiting,wishing,uncounted}=plan;
+  const {batches,wishing,uncounted}=plan;
   // Day 1 (no routes yet) opens on toy demand and the pickup batch; Day 2 on the priority stacks.
   const [batch,setBatch]=useState<Batch>(()=>!s.routes.length&&batches.pickup.length?'pickup':(['assigned','pickup'] as Batch[]).find(b=>batches[b].length)??'assigned');
   const [selected,setSelected]=useState<Output>(()=>s.routes.length?'volunteers':'demand');
@@ -105,6 +168,7 @@ export function ToySorting({ctx}:{ctx:Ctx}){
   const qa=format==='qa';
   const volunteer=format==='volunteers';
   const list=byBatch?batches[batch]:counting?wishing:[];
+  const pending=byBatch?list.filter(f=>plan.bags.get(f.id)?.route==='Pending').length:0;
   const letters=volunteer&&list.some(hasUploads);
   const notes=volunteer&&list.some(f=>f.additional||f.additionalTranslation);
   const saved=volunteer&&!!guide;
@@ -116,9 +180,6 @@ export function ToySorting({ctx}:{ctx:Ctx}){
     (qa||volunteer)?sortingIdError(list,plan):undefined;
   const saveLabel={volunteers:'Save wish lists',qa:'Save QA checklist',letters:'Save private letters',demand:'Save toy demand',categories:'Save toy categories'}[format];
   // Toy demand lists only the families it leaves out; the others are counted.
-  const skipped=reference?[]:counting?plan.skipped.filter(x=>!x.counted):plan.skipped;
-  const reasons=new Set(skipped.map(x=>x.reason));
-  const review=skipped.some(x=>/letter review/i.test(x.reason));
   async function save(){
     setBusy(true);
     try{
@@ -132,13 +193,12 @@ export function ToySorting({ctx}:{ctx:Ctx}){
       }
     }catch(e){setError(errText(e))}finally{setBusy(false)}
   }
-  const status=reference?`All ${toyCategories.length} sign-up categories on one sheet for the sorting tables.`:
-    !wishing.length?'No families need toys yet.':
+  const status=reference?`All ${sortingCategories.length} categories on one sheet for the sorting tables.`:
+    !wishing.length?'Check gift status for holds and separately packed gifts.':
     counting?`Children per toy and age band, to set up sorting tables and plan the supply run.${uncounted?` Not counted: ${familyCount(uncounted)} on hold, not ready, toy tag or special purchase.`:''}`:
-    batch!=='pickup'&&!s.routes.length?'Delivery wish lists open once routes are planned, after letters close.':
     !list.length?'No families are ready in this batch.':
     qa?'Keep the checklist and master list at the QA table.':
-    format==='letters'?'Each letter matches its delivery or pickup label.':
+    format==='letters'?'Match each letter by Entry ID and its delivery or pickup label.':
     saved?'Wish lists saved. Print the two ranges separately, then preview the QA checklist.':
     `Wish lists${letters?' and uploaded letters':''} first, then Avery ${s.settings.labelFormat} stickers.`;
   const ranges=guide&&<div className="form-grid sorting-ranges">
@@ -179,16 +239,16 @@ export function ToySorting({ctx}:{ctx:Ctx}){
         </>}
         {qa&&guide&&<details><summary>Wish list print ranges</summary>{ranges}</details>}
       </div>}
-      {byBatch&&waiting.length>0&&s.routes.length>0&&batch!=='pickup'&&<div className="merge-options"><p className="small-note">{familyCount(waiting.length)} aren’t on a route yet · <button className="text-button" onClick={()=>ctx.navigate('Route planner')}>Open Route planner</button></p></div>}
-      {skipped.length>0&&<details className="merge-options"><summary>{reasons.size===1?`${familyCount(skipped.length)} · ${[...reasons][0]}`:`${familyCount(skipped.length)} can’t print yet`}</summary>
-        {review&&<button className="text-button" onClick={()=>ctx.navigate('Letter review')}>Open Letter review</button>}
-        {skipped.map(({family:x,reason})=><p key={x.id}><button className="text-button" onClick={()=>ctx.openFamily(x)}>#{x.id} · {x.name}</button>{reasons.size>1&&<> · {reason}</>}</p>)}
-      </details>}
+      {pending>0&&<div className="merge-options"><p className="inline-warning">
+        {familyCount(pending)} in this batch {pending===1?'awaits':'await'} a route. Keep these bags at QA by Entry ID. <button className="text-button" onClick={()=>ctx.navigate('Route planner')}>Open Route planner</button>
+      </p></div>}
+      {!reference&&<GiftSummary plan={plan}/>}
+      {plan.accounting.length>0&&<FollowUp ctx={ctx} plan={plan}/>}
     </section>
     {reference&&<div className="merge-preview">
       <article className="merge-page category-page" aria-label="Toy categories preview">
         <header className="merge-bar"><strong>Toy categories</strong></header>
-        <ol>{toyCategories.map(name=><li key={name}>{name}</li>)}</ol>
+        <ol>{sortingCategories.map(name=><li key={name}>{name}</li>)}</ol>
       </article>
     </div>}
     {counting&&wishing.length>0&&<div className="merge-preview"><DemandPage families={wishing}/></div>}
@@ -243,13 +303,14 @@ function ExtraStickers({ctx,plan,close}:{ctx:Ctx;plan:ReturnType<typeof sortingP
     </div>
     <div className="print-table extra-stickers">
       <table>
-        <thead><tr><th>Family</th><th>Entry ID</th><th>Stickers</th></tr></thead>
+        <thead><tr><th>Family</th><th>Entry ID</th><th>Destination</th><th>Stickers</th></tr></thead>
         <tbody>{rows.map(f=>{
           const id=paperEntryId(f);
           return <tr key={f.id}>
             <td><label className="checkbox"><input type="checkbox" disabled={busy} checked={counts.has(f.id)}
               onChange={e=>update(f.id,e.target.checked?1:undefined)}/>{f.name}</label></td>
             <td>{id}</td>
+            <td>{f.mode==='pickup'?'Pickup':plan.bags.get(f.id)?.title??'Awaiting route'}</td>
             <td>{counts.has(f.id)&&<StickerQuantity name={`Stickers for ${id}`} disabled={busy}
               value={counts.get(f.id)!} onChange={n=>update(f.id,n)}/>}</td>
           </tr>;

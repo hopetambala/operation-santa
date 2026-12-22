@@ -54,7 +54,7 @@ Red banners at the top of the page explain what went wrong. A banner closes when
 | Message | What to do |
 |---|---|
 | Looked up … addresses: … not found. | Fix those families on the **Addresses** tab. |
-| … families could not fit within the hard limit. Add teams or raise the limit. | See [When families don't fit]({{ '/routing/route-planner/' | relative_url }}#when-families-dont-fit). |
+| Routes over the planned limit. | See [When routes run long]({{ '/routing/route-planner/' | relative_url }}#when-routes-run-long). |
 | Unfreeze the plan before rebalancing. | The plan is frozen on purpose. Insert or move families instead, or unfreeze it. |
 | Unlock both routes before moving stops. / Unlock the route first. | Click **Unlock** on the route. |
 | Unpin this building before moving it. | Click the pin icon next to the stop. |

@@ -16,7 +16,7 @@ description: "Plan balanced routes that fit the evening, then adjust them with l
 
 ## Before you start
 
-For **December 24, 2026**, teams leave at **4 PM**, begin deliveries at **4:30 PM** and return at **7:30 PM**. Check [Route timing](#route-timing) before planning. Set the departure to 4 PM and the window end to 7:30 PM. The app reserves a 15-minute buffer, so the hard limit is at most 195 minutes. Set the target below that limit. The planner counts driving and parking before 4:30 PM, then adds any remaining wait before the first visit. A later trip that starts after 4:30 PM has no wait.
+For **December 24, 2026**, teams leave at **4 PM**, begin deliveries at **4:30 PM** and return at **7:30 PM**. Check [Route timing](#route-timing) before planning. Set the departure to 4 PM and the window end to 7:30 PM. The app reserves a 15-minute buffer, so the overtime warning starts at 195 minutes or earlier. Set the target below that limit. The planner counts driving and parking before 4:30 PM, then adds any remaining wait before the first visit. A later trip that starts after 4:30 PM has no wait.
 
 - Click **Look up N addresses**, and clear the **Addresses** tab in [Address review]({{ '/sign-ups/address-review/' | relative_url }}). Families without a confirmed address can't be routed.
 - Check the North Pole address in [Settings]({{ '/reference/settings/' | relative_url }}), and the times in [Route timing](#route-timing).
@@ -29,7 +29,7 @@ A new season starts with **12 minutes per family** and **4 minutes for parking p
 Every route leaves the North Pole at the time teams leave (4:30 PM by default) and comes back there. Two limits matter:
 
 - **Target** (3h 15m by default): routes should come in under this. Over it is a warning.
-- **Hard limit** (3h 45m by default, and never later than 15 minutes before the window ends): a route over this can't print.
+- **Overtime after** (3h 45m by default, capped at 15 minutes before the window ends) tells you when a route needs extra time. The warning shows the expected return and lets you print.
 
 Newly planned routes use estimated driving times on the bundled regional road network. They include the return trip. Traffic and event-night closures can change those times.
 
@@ -45,9 +45,9 @@ Newly planned routes use estimated driving times on the bundled regional road ne
 5. To update a draft, click **Re-plan unlocked routes**. After the [freeze]({{ '/routing/late-changes/' | relative_url }}#freeze-the-plan), use **Insert new families**.
 6. Read the message: for example "44 routes planned. Longest 2h 31m, shortest 2h 20m. 322 families routed." If some home deliveries are still waiting on an address, the message says how many.
 
-Compare the duration of each route with **Aim for** and **Maximum** at the top. If families are still waiting for a route, the top of the list tells you why. Use **Confirm addresses** to fix pins, or **Show them** to see the home deliveries you can assign by hand. Resolve these before printing all routes.
+Compare the duration of each route with **Aim for** and **Overtime after** at the top. If families are still waiting for a route, the top of the list tells you why. Use **Confirm addresses** to fix pins, or **Show them** to see the home deliveries you can assign by hand. Resolve these before printing all routes.
 
-Once routes exist, the main button at the right of the title row is the next job: **Confirm N addresses** while families wait on an address, then **Re-plan** while families don't fit, then **Give Route N a team** (or **Assign teams to N routes**) while routes have no team and a team is still free, then **Go to Mail merge**. **Go to Mail merge** is always there once routes exist: Mail merge doesn't wait for teams.
+After you change the counts, click **Re-plan** to apply the new mix. Re-plan again after confirming more addresses. You can assign teams once you have a draft, or go directly to Mail merge.
 
 ![The planner shows Route 41 in the route list and highlights stop 8 on the offline map]({{ '/assets/images/route-planner.png' | relative_url }})
 
@@ -63,9 +63,9 @@ A short route aims for half the **time** of a standard route, including the driv
 - To make one standard route, select the short route whose number and team you want to keep. Click **Combine routes…**, choose the short route to append and check the return time. The app removes the second route when you confirm. A printed route cannot be removed this way.
 - Each change keeps buildings together and leaves the other routes alone. Locked routes and pinned stops cannot be moved. If the retained route has printed, enter a reason and check the reprint list.
 
-### When families don't fit
+### When routes run long
 
-Review the home deliveries still waiting for a route. Increase the route count or choose **As few as fit** and re-plan. Check that the available teams can finish all trips before the return deadline.
+Every eligible home delivery gets a route, even if the team needs more time. Before drafting, the app estimates the workload from visits, parking, driving, waiting and the return trip. If overtime looks likely, it estimates how many extra standard routes may help. Your chosen counts stay in place. After planning, check the actual estimates and confirm each team can cover the overtime. A team’s own return deadline or overlapping trips still require a change of team, timing or stops.
 
 ### What re-planning keeps
 
@@ -100,7 +100,7 @@ Local knowledge beats the map. Select a family to show its controls. Moving a st
 |---|---|
 | Visit a stop earlier or later | Click the **↑** or **↓** arrow next to it. |
 | Move a stop to another route | Choose the route from the menu at the right of the stop. |
-| Take a stop off its route | Choose **Remove from route** from that menu. |
+| Remove an ineligible stop | Choose **Remove from route**. For an eligible family, move the whole building to another route instead. |
 | Put an unrouted family on a route | In the "home deliveries without a route" table below the routes, choose a route under "Add to route". |
 | Check for a faster round trip | Click **Optimize stop order**. Only this route can change. The app reports the estimated time saved or keeps the current order when the saving is too small to rely on. |
 | Keep a family on this route through re-plans | Click the **pin** icon next to the stop. Click again to unpin. |
@@ -129,7 +129,7 @@ Out-of-area families can only go on special routes, unless they're marked **Incl
 
 ## Route timing
 
-Open **Route timing** beside the route counts. **Aim for** is the preferred length. **Maximum** is the shorter of the hard limit and the available time, including the 15-minute check-in buffer. **Back by** is the return deadline. Compare it with **Est. return** for the selected route.
+Open **Route timing** beside the route counts. **Aim for** is the preferred length. **Overtime after** includes the 15-minute check-in buffer. Compare **Return goal** with **Est. return** for the selected route.
 
 After editing, click **Save** to update the estimates. Individual start times stay in place. Re-plan to change how the planner groups stops.
 
@@ -142,7 +142,7 @@ Use the [2026 schedule](#before-you-start) for this season. Older seasons and sc
 | Teams leave at | 4:30 PM | When routes leave the North Pole. |
 | Delivery window ends | 8:30 PM | The end of the visiting window. |
 | Target route (minutes) | 195 | Routes should come in under this; over it is a warning. |
-| Hard limit (minutes) | 225 | Routes over this can't print. It must leave 15 minutes before the window ends. |
+| Overtime after (minutes) | 225 | The app warns when a route runs longer or uses the 15-minute return buffer. |
 
 **Time at each stop**
 

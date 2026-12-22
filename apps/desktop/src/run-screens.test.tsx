@@ -66,7 +66,7 @@ it('previews the Day 2 volunteer text in print order with delivery details remov
  const preview=text(html(ToySorting as never,s).split('<article').pop()!);
  expect(preview).toContain('Entry ID: 89');
  expect(preview).toContain('2 stickers for Entry ID 89');
- expect(preview).toMatch(/Review the wish list.*Pack the toys.*Done Luz .*Label each bag/);
+ expect(preview).toMatch(/Review the wish list.*Pack the toys.*Done Luz .*Get your sticker at QA/);
  expect(preview).toContain('Priority 3');
  expect(preview).toContain('Pack 1 toy, a stocking stuffer, and an age-appropriate book per child.');
  expect(preview).not.toContain('Second choice');
@@ -92,4 +92,32 @@ it('shows Additional Information in both previews and Notes for Santa on the rou
  expect(volunteer).not.toContain('choir');
  const route=text(html(PrintCenter as never,s));
  expect(route).toMatch(/Notes from the parent.*Loves music.*Notes for Santa.*Ask about the choir/);
+});
+
+it('distinguishes unresolved gift reviews from separately covered gifts',()=>{
+  const s=calm();
+  s.families[0].airtableFlags='Address problem';
+  s.families[1].raw['Toy Tag']='checked';
+  const page=text(html(ToySorting as never,s));
+  expect(page).toContain('Gift status · 240 children on file');
+  expect(page).toContain('1 family needs review');
+  expect(page).toContain('Donor toy tag · 1 family · 2 children');
+});
+
+it('keeps the review count visible when all gifts are on hold',()=>{
+  const s=calm();
+  for(const f of s.families)f.airtableFlags='Address problem';
+  const page=text(html(ToySorting as never,s));
+  expect(page).not.toContain('No families need toys');
+  expect(page).toContain('96 families need review');
+});
+
+it('provides an actionable committee queue even for cancelled and separately covered families',()=>{
+ const s=calm();
+ const [a,b,c,d]=s.families;
+ a.status='cancelled';b.raw['Toy Tag']='checked';c.raw['Special Purchase']='checked';d.airtableStatus='Issue, Investigating';
+ const view=html(ToySorting as never,s);
+ for(const expected of ['Committee follow-up','Cancellation reason','Confirm donor gifts','Confirm committee purchase','Resolve in Airtable, then import again']){
+  expect(view.includes(expected),expected).toBe(true);
+ }
 });

@@ -111,7 +111,7 @@ Features cut on 2026-10-30 aren't listed and aren't documented anywhere on the s
 | Unrouted table: **Add to route** ("Choose…"), out-of-area guard | planner, below the routes | `planner.tsx` | RP | none | `routing/route-planner.md`, `routing/late-changes.md` |
 | **Insert new families**, shown only after the freeze (cheapest fit into unlocked routes; suggests adding a team) | planner | `planner.tsx`, `solver.ts` `insertNew` | RP | unit | `routing/late-changes.md` |
 | **Freeze plan** / **Unfreeze plan** | planner controls | `planner.tsx` | C | `planning-and-pickup.e2e.ts` | `routing/late-changes.md` |
-| **Route timing** (folded, above the routes): when teams go out (leave time, window end, target, hard limit), time at each stop (minutes at the door, parking), and folded Advanced timing (per extra child, apartment, gate, extra toys, same-building discount, speed, road multiplier), **Save route timing** | planner, above the routes | `planner.tsx`, `more.tsx` `SettingsForm` | C, RP | `scope.e2e.ts`, unit | `routing/route-planner.md` |
+| **Route timing** (folded, above the routes): when teams go out (leave time, window end, target, overtime threshold), time at each stop (minutes at the door, parking), and folded Advanced timing (per extra child, apartment, gate, extra toys, same-building discount, speed, road multiplier), **Save route timing** | planner, above the routes | `planner.tsx`, `more.tsx` `SettingsForm` | C, RP | `scope.e2e.ts`, unit | `routing/route-planner.md` |
 
 ## 8. Letter review and cleanup packets
 
@@ -132,6 +132,7 @@ Features cut on 2026-10-30 aren't listed and aren't documented anywhere on the s
 
 | Feature | Where in the app | Code | Who | Evidence | Guide |
 |---|---|---|---|---|---|
+| Configurable output folders, print guide, master packing control list, pickup, special and standard packing control lists, packet reconciliation and saved defaults | Mail merge → Production Run | `ProductionRun.tsx`, `production.ts` | C, PL | `production.test.tsx`, `production-run.e2e.ts` | `printing/production-run.md` |
 | One-page toy categories reference, toy demand, Day 1 pickup and Day 2 priority batches, recorded ages, toy choices, parent notes, private letters, per-family uploaded pages, two Entry ID stickers per family by default (1–99 copies) and separate QA team checklist and master list | Mail merge → Toy sorting | `sorting.ts`, `ToySorting.tsx`, `sorting-print.ts`, `printing.ts` | C, PL | `sorting.test.ts` | `printing/toy-sorting.md` |
 | Banner: "Ready to print N routes" or "Before printing: …", **Details**; job button (**Review N letters**, **Confirm N addresses**, …) | Mail merge | `mailmerge.tsx`, `printing.ts` `printCheck`, `model.ts` `checks` | PL | `airtable-export.e2e.ts`, unit | `printing/print-center.md` |
 | **Print all routes…** / **One PDF per route…** (Print options) / **Print full route packet…** | Mail merge | `mailmerge.tsx`, `printing.ts` | PL | `airtable-export.e2e.ts`, `journey.e2e.ts` | `printing/print-center.md` |
