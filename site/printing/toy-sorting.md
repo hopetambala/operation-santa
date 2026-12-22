@@ -7,6 +7,8 @@ description: "Print priority wish lists, bag stickers and the separate QA checkl
 
 # Priority letters and toy sorting
 
+For a few pickup families, [Print only]({{ '/printing/print-only/' | relative_url }}) can save volunteer sheets and a separate QA checklist directly from your export.
+
 Open **Mail merge → Toy sorting**. On both days, volunteers get a wish list for each family, followed by its uploaded letter pages. The last pages of the PDF are bag stickers. Match everything by **Entry ID**, including any leading zeros.
 
 {: .warning }
@@ -14,10 +16,10 @@ Check parent notes and uploaded pages before sharing. Handwritten details in pho
 
 ## Packing and QA video
 
-This 1:02 video follows fictional families in Operation Santa 0.4.21 Dev.
+This 1:02 video follows fictional families in Operation Santa 0.4.22 Dev.
 
-<video controls playsinline preload="none" style="width:100%;height:auto" aria-label="Pack bags and check the QA master list" poster="{{ '/assets/videos/packing-0.4.21-dev-poster.jpg' | relative_url }}" src="{{ '/assets/videos/packing-0.4.21-dev.mp4' | relative_url }}">
-  <track kind="captions" srclang="en" label="English" src="{{ '/assets/videos/packing-0.4.21-dev.vtt' | relative_url }}">
+<video controls playsinline preload="none" style="width:100%;height:auto" aria-label="Pack bags and check the QA master list" poster="{{ '/assets/videos/packing-0.4.22-dev-poster.jpg' | relative_url }}" src="{{ '/assets/videos/packing-0.4.22-dev.mp4' | relative_url }}">
+  <track kind="captions" srclang="en" label="English" src="{{ '/assets/videos/packing-0.4.22-dev.vtt' | relative_url }}">
 </video>
 
 [Read the transcript](https://github.com/hopetambala/operation-santa/blob/main/walkthroughs/CUE-SHEET.md#packing-and-qa) · [Practice with fictional families]({{ '/#sorting' | relative_url }})

@@ -13,6 +13,8 @@ description: "The three steps in the sidebar, and the reason prompt you'll see a
 
 [Watch the captioned tour]({{ '/#watch' | relative_url }}) or [try the sample season]({{ '/#try' | relative_url }}) to practice importing fictional sign-ups, checking an address, planning routes and saving a packet. Use the desktop app for your own files.
 
+For a one-time PDF, choose [Print only]({{ '/printing/print-only/' | relative_url }}) in the welcome window. The steps below cover a saved season.
+
 ## The sidebar
 
 The sidebar on the left holds the three steps, in the order the season happens. Click a step to open it. Under each step's name, a line says what's left in it, and a check mark appears once it's done. Hover over a step to see what its number is made of.

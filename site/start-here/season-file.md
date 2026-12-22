@@ -15,7 +15,7 @@ The coordinator’s encrypted season file holds the sign-ups, letters and routes
 
 ## Create the season
 
-1. Open Operation Santa. A small **welcome window** opens, with **New season…**, **Open season…** and **Open the guide** on the left and your recent seasons on the right.
+1. Open Operation Santa. A small **welcome window** opens, with **New season…**, **Open season…**, [Print only]({{ '/printing/print-only/' | relative_url }}) and **Open the guide** on the left and your recent seasons on the right.
 2. Click **New season…** (or choose **File ▸ New Season…**, ⌘N). If another season is already open, click your initial at the bottom of the sidebar to find this command.
 3. Keep the suggested "Season name" (for example `Operation Santa 2026`) or change it.
 4. In "Season passphrase", type a passphrase of at least 10 characters, then type it again in "Type it again". A short sentence is easiest to type and hard to guess.

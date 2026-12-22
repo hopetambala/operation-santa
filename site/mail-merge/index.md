@@ -8,6 +8,8 @@ description: "Look at flagged letters, page through each route as it will print,
 
 # 3. Mail merge
 
+For a few pickup families, try [Print only]({{ '/printing/print-only/' | relative_url }}) in the welcome window. You can exclude families from earlier PDFs and save letters and labels separately.
+
 Open **Mail merge** after importing sign-ups. Choose a tab for the job at hand.
 
 - **Letter pages** opens the [pickup packet]({{ '/printing/pickup-event/' | relative_url }}) as soon as you import pickup families. Once routes exist, choose a route to preview its letters in stop order or **Pickup event** to return to pickup.

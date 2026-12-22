@@ -14,6 +14,8 @@ description: "Choose the Avery label sheet and line it up with a test page."
 1. TOC
 {:toc}
 
+To save pickup labels for selected families, choose [Print only]({{ '/printing/print-only/' | relative_url }}) → **Bag labels**.
+
 Each team packet includes one label per bag, in stop order. Run the alignment test before printing on label sheets.
 
 [Toy sorting]({{ '/printing/toy-sorting/' | relative_url }}) uses the same sheet size. Its wish list PDF ends with one large Entry ID sticker per bag. Keep the detailed labels below with the delivery and pickup teams.

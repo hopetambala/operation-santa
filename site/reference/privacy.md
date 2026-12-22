@@ -13,6 +13,7 @@ description: "Where family data lives, what the app sends over the internet, and
 
 ## Where the data lives
 
+- **[Print only]({{ '/printing/print-only/' | relative_url }})** compares previous PDFs locally. Ending the session discards sign-ups, edits and drawings. Protect the original export and any PDFs you saved. The season purge cannot remove them.
 - **The season file** (`.opsanta`) is encrypted with the season passphrase. Without it, the file is unreadable.
 - **Backups** are encrypted the same way, kept in the app's own data folder, and deleted by the purge.
 - **Cleanup packets** are encrypted with their own passphrase and hold only letters, wishes and drawings.

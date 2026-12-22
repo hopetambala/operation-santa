@@ -10,6 +10,8 @@ Start with the section for the work you’re doing.
 
 ## Coordinator
 
+For a one-time pickup run, use [Print only]({{ '/printing/print-only/' | relative_url }}) to compare earlier PDFs and check holds.
+
 Owns the season file and its passphrase, imports sign-ups, decides on late changes, and purges the season afterwards.
 
 1. [Install and update]({{ '/start-here/install/' | relative_url }})
@@ -57,6 +59,8 @@ Looks at the letters the app flags (contact details, too long, emptied, a bad up
 3. [Letter review]({{ '/sign-ups/letter-cleanup/' | relative_url }})
 
 ## Print lead
+
+Use [Print only]({{ '/printing/print-only/' | relative_url }}) for a selection of pickup letters or labels without a saved season.
 
 Checks the plan, prints the team packets and labels, and prints replacement pages after late changes.
 

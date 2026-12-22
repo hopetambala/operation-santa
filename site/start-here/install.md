@@ -13,7 +13,7 @@ If you’re driving a route on Christmas Eve, use the [team packet]({{ '/christm
 1. TOC
 {:toc}
 
-The current GitHub release is [Operation Santa 0.4.21](https://github.com/hopetambala/operation-santa/releases/tag/v0.4.21). Click your initial in the app to check your version. In-app updates pause December 20–26. If you’ve printed packets, keep the same version through deliveries.
+The current GitHub release is [Operation Santa 0.4.22](https://github.com/hopetambala/operation-santa/releases/tag/v0.4.22). Click your initial in the app to check your version. In-app updates pause December 20–26. If you’ve printed packets, keep the same version through deliveries.
 
 ## Mac
 
@@ -44,7 +44,7 @@ TestFlight updates the app for you. TestFlight builds expire after 90 days, so t
 
 ## The first time you open it
 
-The app opens on a small welcome window. To begin, [create a season file]({{ '/start-here/season-file/' | relative_url }}).
+The app opens on a small welcome window. For a one-time PDF, choose [Print only]({{ '/printing/print-only/' | relative_url }}). To plan routes, [create a season file]({{ '/start-here/season-file/' | relative_url }}).
 
 On a Mac, if you installed from the download and opened the app straight from the disk image or your Downloads folder, it asks **"Move Operation Santa to the Applications folder?"** Click **Move and Restart**. An app left outside Applications can't update itself.
 

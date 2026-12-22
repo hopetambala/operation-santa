@@ -14,6 +14,8 @@ description: "Print the check-in sheet, letters and labels for pickup families, 
 1. TOC
 {:toc}
 
+For late sign-ups, use [Print only]({{ '/printing/print-only/' | relative_url }}) to compare earlier pickup PDFs and save a second batch without creating a season.
+
 ## Pickup event packet
 
 A family is on the pickup list when their "Delivery" is **Pickup**. The import sets it from their own answer to "Pick-Up Event?" (Santa can't visit their home), and you can change it in [Families]({{ '/sign-ups/families/' | relative_url }}). Pickup families skip Address review and the routes; they only need their letters looked at and this packet. Track each family's "Pickup RSVP" (**Waiting**, **Confirmed** or **Confirmed no kids**) on their card.

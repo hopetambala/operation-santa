@@ -1,6 +1,6 @@
 # Feature inventory
 
-Every screen, button, setting, file format and flow a person can use in the Operation Santa desktop app, with pickup printing and toy sorting updated for 0.4.21. It's for maintainers: it's excluded from the public site build (see `_config.yml`).
+Every screen, button, setting, file format and flow a person can use in the Operation Santa desktop app, with Print only, pickup printing and toy sorting updated for 0.4.22. It's for maintainers: it's excluded from the public site build (see `_config.yml`).
 
 **How it was built:** by reading `apps/desktop/src/*.tsx|ts` and `apps/desktop/src-tauri/src/main.rs`, then checking each flow against the E2E specs in `e2e/specs/` and the unit tests in `apps/desktop/src/model.test.ts` and `updates.test.ts`.
 
@@ -29,6 +29,7 @@ Features cut on 2026-10-30 aren't listed and aren't documented anywhere on the s
 
 | Feature | Where in the app | Code | Who | Evidence | Guide |
 |---|---|---|---|---|---|
+| **Print only…** · Import, check holds, compare earlier PDFs, review exclusions, select families, preview and save separate PDFs, discard session | welcome window | `PrintOnly.tsx` | C, print lead | `print-only.e2e.ts` | `printing/print-only.md` |
 | **New season…**: name, passphrase twice (10+ characters), **Choose where to save it**, shared-passphrase explanation, show/hide eye on passphrase fields, synced-folder warning, `.opsanta` file | welcome window, File ▸ New Season…, avatar ▸ "Your season" | `main.tsx` `create`, `main.rs` `create_season` | C | `journey.e2e.ts` | `start-here/season-file.md` |
 | **Open season…**, Recent seasons, the season menu's app name and "Version x.y.z", "Unlock your season", **Open season** | welcome window, File ▸ Open Season…, avatar menu | `main.tsx` `openSeason`/`unlock`, `main.rs` `open_season` | C | `journey.e2e.ts`, `season-security.e2e.ts` | `start-here/season-file.md` |
 | "Remember on this computer (system keychain)" | create and unlock dialogs | `main.tsx`, `native.ts` `secretSet`, `main.rs` `secret_*` | C | `season-security.e2e.ts` | `start-here/season-file.md` |

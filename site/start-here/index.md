@@ -7,7 +7,9 @@ description: "Install the app, create the season file, and find your way around.
 
 # Start here
 
-The guide covers **Operation Santa 0.4.21**. [Watch the tour]({{ '/#watch' | relative_url }}) or [practice packing a sample family]({{ '/#sorting' | relative_url }}). The sample uses fictional sign-ups.
+The guide covers **Operation Santa 0.4.22**. [Watch the tour]({{ '/#watch' | relative_url }}) or [practice packing a sample family]({{ '/#sorting' | relative_url }}). The sample uses fictional sign-ups.
+
+Need just a few letters or labels? Start with [Print only]({{ '/printing/print-only/' | relative_url }}) on the welcome screen.
 
 If you already printed team packets, keep the same version through deliveries. Check with your coordinator before updating.
 
