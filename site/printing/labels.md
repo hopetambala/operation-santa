@@ -20,6 +20,8 @@ Each team packet includes one label per family, in stop order. Run the alignment
 
 [Toy sorting]({{ '/printing/toy-sorting/' | relative_url }}) uses the same sheet size. Its wish list PDF ends with two identical Entry ID stickers per family by default. Choose **Print extra stickers…** in Toy sorting for more. Keep the detailed labels below with the delivery and pickup teams.
 
+For extra copies of an ID, use [Print extra stickers]({{ '/printing/toy-sorting/' | relative_url }}#print-extra-stickers). Save the detailed labels for the pickup or delivery team.
+
 ## What a label says
 
 - **Route 3 – Stop 5** in large type

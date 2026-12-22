@@ -34,6 +34,8 @@ The packet holds, sorted by family name:
 2. Each family's **letter**, in the same layout as the team packets.
 3. **Bag labels**, titled "Pickup – #14". The check-in sheet, letters, labels and pickup wish lists use **Entry ID (No Prefix)** from Airtable. The original Entry ID still identifies the family in the app.
 
+Check each family in once. If a family needs more stickers, [print extra copies of its Entry ID]({{ '/printing/toy-sorting/' | relative_url }}#print-extra-stickers). Keep the check-in sheet at the desk.
+
 Read the page ranges on the check-in sheet. Print the [labels]({{ '/printing/labels/' | relative_url }}) single-sided on US Letter at **Actual Size (100%)**. Use plain paper for the other pages. Match every bag by Entry ID, keeping any leading zeros. Each new export gets a new version number.
 
 ## Coordinator holds

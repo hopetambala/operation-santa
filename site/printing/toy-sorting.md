@@ -2,24 +2,24 @@
 title: Priority letters and toy sorting
 parent: "3. Mail merge"
 nav_order: 3
-description: "Print priority wish lists, bag stickers and the separate QA checklist. Match every family by Entry ID."
+description: "Print priority wish lists, two Entry ID stickers per family, extra stickers for selected families and a separate QA checklist."
 ---
 
 # Priority letters and toy sorting
 
 For a few pickup families, [Print only]({{ '/printing/print-only/' | relative_url }}) can save volunteer sheets and a separate QA checklist directly from your export.
 
-Open **Mail merge → Toy sorting**. On both days, volunteers get a wish list for each family, followed by its uploaded letter pages. The last pages of the PDF are bag stickers. Match everything by **Entry ID**, including any leading zeros.
+Open **Mail merge → Toy sorting**. On both days, volunteers get a wish list for each family, followed by its uploaded letter pages. The last pages of the PDF have two identical stickers per family by default. Put one on each bag as you pack. [Print extras](#print-extra-stickers) whenever a family needs more. Match everything by **Entry ID**, including any leading zeros.
 
 {: .warning }
 Check parent notes and uploaded pages before sharing. Handwritten details in photos and PDFs print as submitted. Keep the QA roster, private letters, pickup packet and detailed route labels with the committee.
 
 ## Packing and QA video
 
-This 1:02 video follows fictional families in Operation Santa 0.4.22 Dev.
+This 1:18 video follows fictional families in Operation Santa 0.4.23 Dev.
 
-<video controls playsinline preload="none" style="width:100%;height:auto" aria-label="Pack bags and check the QA master list" poster="{{ '/assets/videos/packing-0.4.22-dev-poster.jpg' | relative_url }}" src="{{ '/assets/videos/packing-0.4.22-dev.mp4' | relative_url }}">
-  <track kind="captions" srclang="en" label="English" src="{{ '/assets/videos/packing-0.4.22-dev.vtt' | relative_url }}">
+<video controls playsinline preload="none" style="width:100%;height:auto" aria-label="Pack bags and check the QA master list" poster="{{ '/assets/videos/packing-0.4.23-dev-poster.jpg' | relative_url }}" src="{{ '/assets/videos/packing-0.4.23-dev.mp4' | relative_url }}">
+  <track kind="captions" srclang="en" label="English" src="{{ '/assets/videos/packing-0.4.23-dev.vtt' | relative_url }}">
 </video>
 
 [Read the transcript](https://github.com/hopetambala/operation-santa/blob/main/walkthroughs/CUE-SHEET.md#packing-and-qa) · [Practice with fictional families]({{ '/#sorting' | relative_url }})
@@ -78,6 +78,10 @@ Delivery wish lists can print once routes are planned. Finalize and print the ro
 Choose **Mail merge → Toy sorting → Print extra stickers…**. Search ready families by name or Entry ID. Select a family and enter how many **additional stickers** you need. You can repeat this for other families without clearing earlier selections.
 
 Choose Avery 5163 or 5160, check the total and save the PDF. Print single-sided at **Actual Size (100%)**. The sheet contains only the selected IDs. The wish lists, letters and QA pages stay separate.
+
+![Print extra stickers with one fictional family selected by Entry ID and one additional sticker ready to save]({{ '/assets/images/extra-stickers.png' | relative_url }})
+
+If you only have the export, use [Print only → Extra ID stickers]({{ '/printing/print-only/' | relative_url }}#print-stickers-by-themselves).
 
 ## Print the packet and QA sheet
 

@@ -115,8 +115,8 @@ const scenes = [
   {
     id: "sorting",
     title: "Prepare toy wish lists",
-    alt: "The Priority 1 wish list for Entry ID 004 shows two toy choices per child and totals for two bags.",
-    focus: [578, 495, 688],
+    alt: "The Priority 1 wish list for Entry ID 004 shows two toy choices per child and a setting for stickers per family.",
+    focus: [752, 347, 1000],
     mobile: [563, 481, 580],
     target: [63, 78],
   },

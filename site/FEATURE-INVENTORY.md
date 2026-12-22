@@ -1,6 +1,6 @@
 # Feature inventory
 
-Every screen, button, setting, file format and flow a person can use in the Operation Santa desktop app, with Print only, pickup printing and toy sorting updated for 0.4.22. It's for maintainers: it's excluded from the public site build (see `_config.yml`).
+Every screen, button, setting, file format and flow a person can use in the Operation Santa desktop app, with Print only, pickup printing and toy sorting updated for 0.4.23. It's for maintainers: it's excluded from the public site build (see `_config.yml`).
 
 **How it was built:** by reading `apps/desktop/src/*.tsx|ts` and `apps/desktop/src-tauri/src/main.rs`, then checking each flow against the E2E specs in `e2e/specs/` and the unit tests in `apps/desktop/src/model.test.ts` and `updates.test.ts`.
 
@@ -132,10 +132,11 @@ Features cut on 2026-10-30 aren't listed and aren't documented anywhere on the s
 
 | Feature | Where in the app | Code | Who | Evidence | Guide |
 |---|---|---|---|---|---|
-| One-page toy categories reference, toy demand, Day 1 pickup and Day 2 priority batches, recorded ages, toy choices, parent notes, private letters, per-family uploaded pages, Entry ID bag stickers and separate QA team checklist and master list | Mail merge → Toy sorting | `sorting.ts`, `ToySorting.tsx`, `sorting-print.ts`, `printing.ts` | C, PL | `sorting.test.ts` | `printing/toy-sorting.md` |
+| One-page toy categories reference, toy demand, Day 1 pickup and Day 2 priority batches, recorded ages, toy choices, parent notes, private letters, per-family uploaded pages, two Entry ID stickers per family by default (1–99 copies) and separate QA team checklist and master list | Mail merge → Toy sorting | `sorting.ts`, `ToySorting.tsx`, `sorting-print.ts`, `printing.ts` | C, PL | `sorting.test.ts` | `printing/toy-sorting.md` |
 | Banner: "Ready to print N routes" or "Before printing: …", **Details**; job button (**Review N letters**, **Confirm N addresses**, …) | Mail merge | `mailmerge.tsx`, `printing.ts` `printCheck`, `model.ts` `checks` | PL | `airtable-export.e2e.ts`, unit | `printing/print-center.md` |
 | **Print all routes…** / **One PDF per route…** (Print options) / **Print full route packet…** | Mail merge | `mailmerge.tsx`, `printing.ts` | PL | `airtable-export.e2e.ts`, `journey.e2e.ts` | `printing/print-center.md` |
 | "Two-sided on plain paper (each family starts on a new sheet)" | Mail merge ▸ Print options | `mailmerge.tsx`, `printing.ts` `pad` | PL | none | `printing/print-center.md` |
+| **Print extra stickers…** by name or Entry ID, separate quantities for each selected family, Avery 5163 or 5160. **Extra ID stickers** in Print only works for pickup and delivery without letter downloads. | Mail merge → Toy sorting or welcome → Print only | `ToySorting.tsx`, `PrintOnly.tsx`, `StickerQuantity.tsx`, `printing.ts` | C, PL | `print-only.e2e.ts`, unit | `printing/toy-sorting.md`, `printing/print-only.md` |
 | Team packet contents: cover with map and QR codes, route sheet, bag labels, optional packing manifest, letters in stop order; version stamp and shred footer | the PDF | `printing.ts` | PL, TL | `journey.e2e.ts`, unit | `printing/print-center.md`, `christmas-eve/team-lead.md` |
 | Print state per route: Not printed / Up to date / Needs reprint; each family's letter page in stop order (`MergePage`) | Mail merge route list and preview | `mailmerge.tsx`, `model.ts` `printState` | PL | `journey.e2e.ts`, unit | `printing/reprints.md` |
 | **QR codes for phones** (Google Maps legs, addresses only), **Copy** | Mail merge route header | `mailmerge.tsx`, `printing.ts` `navigationText` | PL, TL | `scope.e2e.ts` (present), unit | `printing/print-center.md`, `christmas-eve/team-lead.md` |
