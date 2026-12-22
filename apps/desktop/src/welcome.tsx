@@ -1,5 +1,5 @@
 import React,{useState,useRef,useEffect} from 'react';
-import {Plus,FolderOpen,BookOpen,X,Upload,ArrowRight,Clock} from 'lucide-react';
+import {Plus,Printer,FolderOpen,BookOpen,X,Upload,ArrowRight,Clock} from 'lucide-react';
 import {Button,BrandMark} from './ui';
 import {Setup,PacketPages} from './kit';
 import {type Recent,STEP_GUIDE,fileName,folderOf} from './onboarding';
@@ -8,17 +8,18 @@ import {plural} from './model';
 // The welcome window (ONBOARDING-AND-ENVIRONMENTS-PLAN.md §4): what Xcode and Obsidian show when nothing is open. Left,
 // the app and its three actions; right, the seasons opened on this computer. The window itself shrinks to fit (main.rs
 // window_mode), and comes back whenever the season is locked or closed.
-export function Welcome({version,recents,onNew,onOpen,onOpenRecent,onForget,onGuide,desktop}:{
-  version:string;recents:Recent[];onNew:()=>void;onOpen:()=>void;onOpenRecent:(r:Recent)=>void;onForget:(r:Recent)=>void;onGuide:()=>void;desktop:boolean;
+export function Welcome({version,recents,onNew,onPrint,onOpen,onOpenRecent,onForget,onGuide,desktop}:{
+  version:string;recents:Recent[];onNew:()=>void;onPrint:()=>void;onOpen:()=>void;onOpenRecent:(r:Recent)=>void;onForget:(r:Recent)=>void;onGuide:()=>void;desktop:boolean;
 }){
   return <section className="welcome" aria-labelledby="page-title">
     <div className="welcome-main">
-      <span className="welcome-icon"><BrandMark size={88}/></span>
+      <span className="welcome-icon"><BrandMark size={desktop?64:88}/></span>
       <h1 id="page-title" tabIndex={-1}>Operation Santa</h1>
       <p className="welcome-version">{version?`Version ${version}`:'Pasadena Jaycees'}</p>
       <div className="welcome-actions">
         <button type="button" className="welcome-action" onClick={onNew}><Plus size={18}/><span><strong>New season…</strong><small>Start this year’s encrypted season file</small></span></button>
         <button type="button" className="welcome-action" onClick={onOpen}><FolderOpen size={18}/><span><strong>Open season…</strong><small>Pick a season file on this computer</small></span></button>
+        {desktop&&<button type="button" className="welcome-action" onClick={onPrint}><Printer size={18}/><span><strong>Print only…</strong><small>Make PDFs from a CSV without saving a season</small></span></button>}
         <button type="button" className="welcome-action" onClick={onGuide}><BookOpen size={18}/><span><strong>Open the guide</strong><small>Step-by-step help for every role</small></span></button>
       </div>
       {!desktop&&<p className="welcome-note">This browser preview uses fictional families only. Real seasons open in the desktop app.</p>}

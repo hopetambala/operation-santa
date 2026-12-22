@@ -175,6 +175,15 @@ const WORKSPACE_DEFAULT:(f64,f64)=(1440.0,940.0);
 // Small enough for a 13-inch Mac set to Larger Text (about 1024×640), where 700 was taller than the screen.
 // The page inside the window: with a Mac's 28-point title bar the window is 1000×600.
 const WORKSPACE_MIN:(f64,f64)=(1000.0,572.0);
+static PRINT_ONLY:std::sync::atomic::AtomicBool=std::sync::atomic::AtomicBool::new(false);
+fn confirm_print_exit(app:&tauri::AppHandle)->bool{
+ use tauri::Emitter;
+ PRINT_ONLY.load(std::sync::atomic::Ordering::SeqCst)&&app.emit_to("main","menu","print_exit").is_ok()
+}
+#[tauri::command]
+fn quit_print_session(app:tauri::AppHandle){
+ if PRINT_ONLY.swap(false,std::sync::atomic::Ordering::SeqCst){app.exit(0);}
+}
 static IN_WORKSPACE:Mutex<bool>=Mutex::new(false);
 #[derive(Serialize,Deserialize,Clone,Copy,Debug,PartialEq)]
 struct Frame{x:f64,y:f64,w:f64,h:f64}
@@ -223,7 +232,7 @@ fn apply_mode(w:&tauri::WebviewWindow,workspace:bool)->tauri::Result<()>{
  *current=workspace;Ok(())
 }
 #[tauri::command]
-fn window_mode(workspace:bool,window:tauri::WebviewWindow)->Result<(),String>{apply_mode(&window,workspace).map_err(|e|e.to_string())}
+fn window_mode(workspace:bool,print_only:Option<bool>,window:tauri::WebviewWindow)->Result<(),String>{PRINT_ONLY.store(print_only.unwrap_or(false),std::sync::atomic::Ordering::SeqCst);apply_mode(&window,workspace).map_err(|e|e.to_string())}
 // macOS menu bar (Apple's standard App, File, Edit, View, Window, Help menus, plus Season for the app's own jobs). Items the app handles go to the webview as a
 // "menu" event with the item's id; the predefined ones (Edit, Window, About, Quit) are the system's own.
 #[cfg(target_os="macos")]
@@ -234,7 +243,7 @@ fn app_menu(app:&tauri::App)->tauri::Result<tauri::menu::Menu<tauri::Wry>>{
  let channel=if cfg!(feature="updater"){"Direct download"}else{"Mac App Store / TestFlight"};
  let about=AboutMetadataBuilder::new().name(Some(p.name.clone())).version(Some(p.version.to_string())).short_version(None::<String>).copyright(Some("© 2026 Pasadena Jaycees")).credits(Some(format!("Season and Christmas Eve delivery planning.\n{channel}"))).build();
  let app_menu=SubmenuBuilder::new(app,&p.name).about(Some(about)).separator().item(&item("settings","Settings…",Some("CmdOrCtrl+,"))?).separator().services().separator().hide().hide_others().show_all().separator().quit().build()?;
- let file=SubmenuBuilder::new(app,"File").item(&item("new_season","New Season…",Some("CmdOrCtrl+N"))?).item(&item("open_season","Open Season…",Some("CmdOrCtrl+O"))?).separator().item(&item("import","Import Airtable Export…",Some("CmdOrCtrl+I"))?).item(&item("print","Mail Merge and Print…",Some("CmdOrCtrl+P"))?).separator().item(&item("lock","Lock Season",Some("CmdOrCtrl+L"))?).separator().close_window().build()?;
+ let file=SubmenuBuilder::new(app,"File").item(&item("new_season","New Season…",Some("CmdOrCtrl+N"))?).item(&item("open_season","Open Season…",Some("CmdOrCtrl+O"))?).item(&item("print_only","Print Only…",None)?).separator().item(&item("import","Import Airtable Export…",Some("CmdOrCtrl+I"))?).item(&item("print","Mail Merge and Print…",Some("CmdOrCtrl+P"))?).separator().item(&item("lock","Lock Season",Some("CmdOrCtrl+L"))?).separator().close_window().build()?;
  let edit=SubmenuBuilder::new(app,"Edit").undo().redo().separator().cut().copy().paste().select_all().separator().item(&item("find","Find Families…",Some("CmdOrCtrl+F"))?).build()?;
  let view=SubmenuBuilder::new(app,"View").item(&item("step_1","1  Import",Some("CmdOrCtrl+1"))?).item(&item("step_2","2  Routes",Some("CmdOrCtrl+2"))?).item(&item("step_3","3  Mail Merge",Some("CmdOrCtrl+3"))?).separator().item(&item("families","Families",None)?).item(&item("address_review","Address Review",None)?).item(&item("route_planner","Route Planner",None)?).item(&item("teams","Teams",None)?).separator().item(&item("change_log","Change Log",None)?).separator().fullscreen().build()?;
  // HIG: every command the app offers is in the menu bar. The season's two big jobs live here.
@@ -420,9 +429,9 @@ fn main(){#[cfg(feature="e2e")]record_panics();let builder=tauri::Builder::defau
  let builder=builder.setup(|app|{identity_setup(app);#[cfg(target_os="macos")]{let menu=app_menu(app)?;app.set_menu(menu)?;app.on_menu_event(|app,e|{use tauri::Emitter;let _=app.emit_to("main","menu",e.id().0.clone());});}#[cfg(all(debug_assertions,feature="e2e",target_os="macos"))]keep_drawing(app)?;Ok(())});
  #[cfg(not(all(debug_assertions,feature="e2e",target_os="macos")))]let context=tauri::generate_context!();
  #[cfg(all(debug_assertions,feature="e2e",target_os="macos"))]let (builder,context)={let mut c=tauri::generate_context!();c.config_mut().app.windows.iter_mut().for_each(stay_behind);(builder.activate_ignoring_other_apps(false),c)};
- let app=builder.plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_opener::init()).on_window_event(|w,e|{use tauri::Manager;if let tauri::WindowEvent::CloseRequested{..}=e{if *IN_WORKSPACE.lock().unwrap_or_else(|e|e.into_inner()){if let Some(w)=w.app_handle().get_webview_window(w.label()){save_frame(&w);}}}}).manage(Store::default()).invoke_handler(tauri::generate_handler![open_map,create_season,open_season,save_season,backup_season,close_season,fetch_attachment,airtable_get,secret_set,secret_get,secret_delete,geocode_census,geocode_nominatim,asset_put,asset_get,asset_prune,vacuum_season,purge_backups,restart_app,updater_built_in,app_identity,open_guide,window_mode,season_access,install_location,move_to_applications,export_packet,open_packet,write_export]).build(context).expect("Unable to launch Operation Santa");
+ let app=builder.plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_opener::init()).on_window_event(|w,e|{use tauri::Manager;if let tauri::WindowEvent::CloseRequested{api,..}=e{if confirm_print_exit(w.app_handle()){api.prevent_close();return;}if *IN_WORKSPACE.lock().unwrap_or_else(|e|e.into_inner()){if let Some(w)=w.app_handle().get_webview_window(w.label()){save_frame(&w);}}}}).manage(Store::default()).invoke_handler(tauri::generate_handler![open_map,create_season,open_season,save_season,backup_season,close_season,fetch_attachment,airtable_get,secret_set,secret_get,secret_delete,geocode_census,geocode_nominatim,asset_put,asset_get,asset_prune,vacuum_season,purge_backups,restart_app,updater_built_in,app_identity,open_guide,window_mode,quit_print_session,season_access,install_location,move_to_applications,export_packet,open_packet,write_export]).build(context).expect("Unable to launch Operation Santa");
  #[cfg(all(debug_assertions,feature="e2e",target_os="macos"))]let app={let mut app=app;app.set_activation_policy(tauri::ActivationPolicy::Prohibited);app};
- app.run(|_,_|{});}
+ app.run(|app,event|{if let tauri::RunEvent::ExitRequested{api,code:None,..}=event{if confirm_print_exit(app){api.prevent_exit();}}});}
 #[cfg(test)] mod tests {use super::*;
 #[test]fn an_e2e_window_never_asks_for_focus_or_covers_other_apps(){
  let mut w=tauri::utils::config::WindowConfig::default();assert!(w.focus&&!w.always_on_bottom,"a window normally does");
