@@ -31,6 +31,8 @@ Owns the season file and its passphrase, imports sign-ups, decides on late chang
 
 ## Toy sorting lead
 
+Put one Entry ID sticker on each bag. The wish list PDF includes two per family by default. Ask the print lead for [extra stickers]({{ '/printing/toy-sorting/' | relative_url }}#print-extra-stickers) by Entry ID as needed.
+
 [Count toy demand, pack pickup families on Day 1 and prepare the Day 2 tables]({{ '/printing/toy-sorting/' | relative_url }}). Review the wish lists and uploaded letters before giving them to sorters with the Entry ID stickers. Match bags by Entry ID on both days. Print the **QA checklist** separately for the same batch. Give the checklist and its master list to the QA table. The pickup check-in sheet stays at check-in. Keep private letters and detailed labels with the committee.
 
 ## QA volunteer
@@ -60,7 +62,7 @@ Looks at the letters the app flags (contact details, too long, emptied, a bad up
 
 ## Print lead
 
-Use [Print only]({{ '/printing/print-only/' | relative_url }}) for a selection of pickup letters or labels without a saved season.
+Use [Print only]({{ '/printing/print-only/' | relative_url }}) to save pickup letters or labels without a season. For pickup or delivery, choose **Extra ID stickers** and set each family’s quantity.
 
 Checks the plan, prints the team packets and labels, and prints replacement pages after late changes.
 

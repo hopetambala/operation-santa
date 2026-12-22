@@ -13,7 +13,7 @@ If you’re driving a route on Christmas Eve, use the [team packet]({{ '/christm
 1. TOC
 {:toc}
 
-The current GitHub release is [Operation Santa 0.4.22](https://github.com/hopetambala/operation-santa/releases/tag/v0.4.22). Click your initial in the app to check your version. In-app updates pause December 20–26. If you’ve printed packets, keep the same version through deliveries.
+The current GitHub release is [Operation Santa 0.4.23](https://github.com/hopetambala/operation-santa/releases/tag/v0.4.23). Click your initial in the app to check your version. In-app updates pause December 20–26. If you’ve printed packets, keep the same version through deliveries.
 
 ## Mac
 

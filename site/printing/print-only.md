@@ -2,7 +2,7 @@
 title: Print only
 parent: "3. Mail merge"
 nav_order: 7
-description: "Print selected pickup families from a CSV without saving a season. Exclude earlier PDFs and save letters and bag labels separately."
+description: "Select pickup families from a CSV, compare earlier PDFs and save letters or labels. Print extra ID stickers for pickup or delivery."
 ---
 
 # Print only
@@ -11,10 +11,10 @@ If a few families signed up after you printed, start with the **current export**
 
 ## Watch a second pickup run
 
-This 1:02 walkthrough uses fictional families in Operation Santa 0.4.22 Dev. Of 43 pickup families, 39 appear in earlier PDFs. The remaining four families have six children and two uploaded drawings. The delivery family stays out of the pickup run.
+This 1:10 walkthrough uses fictional families in Operation Santa 0.4.23 Dev. Of 43 pickup families, 39 appear in earlier PDFs. The remaining four families have six children and two uploaded drawings. The delivery family stays out of the pickup run.
 
-<video controls playsinline preload="none" style="width:100%;height:auto" aria-label="Compare previous PDFs and save letters and labels for four pickup families" poster="{{ '/assets/videos/print-only-0.4.22-dev-poster.jpg' | relative_url }}" src="{{ '/assets/videos/print-only-0.4.22-dev.mp4' | relative_url }}">
-  <track kind="captions" srclang="en" label="English" src="{{ '/assets/videos/print-only-0.4.22-dev.vtt' | relative_url }}">
+<video controls playsinline preload="none" style="width:100%;height:auto" aria-label="Compare previous PDFs and save letters and labels for four pickup families" poster="{{ '/assets/videos/print-only-0.4.23-dev-poster.jpg' | relative_url }}" src="{{ '/assets/videos/print-only-0.4.23-dev.mp4' | relative_url }}">
+  <track kind="captions" srclang="en" label="English" src="{{ '/assets/videos/print-only-0.4.23-dev.vtt' | relative_url }}">
 </video>
 
 [Read the transcript](https://github.com/hopetambala/operation-santa/blob/main/walkthroughs/CUE-SHEET.md#print-only)
@@ -41,6 +41,8 @@ Check scans, unreadable files, conflicting or ambiguous IDs and unsupported page
 ## Print stickers by themselves
 
 For either pickup or delivery, choose **Extra ID stickers** under **PDF**. Select families and set the quantity in each **Stickers** field. Each selected family starts with one extra sticker. Preview and save the combined sheet. This choice skips letter downloads.
+
+For example, if you used both original stickers and need one more, enter **1**. Match the printed ID to the wish list, including leading zeros. In a saved season, use [Toy sorting → Print extra stickers…]({{ '/printing/toy-sorting/' | relative_url }}#print-extra-stickers).
 
 ## Save the pages you need
 

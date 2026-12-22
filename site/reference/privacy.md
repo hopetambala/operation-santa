@@ -41,5 +41,6 @@ The route links behind **QR codes for phones** and the QR codes on each packet's
 - Share a passphrase separately from its file: the file by email or drive, the passphrase by phone or text.
 - Keep the season passphrase in the club's password manager, and a sealed copy with the treasurer.
 - Lock the season (**avatar** ▸ **Lock now**) when you step away. It locks itself after 30 minutes.
+- Give sorters [Entry ID stickers]({{ '/printing/toy-sorting/' | relative_url }}#print-extra-stickers). Keep the list that connects IDs to names and the detailed packet labels with the committee. Collect and shred unused stickers.
 - Review [wish lists and uploaded letters]({{ '/printing/toy-sorting/' | relative_url }}) before sharing them with sorters. Both days show first names, recorded ages, short Entry IDs, toy choices and any **Notes from the parent**. Photos and PDF pages can contain handwritten personal details. Day 2 also shows the income and fire answers. Give sorters the Entry ID stickers. Keep the last-name roster at the QA table and private letters and detailed labels with the committee.
 - Shred printed packets after December 26, delete exports, and [purge]({{ '/after-the-season/purge/' | relative_url }}) the season by January 31.

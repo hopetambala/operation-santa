@@ -29,7 +29,7 @@ Check these before you leave:
 
 The regional street map shows numbered stops and the North Pole (**NP**). Road-planned routes also show the driving path. Use the QR codes for directions.
 
-![A demo route cover page with the phone-navigation QR code]({{ '/assets/images/route-packet-cover.png' | relative_url }})
+![A demo route cover page with the phone-navigation QR codes]({{ '/assets/images/route-packet-cover.png' | relative_url }})
 
 ### Phone navigation
 
