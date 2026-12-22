@@ -1,6 +1,6 @@
 # Operation Santa
 
-Local desktop season and Christmas Eve delivery planning for the Pasadena Jaycees. Built with Tauri, React, TypeScript, and Rust. This checkout is Operation Santa 0.4.21. Releases use the production build identity; agents use Dev for development and the installed production app for live jobs.
+Local desktop season and Christmas Eve delivery planning for the Pasadena Jaycees. Built with Tauri, React, TypeScript, and Rust. This checkout is Operation Santa 0.4.22. Releases use the production build identity; agents use Dev for development and the installed production app for live jobs.
 
 [Download Operation Santa 0.4.21](https://github.com/hopetambala/operation-santa/releases/tag/v0.4.21) · [Volunteer guide](https://hopetambala.github.io/operation-santa/) · [Practice toy sorting](https://hopetambala.github.io/operation-santa/#sorting)
 
@@ -67,7 +67,7 @@ The optional native end-to-end harness and its isolation rules are described in 
 - Team packets, pickup packets available before route planning, short Entry IDs on paper, manifests, letters, labels, navigation links, print snapshots, and replacement-page exports.
 - Change history, reprint call lists and post-season cleanup.
 
-## Print only (desktop, in development)
+## Print only (desktop)
 
 1. From the welcome screen choose **Print only…**, then choose an Airtable CSV or Excel export. Check the pickup and delivery totals and import warnings. If Status or Flags is missing, verify the families in Airtable before continuing. A blank field in an incomplete export cannot establish clearance.
 2. Optionally choose **Add printed PDFs…** and select one or more previous Operation Santa PDFs. Review each file, unmatched IDs and checked families. Uncheck anyone you want to print again. Apply the exclusions. **Review excluded families** lets you reverse them or remove a file. Removing the last match makes a family available for selection again.
