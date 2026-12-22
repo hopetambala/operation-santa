@@ -11,6 +11,8 @@ description: "Fix what blocks printing, then print one complete packet per Santa
 **Who:** print lead, with the coordinator for anything that blocks printing.
 **When:** on Routing Day, December 22, after finalizing route sheets and freezing the plan.
 
+For a complete set of print folders, open [Production Run]({{ '/printing/production-run/' | relative_url }}).
+
 For the toy reference, wish lists, Entry ID stickers or the separate QA checklist, go to [Toy sorting]({{ '/printing/toy-sorting/' | relative_url }}).
 
 1. TOC
@@ -21,7 +23,7 @@ For the toy reference, wish lists, Entry ID stickers or the separate QA checklis
 Each route's packet runs in this order. Every page carries the route, its version and print time, the page number, and "Confidential family information. Shred after December 26."
 
 1. **Cover**: route name, team, lead and phone, the North Pole's address and phone, stop and child counts, leave and return times, a regional street map with numbered stops when covered, and QR codes that open the route in Google Maps on a phone.
-2. **Route sheet**: one row per stop with arrival time, family and Entry ID, address with unit, gate or access notes, phone, child count, flags (ES Spanish speaker, +T extra toys, AF adopt-a-family), and a box to tick.
+2. The **route sheet** shows arrival time, separate Entry ID and Family columns, address with unit, gate or access notes, phone, child count and a delivery checkbox.
 3. **Bag labels**, one per family. See [Bag labels]({{ '/printing/labels/' | relative_url }}).
 4. **Optional packing manifest**: one row per family, with each child’s first choice. Load from the last stop to the first so the first stop’s gifts end up on top.
 5. **Letters**, one family after another in stop order, in the same layout as the 2025 letters: Rudolph Route, Eaton status, family name, address, gate code, phone, a gift table with one row per child, notes, then each child's letter and drawings. Each route letter shows **Additional Information** as **Notes from the parent**, and **Notes for Santa** when provided. Notes for Santa comes from its own Airtable column and only goes to the delivery team. Each family's first page is headed "Route 3 · Stop 5".
@@ -46,9 +48,9 @@ Below the header, each family's letter page appears in stop order, the way it wi
 
 | Problem | Fix it in |
 |---|---|
-| 36 home deliveries have no route: 30 don’t fit…, 4 need an address, 2 are out of area. (blocks **Print all routes…** and **One PDF per route…** only) | Route planner: add teams and re-plan; Address review for addresses; use a special route where appropriate or record cancellations |
+| Home deliveries have no route | Check addresses and out-of-area deliveries, then re-plan. The complete packet set must include each eligible family exactly once. |
 | Route has no stops. | Route planner: add stops or **Delete** the route |
-| Route exceeds the delivery limit. | Route planner: move stops off, or add a team and re-plan |
+| A team must return earlier or has overlapping trips | Choose another team, change the trip time or move a building to another route. |
 | #26014: review the address. | Address review |
 | #26014: placeholder text in the address or name. | Families: remove "None", "N/A" or similar |
 | #26014: cancelled family is still routed. / pickup family is still routed. | Route planner: **Remove from route** |
@@ -59,13 +61,13 @@ Below the header, each family's letter page appears in stop order, the way it wi
 
 ### Warnings (print anyway, but look)
 
-- The route runs over the target time, or has fewer than 6 stops (a candidate to merge).
+- The route runs over the target or planned limit. Check the estimated return with the team. Routes with fewer than six visits may be candidates to merge.
 - A drive between two stops is over 3 miles (a likely misplaced pin).
 - No North Pole phone is set, so packets print without the number teams call (Settings).
 - A family isn't verified, or was missing from the latest import.
 - A letter contains a phone number, email or link, or the family's letters will run past 3 pages.
 - A Spanish-speaking family is on a team without a Spanish speaker.
-- Families not ready in Airtable (Status "Issue, Investigating" or something in Flags), each with Airtable's reason. They're on no route and in no pickup packet, so they never stop a route from printing. Clear them in Airtable and import again; they go on as added late.
+- Families not ready in Airtable (Status "Issue, Investigating" or something in Flags), each with Airtable's reason. A new plan leaves these families off routes and pickup lists. If a hold arrives after planning, remove the family from its old route before printing that packet. Clear the hold in Airtable and import again before adding the family back.
 
 ## 2. Print
 

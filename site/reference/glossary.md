@@ -79,8 +79,8 @@ description: "Words the app and the committee use."
 **Status**
 : Where a family is in the season: New, Verified, Routed or Cancelled.
 
-**Target and hard limit**
-: How long a route should take, and the longest it may take and still print.
+**Target and overtime threshold**
+: The preferred route length and the point when a warning appears. A longer route keeps its families and can still print.
 
 **Team packet**
 : The printed set a Santa team takes on Christmas Eve: cover, route sheet, bag labels, optional packing manifest and letters.

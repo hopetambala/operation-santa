@@ -86,7 +86,7 @@ Flags come from Airtable, so this tab is off. To have the app guess flags from J
 
 Pickup isn't proposed. A family whose "Pick-Up Event?" answer says Santa can't visit their home comes in as **Pickup**: they skip this page and the routes, and only need their letters and the [pickup packet]({{ '/printing/pickup-event/' | relative_url }}).
 
-The **Proposed flags** tab lists each family with their proposals. Each one shows where it came from (a quote from the Jaycee Notes, "answered the form in Spanish", or "Eaton Fire answer: “Yes”") and what it does. For example, Spanish puts "ES" on the route sheet; Held means only the coordinator sees the family's details; Eaton impacted isn't printed. The proposals are:
+The **Proposed flags** tab lists each family with their proposals. Each one shows where it came from (a quote from the Jaycee Notes, "answered the form in Spanish", or "Eaton Fire answer: “Yes”") and what it does. Spanish warns when the assigned team has no Spanish speaker. Held limits family details to the coordinator. Eaton impacted stays in the app.
 
 | Proposal | Comes from |
 |---|---|

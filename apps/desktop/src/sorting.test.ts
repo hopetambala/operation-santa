@@ -2,7 +2,7 @@ import {expect,it} from 'vitest';
 import {getDocument} from 'pdfjs-dist/legacy/build/pdf.mjs';
 import {paperEntryId,diffSincePrint,demoSeason,emptySeason,blankChild,snapshot,attachmentFrom,routeStats,issues} from './model';
 import {parseRows,parseImport,mergeImport} from './importer';
-import {priority,sortingPlan,wish,demand,stopTitle,toyCategories} from './sorting';
+import {priority,sortingPlan,packingList,wish,demand,stopTitle,toyCategories} from './sorting';
 import {extraStickersPdf,sortingPdf,combined,pickupPacket,packet,replacement} from './printing';
 import {demo} from './solver';
 import {assetPreload} from './native';
@@ -73,7 +73,26 @@ it('imports optional Priority from CSV and sync, then follows edits and clears w
   }
 });
 
-it('packs pickup families as their own Day 1 batch and holds deliveries until they are routed',async()=>{
+it('recognizes Airtable Priority Level labels in the sorting order and packing instructions',async()=>{
+  const s=emptySeason();
+  const csv='Entry ID,Family Name,Child #1: Name,Priority Level\n1,Example,Sample,Priority 3\n2,Second,Sample,Priority 2\n3,Third,Sample,Priority 1';
+  mergeImport(s,await parseImport(new File([csv],'example.csv')),'');
+  s.families=[...s.families];
+  s.routes=[{number:2,label:'Route 2',ids:s.families.map(f=>f.id),kind:'normal',team:'',pinned:[],locked:false}];
+  const {assigned}=sortingPlan(s).batches;
+  expect(assigned.map(f=>f.id)).toEqual(['3','2','1']);
+  expect(assigned.map(f=>packingList(f).toysPerChild)).toEqual([2,1,1]);
+  const f=assigned[0];
+  expect(priority({...f,raw:{' priority LEVEL ':'2'}})).toBe('2');
+  expect(priority({...f,raw:{Priority:' Priority 1 '}})).toBe('1');
+  expect(priority({...f,raw:{'Priority Level':''}})).toBe('3');
+  expect(priority({...f,raw:{Priority:'1','Priority Level':'Priority 2'}})).toBe('unassigned');
+  for(const value of ['Priority 01','Priority 4','Priority 1, Priority 2','Priority']){
+    expect(priority({...f,raw:{'Priority Level':value}})).toBe('unassigned');
+  }
+});
+
+it('packs pickup families as their own Day 1 batch and labels pending deliveries before routing',async()=>{
   const s=demoSeason(10);
   approve(s);
   const [pickup,held,childHold,flag,missing,cancelled,review,upload,none,plain]=s.families;
@@ -89,7 +108,16 @@ it('packs pickup families as their own Day 1 batch and holds deliveries until th
   none.children=[];
   let plan=sortingPlan(s);
   expect(plan.batches.pickup).toEqual([pickup]);
-  expect(plan.batches.assigned).toEqual([]);
+  expect(plan.batches.assigned).toEqual([plain]);
+  const [pending,labels]=await read((await sortingPdf(s,'assigned','volunteers')).bytes);
+  expect(pending).toContain('Awaiting route');
+  expect(labels).toContain('010');
+  const [instructions,roster]=await read((await sortingPdf(s,'assigned','qa')).bytes);
+  expect(instructions).toContain('pending bags');
+  expect(instructions).not.toContain('drop it off at the route station');
+  expect(roster).toContain('#010 '+plain.name+' Pending');
+  const letters=await read((await sortingPdf(s,'assigned','letters')).bytes);
+  expect(letters.join(' ')).toContain('Awaiting route');
   expect(plan.batches.unassigned).toEqual([]);
   expect(plan.waiting).toEqual([plain]);
   // Families still in Letter review keep their toy choices, so they count toward demand.
@@ -180,8 +208,8 @@ it('recognizes every 2026 form toy choice and age choice',()=>{
   expect(age('Teen')).toBe('Ask lead');
 });
 
-it('prints just the numbered form categories on one page, before import or with private data',async()=>{
-  const expected=['OPERATION SANTA Toy categories',...toyCategories.map((name,i)=>String(i+1).padStart(2,'0')+' '+name)].join(' ');
+it('prints numbered form categories plus Infant and Teen on one page, before import or with private data',async()=>{
+  const expected=['OPERATION SANTA Toy categories',...[...toyCategories,"Infant","Teen"].map((name,i)=>String(i+1).padStart(2,'0')+' '+name)].join(' ');
   for(const season of [emptySeason(),demoSeason(4)]){
     const result=await sortingPdf(season,'pickup','categories');
     expect(result.pages).toBe(1);
@@ -235,12 +263,13 @@ it('counts children per toy and age band for Day 1 inventory and the supply run'
   expect(d.blankFirst).toBe(1);
   expect(d.first).toEqual([
     {label:'Dolls or Barbies',cells:[0,2,0,0,0,0],total:2},
-    {label:'Ask lead',cells:[0,0,0,1,0,0],total:1},
+    {label:'Ask lead',cells:[0,0,0,1,0,1],total:2},
   ]);
   expect(d.second).toEqual([
     {label:'Blocks or Construction Toys',cells:[0,1,0,0,0,0],total:1},
     {label:'Books',cells:[0,1,0,0,0,0],total:1},
     {label:'Bike',cells:[0,0,0,1,0,1],total:2},
+    {label:'Ask lead',cells:[0,1,0,0,0,0],total:1},
   ]);
   for(const c of f.children)c.state='approved';
   const pdf=(await read((await sortingPdf(s,'assigned','demand')).bytes)).join(' ');
@@ -446,8 +475,9 @@ it('paginates the QA master list by printed ID, once per ready family even with 
   const labels=pages.filter(p=>p.includes('ID stickers'));
   expect(labels).toHaveLength(Math.ceil(2*n/30));
   expect(labels.every(p=>p.includes('Avery 5160'))).toBe(true);
-  expect(labels.join(' ')).not.toMatch(/Bag 1|Route|Address|Family Name|Alex|Art Supplies|#|Entry ID/);
-  const printed=labels.flatMap(p=>p.split('Single-sided')[1].split('Day 2')[0].trim().split(/\s+/));
+  expect(labels.join(' ')).not.toMatch(/Bag 1|Address|Family Name|Alex|Art Supplies|#|Entry ID/);
+  expect(labels.join(' ')).toContain('Route 30');
+  const printed=labels.flatMap(p=>p.split('Single-sided')[1].split('Day 2')[0].trim().split(/\s+Route \d+ – Stop \w+ [123?]\s*/).filter(Boolean));
   expect(printed).toEqual(ready.flatMap(f=>[paperEntryId(f),paperEntryId(f)]));
   for(const f of s.families){
     expect(qa.join(' ').includes(f.name)).toBe(ready.includes(f));
@@ -517,11 +547,13 @@ it('groups extra stickers by family across sheets without printing any family de
   const before=JSON.stringify(s);
   const counts=new Map([[pickup.id,3],[a.id,8],[c.id,1]]);
   const pdf=await extraStickersPdf(s,counts);
-  const sheets=await read(pdf.bytes);
+  const sheets=await read(pdf.bytes.slice(0));
   expect(sheets).toHaveLength(2);
   expect(sheets.every(p=>p.includes('ID stickers · Avery 5163'))).toBe(true);
-  expect(sheets.join(' ')).not.toMatch(/Rivera|Bennett|Maple|Phone|Priority|Route|Wish list|Check-in|bag/i);
-  const ids=sheets.flatMap(p=>p.split('Single-sided')[1].split('ID stickers')[0].trim().split(/\s+/));
+  expect(sheets.join(' ')).not.toMatch(/Rivera|Bennett|Maple|Phone|Priority|Wish list|Check-in|bag/i);
+  const rows=await (await import('./production')).readEvidence(pdf.bytes,'stickers');
+  expect(rows[3].destination).toBe('Route 1 – Stop 1a');
+  const ids=rows.map(r=>r.id);
   expect(ids).toEqual([...Array(3).fill('001'),...Array(8).fill('002'),'004']);
   expect(JSON.stringify(s)).toBe(before);
   s.settings.labelFormat='5160';

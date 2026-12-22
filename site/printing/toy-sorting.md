@@ -7,6 +7,8 @@ description: "Print priority wish lists, two Entry ID stickers per family, extra
 
 # Priority letters and toy sorting
 
+Use [Production Run]({{ '/printing/production-run/' | relative_url }}) for all three packing groups, including special pulls and a separate packing control list for each group. The individual Toy sorting exports below cover ordinary packing.
+
 For a few pickup families, [Print only]({{ '/printing/print-only/' | relative_url }}) can save volunteer sheets and a separate QA checklist directly from your export.
 
 Open **Mail merge → Toy sorting**. On both days, volunteers get a wish list for each family, followed by its uploaded letter pages. The last pages of the PDF have two identical stickers per family by default. Put one on each bag as you pack. [Print extras](#print-extra-stickers) whenever a family needs more. Match everything by **Entry ID**, including any leading zeros.
@@ -41,7 +43,7 @@ Blank or missing priorities count as Priority 3. Invalid entries appear under Un
 
 ## Toy categories for the sorting tables
 
-Under **Print for**, choose **Sorting tables · Toy categories** and click **Save toy categories · 1 page**. In an empty season the sheet opens directly. Print it once on plain US Letter paper for both days. It lists all 15 sign-up choices alphabetically, including toys nobody requested. It contains no family details or demand counts.
+Under **Print for**, choose **Sorting tables · Toy categories** and click **Save toy categories · 1 page**. In an empty season the sheet opens directly. Print it once on plain US Letter paper for both days. It lists the 15 sign-up choices alphabetically, followed by Infant and Teen for 17 sorting categories. It contains no family details or demand counts.
 
 The wish lists and demand tables use the full English names from Airtable, such as **Blocks or Construction Toys**. Spanish selections use the matching English name. The print font omits emoji.
 
@@ -63,10 +65,13 @@ You can pack pickup bags and print their labels before planning any routes.
 
 ## Print the highest priority first (Day 2)
 
-Delivery wish lists can print once routes are planned. Finalize and print the routes on Dec 22, ready for the Dec 23 sorting shift.
+You can print delivery wish lists while routes are still being planned. Check **Gift status** for the child totals across pickup, delivery, pending routes, donor gifts, committee purchases, reviews and cancellations. Follow up on every review and confirm separate gifts before dispatch.
 
-1. In Airtable, add **Priority** to the Letters table as a single select with options **1**, **2** and **3**, or use a number field with those values. Include the column in the export view, then import or sync again.
-2. Under **Print for**, choose **Volunteers · Wish lists**. In **Batch**, choose **Priority 1 → 2 → 3, then unassigned** for one PDF. To print in stages, choose **Priority 1**, **Priority 2**, **Priority 3** and **Unassigned** in turn. Within each group the app sorts by Entry ID. Pick one approach so no family prints twice.
+Open **Committee follow-up** to check the family and child counts still needing a decision. Confirm gifts for every child before saving a donor or purchase note. Give a reason for cancellations. A change to the children or their toy choices requires fresh confirmation. Resolve Airtable holds in Airtable and import again. A family awaiting a route already has a packing row, so keep its bags at QA and check the updated roster before dispatch. The app keeps gift checks open after the route packets print.
+
+
+1. Include either **Priority** or **Priority Level**, plus **Toy Tag** and **Special Purchase**, in the Airtable export. The app accepts numbers 1–3 and labels such as **Priority 1**.
+2. Under **Print for**, choose **Volunteers · Wish lists**. Select **All delivery priorities** for one PDF, or print each priority and **Unassigned** separately. The complete stack runs from Priority 1 to 3, then Unassigned, in Entry ID order within each group.
 3. Check the number of families beside **Save wish lists**. Review skipped families before sending sheets to the tables. The skipped list covers all batches, including pickup.
 4. Check the preview, then click **Save wish lists**. Check which end of the stack your printer delivers first so Priority 1 reaches the tables first.
 5. A blank cell or missing Priority column puts the family in **Priority 3**. Invalid values stay in **Unassigned** at the end of the stack. Correct them in Airtable and import or sync again.
@@ -77,7 +82,7 @@ Delivery wish lists can print once routes are planned. Finalize and print the ro
 
 Choose **Mail merge → Toy sorting → Print extra stickers…**. Search ready families by name or Entry ID. Select a family and enter how many **additional stickers** you need. You can repeat this for other families without clearing earlier selections.
 
-Choose Avery 5163 or 5160, check the total and save the PDF. Print single-sided at **Actual Size (100%)**. The sheet contains only the selected IDs. The wish lists, letters and QA pages stay separate.
+Choose Avery 5163 or 5160, check the total and save the PDF. Print single-sided at **Actual Size (100%)**. Check each destination before saving. Stickers print in numeric Entry ID order. Routed standard deliveries show the route, stop and circled priority. The wish lists, letters and QA pages stay separate.
 
 ![Print extra stickers with one fictional family selected by Entry ID and one additional sticker ready to save]({{ '/assets/images/extra-stickers.png' | relative_url }})
 
@@ -98,15 +103,15 @@ The first page covers toy selection, packaging and sign-off. The master list fol
 These steps also work for Day 1 pickup.
 
 1. Keep each wish list with the letters that follow it. Check the Entry ID on each page. Page numbers restart for each family. Read the attached letters if present. Otherwise, start with the wish list.
-2. Pack both toy choices for **Priority 1** and Day 1 pickup. Pack only the first choice for **Priority 2**, **Priority 3** and **Unassigned**. A dash means the choice was blank. Add a stocking stuffer and an age-appropriate book for each child. Check the family totals and tick off each child as you go.
-3. Use a sticker with the family’s Entry ID on each bag. Ask for extras as needed. Bring all bags for that family and the wish list to QA.
+2. Pack two toys per child for **Priority 1** and pickup families. Pack one per child for the other delivery priorities. **Ask lead** flags a missing or unrecognized choice. Add a stocking stuffer and an age-appropriate book for each child. Check the family totals and tick off each child as you go.
+3. Bring every bag for the family and the wish list to QA. For standard deliveries, collect an Entry ID sticker for each bag at QA. Check the destination before sending the bags to staging. For pickup, apply the pickup stickers before QA.
 4. At QA, match the Entry ID and family name to the master list. Follow the checklist on page one for all bags in the family. Once everything passes, initial the master list and the volunteer’s letter. For deliveries, use the route and stop on the list to send the bags to the correct route station.
 
 The volunteer PDF uses [converted uploads]({{ '/sign-ups/letter-cleanup/' | relative_url }}), including photos and up to four pages per PDF. It omits the typed signup letter and translation. **Additional Information** appears as **Notes from the parent**. Day 2 sheets also show the household’s income and Eaton Fire answers. Treat every sheet as confidential. Shred them after December 26 and delete the PDFs.
 
 ## When a family isn't in a batch
 
-- **Not on a route yet:** the delivery family waits until it is placed on a route. The page says how many are waiting.
+- **Awaiting route** means the family can be packed now. Keep the bags at QA by Entry ID. When the route is ready, print an updated QA roster and match each pending bag before dispatch.
 - **Stop moved since a route printed:** the route changed after its packet printed, so its labels have old stop numbers. [Reprint the route]({{ '/printing/reprints/' | relative_url }}), then print the wish list.
 - **Toy tag or special purchase:** the family's **Toy Tag** or **Special Purchase** box is checked in Airtable, so a donor or the committee covers the gifts. These families are left out of the volunteer stacks so no one fills them twice.
 - **Can't print yet:** a hold, a letter that needs review, an upload that is pending or failed, not ready in Airtable, missing from the latest import, or no children listed. Fix it in Families, [Letter review]({{ '/sign-ups/letter-cleanup/' | relative_url }}) or Airtable. Cancelled families are left out.

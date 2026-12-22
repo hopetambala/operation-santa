@@ -21,18 +21,18 @@ The app carries a Pasadena-area road map on your computer. It estimates travel s
 
 ## The steps
 
-1. **Buildings, not families.** Families at the same address (an apartment building, say) become one stop, so a team never visits a building twice and a building is never split across routes.
+1. **Group families by building.** All units at a shared address stay together. The planner budgets a visit for each family, half a minute between doors and one parking allowance per building. When a building alone takes at least 90% of a standard trip’s target time, the planner reserves a standard trip for it if the fleet and pins allow.
 2. **Pick neighbourhood centres.** The planner starts with the stop farthest from the North Pole, then keeps adding the stop farthest from every centre so far, until there is one centre per route. The planner measures how long it takes to drive there and back, so a bridge or one-way street can affect which stops belong together.
-3. **Give each stop to its nearest neighbourhood.** Stops with the clearest choice go first. Each neighbourhood can only take about an equal share of the evening's work. A far-off neighbourhood takes fewer stops, because its team spends longer driving out and back. When a neighbourhood is full, a stop goes to the next closest one.
+3. **Assign neighbourhoods.** The planner places buildings that take a large share of a trip first, then the stops with the clearest neighbourhood choice. When a neighbourhood fills up, the planner tries the next closest one. It prefers standard routes for buildings that take longer than the short-route goal on their own.
 4. **Move the centres and repeat.** Each centre moves to the stop with the shortest combined round-trip driving time to the other stops in its group. Step 3 runs again until centres stay put or 12 rounds finish.
 5. **Put each route in order.** From the North Pole, the planner drives to the nearest stop, then the next nearest. It tries reversing a run of stops or moving up to three together. It checks the driving time in the new direction, including the return trip. For 2026, the first visit starts at 4:30 PM or later. The planner counts any wait after driving and parking.
-6. **Tidy the borders.** The planner tries moving or swapping stops with neighbouring routes. A move is kept only if it helps. In order of importance, it must:
-   1. keep every route inside the hard limit (for example 3h 45m);
-   2. bring routes that run past the target (for example 3h 15m) back under it;
+6. **Balance the work.** The planner moves or swaps entire buildings between neighbouring routes. It aims to
+   1. keep every eligible family on exactly one route,
+   2. reduce overtime and share it across teams,
    3. balance estimated round-trip times, aiming for half the standard time on short routes,
    4. cut driving.
-7. **Check the round trip before leaving anyone off.** When a mix of standard and short trips is close to capacity, neighbouring routes can trade up to three whole buildings at a time. A short trip may take more than half the standard time to help another team get back before the cutoff. For up to 15 buildings, the planner finds the fastest estimated order for that team’s stops, including the return to the North Pole. For larger routes it tries improving both the current order and a fresh order. If a route is still too long, it takes off the unpinned stop that saves the most time and tries to fit it back into the plan. Families still waiting appear in the list of deliveries without a route.
-8. **Reduce driving between neighbourhoods.** Once everyone fits, nearby standard routes can trade one or two buildings at a time. The planner keeps changes that reduce total driving, stay within the draft’s range of route times and keep the same number of routes over target or fewer. It checks both orders again.
+7. **Check the round trip.** Neighbouring routes can trade up to three buildings at a time. For up to 15 buildings, the planner finds the fastest estimated order. For larger routes it tries improving both the current order and a fresh order. If the work still needs extra time, every family keeps its visit. Check the overtime warnings before dispatch.
+8. **Check coverage.** The planner checks the final routes against the eligible roster. A duplicate, split building or missing family stops the new draft from replacing your existing plan.
 
 Locked routes, special routes and pinned families stay where you put them.
 

@@ -24,9 +24,9 @@ Freeze the plan before printing. If a family is added later, fit them into the e
 4. If a route has been printed, choose a reason, such as **Added late**, and click **Record & continue**.
 5. Read the message, for example "1 family inserted."
 
-**Insert new families** puts each waiting family into the unlocked ordinary route where it adds the least time, as long as that route stays within the hard limit. Every other route stays as it is. A family whose building is already on a route joins that route.
+**Insert new families** keeps a building together and prefers unlocked standard routes for new stops. Visits can run overtime. Check the new estimated return with the team.
 
-If a family doesn't fit anywhere, the message says so and suggests what to do: "No route has room; the closest, Route 12, already runs 3h 40m. Add a team and rebalance." Use the unassigned home deliveries table to add a family to a route by hand.
+If a locked route already serves the building, unlock it and insert again. When there is no available route, unfreeze and re-plan. Check that every eligible family is on a route before printing.
 
 ## Take a family off
 

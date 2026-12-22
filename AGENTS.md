@@ -22,6 +22,14 @@ The sandbox proof (`npm run e2e:sandbox`) uses its own `org.pasadenajaycees.opsa
 - Use the requested season or export. Keep live data, working files and PDFs outside all checkouts and test directories. Keep private committee pages separate from volunteer materials. Verify the exported PDF against the requested roster and report the app version and output location.
 - For mixed requests, keep development and live operations separate. Unreleased changes do not affect the installed app. If the app cannot produce the requested output, explain the limitation and get Hope's direction before substituting source functions, custom documents or edited exports. A live job does not authorize building or publishing a release.
 
+### Required independent check after every production run
+
+After every export, including partial runs and reprints, delegate a read-only verification to a separate subagent before reporting completion or handing off files. Give it the authorized source, selected scope, approved exceptions, route mix, app version, export location and the live-data restrictions above. Require an independent comparison of the actual final PDFs with the source roster. The app’s checks and the operator’s totals alone cannot establish a pass.
+
+- Reconcile every relevant family and child by ID, including holds, exclusions and special instructions. Check the root master against all selected group control lists and packets. Check the QA, event, route and label files that apply, including page order, destinations, sticker quantities and privacy.
+- Require a result for each in-scope check, with discrepancies and anything unverifiable. Keep detailed evidence local and private. Report only aggregate results in chat.
+- If verification is blocked or fails, mark the run unverified and withhold handoff. Resolve the cause and repeat the independent check on the final files after any change.
+
 ## Development, testing and releases
 
 - **Build and run the Dev identity.** Never build the production identity except through a `release:*` script, and never with `--features e2e` (the release gate refuses both).

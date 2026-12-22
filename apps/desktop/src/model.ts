@@ -1,3 +1,4 @@
+import {rosterErrors} from './roster';
 import {coordinateKey,roadCost,roadPath,roadVersion,frontageVersion,legacyRoadVersion,deliveryPoint,type RoadRoute,type Point} from './roads/network';
 export type Mode = 'home'|'pickup'|'special';
 export type Status = 'new'|'verified'|'routed'|'cancelled';
@@ -14,7 +15,13 @@ export type Change = {id:string;at:string;actor:string;entity:string;field:strin
 export type PrintJob = {id:string;route:number;version:number;at:string;snapshot:string};
 export type Batch = {id:string;name:string;hash:string;at:string;added:number;updated:number;missing:number};
 export type GeoHit = {lat:number;lon:number;confidence:number;source:string;label:string};
-export type Season = {schema:1;id:string;name:string;demo:boolean;settings:Settings;families:Family[];routes:Route[];teams:Team[];changes:Change[];prints:PrintJob[];imports:Batch[];frozen:boolean;geocache:Record<string,GeoHit>;packet?:{type:'cleanup';path:string;base:Record<string,{clean:string;state:string}>};purgedAt?:string};
+export type Season = {
+ packingLead?:string;
+ packingNotes?:{childId:string;scope:string;note:string;at:string;actor:string}[];
+ production?:import('./production').ProductionOptions;
+ sourceRoster?:{id:string;children:string[]}[];
+ resolutions?:{id:string;scope:string;note:string;at:string;actor:string}[];
+ schema:1;id:string;name:string;demo:boolean;settings:Settings;families:Family[];routes:Route[];teams:Team[];changes:Change[];prints:PrintJob[];imports:Batch[];frozen:boolean;geocache:Record<string,GeoHit>;packet?:{type:'cleanup';path:string;base:Record<string,{clean:string;state:string}>};purgedAt?:string};
 // Pasadena Jaycees’ Operation Santa FAQ, “Where is Santa’s delivery range?”
 const defaultServiceZips = '91001, 91006, 91007, 91011, 91012, 91020, 91021, 91024, 91025, 91030, 91066, 91077, 91101, 91103, 91104, 91105, 91106, 91107, 91108, 91775, 91776, 91778';
 export const defaults:Settings = {year:2026,actor:'Coordinator',depot:'150 N Madison Ave, Pasadena, CA 91101',depotPhone:'',lat:34.148518524641,lon:-118.138339182749,start:'16:30',end:'20:30',target:195,max:225,fleet:8,shortRoutes:0,fleetMode:'fixed',base:12,extra:0,apartment:0,gate:0,toys:0,discount:0,speed:18,circuity:1.35,parking:4,serviceZips:defaultServiceZips,labelFormat:'5163',labelAddress:true,legSize:9,letterLimit:1500,airtableBase:'',airtableTable:'',airtableSync:false,helperPackets:false,airtableView:'Mail Merge Dev',assignmentSheet:false,extraPrints:false,proposedFlags:false};
@@ -79,7 +86,7 @@ export const notReadyText=(f:Pick<Family,'airtableStatus'|'airtableFlags'>)=>`No
 // A home family the planner may put on a route.
 export const routeReady=(f:Family)=>eligible(f)&&!notReady(f);
 const index=new WeakMap<Family[],Map<string,Family>>();
-export function byId(s:Season){let m=index.get(s.families);if(!m){m=new Map(s.families.map(f=>[f.id,f]));index.set(s.families,m)}return m;}
+export function byId(s:Season){let m=index.get(s.families);if(!m||m.size!==s.families.length){m=new Map(s.families.map(f=>[f.id,f]));index.set(s.families,m)}return m;}
 export const family=(s:Season,id:string)=>byId(s).get(id);
 export const routeOf=(s:Season,id:string)=>s.routes.find(r=>r.ids.includes(id));
 export const eligible=(f:Family)=>f.mode==='home'&&f.status!=='cancelled';
@@ -298,6 +305,45 @@ export type RouteCheck={errors:string[];warnings:string[];repairs:Map<string,Rep
 // Built once per checkRoutes call. The old per-stop scan walked every other route's families and re-ran building() each time: 255ms to check all routes of a 740-family / 50-route season, and the Print center paid that again on every local re-render (257ms).
 function buildingOwners(s:Season){const owners=new Map<string,Set<number>>();for(const r of s.routes)for(const id of r.ids){const f=family(s,id);if(!f)continue;const b=building(f);let set=owners.get(b);if(!set){set=new Set();owners.set(b,set);}set.add(r.number);}return owners;}
 export const NO_TEAM='No team yet. The cover prints blank lines to write the team on.';
+export function overtime(r:Route,s:Season,stats=routeStats(r,s)){
+  return Math.max(0,Math.ceil(Math.max(stats.total-s.settings.max,stats.finish-mins(s.settings.end)+15)-1e-6));
+}
+
+// Check the actual proposed routes. A complete saved season cannot stand
+// in for an incomplete worker result or a truncated set of print packets.
+export function dispatchRosterErrors(s:Season){
+  const errors=rosterErrors(s);
+  const ids=new Set<string>();
+  for(const f of s.families){
+    if(f.status==='cancelled'||notReady(f))continue;
+    const id=paperEntryId(f);
+    if(ids.has(id))errors.push('Two families share Entry ID '+id+'. Correct the duplicate ID before printing.');
+    ids.add(id);
+  }
+  return errors;
+}
+
+export function assignmentErrors(s:Season,routes:Route[]){
+  const errors:string[]=[];
+  errors.push(...dispatchRosterErrors(s));
+  const seen=new Set<string>(),numbers=new Set<number>();
+  const owners=new Map<string,number>();
+  for(const r of routes){
+    if(numbers.has(r.number))errors.push('Duplicate route number '+r.number+'.');
+    numbers.add(r.number);
+    for(const id of r.ids){
+      const f=family(s,id);
+      if(!f){errors.push('Unknown family #'+id+' on '+r.label+'.');continue;}
+      if(seen.has(id))errors.push('Family #'+id+' appears more than once.');
+      seen.add(id);
+      const key=building(f);
+      if(owners.has(key)&&owners.get(key)!==r.number)
+        errors.push('Family #'+id+' shares a building split across routes. Unlock the building’s route and plan again.');
+      owners.set(key,r.number);
+    }
+  }
+  return errors;
+}
 function checksWith(r:Route,s:Season,owners:Map<string,Set<number>>,statsOf=(route:Route)=>routeStats(route,s)):RouteCheck{const repairs=new Map<string,RepairPage>();const warnings:string[]=[];const st=s.settings;const stats=statsOf(r);if(stats.roadError)repairs.set(stats.roadError,'Address review');else if(st.travelMode==='roads'&&r.ids.length&&!currentRoadRoute(r,s))repairs.set('Plan routes again to update the driving map before printing.','Route planner');const team=s.teams.find(t=>t.id===r.team);/* Hope (Dec 11): a coordinator can write a team on the packet in marker, so a missing team is a note, not a print blocker. */if(!team&&r.ids.length)warnings.push(NO_TEAM);if(!r.ids.length)repairs.set('Route has no stops.','Route planner');
 if(team && r.ids.length) {
   for(const other of s.routes){
@@ -317,7 +363,9 @@ if(st.travelMode==='roads'&&!stats.roadError){
     previous=label;
   }
 }
-if(stats.stops.some(({f,firstAtBuilding},i)=>!firstAtBuilding&&building(f)!==building(stats.stops[i-1].f)))repairs.set('Re-sequence the route to keep families at the same building together.','Route planner');if(stats.total>st.max||stats.finish>mins(st.end)-15)repairs.set('Route exceeds the delivery limit.','Route planner');if(team?.backBy&&stats.finish>mins(team.backBy))repairs.set(`${team.name} must be back by ${clock(mins(team.backBy))}, but this route gets back at ${clock(stats.finish)}. Choose another team, or move stops off this route.`,'Route planner');else if(stats.total>st.target)warnings.push(`Route runs ${Math.round(stats.total-st.target)} min over the target.`);if(r.kind==='normal'&&!r.short&&r.ids.length&&r.ids.length<6)warnings.push('Fewer than 6 stops: candidate to merge.');if(stats.longLeg>3)warnings.push(`A ${stats.longLeg.toFixed(1)} mi leg: likely outlier.`);for(const {f} of stats.stops){const c=familyChecks(f,s);for(const [message,page] of c.repairs)repairs.set(message,page);warnings.push(...c.warnings);if(notReady(f))warnings.push(`#${f.id}: ${notReadyText(f)}. Take it off this route, or clear it in Airtable and import again.`);if(r.kind==='normal'&&f.mode==='home'&&outOfArea(f,st))repairs.set(`#${f.id}: outside the service area. Review the ZIP or move the family to a special route.`,'Address review');if(f.flags.includes('spanish_speaker')&&team&&!team.spanish)warnings.push(`#${f.id}: Spanish-speaking family on a team without a Spanish speaker.`);const who=owners.get(building(f));if(who&&who.size>1)repairs.set(`#${f.id}: building is split across routes.`,'Route planner');}return {errors:[...repairs.keys()],warnings:[...new Set(warnings)],repairs};}
+if(stats.stops.some(({f,firstAtBuilding},i)=>!firstAtBuilding&&building(f)!==building(stats.stops[i-1].f)))repairs.set('Re-sequence the route to keep families at the same building together.','Route planner');const late=overtime(r,s,stats);
+if(late)warnings.push(`Route runs ${late} min over the planned limit. Expected back at ${clock(stats.finish)}.`);
+if(team?.backBy&&stats.finish>mins(team.backBy))repairs.set(`${team.name} must be back by ${clock(mins(team.backBy))}, but this route gets back at ${clock(stats.finish)}. Choose another team, or move stops off this route.`,'Route planner');else if(!late&&stats.total>st.target)warnings.push(`Route runs ${Math.round(stats.total-st.target)} min over the target.`);if(r.kind==='normal'&&!r.short&&r.ids.length&&r.ids.length<6)warnings.push('Fewer than 6 stops: candidate to merge.');if(stats.longLeg>3)warnings.push(`A ${stats.longLeg.toFixed(1)} mi leg: likely outlier.`);for(const {f} of stats.stops){const c=familyChecks(f,s);for(const [message,page] of c.repairs)repairs.set(message,page);warnings.push(...c.warnings);if(notReady(f))repairs.set(`#${f.id}: ${notReadyText(f)}. Take it off this route, or clear it in Airtable and import again.`,'Route planner');if(r.kind==='normal'&&f.mode==='home'&&outOfArea(f,st))repairs.set(`#${f.id}: outside the service area. Review the ZIP or move the family to a special route.`,'Address review');if(f.flags.includes('spanish_speaker')&&team&&!team.spanish)warnings.push(`#${f.id}: Spanish-speaking family on a team without a Spanish speaker.`);const who=owners.get(building(f));if(who&&who.size>1)repairs.set(`#${f.id}: building is split across routes.`,'Route planner');}return {errors:[...repairs.keys()],warnings:[...new Set(warnings)],repairs};}
 export function checkRoutes(s:Season,routes:Route[]){const owners=buildingOwners(s);
   const times=new Map<Route,ReturnType<typeof routeStats>>();
   const statsOf=(r:Route)=>{
@@ -330,10 +378,40 @@ export function checkRoutes(s:Season,routes:Route[]){const owners=buildingOwners
 }
 export function checks(r:Route,s:Season){return checksWith(r,s,buildingOwners(s));}
 export const issues=(r:Route,s:Season)=>checks(r,s).errors;
-export function seasonWarnings(s:Season){const out:string[]=[];const totals=s.routes.filter(r=>r.kind==='normal'&&!r.short&&r.ids.length).map(r=>routeStats(r,s).total);if(totals.length>1&&Math.max(...totals)-Math.min(...totals)>45)out.push(`The longest route takes ${Math.round(Math.max(...totals)-Math.min(...totals))} min more than the shortest (aim for 45 or less), so some teams finish much later than others.`);return out;}
+export function seasonWarnings(s:Season){
+  const out:string[]=[];
+  const trips=s.routes.filter(r=>r.kind==='normal'&&r.ids.length).map(r=>({r,stats:routeStats(r,s)}));
+  const totals=trips.filter(({r})=>!r.short).map(({stats})=>stats.total);
+  const late=trips.map(({r,stats})=>overtime(r,s,stats)).filter(Boolean);
+  if(late.length)out.push(`${plural(late.length,'route')} over the planned limit by up to ${Math.max(...late)} min.`);
+  if(!totals.length)return out;
+  const avg=totals.reduce((sum,t)=>sum+t,0)/totals.length;
+  const longShorts=trips.filter(({r,stats})=>r.short&&stats.total>avg*.65);
+  if(longShorts.length)out.push(`${plural(longShorts.length,'short route')} above the half-length goal. Check ${longShorts.map(({r})=>r.label).join(', ')}.`);
+  const spread=Math.max(...totals)-Math.min(...totals);
+  if(spread>45)out.push(`The longest route takes ${Math.round(spread)} min more than the shortest (aim for 45 or less), so some teams finish much later than others.`);
+  return out;
+}
 export function audit(s:Season,entity:string,field:string,before:unknown,after:unknown,reason=''){s.changes.unshift({id:uid(),at:new Date().toISOString(),actor:s.settings.actor,entity,field,before:typeof before==='string'?before:JSON.stringify(before),after:typeof after==='string'?after:JSON.stringify(after),reason});}
+// A confirmation covers only this family's current children and destination.
+// Changed children, a new destination or a changed gift invalidate the note.
+export function resolutionScope(f:Family,status:string){
+  return JSON.stringify([status,f.mode,f.children.map(c=>[c.id,c.name,c.age,c.first,c.second])]);
+}
+export function saveResolution(s:Season,f:Family,status:string,note:string){
+  if(!note.trim())return;
+  const scope=resolutionScope(f,status);
+  s.resolutions=[...(s.resolutions??[]).filter(r=>r.id!==f.id),
+    {id:f.id,scope,note:note.trim(),at:new Date().toISOString(),actor:s.settings.actor}];
+  audit(s,f.id,'gift resolution',null,status,note.trim());
+}
 // One change_log row per changed field, so the log stays readable and small.
-export function auditFamily(s:Season,old:Family|null,next:Family,reason:string,what='edit'){if(!old){audit(s,next.id,`${what}: created`,null,{name:next.name,address:address(next),children:next.children.length},reason);return;}for(const k of Object.keys(next) as (keyof Family)[]){if(k==='raw'||k==='overrides')continue;const a=JSON.stringify(old[k]),b=JSON.stringify(next[k]);if(a!==b)audit(s,next.id,`${what}: ${k}`,k==='children'?`${old.children.length} children`:old[k],k==='children'?`${next.children.length} children (letters/choices updated)`:next[k],reason);}}
+export function auditFamily(s:Season,old:Family|null,next:Family,reason:string,what='edit'){
+  if(old?.status!==next.status){
+    s.resolutions=s.resolutions?.filter(r=>r.id!==next.id);
+    if(next.status==='cancelled')saveResolution(s,next,'cancelled',reason);
+  }
+  if(!old){audit(s,next.id,`${what}: created`,null,{name:next.name,address:address(next),children:next.children.length},reason);return;}for(const k of Object.keys(next) as (keyof Family)[]){if(k==='raw'||k==='overrides')continue;const a=JSON.stringify(old[k]),b=JSON.stringify(next[k]);if(a!==b)audit(s,next.id,`${what}: ${k}`,k==='children'?`${old.children.length} children`:old[k],k==='children'?`${next.children.length} children (letters/choices updated)`:next[k],reason);}}
 // R-CHG-2 and Hope's 2026-11-05 decision: ask for a reason only when the change touches a route whose packet has been printed. Freezing alone doesn't ask, and the pickup packet (saved as route 0) is not a route print.
 export function needsReason(s:Season,routes:number[]){return routes.some(n=>n>0&&s.prints.some(p=>p.route===n));}
 export const routesOf=(s:Season,ids:Iterable<string>)=>[...new Set([...ids].map(id=>routeOf(s,id)?.number).filter((n):n is number=>n!==undefined))];
@@ -383,7 +461,7 @@ export function addressProblems(f:Pick<Family,'street'|'city'|'zip'>){const out:
 // Rudolph Route families and children.
 export function routeFacts(r:Route,s:Season){const fams=r.ids.map(id=>family(s,id)).filter((f):f is Family=>!!f);const tally=new Map<string,number>();for(const f of fams){const k=clean(f.city).split(',')[0];if(k)tally.set(k,(tally.get(k)||0)+1);}const cities=[...tally].sort((a,b)=>b[1]-a[1]).map(([c])=>c);const zips=[...new Set(fams.map(f=>zip5(f.zip)).filter(Boolean))].sort();return {area:[cities.slice(0,2).join(' & '),zips.slice(0,3).join(', ')+(zips.length>3?'…':'')].filter(Boolean).join(' · '),spanish:fams.filter(f=>f.flags.includes('spanish_speaker')).length,rudolph:fams.filter(f=>f.rudolph==='yes').length,children:fams.reduce((n,f)=>n+f.children.length,0)};}
 // S01 C4: the timing every route is planned with, in one line above the routes.
-export const timingSummary=(st:Settings)=>`Teams leave at ${clock(mins(st.start))} and must be back by ${clock(mins(st.end)-15)}. Each stop counts ${st.base} min at the door plus ${st.parking} min parking.`;
+export const timingSummary=(st:Settings)=>`Teams leave at ${clock(mins(st.start))} and aim to return by ${clock(mins(st.end)-15)}. Allow ${st.base} min per family and ${st.parking} min to park per building.`;
 // U3: why an address is in Address review, in words (was "review · demo 95%": the geocoder's state, source and score).
 // A good pin on an address with no valid ZIP still blocks the family; the queue used to call it "Pin OK" (Nov 28 run).
 export const reviewReason=(f:Pick<Family,'geo'|'geoConfidence'>&{zip?:string})=>(f.geo==='ok'||f.geo==='manual')&&f.zip!==undefined&&!zip5(f.zip)?'Needs a ZIP code':f.geo==='review'?(f.geoConfidence&&f.geoConfidence<0.7?`Map wasn't sure (${Math.round(f.geoConfidence*100)}%)`:"Map wasn't sure"):f.geo==='failed'?'No match found':f.geo==='pending'?'New since last import':'Pin OK';
@@ -392,10 +470,39 @@ const CHILD_PARTS:Record<string,string>={'Name':'name','Age':'age','Age Grouping
 export const fieldLabel=(k:string)=>{if(/^Number of Children/.test(k))return 'Number of children';const c=/^Child #(\d+): (.+)$/.exec(k);if(c)return `Child ${c[1]}: ${CHILD_PARTS[c[2]]??c[2].toLowerCase()}`;return sentence(k.toLowerCase());};
 export function duplicates(s:Season){const groups=new Map<string,Family[]>();for(const f of s.families){if(f.status==='cancelled'||!f.street)continue;const k=`${building(f)}|${f.unit.toLowerCase().replace(/[^a-z0-9]/g,'').replace(/^(apt|unit|ste)/,'')}`;groups.set(k,[...(groups.get(k)||[]),f]);}return [...groups.values()].filter(g=>g.length>1&&!g.every(f=>f.flags.includes('duplicate_address_ok')));}
 export function nextManualId(s:Season){let n=90001;const ids=new Set(s.families.map(f=>f.id));while(ids.has(String(n)))n++;return String(n);}
-export function moveGroup(s:Season,id:string,to:number,reason:string){const f=family(s,id);if(!f)throw Error('Family not found.');if(notReady(f))throw Error(`#${f.id}: ${notReadyText(f)}. Clear it in Airtable and import again before it goes on a route.`);const from=routeOf(s,id);const target=s.routes.find(r=>r.number===to);if(!target)throw Error('Choose a route.');if(from===target)return;if(from?.locked||target.locked)throw Error('Unlock both routes before moving stops.');const ids=from?from.ids.filter(x=>{const o=family(s,x);return o&&building(o)===building(f)}):[id];if(from&&ids.some(x=>from.pinned.includes(x)))throw Error('Unpin this building before moving it.');if(needsReason(s,[from?.number??-1,to])&&!reason.trim())throw Error(reasonRequired);if(from)from.ids=from.ids.filter(x=>!ids.includes(x));target.ids.push(...ids);audit(s,ids.join(', '),'route',from?from.label:'Unrouted',target.label,reason);}
+export function moveGroup(s:Season,id:string,to:number,reason:string){
+  const f=family(s,id);
+  if(!f)throw Error('Family not found.');
+  if(notReady(f))throw Error(`#${f.id}: ${notReadyText(f)}. Clear it in Airtable and import again before it goes on a route.`);
+  const from=routeOf(s,id),target=s.routes.find(r=>r.number===to);
+  if(!target)throw Error('Choose a route.');
+  if(from===target)return;
+  if(from?.locked||target.locked)throw Error('Unlock both routes before moving stops.');
+  const key=building(f);
+  const same=(id:string)=>{const other=family(s,id);return !!other&&building(other)===key;};
+  const owner=s.routes.find(r=>r!==from&&r!==target&&r.ids.some(same));
+  if(owner)throw Error('This building already has a stop on '+owner.label+'. Add the family there.');
+  const ids=from?from.ids.filter(same):[id];
+  if(from&&ids.some(x=>from.pinned.includes(x)))throw Error('Unpin this building before moving it.');
+  if(needsReason(s,[from?.number??-1,to])&&!reason.trim())throw Error(reasonRequired);
+  // The first manual assignment after import must pick up the other
+  // eligible units, including arrivals at an existing building.
+  const routed=new Set(s.routes.flatMap(r=>r.ids));
+  for(const other of s.families){
+    if(other.id!==id&&!routed.has(other.id)&&routeReady(other)&&addressReady(other)&&
+      (target.kind==='special'||!outOfArea(other,s.settings))&&building(other)===key)ids.push(other.id);
+  }
+  if(from)from.ids=from.ids.filter(x=>!ids.includes(x));
+  const last=target.ids.findLastIndex(same);
+  target.ids.splice(last<0?target.ids.length:last+1,0,...ids);
+  audit(s,ids.join(', '),'route',from?from.label:'Unrouted',target.label,reason);
+}
 // Moves a whole building block one position earlier (-1) or later (+1) inside its route.
 export function shiftStop(s:Season,id:string,dir:-1|1,reason:string){const r=routeOf(s,id);const f=family(s,id);if(!r||!f)throw Error('Stop not found.');if(r.locked)throw Error('Unlock the route before reordering.');if(needsReason(s,[r.number])&&!reason.trim())throw Error(reasonRequired);const blocks:string[][]=[];for(const x of r.ids){const o=family(s,x);const last=blocks.at(-1);if(last&&o&&building(family(s,last[0])!)===building(o))last.push(x);else blocks.push([x]);}const i=blocks.findIndex(b=>b.includes(id));const j=i+dir;if(j<0||j>=blocks.length)return;[blocks[i],blocks[j]]=[blocks[j],blocks[i]];const before=r.ids.join(',');r.ids=blocks.flat();audit(s,r.label,'stop order',before,r.ids.join(','),reason);}
-export function removeStop(s:Season,id:string,reason:string){const r=routeOf(s,id);if(!r)return;if(r.locked)throw Error('Unlock the route first.');if(needsReason(s,[r.number])&&!reason.trim())throw Error(reasonRequired);r.ids=r.ids.filter(x=>x!==id);r.pinned=r.pinned.filter(x=>x!==id);audit(s,id,'route',r.label,'Unrouted',reason);}
+export function removeStop(s:Season,id:string,reason:string){const r=routeOf(s,id);if(!r)return;
+const f=family(s,id);
+if(f&&routeReady(f)&&addressReady(f)&&!outOfArea(f,s.settings))throw Error('Move this building to another route to keep every eligible family assigned.');
+if(r.locked)throw Error('Unlock the route first.');if(needsReason(s,[r.number])&&!reason.trim())throw Error(reasonRequired);r.ids=r.ids.filter(x=>x!==id);r.pinned=r.pinned.filter(x=>x!==id);audit(s,id,'route',r.label,'Unrouted',reason);}
 export function demoSeason(count=96):Season{const s=emptySeason();s.demo=true;s.name='Operation Santa 2026';s.settings.depotPhone='(626) 555-0150';const names=['Rivera','Bennett','Santos','Park','Williams','Flores','Morgan','Chen','Reyes','Brooks','Patel','Garcia','Robinson','Torres','Kim','Ellis'];const streets=['Maple','Oak','Cedar','Juniper','Holly','Magnolia','Walnut','Rose'];const kidNames=['Alex','Sam','Taylor','Charlie'];for(let i=0;i<count;i++){const group=Math.floor(i/3);const angle=group*2.39996;const radius=.007+((group*17)%37)/1000;const kids=1+i%4;const f:Family={...blankFamily(String(26001+i)),name:`${names[i%names.length]} ${String.fromCharCode(65+Math.floor(i/names.length))}`,phone:'(626) 555-0100',email:`family${i+1}@example.invalid`,street:`${100+group*12} ${streets[group%8]} Ave`,unit:i%3?String(100+i%3):'',city:i%13===0?'Altadena, CA':'Pasadena, CA',zip:'91101',access:i%5===0?'Demo gate: 1234':'',mode:i%17===0?'pickup':'home',rsvp:i%17===0?'waiting':'none',status:i%11===0?'new':'verified',flags:i%7===0?['spanish_speaker']:i%9===0?['extra_toys']:[],sourceNotes:'Synthetic record. Not a real household.',rudolph:i%3===0?'yes':'no',hardship:i%10===0?'Eaton fire: able to participate':'',lat:defaults.lat+Math.sin(angle)*radius,lon:defaults.lon+Math.cos(angle)*radius*1.2,geo:i%19===0?'review':'ok',geoSource:'demo',geoConfidence:.95,children:Array.from({length:kids},(_,j)=>({...blankChild(`${26001+i}-${j+1}`),name:`${kidNames[j]} ${String.fromCharCode(65+i%26)}.`,age:String(4+(i+j)%10),first:['Books','Art supplies','Science kit','Building blocks'][(i+j)%4],second:'Board game',letter:i%9===0?'Dear Santa, I would love something to create and share with my family. You can call my mom at (626) 555-0100. Thank you!':'Dear Santa, I would love something to create and share with my family. Thank you for visiting us!',clean:'Dear Santa, I would love something to create and share with my family. Thank you for visiting us!',state:i%9===0?'pending':'approved'}))};s.families.push(f);}s.teams=Array.from({length:8},(_,i)=>({id:`team-${i+1}`,name:`Team ${i+1}`,lead:['Jamie','Casey','Drew','Robin','Jess','Avery','Cameron','Riley'][i],phone:'(626) 555-0100',spanish:i%3===0,notes:'',backBy:''}));return s;}
 // R-MRG-6: block on errors before rendering anything.
 // {season:true} is for printing every route at once: it also refuses while home families are left off every route (LR-4),
@@ -403,7 +510,11 @@ export function demoSeason(count=96):Season{const s=emptySeason();s.demo=true;s.
 // Route sheets tell teams to call the North Pole; with no number set, nothing prints (build review 3).
 export const NO_PHONE='No North Pole phone is set, so packets print without the number teams call. Add it in Settings.';
 export const leftOffNote=(fs:Family[])=>`${fs.length} ${fs.length===1?'family was':'families were'} left off routes in Address review (${fs.map(f=>`#${f.id}`).join(', ')}). They get no packet. To route them, use Put back in Address review on Routes.`;
-// Dec 14: families not ready in Airtable never block a route; the season check names every one so none is forgotten.
+// Holds outside the plan are listed separately. A stale route still containing a hold must be corrected.
 export const notReadyNote=(fs:Family[])=>`Not ready in Airtable, so not printed: ${fs.map(f=>`#${f.id} (${notReadyReason(f)})`).join('; ')}. Fix in Airtable, then import again.`;
-export function printCheck(routes:Route[],s:Season,o:{season?:boolean;audit?:Map<number,RouteCheck>}={}){const errors:string[]=[],warnings:string[]=[];const repairPages=new Set<RepairPage>();if(o.season){const u=unrouted(s);/* Dec 11 real-data run: "Leave off routes" is the coordinator's own choice in Address review, so it is said, not
-   blocked on; before, it greyed out Print all routes for the rest of the season. */if(u.leftOff.length)warnings.push(leftOffNote(u.leftOff));const waiting=s.families.filter(f=>f.status!=='cancelled'&&notReady(f));if(waiting.length)warnings.push(notReadyNote(waiting));const blocking=u.all.length-u.leftOff.length-u.notReady.length;if(blocking){repairPages.add('Route planner');if(u.needsAddress.length||u.outOfArea.length)repairPages.add('Address review');const n=(k:number,one:string,many:string)=>`${k} ${k===1?one:many}`;errors.push(`${n(blocking,'home delivery has','home deliveries have')} no route: ${[u.noRoom.length&&`${u.noRoom.length} don’t fit within the ${duration(s.settings.max)} limit`,u.needsAddress.length&&n(u.needsAddress.length,'needs an address','need an address'),u.outOfArea.length&&n(u.outOfArea.length,'is out of area','are out of area')].filter(Boolean).join(', ')}. Route them or record cancellations before printing every route. Add teams if the routes are full.`);}}if(routes.length&&!s.settings.depotPhone.trim())warnings.push(NO_PHONE);const audited=o.audit??checkRoutes(s,routes);for(const r of routes){const c=audited.get(r.number)!;for(const page of c.repairs.values())repairPages.add(page);errors.push(...c.errors.map(e=>`${r.label}: ${e}`));warnings.push(...c.warnings.map(w=>`${r.label}: ${w}`));}return {errors,warnings,repairPages};}
+export function printCheck(routes:Route[],s:Season,o:{season?:boolean;audit?:Map<number,RouteCheck>}={}){const errors:string[]=[],warnings:string[]=[];const repairPages=new Set<RepairPage>();if(o.season){
+  const invalid=assignmentErrors(s,routes);
+  if(invalid.length){errors.push(...invalid);repairPages.add('Route planner');}
+  s={...s,routes};
+  const u=unrouted(s);/* Dec 11 real-data run: "Leave off routes" is the coordinator's own choice in Address review, so it is said, not
+   blocked on; before, it greyed out Print all routes for the rest of the season. */if(u.leftOff.length)warnings.push(leftOffNote(u.leftOff));const waiting=s.families.filter(f=>f.status!=='cancelled'&&notReady(f));if(waiting.length)warnings.push(notReadyNote(waiting));const blocking=u.all.length-u.leftOff.length-u.notReady.length;if(blocking){repairPages.add('Route planner');if(u.needsAddress.length||u.outOfArea.length)repairPages.add('Address review');const n=(k:number,one:string,many:string)=>`${k} ${k===1?one:many}`;errors.push(`${n(blocking,'home delivery has','home deliveries have')} no route: ${[u.noRoom.length&&`${u.noRoom.length} ready to route`,u.needsAddress.length&&n(u.needsAddress.length,'needs an address','need an address'),u.outOfArea.length&&n(u.outOfArea.length,'is out of area','are out of area')].filter(Boolean).join(', ')}. Resolve these deliveries and plan again before printing all routes.`);}}if(routes.length&&!s.settings.depotPhone.trim())warnings.push(NO_PHONE);const audited=o.audit??checkRoutes(s,routes);for(const r of routes){const c=audited.get(r.number)!;for(const page of c.repairs.values())repairPages.add(page);errors.push(...c.errors.map(e=>`${r.label}: ${e}`));warnings.push(...c.warnings.map(w=>`${r.label}: ${w}`));}return {errors,warnings,repairPages};}

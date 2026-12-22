@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {addRecent,forgetRecent,parseRecents,syncedFolder,stepsDone,folderOf,fileName} from './onboarding';
+import {addRecent,forgetRecent,parseRecents,syncedFolder,stepWork,stepsDone,folderOf,fileName} from './onboarding';
 
 describe('recent seasons',()=>{
   const r=(path:string,openedAt=1)=>({path,name:'Operation Santa 2026',openedAt});
@@ -38,6 +38,11 @@ describe('synced folders',()=>{
 
 describe('step check marks',()=>{
   const none={families:0,importWork:0,routes:0,unrouted:0,children:0,pendingLetters:0,printed:0,stale:0,printBlockers:0,unprinted:0};
+  it('never says all printed with an eligible family missing from the routes',()=>{
+    const counts={...none,families:40,routes:3,children:90,printed:3,unrouted:1};
+    expect(stepsDone(counts)['Mail merge']).toBe(false);
+    expect(stepWork(counts)['Mail merge']).toBe('1 family without a route');
+  });
   it('an empty season has no step done',()=>{expect(Object.values(stepsDone(none)).some(Boolean)).toBe(false);});
   it('a step is done when it had work and none is left',()=>{
     expect(stepsDone({...none,families:40,importWork:0,routes:3,unrouted:2,children:90,pendingLetters:0,printed:3,stale:1}))
@@ -46,4 +51,11 @@ describe('step check marks',()=>{
     expect(stepsDone({...none,families:40,routes:3,children:90,printed:3})['Mail merge']).toBe(true);
     expect(stepsDone({...none,families:40,routes:3,children:90,pendingLetters:1,printed:3})['Mail merge']).toBe(false);
   });
+});
+
+it('keeps unresolved gift confirmations and roster errors visible after printing',()=>{
+ const c={families:4,importWork:0,routes:1,unrouted:0,children:6,pendingLetters:0,printed:1,stale:0,printBlockers:0,unprinted:0,giftIssues:2};
+ expect(stepsDone(c)['Mail merge']).toBe(false);
+ expect(stepWork(c)['Mail merge']).toBe('2 gift checks');
+ expect(stepsDone({...c,giftIssues:0,printBlockers:1})['Mail merge']).toBe(false);
 });

@@ -401,6 +401,94 @@ fn read_packet(path:&Path,pass:&str,root:&Path)->Result<String,String>{if !path.
 fn export_packet(path:String,mut passphrase:String,data:String,app:tauri::AppHandle)->Result<(),String>{let root=seasons_root(&app)?;let r=write_packet(Path::new(&path),&passphrase,&data,&root);passphrase.zeroize();r}
 #[tauri::command(async)]
 fn open_packet(path:String,mut passphrase:String,app:tauri::AppHandle)->Result<String,String>{let root=seasons_root(&app)?;let r=read_packet(Path::new(&path),&passphrase,&root);passphrase.zeroize();r}
+// A run gets a fresh private directory. Failed or interrupted exports retain
+// the marker and cannot be mistaken for a finished set or resumed by accident.
+const RUN_MARKER:&str="INCOMPLETE - DO NOT PRINT.txt";
+fn run_component(name:&str)->bool {
+    !name.is_empty() && name.len()<=180 && name.trim()==name &&
+    !name.starts_with('.') && !name.ends_with('.') &&
+    !name.chars().any(|c|c.is_control()||r#"/\:*?"<>|"#.contains(c))
+}
+fn run_folder(folder:&str)->bool{
+    folder.split('/').count()<=2 && folder.split('/').all(run_component)
+}
+fn private_dir(path:&Path)->Result<(),String>{
+    let mut builder=fs::DirBuilder::new();
+    #[cfg(unix)]
+    {use std::os::unix::fs::DirBuilderExt;builder.mode(0o700);}
+    builder.create(path).map_err(|_|"Choose a writable folder and a new run name. Existing runs stay unchanged.".into())
+}
+fn new_run_file(path:&Path,bytes:&[u8])->Result<(),String>{
+    use std::io::Write;
+    let mut options=OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    {use std::os::unix::fs::OpenOptionsExt;options.mode(0o600);}
+    options.open(path).and_then(|mut f|{f.write_all(bytes)?;f.sync_all()})
+        .map_err(|_|"Unable to save a new file. Check folder access and disk space.".into())
+}
+#[tauri::command(async)]
+fn begin_production(directory:String,name:String,folders:Vec<String>)->Result<String,String>{
+    let root=Path::new(&directory).join(&name);
+    if !Path::new(&directory).is_absolute()||!run_component(&name)||folders.is_empty()||
+        folders.iter().any(|f|!run_folder(f)){
+        return Err("Check the output folder names.".into())
+    }
+    private_dir(&root)?;
+    new_run_file(&root.join(RUN_MARKER),b"Incomplete export. Start a fresh run before printing.")?;
+    let mut created=std::collections::HashSet::new();
+    for folder in folders{
+        let mut dir=root.clone();
+        for component in folder.split('/'){
+            dir.push(component);
+            if created.insert(dir.clone()){private_dir(&dir)?;}
+            if dir.is_symlink(){return Err("Invalid production folder.".into())}
+        }
+    }
+    Ok(root.to_string_lossy().into_owned())
+}
+fn unfinished_run(run:&str)->Result<&Path,String>{
+    let root=Path::new(run);
+    if !root.is_absolute()||root.is_symlink()||!root.join(RUN_MARKER).is_file(){
+        return Err("This run is already closed or unavailable.".into())
+    }
+    Ok(root)
+}
+#[tauri::command(async)]
+fn production_pdf(run:String,folder:String,name:String,data:String)->Result<(),String>{
+    let mut dir=unfinished_run(&run)?.to_owned();
+    if folder.is_empty(){
+        if name!="Master Packing Control List.pdf"{return Err("Unexpected root document.".into())}
+    }else{
+        if !run_folder(&folder){return Err("Invalid production folder.".into())}
+        for component in folder.split('/'){
+            dir.push(component);
+            if dir.is_symlink()||!dir.is_dir(){return Err("Invalid production folder.".into())}
+        }
+    }
+    if !run_component(&name)||!name.ends_with(".pdf"){
+        return Err("Check the packet filename.".into())
+    }
+    let bytes=b64(&data)?;
+    if !bytes.starts_with(b"%PDF-"){return Err("Invalid packet PDF.".into())}
+    let path=dir.join(name);
+    new_run_file(&path,&bytes)?;
+    if fs::read(path).ok().as_deref()!=Some(&bytes[..]){return Err("Saved packet differs from the verified PDF.".into())}
+    Ok(())
+}
+#[tauri::command(async)]
+fn finish_production(run:String)->Result<(),String>{
+    fs::remove_file(unfinished_run(&run)?.join(RUN_MARKER)).map_err(|_|"Unable to finish the run.".into())
+}
+#[tauri::command(async)]
+fn reveal_production(run:String)->Result<(),String>{
+    let root=Path::new(&run);
+    if !root.is_absolute()||root.is_symlink()||!root.is_dir()||root.join(RUN_MARKER).exists()||
+        !root.file_name().and_then(|n|n.to_str()).is_some_and(|n|n.starts_with("Production Run ")){
+        return Err("Cannot locate this finished production folder.".into())
+    }
+    tauri_plugin_opener::reveal_item_in_dir(root).map_err(|_|"Could not reveal this folder.".into())
+}
 fn export_ext_ok(p:&Path)->bool{p.extension().and_then(|e|e.to_str()).is_some_and(|e|["pdf","csv","json","txt","md","docx","zip"].contains(&e.to_ascii_lowercase().as_str()))}
 #[tauri::command(async)]
 fn write_export(path:String,data:String)->Result<(),String>{let p=PathBuf::from(path);if !p.is_absolute()||!export_ext_ok(&p){return Err("Exports can only be saved as PDF, CSV, JSON, TXT, MD, DOCX, or ZIP files.".into())}fs::write(&p,b64(&data)?).map_err(|_|"Unable to write the export file.")?;Ok(())}
@@ -429,7 +517,7 @@ fn main(){#[cfg(feature="e2e")]record_panics();let builder=tauri::Builder::defau
  let builder=builder.setup(|app|{identity_setup(app);#[cfg(target_os="macos")]{let menu=app_menu(app)?;app.set_menu(menu)?;app.on_menu_event(|app,e|{use tauri::Emitter;let _=app.emit_to("main","menu",e.id().0.clone());});}#[cfg(all(debug_assertions,feature="e2e",target_os="macos"))]keep_drawing(app)?;Ok(())});
  #[cfg(not(all(debug_assertions,feature="e2e",target_os="macos")))]let context=tauri::generate_context!();
  #[cfg(all(debug_assertions,feature="e2e",target_os="macos"))]let (builder,context)={let mut c=tauri::generate_context!();c.config_mut().app.windows.iter_mut().for_each(stay_behind);(builder.activate_ignoring_other_apps(false),c)};
- let app=builder.plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_opener::init()).on_window_event(|w,e|{use tauri::Manager;if let tauri::WindowEvent::CloseRequested{api,..}=e{if confirm_print_exit(w.app_handle()){api.prevent_close();return;}if *IN_WORKSPACE.lock().unwrap_or_else(|e|e.into_inner()){if let Some(w)=w.app_handle().get_webview_window(w.label()){save_frame(&w);}}}}).manage(Store::default()).invoke_handler(tauri::generate_handler![open_map,create_season,open_season,save_season,backup_season,close_season,fetch_attachment,airtable_get,secret_set,secret_get,secret_delete,geocode_census,geocode_nominatim,asset_put,asset_get,asset_prune,vacuum_season,purge_backups,restart_app,updater_built_in,app_identity,open_guide,window_mode,quit_print_session,season_access,install_location,move_to_applications,export_packet,open_packet,write_export]).build(context).expect("Unable to launch Operation Santa");
+ let app=builder.plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_opener::init()).on_window_event(|w,e|{use tauri::Manager;if let tauri::WindowEvent::CloseRequested{api,..}=e{if confirm_print_exit(w.app_handle()){api.prevent_close();return;}if *IN_WORKSPACE.lock().unwrap_or_else(|e|e.into_inner()){if let Some(w)=w.app_handle().get_webview_window(w.label()){save_frame(&w);}}}}).manage(Store::default()).invoke_handler(tauri::generate_handler![open_map,create_season,open_season,save_season,backup_season,close_season,fetch_attachment,airtable_get,secret_set,secret_get,secret_delete,geocode_census,geocode_nominatim,asset_put,asset_get,asset_prune,vacuum_season,purge_backups,restart_app,updater_built_in,app_identity,open_guide,window_mode,quit_print_session,season_access,install_location,move_to_applications,export_packet,open_packet,write_export,begin_production,production_pdf,finish_production,reveal_production]).build(context).expect("Unable to launch Operation Santa");
  #[cfg(all(debug_assertions,feature="e2e",target_os="macos"))]let app={let mut app=app;app.set_activation_policy(tauri::ActivationPolicy::Prohibited);app};
  app.run(|app,event|{if let tauri::RunEvent::ExitRequested{api,code:None,..}=event{if confirm_print_exit(app){api.prevent_exit();}}});}
 #[cfg(test)] mod tests {use super::*;
@@ -555,4 +643,31 @@ fn decrypt_data(bytes:&[u8])->String{let copy=std::env::temp_dir().join(format!(
   let text=tauri::async_runtime::block_on(airtable_get(format!("{base}/{table}?maxRecords=3"))).expect("Airtable list failed");let v:serde_json::Value=serde_json::from_str(&text).expect("Airtable returned non-JSON");let records=v["records"].as_array().expect("no records array");assert!(!records.is_empty(),"table has no records");assert!(records[0]["fields"].get("Entry ID").is_some(),"records lack the Entry ID field the 2025 profile expects");
   let url=records.iter().flat_map(|r|r["fields"].as_object().into_iter().flatten()).filter_map(|(_,f)|f.as_array()).flatten().find_map(|a|a["url"].as_str().map(String::from));
   match url{Some(u)=>{let a=tauri::async_runtime::block_on(fetch_attachment(u)).expect("attachment download failed");assert_eq!(a.status,200,"fresh Airtable attachment link did not download");assert!(!a.data.is_empty());eprintln!("airtable attachment: {} ({} base64 chars)",a.content_type,a.data.len());}None=>eprintln!("no attachments in the first {} records; download not checked",records.len())}}
+}
+
+#[cfg(test)]
+#[test]
+fn production_writes_only_new_packets_under_a_new_run() {
+    let base=std::env::temp_dir().join(format!("opsanta-run-{}", rand::random::<u64>()));
+    fs::create_dir(&base).unwrap();
+    let dir=base.to_string_lossy().to_string();
+    let folders=vec!["Pickup Packets".to_string(),"Pickup Packets/Event".to_string(),"Committee/QA".to_string()];
+    assert!(begin_production(dir.clone(),"invalid".into(),vec!["Pickup/../Room".into()]).is_err());
+    assert!(begin_production(dir.clone(),"../bad".into(),folders.clone()).is_err());
+    let run=begin_production(dir.clone(),"Test run".into(),folders.clone()).unwrap();
+    assert!(begin_production(dir,"Test run".into(),folders).is_err());
+    let write=|name:&str|production_pdf(run.clone(),"Pickup Packets".into(),name.into(),B64.encode(b"%PDF-1.4 example"));
+    assert!(write("../bad.pdf").is_err());
+    assert!(write("packets.txt").is_err());
+    production_pdf(run.clone(),"Pickup Packets/Event".into(),"labels.pdf".into(),B64.encode(b"%PDF-1.4 example")).unwrap();
+    assert!(production_pdf(run.clone(),"Pickup Packets/..".into(),"bad.pdf".into(),B64.encode(b"%PDF-1.4 example")).is_err());
+    let root_pdf=|name:&str|production_pdf(run.clone(),String::new(),name.into(),B64.encode(b"%PDF-1.4 example"));
+    assert!(root_pdf("anything.pdf").is_err());
+    root_pdf("Master Packing Control List.pdf").unwrap();
+    assert!(root_pdf("Master Packing Control List.pdf").is_err());
+    write("packets.pdf").unwrap();
+    assert!(write("packets.pdf").is_err());
+    finish_production(run.clone()).unwrap();
+    assert!(write("again.pdf").is_err());
+    fs::remove_dir_all(base).unwrap();
 }

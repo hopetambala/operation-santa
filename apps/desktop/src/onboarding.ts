@@ -36,14 +36,14 @@ export function syncedFolder(path:string):string|null{
 // A step is done when it has had work and none is left. "Nothing to check" in an empty season isn't done.
 // unrouted counts every home delivery on no route, and waiting the ones among them still waiting on an address (S01 C10:
 // the step said "0 without a route" while 4 home deliveries waited). printed counts route prints, not the pickup packet.
-export type StepCounts={pickups?:number;families:number;importWork:number;addresses?:number;routes:number;unrouted:number;waiting?:number;children:number;pendingLetters:number;printed:number;stale:number;printBlockers:number;unprinted:number};
+export type StepCounts={giftIssues?:number;pickups?:number;families:number;importWork:number;addresses?:number;routes:number;unrouted:number;waiting?:number;children:number;pendingLetters:number;printed:number;stale:number;printBlockers:number;unprinted:number};
 export function stepsDone(c:StepCounts){
   return {
     Import:c.families>0&&c.importWork===0,
     Routes:c.routes>0&&c.unrouted===0,
     // Every letter looked at, every route printed and up to date. One route blocked by an Airtable hold used to leave
     // "All printed" ✓ (Nov 28 run).
-    'Mail merge':c.children>0&&c.pendingLetters===0&&c.printed>0&&c.stale===0&&c.unprinted===0,
+    'Mail merge':!c.giftIssues&&!c.printBlockers&&c.unrouted===0&&c.children>0&&c.pendingLetters===0&&c.printed>0&&c.stale===0&&c.unprinted===0,
   };
 }
 // What each step has left (RELEASE-UX-PLAN item 4). Before the first print, Mail merge counts what blocks printing, the same
@@ -56,7 +56,7 @@ export function stepWork(c:StepCounts){
     Routes:c.unrouted&&c.unrouted===(c.waiting??0)?(c.routes?`${c.routes} ${c.routes===1?'route':'routes'}`:'Plan routes'):`${c.unrouted} without a route`,
     // Letters to look at are this step's own work, so they count first. U3: otherwise, before the first print, it waits on
     // steps 1–2 instead of re-counting their work as its own blockers.
-    'Mail merge':!c.families&&!c.routes?'Toy categories available':!c.routes&&c.pickups?`${c.pickups} pickup ${c.pickups===1?'family':'families'}`:c.printed>0?(c.stale?`${c.stale} to reprint`:c.unprinted?`${c.unprinted} not printed`:c.pendingLetters?`${c.pendingLetters} ${c.pendingLetters===1?'letter':'letters'} to look at`:'All printed'):c.pendingLetters?`${c.pendingLetters} ${c.pendingLetters===1?'letter':'letters'} to look at`:(!c.routes||c.importWork||c.unrouted)?'After steps 1–2':c.printBlockers?`${c.printBlockers} to fix`:'Ready to print',
+    'Mail merge':!c.families&&!c.routes?'Toy categories available':!c.routes&&c.pickups?`${c.pickups} pickup ${c.pickups===1?'family':'families'}`:c.printed>0?(c.unrouted?`${plural(c.unrouted,'family','families')} without a route`:c.stale?`${c.stale} to reprint`:c.unprinted?`${c.unprinted} not printed`:c.pendingLetters?`${c.pendingLetters} ${c.pendingLetters===1?'letter':'letters'} to look at`:c.printBlockers?c.printBlockers+' to fix':c.giftIssues?plural(c.giftIssues,'gift check'):'All printed'):c.pendingLetters?`${c.pendingLetters} ${c.pendingLetters===1?'letter':'letters'} to look at`:(!c.routes||c.importWork||c.unrouted)?'After steps 1–2':c.printBlockers?`${c.printBlockers} to fix`:'Ready to print',
   };
 }
 // One line per step for "How the three steps work" (Help menu, and once on first opening a season; it floats over Families).
@@ -71,6 +71,6 @@ export function markTourSeen(seen:boolean){try{if(seen)localStorage.setItem(TOUR
 // S01 B5: what each step's number is made of, for the step's tooltip. A family can be on more than one of Import's lists.
 export function stepHints(s:Season){const c=reviewCounts(s);const u=unroutedOf(s);return {
   Import:[c.addresses&&`${plural(c.addresses,'address','addresses')} to confirm`,c.dupGroups&&`${plural(c.dupGroups,'possible duplicate group')} (${plural(c.dupFamilies,'family','families')})`,c.outOfArea&&`${plural(c.outOfArea,'family','families')} out of area`,c.proposals&&`${plural(c.proposals,'family','families')} with proposed flags`,c.notReady&&`${plural(c.notReady,'family','families')} not ready in Airtable`].filter(Boolean).join(' · ')||'Nothing left to check.',
-  Routes:u.all.length?`${plural(u.all.length,'home delivery isn’t','home deliveries aren’t')} on a route: ${[u.needsAddress.length&&`${plural(u.needsAddress.length,'address','addresses')} to confirm in Import, then plan again`,u.leftOff.length&&`${u.leftOff.length} left off routes`,u.notReady.length&&`${u.notReady.length} not ready in Airtable`,u.outOfArea.length&&`${u.outOfArea.length} out of area`,u.noRoom.length&&`${u.noRoom.length} didn’t fit within the time limit`,].filter(Boolean).join(' · ')}.`:'Every home delivery is on a route.',
+  Routes:u.all.length?`${plural(u.all.length,'home delivery isn’t','home deliveries aren’t')} on a route: ${[u.needsAddress.length&&`${plural(u.needsAddress.length,'address','addresses')} to confirm in Import, then plan again`,u.leftOff.length&&`${u.leftOff.length} left off routes`,u.notReady.length&&`${u.notReady.length} not ready in Airtable`,u.outOfArea.length&&`${u.outOfArea.length} out of area`,u.noRoom.length&&`${u.noRoom.length} ready to route`,].filter(Boolean).join(' · ')}.`:'Every home delivery is on a route.',
   'Mail merge':'Each family’s page as it will print, route by route. Letter review lists letters with a warning, an upload problem or a flag.',
 };}
