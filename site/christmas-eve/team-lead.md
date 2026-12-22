@@ -24,7 +24,7 @@ Check these before you leave:
 
 - your **route** name and **team**, and the lead's phone number;
 - the **North Pole** address and phone number: call it with any question;
-- the number of **stops, children and bags**;
+- the number of **stops and children**;
 - **leave** and **back about** times.
 
 The regional street map shows numbered stops and the North Pole (**NP**). Road-planned routes also show the driving path. Use the QR codes for directions.
@@ -51,19 +51,19 @@ One row per stop, in order. Each row has:
 - the **address and unit**;
 - the **gate code or access notes**;
 - the family's **phone**;
-- **children and bags**, for example "3 / 1";
+- the **number of children**;
 - flags: **ES** someone at the house speaks Spanish, **+T** extra toys, **AF** adopt-a-family;
 - a **box** to tick when you've delivered.
 
 ## 3. The bag labels
 
-One label per bag: "Route 3 – Stop 5", Entry ID, "Bag 1 of 2", family name, and the children in that bag.
+Each family’s label shows its route, stop, Entry ID and family name. Check that any extra bags carry the same Entry ID.
 
 ## 4. The optional packing manifest
 
-Every bag, listed from your **last** stop to your **first**. Load the car in this order, ticking each bag, and your first stop's bags end up on top.
+Load families from your **last** stop to your **first**. Tick each family after loading all its gifts.
 
-Each bag shows the stop, Entry ID, family, "Bag 1 of 2", and the children in it with their first choice.
+Each row shows the stop, Entry ID, family and each child’s first choice.
 
 ## 5. The letters
 

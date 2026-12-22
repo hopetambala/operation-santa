@@ -9,7 +9,7 @@ export type Family = {id:string;name:string;phone:string;email:string;street:str
 export type Route = {number:number;label:string;ids:string[];locked:boolean;team:string;kind:'normal'|'special';short?:boolean;pinned:string[];start?:string;road?:RoadRoute};
 // backBy: a team that must be home early ("HH:MM", '' for none). S01 H2: some teams can only go out for about two hours.
 export type Team = {id:string;name:string;lead:string;phone:string;spanish:boolean;notes:string;backBy:string};
-export type Settings = {travelMode?:'roads';year:number;actor:string;depot:string;depotPhone:string;lat:number;lon:number;start:string;end:string;target:number;max:number;fleet:number;shortRoutes:number;fleetMode:'fixed'|'auto';base:number;extra:number;apartment:number;gate:number;toys:number;discount:number;speed:number;circuity:number;parking:number;kidsPerBag:number;serviceZips:string;labelFormat:'5163'|'5160';labelAddress:boolean;legSize:number;letterLimit:number;airtableBase:string;airtableTable:string;airtableSync:boolean;helperPackets:boolean;airtableView:string;assignmentSheet:boolean;extraPrints:boolean;proposedFlags:boolean};
+export type Settings = {travelMode?:'roads';year:number;actor:string;depot:string;depotPhone:string;lat:number;lon:number;start:string;end:string;target:number;max:number;fleet:number;shortRoutes:number;fleetMode:'fixed'|'auto';base:number;extra:number;apartment:number;gate:number;toys:number;discount:number;speed:number;circuity:number;parking:number;serviceZips:string;labelFormat:'5163'|'5160';labelAddress:boolean;legSize:number;letterLimit:number;airtableBase:string;airtableTable:string;airtableSync:boolean;helperPackets:boolean;airtableView:string;assignmentSheet:boolean;extraPrints:boolean;proposedFlags:boolean};
 export type Change = {id:string;at:string;actor:string;entity:string;field:string;before:string;after:string;reason:string};
 export type PrintJob = {id:string;route:number;version:number;at:string;snapshot:string};
 export type Batch = {id:string;name:string;hash:string;at:string;added:number;updated:number;missing:number};
@@ -17,7 +17,7 @@ export type GeoHit = {lat:number;lon:number;confidence:number;source:string;labe
 export type Season = {schema:1;id:string;name:string;demo:boolean;settings:Settings;families:Family[];routes:Route[];teams:Team[];changes:Change[];prints:PrintJob[];imports:Batch[];frozen:boolean;geocache:Record<string,GeoHit>;packet?:{type:'cleanup';path:string;base:Record<string,{clean:string;state:string}>};purgedAt?:string};
 // Pasadena Jaycees’ Operation Santa FAQ, “Where is Santa’s delivery range?”
 const defaultServiceZips = '91001, 91006, 91007, 91011, 91012, 91020, 91021, 91024, 91025, 91030, 91066, 91077, 91101, 91103, 91104, 91105, 91106, 91107, 91108, 91775, 91776, 91778';
-export const defaults:Settings = {year:2026,actor:'Coordinator',depot:'150 N Madison Ave, Pasadena, CA 91101',depotPhone:'',lat:34.148518524641,lon:-118.138339182749,start:'16:30',end:'20:30',target:195,max:225,fleet:8,shortRoutes:0,fleetMode:'fixed',base:12,extra:0,apartment:0,gate:0,toys:0,discount:0,speed:18,circuity:1.35,parking:4,kidsPerBag:3,serviceZips:defaultServiceZips,labelFormat:'5163',labelAddress:true,legSize:9,letterLimit:1500,airtableBase:'',airtableTable:'',airtableSync:false,helperPackets:false,airtableView:'Mail Merge Dev',assignmentSheet:false,extraPrints:false,proposedFlags:false};
+export const defaults:Settings = {year:2026,actor:'Coordinator',depot:'150 N Madison Ave, Pasadena, CA 91101',depotPhone:'',lat:34.148518524641,lon:-118.138339182749,start:'16:30',end:'20:30',target:195,max:225,fleet:8,shortRoutes:0,fleetMode:'fixed',base:12,extra:0,apartment:0,gate:0,toys:0,discount:0,speed:18,circuity:1.35,parking:4,serviceZips:defaultServiceZips,labelFormat:'5163',labelAddress:true,legSize:9,letterLimit:1500,airtableBase:'',airtableTable:'',airtableSync:false,helperPackets:false,airtableView:'Mail Merge Dev',assignmentSheet:false,extraPrints:false,proposedFlags:false};
 // Settings ▸ Advanced (Hope, 2026-11-05): features that could be useful but are unproven stay in the app, off by default. With a switch off, its buttons aren't rendered.
 // Proposed flags (S01, Dec 3): Airtable carries the corrected flags, so guessing them from notes and asking a person to
 // confirm 200+ families is off by default. With it off, proposals are still read at import but never shown or counted.
@@ -34,8 +34,8 @@ export const blankChild=(id:string):Child=>({id,name:'',age:'',ageGroup:'',gende
 export function migrate(s:Season):Season{const legacy=s as Season&{scenarios?:unknown;dispatch?:unknown;sweep?:unknown;contacts?:unknown;outreach?:unknown};for(const k of ['scenarios','dispatch','sweep','contacts','outreach'] as const)delete legacy[k];const base=emptySeason();for(const k of Object.keys(base) as (keyof Season)[])if(s[k]===undefined&&k!=='packet'&&k!=='purgedAt')(s as unknown as Record<string,unknown>)[k]=base[k];// A season saved before the Advanced switches existed, with an Airtable base already set up, was using Sync: keep it on.
 if(s.settings&&s.settings.airtableSync===undefined&&s.settings.airtableBase)s.settings.airtableSync=true;
 // Pickup is the family's own form answer now, never a proposal (Nov 30), so a waiting "Move to pickup" can't be accepted by Accept all.
-for(const f of s.families??[])if(f.proposals?.includes('mode:pickup'))f.proposals=f.proposals.filter(p=>p!=='mode:pickup');const {labelStart: _labelStart, serviceCities: _serviceCities, serviceBuffer: _serviceBuffer, ...saved} =
-  (s.settings ?? {}) as Partial<Settings> & {labelStart?:number;serviceCities?:string;serviceBuffer?:number};
+for(const f of s.families??[])if(f.proposals?.includes('mode:pickup'))f.proposals=f.proposals.filter(p=>p!=='mode:pickup');const {kidsPerBag: _kidsPerBag, labelStart: _labelStart, serviceCities: _serviceCities, serviceBuffer: _serviceBuffer, ...saved} =
+  (s.settings ?? {}) as Partial<Settings> & {kidsPerBag?:number;labelStart?:number;serviceCities?:string;serviceBuffer?:number};
 s.settings={...defaults,...saved};
 // Only repair an unused default. Saved itineraries and printed routes must
 // keep their original depot until the coordinator chooses to change it.
@@ -64,7 +64,6 @@ export function zip5(zip:string) {
 export const building=(f:Pick<Family,'street'|'city'|'zip'>)=>`${f.street} ${f.city.split(',')[0]} ${zip5(f.zip) ?? f.zip}`.toLowerCase().replace(/\b(avenue|ave|street|st|boulevard|blvd|drive|dr|road|rd|place|pl|court|ct|lane|ln)\b/g,m=>m.slice(0,2)).replace(/[^a-z0-9]/g,'');
 export const phoneDisplay=(p:string)=>{const d=p.replace(/\D/g,'').replace(/^1(?=\d{10}$)/,'');return d.length===10?`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`:clean(p);};
 export const letterOf=(c:Child)=>c.state==='approved'?c.clean:c.letter;
-export const bags=(f:Family,s:Settings)=>Math.max(1,Math.ceil(f.children.length/Math.max(1,s.kidsPerBag)));
 export const held=(f:Family)=>f.flags.includes('do_not_share_with_volunteers');
 // The team sets Airtable Status to "Issue, Investigating" while it sorts a family out (the same kids on two forms, say). Routing leaves it alone; printing its route waits for a re-import (RELEASE-UX-PLAN item 9).
 export const onHold=(f:Pick<Family,'airtableStatus'>)=>/^issue,\s*investigating$/i.test((f.airtableStatus??'').trim());
@@ -223,7 +222,6 @@ export function routeStats(r:Route,season:Season) {
   return {
     roadError,stops,places:buildings.size,drive,driving:Math.max(0,drive-parking-betweenDoors),parking,betweenDoors,work,miles,longLeg,waiting,total:drive+waiting+work,finish:start+drive+waiting+work,
     kids:families.reduce((n,f)=>n+f.children.length,0),
-    bags:families.reduce((n,f)=>n+bags(f,st),0),
   };
 }
 // Keep the primary ID for matching. Never copy free text from the optional column into a volunteer handout.
@@ -242,7 +240,7 @@ export function notesForSanta(f:Family){
 // Only the fields that appear on paper. A change to any of them makes the route's packet stale.
 export function printed(f:Family){const number=paperEntryId(f);return {id:f.id,entryId:number===f.id?undefined:number,name:f.name,phone:f.phone,address:addressLines(f),access:f.access,accessTranslation:f.accessTranslation,additionalTranslation:f.additionalTranslation,flags:f.flags,rudolph:f.rudolph,hardship:f.hardship,additional:f.additional,requests:f.requests,held:held(f),children:f.children.map(c=>({name:c.name,age:c.age,gender:c.gender,first:c.first,second:c.second,held:c.state==='do_not_print',text:letterOf(c),translation:c.translation,renders:c.files.flatMap(a=>a.renders)}))};}
 // Every setting that reaches a packet: the stop and travel times behind each ETA, the North Pole on the cover and map, the phone links and the labels. A change to one makes every printed route stale and, after printing, asks for a reason.
-export const paperSettings:(keyof Settings)[]=['base','extra','apartment','gate','toys','discount','speed','circuity','parking','depot','depotPhone','lat','lon','legSize','labelFormat','labelAddress','kidsPerBag'];
+export const paperSettings:(keyof Settings)[]=['base','extra','apartment','gate','toys','discount','speed','circuity','parking','depot','depotPhone','lat','lon','legSize','labelFormat','labelAddress'];
 function printedStops(r:Route,s:Season) {
   const {stops}=routeStats(r,s);
   // Letters say "Route 3 · Stop 5" (no "of 16"), so a cancellation only touches the letters whose stop number moved.
@@ -257,7 +255,17 @@ export function snapshot(r:Route,s:Season){const t=s.teams.find(t=>t.id===r.team
 const oldStops=(snap:string)=>snap.replace(/("stop":"[^"]*?) of \d+"/g,'$1"');
 // The stop each family had on the route's last printed packet, so toy sorting can tell when a label's stop number moved.
 export function printedStopLabels(r:Route,s:Season){const last=s.prints.filter(p=>p.route===r.number).at(-1);if(!last)return null;try{const old=JSON.parse(oldStops(last.snapshot)) as {families?:{id:string;stop:string}[]};return new Map((old.families??[]).map(f=>[f.id,f.stop]));}catch{return new Map<string,string>();}}
-export function printState(r:Route,s:Season){const jobs=s.prints.filter(p=>p.route===r.number);const last=jobs.at(-1);return !last?'Not printed':oldStops(last.snapshot)===snapshot(r,s)?'Up to date':'Needs reprint';}
+// Ignore the retired capacity setting when comparing historical print jobs.
+function comparableSnapshot(snapshot:string){
+  const text=oldStops(snapshot);
+  if(!text.includes('"kidsPerBag"'))return text;
+  try{
+    const old=JSON.parse(text);
+    if(old.settings)delete old.settings.kidsPerBag;
+    return JSON.stringify(old);
+  }catch{return text;}
+}
+export function printState(r:Route,s:Season){const jobs=s.prints.filter(p=>p.route===r.number);const last=jobs.at(-1);return !last?'Not printed':comparableSnapshot(last.snapshot)===snapshot(r,s)?'Up to date':'Needs reprint';}
 export type Diff = {added:string[];removed:string[];moved:string[];changed:{id:string;fields:string[]}[];team:boolean;route:boolean};
 export function diffSincePrint(r:Route,s:Season):Diff|null{const last=s.prints.filter(p=>p.route===r.number).at(-1);if(!last)return null;let old:{route:{ids:string[]};team:unknown;families:ReturnType<typeof printedStops>};try{old=JSON.parse(oldStops(last.snapshot))}catch{return null}if(!old.route)return {added:r.ids,removed:[],moved:[],changed:[],team:true,route:true};const now=JSON.parse(snapshot(r,s));const before=old.route.ids,after=r.ids;const added=after.filter(id=>!before.includes(id)),removed=before.filter(id=>!after.includes(id));const kept=after.filter(id=>before.includes(id));const oldOrder=before.filter(id=>kept.includes(id));const moved=kept.filter((id,i)=>oldOrder[i]!==id);const changed=now.families.filter((f:ReturnType<typeof printedStops>[number])=>before.includes(f.id)).map((f:ReturnType<typeof printedStops>[number])=>{const o=old.families.find(x=>x.id===f.id);const fields=o?([...new Set([...Object.keys(o),...Object.keys(f)])] as (keyof typeof f)[]).filter(k=>JSON.stringify(f[k])!==JSON.stringify(o[k])):['all'];return {id:f.id,fields}}).filter((x:{fields:string[]})=>x.fields.length);return {added,removed,moved,changed,team:JSON.stringify(now.team)!==JSON.stringify(old.team),route:JSON.stringify(now.route)!==JSON.stringify(old.route)};}
 const contact=/(\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4})|([\w.+-]+@[\w-]+\.[\w.]+)|(https?:\/\/|www\.)/i;
@@ -277,7 +285,7 @@ export function lookReasons(c:Child,limit:number){const out=[...letterChecks(c,l
 export function needsLook(c:Child,limit:number){if(c.state==='do_not_print')return false;if(contact.test(c.translation??''))return true;if(c.state==='approved')return !c.clean.trim()&&!c.files.length&&!noLetter(c);return c.state==='flagged'||letterChecks(c,limit).length>0||c.files.some(a=>a.state==='failed'||a.state==='unsupported');}
 export type RepairPage='Families'|'Address review'|'Route planner'|'Letter review';
 export function familyChecks(f:Family,s:Season){const repairs=new Map<string,RepairPage>();const warnings:string[]=[];if(f.status==='cancelled')repairs.set(`#${f.id}: cancelled family is still routed.`,'Route planner');if(f.mode==='pickup')repairs.set(`#${f.id}: pickup family is still routed.`,'Route planner');if(!zip5(f.zip))repairs.set(`#${f.id}: add a valid ZIP code to the address.`,'Address review');
-else if(!addressReady(f))repairs.set(`#${f.id}: review the address.`,'Address review');if([f.name,...addressLines(f),f.access].some(x=>placeholder.test(x)))repairs.set(`#${f.id}: placeholder text in the address or name.`,'Families');if(f.status!=='verified'&&f.status!=='routed')warnings.push(`#${f.id}: family is not verified.`);if(f.missing)warnings.push(`#${f.id}: missing from the latest import.`);if(f.children.length>6)warnings.push(`#${f.id}: ${f.children.length} children (check bag count).`);if(held(f))return {errors:[...repairs.keys()],warnings,repairs};// One line per family for letters to look at (UI review): "child 1's letter" for one, "2 letters" for more.
+else if(!addressReady(f))repairs.set(`#${f.id}: review the address.`,'Address review');if([f.name,...addressLines(f),f.access].some(x=>placeholder.test(x)))repairs.set(`#${f.id}: placeholder text in the address or name.`,'Families');if(f.status!=='verified'&&f.status!=='routed')warnings.push(`#${f.id}: family is not verified.`);if(f.missing)warnings.push(`#${f.id}: missing from the latest import.`);if(held(f))return {errors:[...repairs.keys()],warnings,repairs};// One line per family for letters to look at (UI review): "child 1's letter" for one, "2 letters" for more.
   const looks=f.children.map((c,i)=>needsLook(c,s.settings.letterLimit)?i:-1).filter(i=>i>=0);if(looks.length===1)repairs.set(`#${f.id}: child ${looks[0]+1}'s letter needs a look.`,'Letter review');else if(looks.length>1)repairs.set(`#${f.id}: ${looks.length} letters need a look.`,'Letter review');
   f.children.forEach((c,i)=>{const who=`child ${i+1}`;if(c.state==='do_not_print')return;if(!letterOf(c).trim()&&!c.files.length&&!noLetter(c))repairs.set(`#${f.id}: ${who}'s letter is empty and has no upload.`,'Letter review');for(const a of c.files){if(a.state==='pending'||a.state==='downloaded')repairs.set(`#${f.id}: ${who}'s upload is still downloading.`,'Letter review');if(a.state==='failed')repairs.set(`#${f.id}: ${who}'s upload failed to download (${a.error||'retry or skip it in Letter review'}).`,'Letter review');}// A letter still to look at already says so above; warn here only about one someone has looked at.
    if(!needsLook(c,s.settings.letterLimit)&&(contact.test(letterOf(c))||contact.test(c.translation??'')))warnings.push(`#${f.id}: ${who}'s letter contains a phone number, email, or link.`);});const chars=f.children.reduce((n,c)=>n+letterOf(c).length+(c.translation?.length??0),0),images=f.children.reduce((n,c)=>n+c.files.reduce((m,a)=>m+a.renders.length,0),0);if(1+chars/2600+images/2>3)warnings.push(`#${f.id}: letters likely run past 3 pages.`);return {errors:[...repairs.keys()],warnings,repairs};}
@@ -329,7 +337,7 @@ export function auditFamily(s:Season,old:Family|null,next:Family,reason:string,w
 // R-CHG-2 and Hope's 2026-11-05 decision: ask for a reason only when the change touches a route whose packet has been printed. Freezing alone doesn't ask, and the pickup packet (saved as route 0) is not a route print.
 export function needsReason(s:Season,routes:number[]){return routes.some(n=>n>0&&s.prints.some(p=>p.route===n));}
 export const routesOf=(s:Season,ids:Iterable<string>)=>[...new Set([...ids].map(id=>routeOf(s,id)?.number).filter((n):n is number=>n!==undefined))];
-// Settings reach paper through the packet snapshot (start time, depot, children per bag, street address on labels): only routes whose snapshot changes are touched.
+// Settings reach paper through the packet snapshot (start time, depot, street address on labels): only routes whose snapshot changes are touched.
 export function settingsRoutes(s:Season,next:Settings){const after={...s,settings:next};return s.routes.filter(r=>snapshot(r,s)!==snapshot(r,after)).map(r=>r.number);}
 // A family that is cancelled or moved off home delivery leaves its route, whichever screen changed it, so a printed route shows
 // Needs reprint and its team gets a call (build review B1: only the family dialog did this). A special route keeps special deliveries.
@@ -372,8 +380,8 @@ export const geoLabel=(f:Pick<Family,'geo'|'geoConfidence'|'zip'|'mode'>)=>f.mod
 // S01 B6: what an uncertain address is missing, so the person checking it knows what to look for.
 export function addressProblems(f:Pick<Family,'street'|'city'|'zip'>){const out:string[]=[];const street=clean(f.street);if(!street)out.push('no street');else if(!/^\d/.test(street))out.push('no house number');if(!clean(f.city))out.push('no city');if(!clean(f.zip))out.push('no ZIP code');else if(!zip5(f.zip))out.push('a ZIP code that isn’t 5 digits');return out;}
 // S01 H3: what the volunteer lead looks at when matching a team to a route: where it is, Spanish-speaking families,
-// Rudolph Route families and how many bags go in the car.
-export function routeFacts(r:Route,s:Season){const fams=r.ids.map(id=>family(s,id)).filter((f):f is Family=>!!f);const tally=new Map<string,number>();for(const f of fams){const k=clean(f.city).split(',')[0];if(k)tally.set(k,(tally.get(k)||0)+1);}const cities=[...tally].sort((a,b)=>b[1]-a[1]).map(([c])=>c);const zips=[...new Set(fams.map(f=>zip5(f.zip)).filter(Boolean))].sort();return {area:[cities.slice(0,2).join(' & '),zips.slice(0,3).join(', ')+(zips.length>3?'…':'')].filter(Boolean).join(' · '),spanish:fams.filter(f=>f.flags.includes('spanish_speaker')).length,rudolph:fams.filter(f=>f.rudolph==='yes').length,bags:fams.reduce((n,f)=>n+bags(f,s.settings),0),children:fams.reduce((n,f)=>n+f.children.length,0)};}
+// Rudolph Route families and children.
+export function routeFacts(r:Route,s:Season){const fams=r.ids.map(id=>family(s,id)).filter((f):f is Family=>!!f);const tally=new Map<string,number>();for(const f of fams){const k=clean(f.city).split(',')[0];if(k)tally.set(k,(tally.get(k)||0)+1);}const cities=[...tally].sort((a,b)=>b[1]-a[1]).map(([c])=>c);const zips=[...new Set(fams.map(f=>zip5(f.zip)).filter(Boolean))].sort();return {area:[cities.slice(0,2).join(' & '),zips.slice(0,3).join(', ')+(zips.length>3?'…':'')].filter(Boolean).join(' · '),spanish:fams.filter(f=>f.flags.includes('spanish_speaker')).length,rudolph:fams.filter(f=>f.rudolph==='yes').length,children:fams.reduce((n,f)=>n+f.children.length,0)};}
 // S01 C4: the timing every route is planned with, in one line above the routes.
 export const timingSummary=(st:Settings)=>`Teams leave at ${clock(mins(st.start))} and must be back by ${clock(mins(st.end)-15)}. Each stop counts ${st.base} min at the door plus ${st.parking} min parking.`;
 // U3: why an address is in Address review, in words (was "review · demo 95%": the geocoder's state, source and score).

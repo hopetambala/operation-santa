@@ -2,7 +2,8 @@ import React, {useEffect, useRef, useState} from 'react';
 import {Button, Field, Modal, errText} from './ui';
 import {parseImport, type ImportPreview} from './importer';
 import {defaults, plural, paperEntryId, letterChecks, type Family} from './model';
-import {priority, groups} from './sorting';
+import {defaultStickerCopies, validStickerCopies, maxStickerCopies, noToys, priority, groups} from './sorting';
+import {StickerQuantity} from './StickerQuantity';
 import {invoke, saveFile} from './native';
 import {readPrior, rosterIndex, openPdf, type Report} from './prior-print';
 import {
@@ -25,7 +26,7 @@ const children = (fs: Family[]) =>
   );
 const initial: PrintOptions = {
   job: 'letters',
-  kidsPerBag: defaults.kidsPerBag,
+  stickerCopies: defaultStickerCopies,
   labelFormat: defaults.labelFormat,
   labelAddress: defaults.labelAddress,
   duplex: false
@@ -74,10 +75,15 @@ export function PrintOnly({menu, leave}: Props) {
       (!group || priority(f) === group) &&
       [f.name, f.id, paperEntryId(f), f.street, f.email].join(' ').toLowerCase().includes(query.trim().toLowerCase())
   );
-  const available = rows.filter((f) => !blocked(f));
-  const selected = roster.filter((f) => picked.has(f.id));
   const job = options.job;
-  const labels = ['packet', 'labels', 'volunteers'].includes(job);
+  const stickers = job === 'stickers';
+  const holdFor = (f: Family) => blocked(f) || (stickers ? noToys(f) : '');
+  const available = rows.filter((f) => !holdFor(f));
+  const selected = roster.filter((f) => picked.has(f.id));
+  const labels = ['packet', 'labels', 'volunteers', 'stickers'].includes(job);
+  const quantities = stickers ? selected.map(f => options.extras?.get(f.id) ?? 1) : [];
+  const invalid = (stickers && quantities.some(n => !validStickerCopies(n))) ||
+    (job === 'volunteers' && !validStickerCopies(options.stickerCopies ?? defaultStickerCopies));
   const change = (patch: Partial<PrintOptions>) => {
     setOptions({...options, ...patch});
     setError('');
@@ -85,6 +91,10 @@ export function PrintOnly({menu, leave}: Props) {
   };
   const select = (next: Set<string>) => {
     setPicked(next);
+    if (options.extras) {
+      const extras = new Map([...options.extras].filter(([id]) => next.has(id)));
+      setOptions(current => ({...current, extras}));
+    }
     setMessage('');
     setError('');
   };
@@ -93,7 +103,7 @@ export function PrintOnly({menu, leave}: Props) {
     select(new Set());
     setQuery('');
     setGroup('');
-    change({job: value === 'home' ? 'private' : 'letters'});
+    change({job: value === 'home' ? 'private' : 'letters', extras: undefined});
   }
   async function run(title: string, work: () => Promise<void>) {
     if (busy) return;
@@ -130,7 +140,7 @@ export function PrintOnly({menu, leave}: Props) {
     });
   }
   function build() {
-    if (!picked.size) return;
+    if (!picked.size || invalid) return;
     void run('Preparing PDF…', async () => {
       const result = await session.prepare(roster, picked, excluded, options, (p) =>
         setBusy(p.done === p.total ? 'Preparing PDF…' : `Checking upload ${p.done + 1} of ${p.total}…`)
@@ -263,7 +273,7 @@ export function PrintOnly({menu, leave}: Props) {
               <Field label="PDF">
                 <select value={job} onChange={(e) => change({job: e.target.value as Job})}>
                   {(Object.keys(outputs) as Job[])
-                    .filter((j) => mode === 'pickup' || j === 'private')
+                    .filter((j) => mode === 'pickup' || j === 'private' || j === 'stickers')
                     .map((j) => (
                       <option key={j} value={j}>
                         {outputs[j]}
@@ -279,15 +289,8 @@ export function PrintOnly({menu, leave}: Props) {
                   </select>
                 </Field>
               )}
-              {(labels || job === 'qa') && (
-                <Field label="Children per bag">
-                  <select value={options.kidsPerBag} onChange={(e) => change({kidsPerBag: Number(e.target.value)})}>
-                    {Array.from({length: 13}, (_, i) => (
-                      <option key={i}>{i + 1}</option>
-                    ))}
-                  </select>
-                </Field>
-              )}
+              {job === 'volunteers' && <StickerQuantity value={options.stickerCopies ?? defaultStickerCopies}
+                onChange={stickerCopies => change({stickerCopies})} />}
               {(job === 'packet' || job === 'labels') && (
                 <label className="checkbox">
                   <input
@@ -304,7 +307,7 @@ export function PrintOnly({menu, leave}: Props) {
                   Two-sided letters
                 </label>
               )}
-              {mode === 'home' && <p>Delivery packets, labels and sorting need planned routes in a season.</p>}
+              {mode === 'home' && !stickers && <p>Delivery packets, labels and wish lists need planned routes in a season.</p>}
             </div>
             <section className="panel">
               <div className="panel-head">
@@ -318,16 +321,17 @@ export function PrintOnly({menu, leave}: Props) {
                 </div>
                 {!!picked.size && (
                   <span>
-                    {children(selected)}
+                    {stickers ? count(picked.size) + ' selected' : children(selected)}
                     {selected.some((f) => !rows.includes(f)) ? ' · Includes hidden rows' : ''}
                   </span>
                 )}
                 {!!picked.size && (
-                  <Button primary onClick={build}>
-                    Preview {count(picked.size)}
+                  <Button primary disabled={invalid} onClick={build}>
+                    Preview {stickers ? (invalid ? 'stickers' : plural(quantities.reduce((a, b) => a + b, 0), 'sticker')) : count(picked.size)}
                   </Button>
                 )}
               </div>
+              {invalid && <p role="alert">Enter 1 to {maxStickerCopies} stickers per family.</p>}
               {busy && <p role="status">{busy}</p>}
               {message && <p role="status">{message}</p>}
               {error && !preview && (
@@ -342,14 +346,14 @@ export function PrintOnly({menu, leave}: Props) {
                       <th>Family</th>
                       <th>Entry ID</th>
                       <th>On paper</th>
-                      <th>Children</th>
+                      <th>{stickers ? 'Stickers' : 'Children'}</th>
                       <th>Priority</th>
                       <th>Review</th>
                     </tr>
                   </thead>
                   <tbody>
                     {rows.map((f) => {
-                      const hold = blocked(f),
+                      const hold = holdFor(f),
                         reason = reviewReason(f, defaults.letterLimit);
                       const uploads = f.children.flatMap((c) => c.files).length;
                       return (
@@ -358,7 +362,7 @@ export function PrintOnly({menu, leave}: Props) {
                             <label className="checkbox">
                               <input
                                 type="checkbox"
-                                disabled={!!hold}
+                                disabled={!!hold && !picked.has(f.id)}
                                 checked={picked.has(f.id)}
                                 onChange={() => select(toggle(picked, f.id))}
                               />
@@ -367,11 +371,15 @@ export function PrintOnly({menu, leave}: Props) {
                           </td>
                           <td>{f.id}</td>
                           <td>{paperEntryId(f)}</td>
-                          <td>{f.children.length}</td>
+                          <td>{stickers ? picked.has(f.id) && <StickerQuantity
+                            name={`Stickers for ${paperEntryId(f)}`}
+                            value={options.extras?.get(f.id) ?? 1}
+                            onChange={n => change({extras: new Map(options.extras).set(f.id, n)})}
+                          /> : f.children.length}</td>
                           <td>{priority(f)}</td>
                           <td>
                             {hold ||
-                              (reason ? (
+                              (stickers ? '—' : reason ? (
                                 <Button onClick={() => setReview(f)}>Review letter</Button>
                               ) : uploads ? (
                                 plural(uploads, 'upload')
@@ -685,7 +693,9 @@ function PdfPreview({
         </Button>
       </div>
       <p>
-        {title === outputs.volunteers
+        {title === outputs.stickers
+          ? 'Print on US Letter at actual size, single-sided.'
+          : title === outputs.volunteers
           ? 'Check drawings for personal details before sharing.'
           : title === outputs.private
             ? 'Keep these letters with the coordinator.'

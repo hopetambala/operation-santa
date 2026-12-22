@@ -3,7 +3,7 @@ import {getDocument} from 'pdfjs-dist/legacy/build/pdf.mjs';
 import {paperEntryId,diffSincePrint,demoSeason,emptySeason,blankChild,snapshot,attachmentFrom,routeStats,issues} from './model';
 import {parseRows,parseImport,mergeImport} from './importer';
 import {priority,sortingPlan,wish,demand,stopTitle,toyCategories} from './sorting';
-import {sortingPdf,combined,pickupPacket,packet,replacement} from './printing';
+import {extraStickersPdf,sortingPdf,combined,pickupPacket,packet,replacement} from './printing';
 import {demo} from './solver';
 import {assetPreload} from './native';
 import {purge} from './workflow';
@@ -44,7 +44,7 @@ it('uses the Airtable number on paper and the full ID for lookups and reprints',
   }
   const [page]=await read((await sortingPdf(s,'pickup','volunteers')).bytes);
   expect(page).toContain('Pickup Entry ID 42');
-  expect(page).toContain('Peel off the 42 sticker');
+  expect(page).toContain('Use an Entry ID 42 sticker');
   expect(page).not.toContain('260042');
   f.mode='home';
   const route={number:1,label:'Route 1',ids:[f.id],kind:'normal' as const,team:'',pinned:[],locked:false};
@@ -114,10 +114,9 @@ it('packs pickup families as their own Day 1 batch and holds deliveries until th
   expect(sortingPlan(s).wishing).toHaveLength(0);
 });
 
-it('names each bag exactly like its delivery label and pickup label, bag for bag',async()=>{
+it('matches family labels to wish lists without predicting packaging',async()=>{
   const s=demo();
   approve(s as never);
-  s.settings.kidsPerBag=2;
   const r=s.routes.find(r=>!issues(r,s).length&&r.ids.some(id=>s.families.find(f=>f.id===id)!.children.length>2))!;
   expect(r).toBeTruthy();
   for(const f of s.families)f.raw.Priority='1';
@@ -127,10 +126,10 @@ it('names each bag exactly like its delivery label and pickup label, bag for bag
   for(const {f,stopLabel} of routeStats(r,s).stops){
     const title=stopTitle(r.number,stopLabel);
     expect(plan.bags.get(f.id)?.title).toBe(title);
-    const n=Math.ceil(f.children.length/2);
-    expect(labels.join(' ')).toContain(`${title} Entry ID: ${f.id.slice(2)} · Bag ${n} of ${n}`);
-    expect(wishes.filter(p=>p.includes(title+' ')).join(' ')).toContain(`Bag ${n} of ${n}`);
+    expect(labels.join(' ')).toContain(`${title} Entry ID: ${f.id.slice(2)}`);
+    expect(wishes.find(p=>p.includes(title+' '))).toContain(`Entry ID ${paperEntryId(f)}`);
   }
+  expect([...wishes,...labels].join(' ')).not.toMatch(/Bag \d+|\d+ bags?\b/i);
   const pickups=s.families.filter(f=>f.mode==='pickup'&&plan.batches.pickup.includes(f));
   expect(pickups.length).toBeGreaterThan(0);
   {
@@ -257,7 +256,6 @@ it('keeps Day 2 checklists in priority order without typed letters or delivery d
   const [,a,b,c]=s.families;
   a.raw.Priority='3';b.raw.Priority='1';c.raw.Priority='2';
   s.routes=[{number:1,label:'HiddenRoute',ids:[c.id,b.id,a.id],kind:'normal',team:'',pinned:[],locked:false}];
-  s.settings.kidsPerBag=1;
   b.name='PrivateSurname';b.street='HiddenStreet';b.access='SecretGate';b.additional='Extra context';b.notes='HiddenNote';
   Object.assign(b.children[0],{name:'María-José PrivateSurname',clean:'Quiero un patinete. PrivateSurname, HiddenStreet, 6265550100',translation:'I want a scooter. PrivateSurname, HiddenStreet',first:'Books for HiddenChild',second:'HiddenWish 626-555-0101',age:'HiddenAge'});
   b.rudolph='yes';b.hardship='No';b.raw['Entry ID (No Prefix)']='42';
@@ -271,10 +269,11 @@ it('keeps Day 2 checklists in priority order without typed letters or delivery d
   const starts=volunteers.filter(p=>p.includes('Page 1 of '));
   expect(starts).toHaveLength(3);
   order.forEach((title,i)=>expect(starts[i]).toContain(`Wish list · Priority ${i+1} ${title} `));
-  for(const sheet of starts.slice(1)){
+  for(const [i,sheet] of starts.slice(1).entries()){
     expect(sheet).toContain('First choice Done');
     expect(sheet).not.toMatch(/Second choice|Games or Puzzles/);
-    expect(sheet).toContain('1 toy · 1 book · 1 stocking stuffer');
+    const n=[c,a][i].children.length;
+    expect(sheet).toContain(`${n} toys · ${n} books · ${n} stocking stuffers`);
   }
   for(const f of [a,b,c]){
     expect(volunteers.join(' ')).not.toContain('#'+f.id);
@@ -291,29 +290,28 @@ it('keeps Day 2 checklists in priority order without typed letters or delivery d
   expect(volunteers.join(' ')).not.toContain('Letter mentions');
   expect(volunteers.join(' ')).toContain('QA initials');
   expect(volunteers.join(' ')).not.toContain('On each bag write');
-  expect(volunteers[0]).toContain('Find 3 stickers with Entry ID 42');
+  expect(volunteers[0]).toContain('Use an Entry ID 42 sticker');
   expect(volunteers.join(' ')).not.toMatch(/Hidden|PrivateSurname|SecretGate|555.?01|Rudolph|Eaton Status|Maple|example.invalid/i);
   b.raw.Priority='3';
   expect(snapshot(s.routes[0],s)).toEqual(before);
   expect(s.prints).toHaveLength(0);
 },20000);
 
-it('numbers each Day 2 family separately through letter and bag breaks, including the next single sheet',async()=>{
+it('numbers each Day 2 family separately through wish list page breaks, including the next single sheet',async()=>{
   const s=demoSeason(3);
   approve(s);
   const [,a,b]=s.families;
   a.raw['Entry ID (No Prefix)']='77';
-  a.children=Array.from({length:10},(_,i)=>({...blankChild('c'+i),state:'approved',clean:'Please send a puzzle. '.repeat(45)+'End'+i}));
-  s.settings.kidsPerBag=1;
+  a.children=Array.from({length:15},(_,i)=>({...blankChild('c'+i),state:'approved',clean:'Please send a puzzle. '.repeat(45)+'End'+i}));
   b.children=[blankChild('only')];
   s.routes=[{number:1,label:'Route 1',ids:[a.id,b.id],kind:'normal',team:'',pinned:[],locked:false}];
   const result=await sortingPdf(s,'assigned','volunteers');
   const all=await read(result.bytes);
-  const pages=all.filter(p=>!p.includes('Bag labels'));
+  const pages=all.filter(p=>!p.includes('ID stickers'));
   const last=pages.pop()!;
   expect(pages.length).toBeGreaterThan(1);
-  expect(result.stickerPages).toBe(`${pages.length+2}-${pages.length+3}`);
-  expect(all.at(-2)!.match(/\b77\b/g)).toHaveLength(10);
+  expect(result.stickerPages).toBe(String(pages.length+2));
+  expect(all.at(-1)!.match(/\b77\b/g)).toHaveLength(2);
   expect(all.at(-1)).toContain('003');
   for(const [i,page] of pages.entries()){
     expect(page).toContain('Entry ID: 77');
@@ -321,7 +319,8 @@ it('numbers each Day 2 family separately through letter and bag breaks, includin
     expect(page).not.toContain('26002');
   }
   for(const page of pages)expect(page).toContain('Wish list · Priority 3');
-  expect(pages.join(' ')).toMatch(/Wish list.*Bag 10 of 10/);
+  expect(pages.join(' ')).toMatch(/Wish list.*15 toys · 15 books · 15 stocking stuffers/);
+  expect(pages.join(' ').match(/QA initials/g)).toHaveLength(1);
   expect(pages.join(' ')).not.toContain('End9');
   expect(last).toContain('Entry ID: 003');
   expect(last).toContain('Page 1 of 1');
@@ -339,7 +338,7 @@ it('packs both choices only for Priority 1 on Day 2, with a book and stocking st
   b.children=[blankChild('noChoices')];
   s.routes=[{number:1,label:'Route 1',ids:[a.id,b.id],kind:'normal',team:'',pinned:[],locked:false}];
   const [first,second]=await read((await sortingPdf(s,'assigned','volunteers')).bytes);
-  expect(first).toMatch(/Priority 1.*Pack 2 toys, a stocking stuffer, and an age-appropriate book per child.*Bag 1 of 1 4 toys · 2 books · 2 stocking stuffers/);
+  expect(first).toMatch(/Priority 1.*Pack 2 toys, a stocking stuffer, and an age-appropriate book per child.*4 toys · 2 books · 2 stocking stuffers/);
   expect(first).toMatch(/First choice Second choice Done.*Games or Puzzles/);
   expect(second).toMatch(/Priority 3.*Pack 1 toy, a stocking stuffer, and an age-appropriate book per child.*1 toy · 1 book · 1 stocking stuffer/);
   expect(second).not.toContain('Second choice');
@@ -415,10 +414,9 @@ it('prints each page of a converted upload after the checklist, even when only a
   expect([list,first,second,label].join(' ')).not.toMatch(/Example|note.pdf|26019|example.invalid/);
 });
 
-it('paginates the QA master list by printed ID, once per ready family even with multiple bags',async()=>{
+it('paginates the QA master list by printed ID, once per ready family even with multiple children',async()=>{
   const s=demoSeason(32);
   approve(s);
-  s.settings.kidsPerBag=1;
   s.settings.labelFormat='5160';
   s.routes=[{number:30,label:'Route 30',ids:s.families.map(f=>f.id),kind:'normal',team:'',pinned:[],locked:false}];
   for(const f of s.families)f.raw.Priority='1';
@@ -427,7 +425,7 @@ it('paginates the QA master list by printed ID, once per ready family even with 
   s.families[3].children[0].state='do_not_print';
   s.families[4].raw['Entry ID (No Prefix)']='000';
   const ready=sortingPlan(s).batches[1];
-  const n=ready.reduce((sum,f)=>sum+f.children.length,0);
+  const n=ready.length;
   const qa=await read((await sortingPdf(s,'1','qa')).bytes);
   expect(qa).toHaveLength(3);
   expect(qa[0]).toMatch(/QA Team Checklist.*Toy Selection.*Every child received the right # of toys, books, and stocking stuffer.*Toy Packaging.*Once everything is good to go….*route station.*initials the volunteers letter/);
@@ -445,12 +443,12 @@ it('paginates the QA master list by printed ID, once per ready family even with 
   expect(qa.join(' ')).not.toMatch(/Dear Santa|Maple Ave|555-|Bag labels|Alder|Bags in|Notes|QA complete|one box/);
   const result=await sortingPdf(s,'1','volunteers');
   const pages=await read(result.bytes);
-  const labels=pages.filter(p=>p.includes('Bag labels'));
-  expect(labels).toHaveLength(Math.ceil(n/30));
+  const labels=pages.filter(p=>p.includes('ID stickers'));
+  expect(labels).toHaveLength(Math.ceil(2*n/30));
   expect(labels.every(p=>p.includes('Avery 5160'))).toBe(true);
   expect(labels.join(' ')).not.toMatch(/Bag 1|Route|Address|Family Name|Alex|Art Supplies|#|Entry ID/);
   const printed=labels.flatMap(p=>p.split('Single-sided')[1].split('Day 2')[0].trim().split(/\s+/));
-  expect(printed).toEqual(ready.flatMap(f=>f.children.map(()=>paperEntryId(f))));
+  expect(printed).toEqual(ready.flatMap(f=>[paperEntryId(f),paperEntryId(f)]));
   for(const f of s.families){
     expect(qa.join(' ').includes(f.name)).toBe(ready.includes(f));
     expect(pages.join(' ')).not.toContain(f.name);
@@ -484,6 +482,7 @@ it('catches duplicate short IDs across priority stacks before saving stickers or
   a.raw.Priority='1';b.raw.Priority='2';
   b.raw['Entry ID (No Prefix)']=paperEntryId(a);
   s.routes=[{number:1,label:'Route 1',ids:[a.id,b.id],kind:'normal',team:'',pinned:[],locked:false}];
+  expect(()=>extraStickersPdf(s,new Map([[a.id,1]]))).toThrow(/share Entry ID 002/);
   await expect(sortingPdf(s,'1','volunteers')).rejects.toThrow(/share Entry ID 002/);
   await expect(sortingPdf(s,'assigned','qa')).rejects.toThrow(/share Entry ID 002/);
 });
@@ -508,4 +507,39 @@ it('keeps only reviewed Word attachment text and numbers its continuation sheets
   });
   expect(pages.at(-1)).toContain('Last line.');
   expect(pages.join(' ')).not.toMatch(/Unreviewed|Typed response|uploaded document|example.invalid/);
+});
+
+it('groups extra stickers by family across sheets without printing any family details or recording a packet',async()=>{
+  const s=demoSeason(4);
+  approve(s);
+  const [pickup,a,b,c]=s.families;
+  s.routes=[{number:1,label:'Route 1',ids:[a.id,b.id,c.id],kind:'normal',team:'',pinned:[],locked:false}];
+  const before=JSON.stringify(s);
+  const counts=new Map([[pickup.id,3],[a.id,8],[c.id,1]]);
+  const pdf=await extraStickersPdf(s,counts);
+  const sheets=await read(pdf.bytes);
+  expect(sheets).toHaveLength(2);
+  expect(sheets.every(p=>p.includes('ID stickers · Avery 5163'))).toBe(true);
+  expect(sheets.join(' ')).not.toMatch(/Rivera|Bennett|Maple|Phone|Priority|Route|Wish list|Check-in|bag/i);
+  const ids=sheets.flatMap(p=>p.split('Single-sided')[1].split('ID stickers')[0].trim().split(/\s+/));
+  expect(ids).toEqual([...Array(3).fill('001'),...Array(8).fill('002'),'004']);
+  expect(JSON.stringify(s)).toBe(before);
+  s.settings.labelFormat='5160';
+  expect((await extraStickersPdf(s,counts)).pages).toBe(1);
+  c.flags=['do_not_share_with_volunteers'];
+  await expect(extraStickersPdf(s,counts)).rejects.toThrow(/selection|selected/);
+  await expect(extraStickersPdf(s,new Map())).rejects.toThrow(/Choose a family/);
+});
+it('changes only the sticker range for a custom wish list quantity and rejects invalid quantities',async()=>{
+  const s=demoSeason(1);
+  approve(s);
+  const result=await sortingPdf(s,'pickup','volunteers',{stickerCopies:11});
+  expect(result).toMatchObject({paperPages:'1',stickerPages:'2-3',pages:3});
+  const [wish,...sheets]=await read(result.bytes);
+  expect(wish).toContain('Wish list');
+  expect(sheets.join(' ').match(/\b001\b/g)).toHaveLength(11);
+  for(const n of [NaN,0,-1,1.5,100]){
+    await expect(sortingPdf(s,'pickup','volunteers',{stickerCopies:n})).rejects.toThrow(/stickers per family/);
+    await expect(extraStickersPdf(s,new Map([[s.families[0].id,n]]))).rejects.toThrow(/stickers per family/);
+  }
 });

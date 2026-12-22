@@ -78,9 +78,9 @@ async function end() {
   await click('Discard session');
   await welcomeAction('Print only…').waitForDisplayed();
 }
-async function exportPdf(n: number, job: string) {
+async function exportPdf(n: number, job: string, preview = `Preview ${n} families`) {
   await choose(field('PDF'), job);
-  await click(`Preview ${n} families`);
+  await click(preview);
   await button('Save PDF…').waitForEnabled({timeout: 60000, timeoutMsg: 'Preview unavailable'});
   if (n === 4) await shot(job);
   await click('Save PDF…');
@@ -140,6 +140,17 @@ describe('Print only', () => {
     await click('Select 4 families');
     assert.match(await pageText(), /6 children/);
     await shot('selected');
+    await choose(field('PDF'), 'volunteers');
+    assert.equal(await field('Stickers per family').getValue(), '2');
+    await choose(field('PDF'), 'stickers');
+    await setInput($('input[aria-label="Stickers for 040"]'), '3');
+    assert.match(await pageText(), /4 families selected/);
+    await shot('choose-extra-stickers');
+    const stickers = await readPdf(await exportPdf(4, 'stickers', 'Preview 6 stickers'));
+    assert.equal(stickers.length, 1);
+    assert.match(stickers[0].text, /Single-sided 040 040 040 041 042 043/);
+    await mocks.fetch.update();
+    assert.equal(mocks.fetch.mock.calls.length, 0);
     const pages = await readPdf(await exportPdf(4, 'packet'));
     const all = pages.map((p) => p.text).join(' ');
     assert.equal(

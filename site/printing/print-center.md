@@ -20,10 +20,10 @@ For the toy reference, wish lists, Entry ID stickers or the separate QA checklis
 
 Each route's packet runs in this order. Every page carries the route, its version and print time, the page number, and "Confidential family information. Shred after December 26."
 
-1. **Cover**: route name, team, lead and phone, the North Pole's address and phone, number of stops, children and bags, leave and return times, a regional street map with numbered stops when covered, and QR codes that open the route in Google Maps on a phone.
-2. **Route sheet**: one row per stop with arrival time, family and Entry ID, address with unit, gate or access notes, phone, children and bags, flags (ES Spanish speaker, +T extra toys, AF adopt-a-family), and a box to tick.
-3. **Bag labels**, one per bag. See [Bag labels]({{ '/printing/labels/' | relative_url }}).
-4. **Optional packing manifest**: every bag, listed from the last stop to the first, so the car is loaded with the first stop's bags on top. Each bag shows the children in it and their first choice.
+1. **Cover**: route name, team, lead and phone, the North Pole's address and phone, stop and child counts, leave and return times, a regional street map with numbered stops when covered, and QR codes that open the route in Google Maps on a phone.
+2. **Route sheet**: one row per stop with arrival time, family and Entry ID, address with unit, gate or access notes, phone, child count, flags (ES Spanish speaker, +T extra toys, AF adopt-a-family), and a box to tick.
+3. **Bag labels**, one per family. See [Bag labels]({{ '/printing/labels/' | relative_url }}).
+4. **Optional packing manifest**: one row per family, with each child’s first choice. Load from the last stop to the first so the first stop’s gifts end up on top.
 5. **Letters**, one family after another in stop order, in the same layout as the 2025 letters: Rudolph Route, Eaton status, family name, address, gate code, phone, a gift table with one row per child, notes, then each child's letter and drawings. Each route letter shows **Additional Information** as **Notes from the parent**, and **Notes for Santa** when provided. Notes for Santa comes from its own Airtable column and only goes to the delivery team. Each family's first page is headed "Route 3 · Stop 5".
 
 See [Your team packet]({{ '/christmas-eve/team-lead/' | relative_url }}) for how a team lead uses it.
@@ -37,7 +37,7 @@ See [Your team packet]({{ '/christmas-eve/team-lead/' | relative_url }}) for how
 3. Click **Details** to see each problem, with its route and Entry ID, and the warnings.
 4. Click the button at the top right to go to the first job, for example **Review 26 letters** or **Confirm 5 addresses**. Come back to Mail merge when it's done; the button moves on to the next job.
 
-On the left, every route has a row with its number and colour, how many families it has, and how many problems ("1 problem"). Click a route to see its pages on the right. A route's header shows its team, families, bags and time, the problems on that route, and a button for each fix, such as **Review 2 letters**.
+On the left, every route has a row with its number and colour, how many families it has, and how many problems ("1 problem"). Click a route to see its pages on the right. A route's header shows its team, families and time, the problems on that route, and a button for each fix, such as **Review 2 letters**.
 
 Below the header, each family's letter page appears in stop order, the way it will print, under a green bar saying "Route 02 · Stop 1a". If one of a family's letters still needs a look, a note above the page says so. The note doesn't print.
 
@@ -63,7 +63,6 @@ Below the header, each family's letter page appears in stop order, the way it wi
 - A drive between two stops is over 3 miles (a likely misplaced pin).
 - No North Pole phone is set, so packets print without the number teams call (Settings).
 - A family isn't verified, or was missing from the latest import.
-- A family has more than 6 children (check the bag count).
 - A letter contains a phone number, email or link, or the family's letters will run past 3 pages.
 - A Spanish-speaking family is on a team without a Spanish speaker.
 - Families not ready in Airtable (Status "Issue, Investigating" or something in Flags), each with Airtable's reason. They're on no route and in no pickup packet, so they never stop a route from printing. Clear them in Airtable and import again; they go on as added late.

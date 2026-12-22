@@ -15,7 +15,7 @@ It doesn't stop at the first surprise. Every step's time, the app's messages, sc
 
 - the planner against the route sheet, letters and labels, by Entry ID and stop number
 - golden letter field order
-- one label per bag, with every child listed
+- one label per family, with every child listed or a reference to the family letter
 - no placeholders, raw links or emoji boxes
 - pickup families only in the pickup packet
 - the MyRouteOnline CSV's columns and families

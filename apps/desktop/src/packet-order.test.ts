@@ -31,6 +31,7 @@ it.each([false,true])('gives the correct sticker pages across routes, duplex %s'
   const result=await combined(routes,s,{duplex,includeManifest:duplex});
   const pages=await readPages(result.bytes);
   const stickerPages=expandRanges(result.stickerPages),paperPages=expandRanges(result.paperPages);
+  expect(pages.join(' ')).not.toMatch(/\bBAGS\b|\bBAG\b|\d+ bags?\b|Bag \d+ of \d+/);
   const actual=pages.flatMap((page,i)=>page.includes('Bag labels · Avery 5163')?[i+1]:[]);
   expect(stickerPages).toEqual(actual);
   expect(paperPages.every(n=>!actual.includes(n))).toBe(true);

@@ -8,7 +8,7 @@ import {native,saveFile,toB64,invoke,open} from './native';
 import {type Ctx,Badge,Button,Field,Modal,AssetImage,PageActions,errText} from './ui';
 import {changeSetting} from './more';
 const pdf='application/pdf';
-export function diffText(r:Route,s:Season){const d=diffSincePrint(r,s);if(!d)return 'Never printed.';const name=(id:string)=>`#${id} ${family(s,id)?.name||''}`.trim();return [d.added.length&&`Added: ${d.added.map(name).join(', ')}`,d.removed.length&&`Removed: ${d.removed.map(name).join(', ')}`,d.moved.length&&`Order changed for ${plural(d.moved.length,'stop','stops')}`,...d.changed.map(c=>`${name(c.id)}: ${c.fields.join(', ')} changed`),d.team&&'Team or lead changed',d.route&&!d.added.length&&!d.removed.length&&!d.moved.length&&'Start time or label changed'].filter(Boolean).join('\n')||'Only settings changed (stop or travel times, the North Pole, bags or labels).';}
+export function diffText(r:Route,s:Season){const d=diffSincePrint(r,s);if(!d)return 'Never printed.';const name=(id:string)=>`#${id} ${family(s,id)?.name||''}`.trim();return [d.added.length&&`Added: ${d.added.map(name).join(', ')}`,d.removed.length&&`Removed: ${d.removed.map(name).join(', ')}`,d.moved.length&&`Order changed for ${plural(d.moved.length,'stop','stops')}`,...d.changed.map(c=>`${name(c.id)}: ${c.fields.join(', ')} changed`),d.team&&'Team or lead changed',d.route&&!d.added.length&&!d.removed.length&&!d.moved.length&&'Start time or label changed'].filter(Boolean).join('\n')||'Only settings changed (stop or travel times, the North Pole or labels).';}
 
 // One family's letter page, as printing.ts letter() draws it for a team packet: the 2025 template's fields in its order,
 // under the Route · Stop bar. Emoji are stripped here too, since the print font has none.
@@ -143,7 +143,7 @@ function RoutePackets({ctx}:{ctx:Ctx}){const {s,update,setError,setToast,busy,se
   <section className="merge-preview" tabIndex={-1} aria-label="Mail merge preview">
    {!showPickup&&route&&st&&c?<>
     {/* One toolbar row: the route's number, colour and print state are already on its row in the list. */}
-    <div className="panel merge-route-head"><div className="merge-toolbar"><div><h2>{route.label}</h2><p>{team?.name||'No team yet, write it on the cover'} · {plural(st.stops.length,'family','families')} · {plural(st.bags,'bag','bags')} · {duration(st.total)}{state!=='Not printed'?` · v${versionOf(route,s)-1}`:''}</p></div>
+    <div className="panel merge-route-head"><div className="merge-toolbar"><div><h2>{route.label}</h2><p>{team?.name||'No team yet, write it on the cover'} · {plural(st.stops.length,'family','families')} · {duration(st.total)}{state!=='Not printed'?` · v${versionOf(route,s)-1}`:''}</p></div>
      <div className="print-actions">{(['Letter review','Address review','Route planner','Families'] as RepairPage[]).filter(page=>[...c.repairs.values()].includes(page)).map(page=><Button key={page} onClick={()=>fix(page,route.number)}>{jobName(page,st.stops.reduce((n,x)=>n+looks(x.f),0))}</Button>)}<Button onClick={()=>setNav(route)}>QR codes for phones</Button>{state==='Needs reprint'&&<Button disabled={busy||c.errors.length>0} onClick={()=>replace(route)}>Print changed pages…</Button>}<Button disabled={busy||c.errors.length>0} onClick={()=>one(route)}><Printer size={15}/>Print full route packet…</Button></div></div>
      {c.errors.length>0&&<ul className="issue-list">{c.errors.map(e=><li key={e}>{e}</li>)}</ul>}
      {state==='Needs reprint'&&<p className="small-note pre">{diffText(route,s)}</p>}</div>

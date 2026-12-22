@@ -23,7 +23,7 @@ This 1:02 walkthrough uses fictional families in Operation Santa 0.4.22 Dev. Of 
 
 1. In the desktop app’s welcome window, choose **Print only…** and open the [Airtable export]({{ '/sign-ups/import-csv/' | relative_url }}) in CSV or Excel format. You can skip the season file and passphrase.
 2. Compare pickup, delivery and child counts with the export. Read all warnings. If **Status** or **Flags** is missing, check those fields in Airtable for the families you will print before you confirm. Families on hold stay unavailable.
-3. Click **Choose families**, then **Pickup** or **Delivery**. Pickup needs no routes. Delivery allows private coordinator letters here. Use a [planned season]({{ '/routing/' | relative_url }}) for delivery packets, stop labels and delivery sorting.
+3. Click **Choose families**, then **Pickup** or **Delivery**. Pickup needs no routes. Delivery allows private coordinator letters and extra ID stickers here. Use a [planned season]({{ '/routing/' | relative_url }}) for delivery packets, stop labels and delivery sorting.
 
 ## Skip families you printed earlier
 
@@ -33,15 +33,19 @@ Skip this step if you’re selecting everyone by hand.
 2. Review each file’s matches, missing IDs and ignored pages. Uncheck families that need another copy. Confirm the count with **Exclude**.
 3. To undo a choice, open **Review excluded families**, uncheck the family or choose **Remove PDF**, then apply the changes. If another file still matches the family, check its exclusion too.
 
-The app reads the files on this computer. It compares printed IDs with **Entry ID** and **Entry ID (No Prefix)**, keeping leading zeros. It counts each family once across files, bags and continuation pages. A check-in list, an omitted family, a QA sheet or a number in letter text does not establish a match.
+The app reads the files on this computer. It compares printed IDs with **Entry ID** and **Entry ID (No Prefix)**, keeping leading zeros. It counts each family once across files, labels and continuation pages. A check-in list, an omitted family, a QA sheet or a number in letter text does not establish a match.
 
 {: .warning }
 Check scans, unreadable files, conflicting or ambiguous IDs and unsupported pages by hand. The app cannot read a scan without selectable text. A PDF records who was included. Confirm what actually came off the printer with your team.
 
+## Print stickers by themselves
+
+For either pickup or delivery, choose **Extra ID stickers** under **PDF**. Select families and set the quantity in each **Stickers** field. Each selected family starts with one extra sticker. Preview and save the combined sheet. This choice skips letter downloads.
+
 ## Save the pages you need
 
 1. Search by name or Entry ID, or filter by priority. Tick individual families or select all available matches. Search and priority changes keep earlier selections. Switching between pickup and delivery clears them.
-2. Choose the PDF. For pickup, choose a complete [pickup packet]({{ '/printing/pickup-event/' | relative_url }}), family letters, [bag labels]({{ '/printing/labels/' | relative_url }}), volunteer wish lists with stickers, a QA checklist or private letters.
+2. Choose the PDF. For pickup, choose a complete [pickup packet]({{ '/printing/pickup-event/' | relative_url }}), family letters, [bag labels]({{ '/printing/labels/' | relative_url }}), volunteer wish lists with stickers, a QA checklist or private letters. Wish lists default to two stickers per family.
 3. Choose **Review letter** where needed. Check translations and uploaded pages for private details. Fix unavailable uploads or incorrect translations at the source and start again, or leave that family out.
 4. Choose **Preview**, check the count and page through the result. Click **Save PDF…**. For a second format, keep the selection, change the PDF choice and preview again.
 5. Choose **End session** and **Discard session**. The app forgets the import, edits, drawings, selections and exclusions. It creates no season, backup, Keychain item, recent season or print history. Your original files and saved PDFs remain.

@@ -164,7 +164,7 @@ describe('A coordinator runs the 2026 season from zero to printed packets',funct
  });
 
  it('checks the committee’s route settings',async()=>{step='4 Settings';
-  await nav('Settings');const s:Record<string,string>={};for(const k of ['ZIP codes served','Children per bag'])s[k]=await field(k).getValue();await snap('settings');
+  await nav('Settings');const s:Record<string,string>={};for(const k of ['ZIP codes served'])s[k]=await field(k).getValue();await snap('settings');
   // Before the first plan, Routes is a three-step setup (PR 36): the two times, and "Routes aim for …, never over …".
   // The full Route timing panel, with stop times, appears once routes exist, so those are checked after the first plan.
   await nav('Route planner');if(!(await $('.route-timing').isExisting())){s['Teams leave at']=await $('#setup-start').getValue();s['Delivery window ends']=await $('#setup-end').getValue();const limit=(await pageText()).match(/never over ([\dh m]+?)\./)?.[1]??'?';s['Hard limit']=limit;facts.settings=s;
@@ -302,12 +302,12 @@ async function checkOutputs(){
  let golden=0;for(const l of letters){const lt=letterText(pages,l);
   // A family flagged "do not share with volunteers" gets only "Letter held by coordinator" in the team packet, by design.
   if(/Letter held by coordinator\. Ask the North Pole/.test(lt))continue;const g=goldenOrder(lt);if(!g.inOrder){golden++;if(golden<=5)note('problem',`#${l.id}: letter misses or reorders golden fields: ${g.missing.join(', ')}`);}}out.lettersOffTemplate=golden;
- // Labels: one per bag, at the sheet's route and stop, every child listed once.
- const per=Number((facts.settings as Record<string,string>)['Children per bag']||3);let kidGaps=0;
- for(const s of sheet.stops){const ls=lab.labels.filter(l=>l.id===s.id);const kids=byId[s.id].kids;const bags=Math.max(1,Math.ceil(kids/per));
-  expect(ls.length===bags,`#${s.id}: ${ls.length} bag labels for ${kids} children (expected ${bags})`);
-  for(const l of ls)expect(l.route===s.route&&l.stop===s.stop&&l.of===bags,`#${s.id}: label "Route ${l.route} – Stop ${l.stop}, Bag ${l.bag} of ${l.of}" ≠ sheet Route ${s.route} Stop ${s.stop}`);
-  const listed=ls.reduce((n,l)=>n+l.kidLines,0);if(listed!==kids&&!ls.some(l=>l.held)){kidGaps++;if(kidGaps<=5)note('problem',`#${s.id}: bag labels list ${listed} of ${kids} children`);}}
+ // Each family's label matches the route sheet, even when details need a full page.
+ let kidGaps=0;
+ for(const s of sheet.stops){const ls=lab.labels.filter(l=>l.id===s.id);const kids=byId[s.id].kids;
+  expect(ls.length===1,`#${s.id}: expected one family label, found ${ls.length}`);
+  for(const l of ls)expect(l.route===s.route&&l.stop===s.stop,`#${s.id}: label "Route ${l.route} – Stop ${l.stop}" ≠ sheet Route ${s.route} Stop ${s.stop}`);
+  const listed=ls.reduce((n,l)=>n+l.kidLines,0);if(listed!==kids&&!ls.some(l=>l.held||l.referToLetter)){kidGaps++;if(kidGaps<=5)note('problem',`#${s.id}: bag labels list ${listed} of ${kids} children`);}}
  out.familiesWithChildrenMissingFromLabels=kidGaps;
  const labelPages=[...new Set(lab.labels.map(l=>l.page))];out.labelPages=labelPages.length;out.labelPageRuns=pageRuns(labelPages).length;
  // A child who sent no letter and no drawing prints the neutral line, once.

@@ -13,18 +13,19 @@ import {
 import {applyPatch, processAll, type Progress} from './attachments';
 import {toB64} from './native';
 import {rosterIndex} from './prior-print';
-import {sortingPlan} from './sorting';
+import {noToys, sortingPlan} from './sorting';
 
 export const outputs = {
   letters: 'Family letters',
   labels: 'Bag labels',
   packet: 'Complete pickup packet',
   volunteers: 'Volunteer wish lists and stickers',
+  stickers: 'Extra ID stickers',
   qa: 'QA checklist',
   private: 'Private coordinator letters'
 };
 export type Job = keyof typeof outputs;
-export type PrintOptions = Pick<Settings, 'kidsPerBag' | 'labelAddress' | 'labelFormat'> & {duplex: boolean; job: Job};
+export type PrintOptions = Pick<Settings, 'labelAddress' | 'labelFormat'> & {duplex: boolean; job: Job; stickerCopies?: number; extras?: ReadonlyMap<string, number>};
 export type Preview = {bytes: ArrayBuffer; pages: number; paperPages?: string; stickerPages?: string};
 export function blocked(f: Family) {
   if (notReady(f)) return notReadyReason(f);
@@ -68,19 +69,30 @@ export class PrintSession {
     const {signal} = this.controller;
     signal.throwIfAborted();
     const s = emptySeason();
-    const {job, duplex, ...settings} = options;
+    const {job, duplex, stickerCopies, extras, ...settings} = options;
     Object.assign(s.settings, settings);
     s.families = roster.filter((f) => selected.has(f.id) && !excluded.has(f.id));
     if (!s.families.length || s.families.length !== selected.size) throw Error('Check your selection for excluded families.');
     const index = rosterIndex(roster);
     const delivery = s.families[0].mode === 'home';
-    if (delivery && job !== 'private') throw Error('Delivery packets and sorting require planned routes in a season.');
+    if (delivery && job !== 'private' && job !== 'stickers') throw Error('Delivery packets and sorting require planned routes in a season.');
     for (const f of s.families) {
       if (f.mode !== s.families[0].mode) throw Error('Select pickup or delivery families separately.');
       if (blocked(f)) throw Error(`#${f.id} · ${blocked(f)}`);
       const id = paperEntryId(f);
       if (index.get(id) !== f || !/^[\w-]+$/.test(id))
         throw Error(`Check the printable Entry ID for #${f.id}. It is ambiguous or unsupported.`);
+    }
+    // ID-only sheets need no route, letter text or attachment downloads.
+    if (job === 'stickers') {
+      for (const f of s.families) {
+        const reason = noToys(f);
+        if (reason) throw Error(`#${f.id} · ${reason}`);
+      }
+      const copies = new Map(s.families.map((f) => [f.id, extras?.get(f.id) ?? 1]));
+      const {stickerSheets} = await import('./printing');
+      signal.throwIfAborted();
+      return stickerSheets(s, s.families, copies);
     }
     const sorting = job === 'volunteers' || job === 'qa' || (job === 'private' && !delivery);
     if (sorting) {
@@ -108,7 +120,7 @@ export class PrintSession {
     if (sorting) {
       const plan = sortingPlan(s);
       if (plan.batches.pickup.length !== selected.size) throw Error('Resolve the sorting holds first.');
-      return sortingPdf(s, 'pickup', job === 'private' ? 'letters' : job, this.read);
+      return sortingPdf(s, 'pickup', job === 'private' ? 'letters' : job, {readAsset: this.read, stickerCopies});
     }
     const result = await pickupPacket(s, {
       duplex,

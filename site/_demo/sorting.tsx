@@ -30,8 +30,7 @@ export function Sorting({ season, plan, packed, setPacked, onContinue, onFinish 
   const list = counting ? [] : batches[batch];
   const family = list[position];
   const bag = family && bags.get(family.id);
-  const per = season.settings.kidsPerBag;
-  const packet = family && packingList(family, per);
+  const packet = family && packingList(family);
   const complete = packed.size === totals.children;
   const next = list.findIndex((f) => f.children.some((c) => !packed.has(c.id)));
   const currentDone = family?.children.every((c) => packed.has(c.id));
@@ -134,34 +133,32 @@ export function Sorting({ season, plan, packed, setPacked, onContinue, onFinish 
             {packet.info.map((line, i) => <p key={i}>{line}</p>)}
             <h3>2. Pack the toys</h3>
             <p>{packet.packing}</p>
-            {packet.sections.map(({ title, total, rows }, b) => (
-              <section key={b}>
-                <b>{title} · {total}</b>
-                {rows.map((item, i) => {
-                  const child = family.children[b * per + i];
-                  return (
-                    <label key={child.id}>
-                      <input
-                        type="checkbox"
-                        checked={packed.has(child.id)}
-                        onChange={(e) => {
-                          const next = new Set(packed);
-                          if (e.target.checked) next.add(child.id);
-                          else next.delete(child.id);
-                          setPacked(next);
-                        }}
-                      />
-                      <span>
-                        {item.name} · Age {item.age}
-                        <br />
-                        First choice: <b>{item.choices[0]}</b>
-                        {item.choices.length > 1 && <> · Second choice: <b>{item.choices[1]}</b></>}
-                      </span>
-                    </label>
-                  );
-                })}
-              </section>
-            ))}
+            <section>
+              <b>{packet.total}</b>
+              {packet.rows.map((item, i) => {
+                const child = family.children[i];
+                return (
+                  <label key={child.id}>
+                    <input
+                      type="checkbox"
+                      checked={packed.has(child.id)}
+                      onChange={(e) => {
+                        const next = new Set(packed);
+                        if (e.target.checked) next.add(child.id);
+                        else next.delete(child.id);
+                        setPacked(next);
+                      }}
+                    />
+                    <span>
+                      {item.name} · Age {item.age}
+                      <br />
+                      First choice: <b>{item.choices[0]}</b>
+                      {item.choices.length > 1 && <> · Second choice: <b>{item.choices[1]}</b></>}
+                    </span>
+                  </label>
+                );
+              })}
+            </section>
             <h3>3. {packet.label}</h3>
             <p>{packet.stick} {packet.bring}</p>
             {packet.questions.map((q) => <p key={q}>{q}</p>)}

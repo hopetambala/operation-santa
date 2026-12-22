@@ -22,7 +22,7 @@ it('preserves multilingual names, form values and letters on their printed pages
       const content=await page.getTextContent();
       const text=content.items.map(item=>'str' in item?item.str:'').join(' ');
       pages.push(text);
-      const isLabel=text.includes('Bag 1 of') && text.includes('小雪, Infant');
+      const isLabel=text.includes('Bag labels · Avery') && text.includes('小雪, Infant');
       const isLetter=text.includes('Family Name: López 林') && text.includes('Letters:');
       if(!isLabel && !isLetter)continue;
       const name=content.items.find(item=>'str' in item && item.str.startsWith('小雪'));
@@ -51,6 +51,6 @@ it('preserves multilingual names, form values and letters on their printed pages
     expect(letter).toContain(child.clean);
     expect(letter).toContain('婴儿');
     expect(letter).toContain('女');
-    expect(pages.some(page=>page.includes('Bag 1 of') && page.includes('小雪, Infant (婴儿)'))).toBe(true);
+    expect(pages.some(page=>page.includes('Bag labels · Avery') && page.includes('小雪, Infant (婴儿)'))).toBe(true);
   } finally {await pdf.destroy();}
 },30000);

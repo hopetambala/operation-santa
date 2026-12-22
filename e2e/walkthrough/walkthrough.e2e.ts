@@ -60,7 +60,7 @@ describe('Walkthrough: every user-facing feature',()=>{
  await nav('Mail merge');if(exampleRoute)await mergeRoute(exampleRoute);await shot('print-center');await pace(5000);await click(process.env.OPSANTA_WALKTHROUGH_VARIANT==='old'?'Print this route…':'Print full route packet…');await browser.waitUntil(()=>Boolean(newestPdf()),{timeout:60000});const pages=await readPdf(newestPdf());assert.ok(pages.length>1 && pages.some(p=>p.text.includes('Family Name:')), 'route packet contains family letter pages');if(process.env.OPSANTA_WALKTHROUGH_VARIANT!=='old'){
    assert.ok(exampleRoute,'route with the multilingual synthetic family was printed');
    assert.ok(pages.some(p=>p.text.includes('谢谢，圣诞老人（雪）。')&&p.text.includes('José')), 'CJK/fullwidth and Latin letter text survives');
-   assert.ok(pages.some(p=>p.text.includes('Bag 1 of')&&p.text.includes('婴儿')), 'the bag label retains CJK age text');
+   assert.ok(pages.some(p=>p.text.includes('Bag labels · Avery')&&p.text.includes('婴儿')), 'the bag label retains CJK age text');
  }
  await shot('printed');
  const frame=readdirSync(RUN_DIR).find(f=>f.endsWith('-printed.png'))!;

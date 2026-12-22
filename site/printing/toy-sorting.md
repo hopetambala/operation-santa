@@ -29,7 +29,7 @@ This 1:02 video follows fictional families in Operation Santa 0.4.22 Dev.
 | Pickup or Priority 1 | 2, using both choices | 1 book and 1 stocking stuffer |
 | Priority 2, Priority 3 or Unassigned | 1, using the first choice | 1 book and 1 stocking stuffer |
 
-Blank or missing priorities count as Priority 3. Invalid entries appear under Unassigned. Check the total printed above each bag.
+Blank or missing priorities count as Priority 3. Invalid entries appear under Unassigned. Check the totals above each family’s wish list.
 
 ## The week at a glance
 
@@ -71,12 +71,18 @@ Delivery wish lists can print once routes are planned. Finalize and print the ro
 4. Check the preview, then click **Save wish lists**. Check which end of the stack your printer delivers first so Priority 1 reaches the tables first.
 5. A blank cell or missing Priority column puts the family in **Priority 3**. Invalid values stay in **Unassigned** at the end of the stack. Correct them in Airtable and import or sync again.
 
-![A fictional Priority 1 wish list for Entry ID 004 shows two choices per child and totals for each bag]({{ '/assets/images/day-two.png' | relative_url }})
+![A fictional Priority 1 wish list for Entry ID 004 shows two choices per child]({{ '/assets/images/day-two.png' | relative_url }})
+
+## Print extra stickers
+
+Choose **Mail merge → Toy sorting → Print extra stickers…**. Search ready families by name or Entry ID. Select a family and enter how many **additional stickers** you need. You can repeat this for other families without clearing earlier selections.
+
+Choose Avery 5163 or 5160, check the total and save the PDF. Print single-sided at **Actual Size (100%)**. The sheet contains only the selected IDs. The wish lists, letters and QA pages stay separate.
 
 ## Print the packet and QA sheet
 
 1. Use the two page ranges shown after saving. Print wish lists and letters on plain US Letter paper, single-sided.
-2. Print the sticker range separately on the selected [Avery sheets]({{ '/printing/labels/' | relative_url }}), single-sided at **Actual Size (100%)**. A two-bag family gets two identical Entry ID stickers.
+2. Print the sticker range separately on the selected [Avery sheets]({{ '/printing/labels/' | relative_url }}), single-sided at **Actual Size (100%)**. The default is two identical ID stickers per family. To change this, set **Stickers per family** before saving the wish lists.
 3. Click **Preview QA checklist**, then **Save QA checklist**. Print this separate PDF on plain US Letter paper for the QA table. To reopen it, choose **QA table · Team checklist** under **Print for**. Match the batch to the wish lists. For one master list of all ready deliveries, choose **Priority 1 → 2 → 3, then unassigned**.
 
 The first page covers toy selection, packaging and sign-off. The master list follows in Entry ID order, with one row per family even when a family has several bags. Each page repeats **Entry ID**, **Family Name**, **Route #**, **Stop #** and **Initials**. For pickup families, the route reads **Pickup** and the stop is a dash.
@@ -88,8 +94,8 @@ The first page covers toy selection, packaging and sign-off. The master list fol
 These steps also work for Day 1 pickup.
 
 1. Keep each wish list with the letters that follow it. Check the Entry ID on each page. Page numbers restart for each family. Read the attached letters if present. Otherwise, start with the wish list.
-2. Pack both toy choices for **Priority 1** and Day 1 pickup. Pack only the first choice for **Priority 2**, **Priority 3** and **Unassigned**. A dash means the choice was blank. Add a stocking stuffer and an age-appropriate book for each child. Check the bag totals and tick off each child as you go.
-3. Place one matching Entry ID sticker on the outside of each bag. Bring all bags for that family and the wish list to QA.
+2. Pack both toy choices for **Priority 1** and Day 1 pickup. Pack only the first choice for **Priority 2**, **Priority 3** and **Unassigned**. A dash means the choice was blank. Add a stocking stuffer and an age-appropriate book for each child. Check the family totals and tick off each child as you go.
+3. Use a sticker with the family’s Entry ID on each bag. Ask for extras as needed. Bring all bags for that family and the wish list to QA.
 4. At QA, match the Entry ID and family name to the master list. Follow the checklist on page one for all bags in the family. Once everything passes, initial the master list and the volunteer’s letter. For deliveries, use the route and stop on the list to send the bags to the correct route station.
 
 The volunteer PDF uses [converted uploads]({{ '/sign-ups/letter-cleanup/' | relative_url }}), including photos and up to four pages per PDF. It omits the typed signup letter and translation. **Additional Information** appears as **Notes from the parent**. Day 2 sheets also show the household’s income and Eaton Fire answers. Treat every sheet as confidential. Shred them after December 26 and delete the PDFs.
