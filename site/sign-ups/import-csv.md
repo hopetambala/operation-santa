@@ -14,6 +14,8 @@ description: "Download the sign-ups from Airtable and import them, as often as y
 1. TOC
 {:toc}
 
+For a one-time print run, open the export in [Print only]({{ '/printing/print-only/' | relative_url }}). Follow the steps below to import into a saved season.
+
 You can import again as sign-ups come in. The app matches families by Entry ID and keeps edits you made in the app.
 
 ## 1. Download the CSV from Airtable

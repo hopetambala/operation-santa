@@ -2,28 +2,29 @@
 
 ## From letters to delivery
 
-[Watch the silent video](../site/assets/videos/walkthrough-0.4.21-dev.mp4) · [English captions](../site/assets/videos/walkthrough-0.4.21-dev.vtt) · 1:50 · 0.4.21 Dev · Fictional families
+[Watch the silent video](../site/assets/videos/walkthrough-0.4.22-dev.mp4) · [English captions](../site/assets/videos/walkthrough-0.4.22-dev.vtt) · 1:58 · 0.4.22 Dev · Fictional families
 
 | Time | What to do |
 |---|---|
 | 00:00 | **From letters to delivery** Follow a fictional season through address review, packing and team packets. |
-| 00:06 | **Check the import** Compare the family count with your export. Review warnings before accepting any changes. |
-| 00:14 | **Confirm the pins** In Address review, compare each address with the map. Correct the pin before planning routes. |
-| 00:22 | **Read flagged letters** In Mail merge, check each flagged letter and its uploads. Remove private details from the clean copy. |
-| 00:30 | **Set up the tables** In Toy sorting, choose Sorting tables. Print the 15 toy categories on one sheet of plain paper. |
-| 00:38 | **Count toy requests** Use both demand tables to plan supplies by age. The wish list tells you what to pack. |
-| 00:46 | **Pack for pickup** Pack both choices, a book and a stocking stuffer per child. Print the pickup packet in Letter pages before routing. |
-| 00:54 | **Check each route** Review standard and short trips, stops and return times. Resolve outstanding problems before freezing the plan. |
-| 01:02 | **Print team packets** In Letter pages, clear any blockers. Print each packet using the paper and sticker ranges on its cover. |
-| 01:10 | **Pack Priority 1** Start Day 2 with Priority 1. Pack both choices per child, plus a book and a stocking stuffer. |
-| 01:18 | **Pack one choice** For Priority 2, Priority 3 and Unassigned, pack the first choice, a book and a stocking stuffer per child. |
-| 01:26 | **Match the stickers** Print the sticker range at 100%, single-sided. Put one matching Entry ID sticker on each bag. |
-| 01:34 | **Check every bag** Save the QA checklist separately for the same batch. Keep the master list at the QA table. |
-| 01:42 | **Sign off once** Match the Entry ID. Initial one row per family and the volunteer’s sheet. Stage bags by route and stop. |
+| 00:06 | **Printing a few families?** Choose Print only to compare past PDFs and save a selection. For route planning, start or open a season. |
+| 00:14 | **Check the import** Compare the family count with your export. Review warnings before accepting any changes. |
+| 00:22 | **Confirm the pins** In Address review, compare each address with the map. Correct the pin before planning routes. |
+| 00:30 | **Read flagged letters** In Mail merge, check each flagged letter and its uploads. Remove private details from the clean copy. |
+| 00:38 | **Set up the tables** In Toy sorting, choose Sorting tables. Print the 15 toy categories on one sheet of plain paper. |
+| 00:46 | **Count toy requests** Use both demand tables to plan supplies by age. The wish list tells you what to pack. |
+| 00:54 | **Pack for pickup** Pack both choices, a book and a stocking stuffer per child. Print the pickup packet in Letter pages before routing. |
+| 01:02 | **Check each route** Review standard and short trips, stops and return times. Resolve outstanding problems before freezing the plan. |
+| 01:10 | **Print team packets** In Letter pages, clear any blockers. Print each packet using the paper and sticker ranges on its cover. |
+| 01:18 | **Pack Priority 1** Start Day 2 with Priority 1. Pack both choices per child, plus a book and a stocking stuffer. |
+| 01:26 | **Pack one choice** For Priority 2, Priority 3 and Unassigned, pack the first choice, a book and a stocking stuffer per child. |
+| 01:34 | **Match the stickers** Print the sticker range at 100%, single-sided. Put one matching Entry ID sticker on each bag. |
+| 01:42 | **Check every bag** Save the QA checklist separately for the same batch. Keep the master list at the QA table. |
+| 01:50 | **Sign off once** Match the Entry ID. Initial one row per family and the volunteer’s sheet. Stage bags by route and stop. |
 
 ## Packing and QA
 
-[Watch the silent video](../site/assets/videos/packing-0.4.21-dev.mp4) · [English captions](../site/assets/videos/packing-0.4.21-dev.vtt) · 1:02 · 0.4.21 Dev · Fictional families
+[Watch the silent video](../site/assets/videos/packing-0.4.22-dev.mp4) · [English captions](../site/assets/videos/packing-0.4.22-dev.vtt) · 1:02 · 0.4.22 Dev · Fictional families
 
 | Time | What to do |
 |---|---|
@@ -35,6 +36,21 @@
 | 00:38 | **Match the stickers** Print the sticker range at 100%, single-sided. Put one matching Entry ID sticker on each bag. |
 | 00:46 | **At the QA table** Check every bag against the list. Check the children’s names on toys and include batteries where needed. |
 | 00:54 | **Sign off once** Match the Entry ID. Initial one row per family and the volunteer’s sheet. Stage bags by route and stop. |
+
+## Print only
+
+[Watch the silent video](../site/assets/videos/print-only-0.4.22-dev.mp4) · [English captions](../site/assets/videos/print-only-0.4.22-dev.vtt) · 1:02 · 0.4.22 Dev · Fictional families
+
+| Time | What to do |
+|---|---|
+| 00:00 | **Print without a season** Choose Print only on the welcome screen. Open your current sign-ups export. |
+| 00:06 | **Check for holds** Read the warnings. If Status or Flags is missing, check those fields in Airtable before continuing. |
+| 00:14 | **Find earlier prints** Choose Pickup. Use Add printed PDFs to compare earlier packets, letters or labels from the same job. |
+| 00:22 | **Review matches** Check each file. Uncheck anyone who needs a reprint. Here, 39 families match and one old ID is absent. |
+| 00:30 | **Select four families** Select the remaining families. Check the count of six children and review both uploads before sharing. |
+| 00:38 | **Save the letters** Preview each page, including drawings. Choose Save PDF and keep the file with the intended team. |
+| 00:46 | **Save just labels** After saving, keep your selection, choose Bag labels and preview again. Print at actual size. |
+| 00:54 | **End the session** Choose End session, then Discard session. The app forgets the roster. Keep saved PDFs secure. |
 
 ## Recorded runs (2026-12-03, both on ~/Desktop)
 
