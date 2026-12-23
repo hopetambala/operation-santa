@@ -1,7 +1,7 @@
 import React from 'react';
 import {it,expect} from 'vitest';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {demoSeason,blankChild,paperEntryId} from './model';
+import {demoSeason,blankChild,paperEntryId,attachmentFrom} from './model';
 import {solve} from './solver';
 import {sortingPlan} from './sorting';
 import {productionPlan,productionDefaults,runProduction,readEvidence,compareEvidence,saveDefaults,readDefaults} from './production';
@@ -231,6 +231,17 @@ it('exports a numerically ordered root master from exactly the selected packing 
 });
 it.each(['5160','5163'] as const)('packs purchases first and prints ordered destination stickers with standard priorities on Avery %s',async format=>{
  const s=fixture(),o=productionDefaults(s);o.format=format;
+ o.uploads=format==='5163';
+ for(const f of s.families){
+  f.additional='Loves painting.';
+  f.sourceNotes='Committee only secret';
+  f.access='Side entrance code 4591';
+  Object.assign(f.children[0],{
+   age:'35 months',gender:'Girl',letter:'Private draft',translation:'I like art.',
+   clean:'Me gusta pintar. Side entrance code 4591\n[from uploaded document]\nWatercolors please.',
+   files:[{...attachmentFrom('word','upload.docx','https://example.invalid/upload.docx',''),state:'converted'}],
+  });
+ }
  s.packingLead='Jordan Example';s.families[5].raw['Priority Level']='Priority 2';
  const p=productionPlan(s,o);
  const sheets=new Map<string,string>(),stickers=new Map<string,Awaited<ReturnType<typeof readEvidence>>>();
@@ -239,6 +250,13 @@ it.each(['5160','5163'] as const)('packs purchases first and prints ordered dest
   if(['packets','master','categories','route','guide'].includes(file.kind))sheets.set(file.name,(await content(bytes)).join(' '));
  });
  const special=sheets.get('Special purchases.pdf')!;
+ for(const name of ['Priority 1.pdf','Priority 2.pdf','Special purchases.pdf','Toy tags.pdf','No toys.pdf']){
+  const sheet=sheets.get(name)!;
+  expect(sheet).toMatch(/Notes from the parent.*Loves painting.*Letters to Santa.*English translation.*I like art.*Original.*Me gusta pintar.*(Pack the toys|Check every child).*Age Gender.*Done Robin 35 months Girl/);
+  expect(sheet).not.toMatch(/Private draft|Committee only secret|Side entrance|4591|uploaded document|example.invalid/);
+  if(o.uploads)expect(sheet).toMatch(/Step 1 · Letters to Santa.*Watercolors please.*(Pack the toys|Check every child)/);
+  else expect(sheet).not.toMatch(/Watercolors please|Uploads follow/);
+ }
  expect(special).toMatch(/Pack the toys.*special purchase.*Child.*Age.*First choice.*Second choice.*Books.*Music/i);
  expect(special).not.toContain('Check every child');
  expect(sheets.get('Toy tags.pdf')).not.toContain('First choice');

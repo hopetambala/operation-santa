@@ -62,7 +62,7 @@ it('previews the Day 2 volunteer text in print order with delivery details remov
  const s=calm(),f=sortingPlan(s).batches.assigned[0];
  Object.assign(f,{name:'PrivateSurname',street:'123 Maple Ave',phone:'(626) 555-0100',hardship:'Yes',rudolph:'no'});
  f.raw['Entry ID (No Prefix)']='89';
- Object.assign(f.children[0],{name:'Luz PrivateSurname',state:'approved',letter:'Discarded draft',clean:'Quiero un tren. PrivateSurname (626) 555-0100',translation:'I want a train. 123 Maple Ave'});
+ Object.assign(f.children[0],{name:'Luz PrivateSurname',gender:'Girl',state:'approved',letter:'Discarded draft',clean:'Quiero un tren. PrivateSurname (626) 555-0100',translation:'I want a train. 123 Maple Ave'});
  const preview=text(html(ToySorting as never,s).split('<article').pop()!);
  expect(preview).toContain('Entry ID: 89');
  expect(preview).toContain('2 stickers for Entry ID 89');
@@ -77,7 +77,7 @@ it('previews the Day 2 volunteer text in print order with delivery details remov
  expect(two).toContain('Second choice');
  expect(preview).toContain('Is your household below the Los Angeles County low income limit? No');
  expect(preview).toContain('Was your household impacted by the Eaton Fire? Yes');
- expect(preview).not.toMatch(/English translation|I want a train|Quiero un tren/);
+ expect(preview).toMatch(/Letters to Santa.*Luz.*Girl.*English translation.*I want a train.*Original.*Quiero un tren.*Pack the toys.*Age Gender.*Done Luz .*Girl/);
  expect(preview).toContain('Use an Entry ID 89 sticker');
  expect(preview).not.toMatch(/Letter mentions|Discarded draft|PrivateSurname|Maple|555-0100/);
 });

@@ -1,6 +1,6 @@
 # Operation Santa
 
-Local desktop season and Christmas Eve delivery planning for the Pasadena Jaycees. Built with Tauri, React, TypeScript, and Rust. This checkout is the Operation Santa 0.4.24 TestFlight candidate. Releases use the production build identity; agents use Dev for development and the installed production app for live jobs.
+Local desktop season and Christmas Eve delivery planning for the Pasadena Jaycees. Built with Tauri, React, TypeScript, and Rust. This checkout is the Operation Santa 0.4.25 TestFlight candidate. Releases use the production build identity; agents use Dev for development and the installed production app for live jobs.
 
 [Download Operation Santa 0.4.23](https://github.com/hopetambala/operation-santa/releases/tag/v0.4.23) · [Volunteer guide](https://hopetambala.github.io/operation-santa/) · [Practice toy sorting](https://hopetambala.github.io/operation-santa/#sorting)
 
@@ -65,7 +65,7 @@ The optional native end-to-end harness and its isolation rules are described in 
 - Building-aware routing, manual adjustments, locks, offline road travel estimates, and route validation.
 - A mail merge preview of every family's letter page in route and stop order, printed from the same screen; letter review and encrypted volunteer packets with merge conflict review.
 - [Production Run](site/printing/production-run.md) previews a configurable five-folder export with a master packing control list, includes a one-page print and distribution guide, reconciles packing control lists and separates Avery stock from plain paper.
-- [Toy sorting](https://hopetambala.github.io/operation-santa/printing/toy-sorting/) with a one-page reference for all 15 Airtable toy choices plus Infant and Teen, toy demand counts, Day 1 pickup and Day 2 delivery batches, optional Airtable Priority groups 1–3 and private letters. Volunteer PDFs group each wish list with its uploaded letter pages and end with two identical Entry ID stickers per family by default. **Print extra stickers…** saves a separate Avery PDF with individually chosen quantities. A separate QA team checklist includes a master list in Entry ID order with one initials line per family.
+- [Toy sorting](https://hopetambala.github.io/operation-santa/printing/toy-sorting/) with a one-page reference for all 15 Airtable toy choices plus Infant and Teen, toy demand counts, Day 1 pickup and Day 2 delivery batches, optional Airtable Priority groups 1–3 and private letters. Volunteer PDFs put parent notes, letters, translations and included uploads in Step 1, show gender in the Step 2 packing table and end with two identical Entry ID stickers per family by default. **Print extra stickers…** saves a separate Avery PDF with individually chosen quantities. A separate QA team checklist includes a master list in Entry ID order with one initials line per family.
 - Team packets, pickup packets available before route planning, short Entry IDs on paper, manifests, letters, labels, navigation links, print snapshots, and replacement-page exports.
 - Change history, reprint call lists and post-season cleanup.
 

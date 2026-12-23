@@ -6,6 +6,7 @@ import {routedSeason,readRoutes,selectRoute} from '../support/season';
 import {checkRouteZoom} from '../support/map-zoom';
 import {readPdf} from '../support/pdf';
 // R-RTE-4 (locked routes), R-CHG-3 (freeze) and R-PRT-5 (pickup event packet).
+let stickerRange='';
 const cards=async()=>(await $$('.route-card')).length;
 describe('Planning tools and the pickup event',()=>{
  before(async()=>{await routedSeason({lookAtLetters:true});await nav('Route planner');});
@@ -69,42 +70,46 @@ describe('Planning tools and the pickup event',()=>{
   assert.match(pages[1].text,/ID stickers · Avery 5163.*007 007/);
   assert.doesNotMatch(pages[0].text,/26007|Ginkgo|Letter mentions/);
  });
- it('prints the uploaded page behind the wish list and ID stickers at the end',async()=>{
+ it('keeps parent notes, typed letters and uploads in Step 1 and stickers at the end',async()=>{
   await choose(field('Batch'),'assigned');
   const preview=$('article[aria-label="Wish list preview"]');
   await browser.waitUntil(async()=>(await preview.getText()).includes('Entry ID: 001'));
-  await $('article[aria-label="Letter attachment"] img').waitForExist();
+  await $('section[aria-label="Letter attachment"] img').waitForExist();
   await shot('day-two-preview');
   const text=await preview.getText();
   assert.match(text,/Priority 3/);
   assert.doesNotMatch(text,/Second choice/);
   assert.match(text,/2 toys · 2 books · 2 stocking stuffers/);
   assert.match(text,/Pack 1 toy, a stocking stuffer, and an age-appropriate book per child/);
-  assert.match(text,/Read the letter[\s\S]*Ava[\s\S]*Ben[\s\S]*Get your sticker at QA/);
+  assert.match(text,/Letters to Santa[\s\S]*paint set[\s\S]*Pack the toys[\s\S]*Gender[\s\S]*Ava[\s\S]*Ben[\s\S]*Get your sticker at QA/);
   assert.match(text,/We have a friendly dog/);
-  assert.doesNotMatch(text,/paint set|recital|Alder|Garfield|Gate code|555-0001/);
+  assert.doesNotMatch(text,/recital|Alder|Garfield|Gate code|555-0001/);
   await click('Save wish lists · 9 families…');
   await toast(/Wish lists saved/);
-  assert.equal(await field('Plain paper pages · single-sided').getValue(),'1-10');
-  assert.equal(await field('Avery 5163 stickers · 100% · single-sided').getValue(),'11-12');
+  const paperRange=await field('Plain paper pages · single-sided').getValue();
+  stickerRange=await field('Avery 5163 stickers · 100% · single-sided').getValue();
   await shot('wish-list-print-ranges');
   const pages=await readPdf(newestPdf());
   const sheets=pages.filter(p=>p.text.includes('ID stickers · Avery'));
   const paper=pages.slice(0,pages.length-sheets.length);
-  assert.equal(paper.length,10);
+  assert.ok(paper.length>=11);
+  assert.equal(paperRange,'1-'+paper.length);
+  assert.equal(stickerRange,(paper.length+1)+'-'+pages.length);
   assert.match(paper.map(p=>p.text).join(' '),/Plushes or Stuffed Animals/);
-  assert.match(paper[0].text,/Priority 3.*First choice Done/);
-  assert.doesNotMatch(paper[0].text,/Second choice/);
-  assert.match(paper[0].text,/Done Ava 7 .* Ben 5 /);
+  assert.match(paper[2].text,/Priority 3.*Age Gender First choice Done/);
+  assert.doesNotMatch(paper[2].text,/Second choice/);
+  assert.match(paper[2].text,/Done Ava 7 Female.* Ben 5 Male/);
   assert.match(paper[0].text,/Notes from the parent We have a friendly dog/);
-  assert.match(paper[0].text,/Entry ID: 001 · Page 1 of 2/);
-  assert.match(paper[1].text,/Letter to Santa.*Entry ID: 001 · Page 2 of 2/);
+  assert.match(paper[0].text,/Letters to Santa.*paint set.*Entry ID: 001 · Page 1 of 3/);
+  assert.match(paper[1].text,/Step 1 · Letters to Santa.*Entry ID: 001 · Page 2 of 3/);
   assert.equal(paper[1].images,1);
+  assert.match(paper[2].text,/Pack the toys.*Get your sticker at QA.*Entry ID: 001 · Page 3 of 3/);
+  assert.match(paper.map(p=>p.text).join(' '),/English translation.*soccer cleats.*Original.*Querido Santa/);
   assert.equal(paper.filter(p=>p.text.includes('Page 1 of ')).length,9);
   for(const p of paper)assert.match(p.text,/Entry ID: \d{3} · Page \d+ of \d+/);
   assert.equal(sheets.length,2);
   assert.match(sheets[0].text,/001/);
-  assert.doesNotMatch(pages.map(p=>p.text).join(' '),/paint set|soccer cleats|Querido Santa|Family Name|Phone Number|Garfield|Alder Test|Gate code|Jaycee Notes|Rudolph Route|Eaton Status/);
+  assert.doesNotMatch(pages.map(p=>p.text).join(' '),/Family Name|Phone Number|Garfield|Alder Test|Gate code|Jaycee Notes|Rudolph Route|Eaton Status/);
  });
  it('saves a combined sheet with individual quantities without resetting the wish list ranges',async()=>{
   await click('Print extra stickers…');
@@ -126,7 +131,7 @@ describe('Planning tools and the pickup event',()=>{
   assert.equal(pages.length,1);
   assert.match(pages[0].text,/ID stickers · Avery 5160.*Single-sided (001 Route \d+ – Stop \w+ 3 ){3}007/);
   assert.doesNotMatch(pages[0].text,/Alder|Ginkgo|Wish list|bag|Priority/i);
-  assert.equal(await field('Avery 5163 stickers · 100% · single-sided').getValue(),'11-12');
+  assert.equal(await field('Avery 5163 stickers · 100% · single-sided').getValue(),stickerRange);
  });
  it('saves the QA table separately with family names for this batch',async()=>{
   await click('Preview QA checklist · 9 families');
