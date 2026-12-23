@@ -2,15 +2,15 @@
 
 Local desktop season and Christmas Eve delivery planning for the Pasadena Jaycees. Built with Tauri, React, TypeScript, and Rust. This checkout is the Operation Santa 0.4.25 TestFlight candidate. Releases use the production build identity; agents use Dev for development and the installed production app for live jobs.
 
-[Download Operation Santa 0.4.23](https://github.com/hopetambala/operation-santa/releases/tag/v0.4.23) · [Volunteer guide](https://hopetambala.github.io/operation-santa/) · [Practice toy sorting](https://hopetambala.github.io/operation-santa/#sorting)
+[Download Operation Santa 0.4.25](https://github.com/hopetambala/operation-santa/releases/tag/v0.4.25) · [Volunteer guide](https://hopetambala.github.io/operation-santa/) · [Practice toy sorting](https://hopetambala.github.io/operation-santa/#sorting)
 
-## Video guides · 0.4.23 Dev
+## Video guides · 0.4.25 Dev
 
-[![From letters to delivery](site/assets/videos/walkthrough-0.4.23-dev-poster.jpg)](https://hopetambala.github.io/operation-santa/#watch)
+[![From letters to delivery](site/assets/videos/walkthrough-0.4.25-dev-poster.jpg)](https://hopetambala.github.io/operation-santa/#watch)
 
-- **[From letters to delivery](https://hopetambala.github.io/operation-santa/#watch)** · 2:06 · Review fictional sign-ups, check addresses, plan routes and print packets. [MP4](site/assets/videos/walkthrough-0.4.23-dev.mp4) · [English captions](site/assets/videos/walkthrough-0.4.23-dev.vtt)
-- **[Print only](https://hopetambala.github.io/operation-santa/printing/print-only/)** · 1:10 · Compare previous PDFs, save selected letters and labels, and print extra ID stickers. [MP4](site/assets/videos/print-only-0.4.23-dev.mp4) · [English captions](site/assets/videos/print-only-0.4.23-dev.vtt)
-- **[Packing and QA](https://hopetambala.github.io/operation-santa/printing/toy-sorting/#packing-and-qa-video)** · 1:18 · Pack by priority, choose sticker quantities, print extras and initial one row per family. [MP4](site/assets/videos/packing-0.4.23-dev.mp4) · [English captions](site/assets/videos/packing-0.4.23-dev.vtt)
+- **[From letters to delivery](https://hopetambala.github.io/operation-santa/#watch)** · 2:22 · Review fictional sign-ups, check addresses, plan routes and print packets. [MP4](site/assets/videos/walkthrough-0.4.25-dev.mp4) · [English captions](site/assets/videos/walkthrough-0.4.25-dev.vtt)
+- **[Print only](https://hopetambala.github.io/operation-santa/printing/print-only/)** · 1:10 · Compare previous PDFs, save selected letters and labels, and print extra ID stickers. [MP4](site/assets/videos/print-only-0.4.25-dev.mp4) · [English captions](site/assets/videos/print-only-0.4.25-dev.vtt)
+- **[Packing and QA](https://hopetambala.github.io/operation-santa/printing/toy-sorting/#packing-and-qa-video)** · 1:34 · Pack by priority, choose sticker quantities, print extras and initial one row per family. [MP4](site/assets/videos/packing-0.4.25-dev.mp4) · [English captions](site/assets/videos/packing-0.4.25-dev.vtt)
 
 [Transcripts and timestamps](walkthroughs/CUE-SHEET.md)
 

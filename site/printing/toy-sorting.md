@@ -2,7 +2,7 @@
 title: Priority letters and toy sorting
 parent: "3. Mail merge"
 nav_order: 3
-description: "Print priority wish lists, two Entry ID stickers per family, extra stickers for selected families and a separate QA checklist."
+description: "Read parent notes and letters in Step 1. Check gender, age and toy choices in Step 2. Print Entry ID stickers, extra stickers and a separate QA checklist."
 ---
 
 # Priority letters and toy sorting
@@ -11,17 +11,17 @@ Use [Production Run]({{ '/printing/production-run/' | relative_url }}) for all t
 
 For a few pickup families, [Print only]({{ '/printing/print-only/' | relative_url }}) can save volunteer sheets and a separate QA checklist directly from your export.
 
-Open **Mail merge → Toy sorting**. On both days, volunteers get a wish list for each family, followed by its uploaded letter pages. The last pages of the PDF have two identical stickers per family by default. Put one on each bag as you pack. [Print extras](#print-extra-stickers) whenever a family needs more. Match everything by **Entry ID**, including any leading zeros.
+Open **Mail merge → Toy sorting**. On both days, volunteers get a wish list for each family with letters in Step 1. The last pages of the PDF have two identical stickers per family by default. Put one on each bag as you pack. [Print extras](#print-extra-stickers) whenever a family needs more. Match everything by **Entry ID**, including any leading zeros.
 
 {: .warning }
 Check parent notes and uploaded pages before sharing. Handwritten details in photos and PDFs print as submitted. Keep the QA roster, private letters, pickup packet and detailed route labels with the committee.
 
 ## Packing and QA video
 
-This 1:18 video follows fictional families in Operation Santa 0.4.23 Dev.
+This 1:34 video follows fictional families in Operation Santa 0.4.25 Dev.
 
-<video controls playsinline preload="none" style="width:100%;height:auto" aria-label="Pack bags and check the QA master list" poster="{{ '/assets/videos/packing-0.4.23-dev-poster.jpg' | relative_url }}" src="{{ '/assets/videos/packing-0.4.23-dev.mp4' | relative_url }}">
-  <track kind="captions" srclang="en" label="English" src="{{ '/assets/videos/packing-0.4.23-dev.vtt' | relative_url }}">
+<video controls playsinline preload="none" style="width:100%;height:auto" aria-label="Pack bags and check the QA master list" poster="{{ '/assets/videos/packing-0.4.25-dev-poster.jpg' | relative_url }}" src="{{ '/assets/videos/packing-0.4.25-dev.mp4' | relative_url }}">
+  <track kind="captions" srclang="en" label="English" src="{{ '/assets/videos/packing-0.4.25-dev.vtt' | relative_url }}">
 </video>
 
 [Read the transcript](https://github.com/hopetambala/operation-santa/blob/main/walkthroughs/CUE-SHEET.md#packing-and-qa) · [Practice with fictional families]({{ '/#sorting' | relative_url }})
@@ -102,12 +102,12 @@ The first page covers toy selection, packaging and sign-off. The master list fol
 
 These steps also work for Day 1 pickup.
 
-1. Keep each wish list with the letters that follow it. Check the Entry ID on each page. Page numbers restart for each family. Read the attached letters if present. Otherwise, start with the wish list.
-2. Pack two toys per child for **Priority 1** and pickup families. Pack one per child for the other delivery priorities. **Ask lead** flags a missing or unrecognized choice. Add a stocking stuffer and an age-appropriate book for each child. Check the family totals and tick off each child as you go.
+1. Read **Notes from the parent** and **Letters to Santa** in Step 1, including translations and any uploaded pages. Keep the family’s pages together. Check the Entry ID on each page. Page numbers restart for each family.
+2. Pack two toys per child for **Priority 1** and pickup families. Pack one per child for the other delivery priorities. **Ask lead** flags a missing or unrecognized choice. Add a stocking stuffer and an age-appropriate book for each child. Check each child’s first name, age, gender and choices in Step 2. Confirm the totals and tick off each child as you go.
 3. Bring every bag for the family and the wish list to QA. For standard deliveries, collect an Entry ID sticker for each bag at QA. Check the destination before sending the bags to staging. For pickup, apply the pickup stickers before QA.
 4. At QA, match the Entry ID and family name to the master list. Follow the checklist on page one for all bags in the family. Once everything passes, initial the master list and the volunteer’s letter. For deliveries, use the route and stop on the list to send the bags to the correct route station.
 
-The volunteer PDF uses [converted uploads]({{ '/sign-ups/letter-cleanup/' | relative_url }}), including photos and up to four pages per PDF. It omits the typed signup letter and translation. **Additional Information** appears as **Notes from the parent**. Day 2 sheets also show the household’s income and Eaton Fire answers. Treat every sheet as confidential. Shred them after December 26 and delete the PDFs.
+The volunteer PDF uses [converted uploads]({{ '/sign-ups/letter-cleanup/' | relative_url }}), including photos and PDF pages. Each child’s typed letter and available English translation appear before packing instructions. **Additional Information** appears as **Notes from the parent**. Day 2 sheets also show the household’s income and Eaton Fire answers. Treat every sheet as confidential. Shred them after December 26 and delete the PDFs.
 
 ## When a family isn't in a batch
 
