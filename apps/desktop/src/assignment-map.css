@@ -158,3 +158,22 @@
   font-size: 18px;
   background: #93293f;
 }
+
+/* The Windows shell uses larger text and 44px targets. Keep the three route tabs
+   together, allowing a long label to wrap inside its own button. */
+html:not(.mac) .app.shell .topbar.page-head:has(.workspace-sections[aria-label="Routes pages"]) {
+  padding-block: var(--tk-dlite-semantic-spacing-200);
+}
+html:not(.mac) .app.shell .page-head .workspace-sections[aria-label="Routes pages"] {
+  flex-wrap: nowrap;
+}
+html:not(.mac) .app.shell .page-head .workspace-sections[aria-label="Routes pages"] button {
+  padding: var(--tk-dlite-semantic-spacing-100) var(--tk-dlite-semantic-spacing-200);
+}
+html:not(.mac) .app.shell .topbar:has(.workspace-sections[aria-label="Routes pages"]) #page-actions .btn {
+  font-size: var(--tk-dlite-semantic-typography-size-350);
+  padding-inline: var(--tk-dlite-semantic-spacing-200);
+}
+html:not(.mac) .app.shell .topbar:has(.workspace-sections[aria-label="Routes pages"]) #page-actions .stable-label {
+  white-space: nowrap;
+}
