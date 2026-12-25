@@ -1,8 +1,8 @@
 # Operation Santa
 
-Local desktop season and Christmas Eve delivery planning for the Pasadena Jaycees. Built with Tauri, React, TypeScript, and Rust. This checkout is the Operation Santa 0.4.25 TestFlight candidate. Releases use the production build identity; agents use Dev for development and the installed production app for live jobs.
+Local desktop season and Christmas Eve delivery planning for the Pasadena Jaycees. Built with Tauri, React, TypeScript, and Rust. This checkout is the Operation Santa 0.4.26 release candidate. Releases use the production build identity; agents use Dev for development and the installed production app for live jobs.
 
-[Download Operation Santa 0.4.23](https://github.com/hopetambala/operation-santa/releases/tag/v0.4.23) · [Volunteer guide](https://hopetambala.github.io/operation-santa/) · [Practice toy sorting](https://hopetambala.github.io/operation-santa/#sorting)
+[Download Operation Santa 0.4.25](https://github.com/hopetambala/operation-santa/releases/tag/v0.4.25) · [Volunteer guide](https://hopetambala.github.io/operation-santa/) · [Practice toy sorting](https://hopetambala.github.io/operation-santa/#sorting)
 
 ## Video guides · 0.4.23 Dev
 
