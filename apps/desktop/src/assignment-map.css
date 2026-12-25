@@ -1,0 +1,160 @@
+.assignment-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max(18rem, 260px);
+  gap: 12px;
+  height: max(27rem, calc(100dvh - var(--pane-top, 180px) - 20px));
+  --board-line: var(--tk-dlite-semantic-color-border-control);
+  --board-fg: var(--tk-dlite-semantic-color-text-secondary);
+}
+.assignment-chart,
+.assignment-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--tk-dlite-semantic-color-surface-base);
+  border: 1px solid var(--board-line);
+}
+.assignment-side {
+  padding: 12px;
+  gap: 10px;
+}
+.assignment-side h2 {
+  margin: 0;
+}
+.assignment-board .assignment-side .tabs {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 0;
+}
+.assignment-board .assignment-side .tabs button {
+  flex: auto;
+  min-width: 0;
+  padding: 3px 4px;
+  font-size: 13px;
+}
+.assignment-list,
+.assignment-scroll {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+}
+.assignment-list button {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  border-top: 1px solid var(--board-line);
+  padding: 9px;
+  font: inherit;
+}
+.assignment-list button strong {
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+}
+.assignment-list button small {
+  display: block;
+  color: var(--board-fg);
+}
+.assignment-list button span {
+  overflow-wrap: anywhere;
+}
+.assignment-list button:hover {
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.assignment-list button[aria-pressed='true'] {
+  background: var(--kit-fill-strong, #69958040);
+  box-shadow: inset 3px 0 var(--tk-dlite-semantic-color-action-primary);
+}
+.assignment-list button:focus-visible {
+  outline-offset: -3px;
+}
+.assignment-bar,
+.assignment-key,
+.assignment-zoom,
+.assignment-team label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.assignment-bar,
+.assignment-key {
+  padding: 9px 12px;
+  flex-wrap: wrap;
+}
+.assignment-key {
+  font-size: 12px;
+  justify-content: space-between;
+  color: var(--board-fg);
+}
+.assignment-zoom {
+  margin-left: auto;
+  gap: 4px;
+}
+.assignment-zoom button {
+  padding: 6px;
+}
+.assignment-team label {
+  margin-top: 7px;
+}
+.assignment-team select {
+  flex: 1;
+  min-width: 0;
+}
+.assignment-scroll {
+  background: var(--street-land);
+}
+.assignment-scroll svg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.assignment-pin,
+.assignment-star {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #204a87;
+  color: white;
+  border: 2px solid white;
+  box-shadow: 0 1px 3px #0005;
+  font: bold 13px system-ui;
+  padding: 0;
+}
+.assignment-pin.short {
+  border-radius: 6px;
+  background: #8f4310;
+}
+.assignment-pin.special {
+  background: #67389b;
+}
+.assignment-pin sup {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  border-radius: 50%;
+  background: white;
+  color: #124736;
+  font-size: 11px;
+  width: 15px;
+  height: 15px;
+}
+.assignment-pin:is(:focus-visible, :hover) {
+  outline: 3px solid #151b39;
+  z-index: 2;
+}
+.assignment-star {
+  font-size: 18px;
+  background: #93293f;
+}
