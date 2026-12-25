@@ -1,4 +1,4 @@
-import {additionalInformation,pdfText,rudolphLabel} from './merge';
+import {additionalInformation,NO_LETTER,pdfText,rudolphLabel,UNSUPPORTED_UPLOAD} from './merge';
 import {dispatchRosterErrors,resolutionScope,saveResolution,plural,paperEntryId,type Child,type Family,type Route,type Season,held,notReady,needsLook,letterOf,routeStats,printedStopLabels} from './model';
 
 // CSV, workbook and Airtable sync all preserve the source columns in raw.
@@ -123,12 +123,12 @@ export const sortingName=(c:Child,index:number)=>childName(c).first||'Child '+(i
 // Mask known contact details in text. Scanned uploads print as submitted.
 function sortingText(f:Family){
   const words=(s:string)=>(s??'').match(/[\p{L}\p{N}]+/gu)??[];
-  const privateValues=[f.street,f.name,f.email,f.phone,f.zip,...words(f.name).filter(w=>w.length>1),
+  const privateValues=[f.street,f.name,f.email,f.phone,f.zip,f.access,f.accessTranslation,...words(f.name).filter(w=>w.length>1),
     ...f.children.flatMap(c=>childName(c).surnames.filter(w=>w.length>1))];
   const patterns=privateValues.map(v=>words(v).join('[^\\p{L}\\p{N}]*')).filter(Boolean);
   const known=patterns.length?new RegExp('(?<![\\p{L}\\p{N}])(?:'+patterns.join('|')+')(?![\\p{L}\\p{N}])','giu'):null;
-  return (value:string)=>{
-    const text=pdfText(value)
+  return (value:string,keepSymbols=false)=>{
+    const text=(keepSymbols?value.replace(/[^\S\n]+/g,' ').trim():pdfText(value))
       .replace(/(?:\+?1[ .-]?)?(?:\(?\d{3}\)?[ .-]*)?\d{3}[ .-]*\d{4}\b|\S+@\S+|(?:https?:\/\/|www\.)\S+/gi,'[removed]')
       .replace(/\b\d{1,6}\s+(?:[\p{L}.'-]+\s+){1,5}(?:st|street|ave|avenue|rd|road|blvd|boulevard|drive|dr|lane|ln|way|place|pl|court|ct)\b\.?/giu,'[removed]');
     return known?text.replace(known,'[removed]'):text;
@@ -181,7 +181,7 @@ type Upload={hash:string}|{text:string};
 // Only use the converted portion retained in the reviewed copy.
 function childUploads(c:Child):Upload[]{
   const uploads:Upload[]=[];
-  if(!c.files.length)return uploads;
+  if(!c.files.length||c.state==='do_not_print')return uploads;
   const docs=letterOf(c).split('[from uploaded document]').slice(1);
   for(const file of c.files){
     if(file.state!=='converted')continue;
@@ -199,26 +199,44 @@ export const defaultStickerCopies=2;
 export const maxStickerCopies=99;
 export const validStickerCopies=(n:number)=>Number.isInteger(n)&&n>=1&&n<=maxStickerCopies;
 
-export function packingList(f:Family){
+export function packingList(f:Family,includeUploads=true){
   const id=paperEntryId(f);
   const group=f.mode==='pickup'?null:priority(f);
   const priorityLabel=group===null?'':group==='unassigned'?'Unassigned':`Priority ${group}`;
   const toysPerChild=group===null||group==='1'?2:1;
   const packing=group===null?'Pack toy(s), stocking stuffer, and an age-appropriate book.':
     `Pack ${plural(toysPerChild,'toy')}, a stocking stuffer, and an age-appropriate book per child.`;
-  const columns=['Child','Age','First choice',...(toysPerChild===2?['Second choice']:[]),'Done'];
+  const columns=['Child','Age','Gender','First choice',...(toysPerChild===2?['Second choice']:[]),'Done'];
   const redact=sortingText(f);
-  const uploads=f.children.flatMap(childUploads).map(u=>'text' in u?{text:redact(u.text)}:u);
+  const uploads:(Upload & {child:string;label:string})[]=[];
   const rows=f.children.map((child,i)=>{
     const {age,first,second}=wish(child);
-    return {name:sortingName(child,i),age,choices:(toysPerChild===2?[first,second]:[first]).map(choice=>choice==='—'?'Ask lead':choice)};
+    const name=sortingName(child,i),gender=redact(child.gender).replace(/\s+/g,' ')||'—';
+    const label=(gender==='—'?'':gender+' · ')+(age==='Infant'?age:'Age '+age);
+    const withheld=held(f)||child.state==='do_not_print';
+    const pages=includeUploads&&!withheld?childUploads(child):[];
+    for(const page of pages){
+      uploads.push({child:name,label,...('text' in page?{text:redact(page.text,true)}:page)});
+    }
+    // Word conversions are appended to the reviewed text. Never leak them through the typed-letter path.
+    const original=withheld?'':redact(letterOf(child).split('[from uploaded document]')[0],true);
+    const translation=withheld?'':redact(child.translation??'',true);
+    const letters:{label:string;text:string}[]=[];
+    if(translation)letters.push({label:label+' / English translation',text:translation});
+    if(original)letters.push({label:label+(translation?' / Original':''),text:original});
+    if(!letters.length){
+      const text=withheld?'Letter held by coordinator.':pages.length?'See the uploaded pages in this packet.':
+        child.files.length||letterOf(child).trim()||child.translation?.trim()?UNSUPPORTED_UPLOAD:NO_LETTER;
+      letters.push({label,text});
+    }
+    return {name,age,gender,letters,choices:(toysPerChild===2?[first,second]:[first]).map(choice=>choice==='—'?'Ask lead':choice)};
   });
   const n=rows.length;
   return {
     id,rows,uploads,priorityLabel,packing,columns,toysPerChild,
     total:[plural(toysPerChild*n,'toy'),plural(n,'book'),plural(n,'stocking stuffer')].join(' · '),
     summary:plural(n,'child','children'),
-    read:uploads.length===0?'Review the wish list':uploads.length===1?'Read the letter':'Read the letters',
+    read:'Review the wish list',
     label:group===null?'Label each bag':'Get your sticker at QA',
     stick:group===null?`Use an Entry ID ${id} sticker on each bag. Ask for extra stickers as needed.`:
       `Use an Entry ID ${id} sticker from QA on each bag.`,

@@ -21,9 +21,35 @@ async function decode(blob:Blob):Promise<CanvasImageSource&{width:number;height:
  catch{const url=URL.createObjectURL(blob);try{const img=new Image();img.src=url;await img.decode();return img}finally{setTimeout(()=>URL.revokeObjectURL(url),1000)}}}
 async function canvasJpeg(c:HTMLCanvasElement):Promise<Uint8Array<ArrayBuffer>>{const b=await new Promise<Blob|null>(r=>c.toBlob(r,'image/jpeg',.85));if(!b)throw Error('Could not encode the image.');return new Uint8Array(await b.arrayBuffer());}
 export async function imageToJpeg(blob:Blob){const img=await decode(blob);const scale=Math.min(1,MAX_EDGE/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));const ctx=c.getContext('2d')!;ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);return canvasJpeg(c);}
-async function pdfToJpegs(bytes:Uint8Array<ArrayBuffer>){const pdfjs=await import('pdfjs-dist');const worker=(await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default;pdfjs.GlobalWorkerOptions.workerSrc=worker;const task=pdfjs.getDocument({data:bytes,isEvalSupported:false});try{const doc=await task.promise;const out:Uint8Array<ArrayBuffer>[]=[];for(let i=1;i<=Math.min(4,doc.numPages);i++){const page=await doc.getPage(i);const vp=page.getViewport({scale:150/72});const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);const ctx=c.getContext('2d')!;ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);await page.render({canvasContext:ctx,viewport:vp}).promise;out.push(await canvasJpeg(c));}return out;}finally{await task.destroy()}}
+// Store each page as it is rendered. A multi-page letter must never silently lose its last pages.
+async function pdfToJpegs(bytes:Uint8Array<ArrayBuffer>,put:typeof assetPut){
+ const pdfjs=await import('pdfjs-dist');
+ const worker=await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
+ pdfjs.GlobalWorkerOptions.workerSrc=worker.default;
+ const task=pdfjs.getDocument({data:bytes,isEvalSupported:false});
+ try{
+  const doc=await task.promise;
+  const renders:string[]=[];
+  for(let i=1;i<=doc.numPages;i++){
+   const page=await doc.getPage(i);
+   const base=page.getViewport({scale:1});
+   const viewport=page.getViewport({scale:Math.min(150/72,MAX_EDGE/Math.max(base.width,base.height))});
+   const canvas=document.createElement('canvas');
+   try{
+    canvas.width=Math.round(viewport.width);
+    canvas.height=Math.round(viewport.height);
+    await page.render({canvasContext:canvas.getContext('2d')!,viewport}).promise;
+    renders.push(await put(await canvasJpeg(canvas),'image/jpeg'));
+   }finally{
+    canvas.width=canvas.height=0;
+    page.cleanup();
+   }
+  }
+  return renders;
+ }finally{await task.destroy()}
+}
 export async function docxText(bytes:Uint8Array<ArrayBuffer>){const JSZip=(await import('jszip')).default;const zip=await JSZip.loadAsync(bytes);const xml=await zip.file('word/document.xml')?.async('string');if(!xml)throw Error('Not a Word document.');const unescape=(t:string)=>t.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/&amp;/g,'&');return (xml.match(/<w:p[\s>][\s\S]*?<\/w:p>/g)||[]).map(p=>(p.match(/<w:t(?:\s[^>]*)?>[\s\S]*?<\/w:t>/g)||[]).map(t=>unescape(t.replace(/<[^>]+>/g,''))).join('')).filter(x=>x.trim()).join('\n');}
-export async function convert(bytes:Uint8Array<ArrayBuffer>,mime:string,put=assetPut):Promise<{renders:string[];text?:string;unsupported?:string}>{const kind=sniff(bytes,mime);if(kind.startsWith('image/')){try{return {renders:[await put(await imageToJpeg(new Blob([bytes],{type:kind})),'image/jpeg')]}}catch{return {renders:[],unsupported:kind==='image/heic'?'HEIC photo could not be decoded here. Ask the family for a JPEG.':'Image could not be decoded.'}}}if(kind==='application/pdf'){const pages=await pdfToJpegs(bytes);return {renders:await Promise.all(pages.map(p=>put(p,'image/jpeg')))};}if(kind==='application/zip'){try{return {renders:[],text:await docxText(bytes)}}catch{return {renders:[],unsupported:'Zip file is not a Word document.'}}}return {renders:[],unsupported:`Unsupported file type (${kind||'unknown'}).`};}
+export async function convert(bytes:Uint8Array<ArrayBuffer>,mime:string,put=assetPut):Promise<{renders:string[];text?:string;unsupported?:string}>{const kind=sniff(bytes,mime);if(kind.startsWith('image/')){try{return {renders:[await put(await imageToJpeg(new Blob([bytes],{type:kind})),'image/jpeg')]}}catch{return {renders:[],unsupported:kind==='image/heic'?'HEIC photo could not be decoded here. Ask the family for a JPEG.':'Image could not be decoded.'}}}if(kind==='application/pdf'){return {renders:await pdfToJpegs(bytes,put)};}if(kind==='application/zip'){try{return {renders:[],text:await docxText(bytes)}}catch{return {renders:[],unsupported:'Zip file is not a Word document.'}}}return {renders:[],unsupported:`Unsupported file type (${kind||'unknown'}).`};}
 // Only with Settings ▸ Advanced ▸ Airtable Sync on. Otherwise a fresh CSV export replaces expired links.
 async function freshUrl(s:Season,f:Family,childIdx:number,a:Attachment){const {airtableBase:base,airtableTable:table,airtableSync}=s.settings;if(!airtableSync||!base||!table)return null;let fields:Record<string,unknown>|undefined;if(f.recordId)fields=(await airtableGet<{fields:Record<string,unknown>}>(`${base}/${encodeURIComponent(table)}/${f.recordId}`)).fields;else{const res=await airtableGet<{records:{fields:Record<string,unknown>}[]}>(`${base}/${encodeURIComponent(table)}?maxRecords=1&filterByFormula=${encodeURIComponent(`{Entry ID}='${f.id.replace(/'/g,'')}'`)}`);fields=res.records[0]?.fields;}const list=fields?.[`Child #${childIdx}: Upload Letter to Santa`] as {id:string;url:string;filename:string}[]|undefined;const hit=list?.find(x=>x.id===a.airtableId)||list?.find(x=>x.filename===a.name);return hit?{url:hit.url,airtableId:hit.id}:null;}
 type TemporaryAssets={put:typeof assetPut;signal:AbortSignal};

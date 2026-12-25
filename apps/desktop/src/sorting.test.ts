@@ -279,7 +279,7 @@ it('counts children per toy and age band for Day 1 inventory and the supply run'
   expect(pdf).not.toContain(f.name);
 });
 
-it('keeps Day 2 checklists in priority order without typed letters or delivery details',async()=>{
+it('keeps Day 2 checklists in priority order with redacted letters in Step 1',async()=>{
   const s=demoSeason(4);
   approve(s);
   const [,a,b,c]=s.families;
@@ -298,7 +298,8 @@ it('keeps Day 2 checklists in priority order without typed letters or delivery d
   const starts=volunteers.filter(p=>p.includes('Page 1 of '));
   expect(starts).toHaveLength(3);
   order.forEach((title,i)=>expect(starts[i]).toContain(`Wish list · Priority ${i+1} ${title} `));
-  for(const [i,sheet] of starts.slice(1).entries()){
+  for(const [i,f] of [c,a].entries()){
+    const sheet=volunteers.filter(p=>p.includes('Entry ID: '+paperEntryId(f)+' ·')).join(' ');
     expect(sheet).toContain('First choice Done');
     expect(sheet).not.toMatch(/Second choice|Games or Puzzles/);
     const n=[c,a][i].children.length;
@@ -310,16 +311,17 @@ it('keeps Day 2 checklists in priority order without typed letters or delivery d
     expect(plan.bags.get(f.id)!.letter).toMatch(/^HiddenRoute · Stop \d+$/);
     expect(letters.find(x=>x.includes(plan.bags.get(f.id)!.letter+' '))).toContain(f.name);
   }
-  expect(volunteers[0]).toContain('Entry ID: 42');
-  expect(volunteers[0]).toMatch(/Wish list.*Done María-José Ask lead/);
-  expect(volunteers[0]).toContain('Is your household below the Los Angeles County low income limit? Yes');
-  expect(volunteers[0]).toContain('Was your household impacted by the Eaton Fire? No');
-  expect(volunteers.join(' ')).not.toMatch(/English translation|I want a scooter|Quiero un patinete/);
+  const firstPacket=volunteers.filter(p=>p.includes('Entry ID: 42 ·')).join(' ');
+  expect(firstPacket).toContain('Entry ID: 42');
+  expect(firstPacket).toMatch(/Wish list.*Done María-José Ask lead/);
+  expect(firstPacket).toContain('Is your household below the Los Angeles County low income limit? Yes');
+  expect(firstPacket).toContain('Was your household impacted by the Eaton Fire? No');
+  expect(firstPacket).toMatch(/Notes from the parent.*Extra context.*Letters to Santa.*English translation.*I want a scooter.*Original.*Quiero un patinete.*Pack the toys.*Age Gender/);
   expect(letters.join(' ')).toContain('I want a scooter');
   expect(volunteers.join(' ')).not.toContain('Letter mentions');
   expect(volunteers.join(' ')).toContain('QA initials');
   expect(volunteers.join(' ')).not.toContain('On each bag write');
-  expect(volunteers[0]).toContain('Use an Entry ID 42 sticker');
+  expect(firstPacket).toContain('Use an Entry ID 42 sticker');
   expect(volunteers.join(' ')).not.toMatch(/Hidden|PrivateSurname|SecretGate|555.?01|Rudolph|Eaton Status|Maple|example.invalid/i);
   b.raw.Priority='3';
   expect(snapshot(s.routes[0],s)).toEqual(before);
@@ -350,7 +352,7 @@ it('numbers each Day 2 family separately through wish list page breaks, includin
   for(const page of pages)expect(page).toContain('Wish list · Priority 3');
   expect(pages.join(' ')).toMatch(/Wish list.*15 toys · 15 books · 15 stocking stuffers/);
   expect(pages.join(' ').match(/QA initials/g)).toHaveLength(1);
-  expect(pages.join(' ')).not.toContain('End9');
+  expect(pages.join(' ')).toMatch(/Step 1 · Letters to Santa .*End9.*End14.*Pack the toys.*Get your sticker at QA/);
   expect(last).toContain('Entry ID: 003');
   expect(last).toContain('Page 1 of 1');
   expect(last).toContain('Review the wish list');
@@ -374,18 +376,19 @@ it('packs both choices only for Priority 1 on Day 2, with a book and stocking st
   expect(second).toContain('Ask lead');
 });
 
-it('shows only the first name and explicit choices on pickup wish lists, even with six toys in a letter',async()=>{
+it('distinguishes pickup letters from the explicit choices in the table',async()=>{
   const s=demoSeason(1);
   approve(s);
   const f=s.families[0];
-  const child={...blankChild('x'),name:'PrivateSurname, Luz',age:'6',first:'Books',second:'Art',letter:'Bike, scooter, dolls, piano, soccer cleats, basketball',translation:'Soccer ball'};
+  const child={...blankChild('x'),name:'PrivateSurname, Luz',age:'6',gender:'Girl',first:'Books',second:'Art',letter:'Bike, scooter, dolls, piano, soccer cleats, basketball',translation:'Soccer ball'};
   f.children=[child];
   expect(wish(child)).toEqual({age:'6',first:'Books',second:'Art Supplies'});
   const pages=(await read((await sortingPdf(s,'pickup','volunteers')).bytes)).join(' ');
-  expect(pages).toMatch(/Done Luz 6 Books Art Supplies/);
+  expect(pages).toMatch(/Letters to Santa.*Soccer ball.*Bike, scooter.*Pack the toys.*Age Gender.*Done Luz 6 Girl Books Art Supplies/);
   expect(pages).toContain('2 toys · 1 book · 1 stocking stuffer');
   expect(pages).not.toContain('Priority');
-  expect(pages).not.toMatch(/PrivateSurname|Letter mentions|Bike|Soccer|Dolls|Basketball/i);
+  expect(pages).not.toMatch(/PrivateSurname|Letter mentions/i);
+  expect(pages.split('Pack the toys')[1]).not.toMatch(/Bike|Soccer|Dolls|Basketball/i);
 });
 
 it('prints Additional Information across family packets and Notes for Santa only on delivery letters',async()=>{
@@ -422,7 +425,7 @@ it('prints Additional Information across family packets and Notes for Santa only
   for(const secret of [f.name,f.street,f.phone])expect(volunteer).not.toContain(secret);
 },15000);
 
-it('prints each page of a converted upload after the checklist, even when only an upload was entered',async()=>{
+it('prints each page of a converted upload before the checklist, even when only an upload was entered',async()=>{
   const preview=await parseImport(new File(['Entry ID,Family Name,Child #1: Upload Letter to Santa\n26019,Example,note.pdf (https://example.invalid/note.pdf)'],'example.csv'));
   const s=emptySeason();
   s.families=preview.families;
@@ -434,13 +437,14 @@ it('prints each page of a converted upload after the checklist, even when only a
   await expect(sortingPdf(s,'pickup','volunteers')).rejects.toThrow(/019.*Letter review/);
   for(const hash of upload.renders)assetPreload(hash,'image/png','iVBORw0KGgoAAAANSUhEUgAAAAoAAAAPCAIAAABSnclZAAAAF0lEQVR4nGP8z4APMOGVZRiVxgoGMlgA608BHS8bq4AAAAAASUVORK5CYII=');
   const result=await sortingPdf(s,'pickup','volunteers');
-  expect(result).toMatchObject({pages:4,paperPages:'1-3',stickerPages:'4'});
-  const [list,first,second,label]=await read(result.bytes);
-  expect(list).toMatch(/Read the letters.*Child 1.*Entry ID: 019 · Page 1 of 3/);
-  expect(first).toMatch(/Letter to Santa.*Entry ID 019.*Letter 1 of 2.*Page 2 of 3/);
-  expect(second).toMatch(/Letter to Santa.*Entry ID 019.*Letter 2 of 2.*Page 3 of 3/);
+  expect(result).toMatchObject({pages:5,paperPages:'1-4',stickerPages:'5'});
+  const [list,first,second,pack,label]=await read(result.bytes);
+  expect(list).toMatch(/Review the wish list.*Child 1.*See the uploaded pages.*Entry ID: 019 · Page 1 of 4/);
+  expect(first).toMatch(/Entry ID 019.*Step 1 · Letters to Santa.*Upload 1 of 2.*Child 1.*Page 2 of 4/);
+  expect(second).toMatch(/Entry ID 019.*Step 1 · Letters to Santa.*Upload 2 of 2.*Page 3 of 4/);
+  expect(pack).toMatch(/Pack the toys.*Gender.*QA initials.*Page 4 of 4/);
   expect(label).toMatch(/Avery 5163.*019/);
-  expect([list,first,second,label].join(' ')).not.toMatch(/Example|note.pdf|26019|example.invalid/);
+  expect([list,first,second,pack,label].join(' ')).not.toMatch(/Example|note.pdf|26019|example.invalid/);
 });
 
 it('paginates the QA master list by printed ID, once per ready family even with multiple children',async()=>{
@@ -529,10 +533,11 @@ it('keeps only reviewed Word attachment text and numbers its continuation sheets
   pages.pop(); // ID stickers
   expect(pages.length).toBeGreaterThan(1);
   const total=pages.length+1;
-  expect(checklist).toContain('Read the letter');
+  expect(checklist).toContain('Typed response');
+  expect(pages.pop()).toMatch(/Pack the toys.*Label each bag/);
   expect(checklist).toContain(`Page 1 of ${total}`);
   pages.forEach((page,i)=>{
-    expect(page).toMatch(/Letter to Santa .*Entry ID 001/);
+    expect(page).toMatch(/Entry ID 001.*Step 1 · Letters to Santa.*Upload 1 of 1/);
     expect(page).toContain(`Entry ID: 001 · Page ${i+2} of ${total}`);
   });
   expect(pages.at(-1)).toContain('Last line.');

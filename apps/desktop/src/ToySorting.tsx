@@ -88,13 +88,22 @@ function WishPage({family,bag,copies}:{family:Family;bag:Bag;copies:number}){
         <p className="merge-label">{PARENT_NOTES}</p>
         {list.info.map((line,i)=><p key={i} className="merge-text">{line}</p>)}
       </>}
+      <h4 className="merge-label">Letters to Santa</h4>
+      {rows.map((row,i)=>row.letters.map((letter,j)=><section key={i+'-'+j}>
+        <strong>{row.name}</strong> · {letter.label}
+        <p className="merge-text">{letter.text}</p>
+      </section>))}
+      {uploads.map((upload,i)=><section key={i} aria-label="Letter attachment">
+        <strong>Step 1 · {upload.child} · Upload {i+1} of {uploads.length}</strong>
+        {'hash' in upload?<AssetImage key={upload.hash} hash={upload.hash} alt={`Entry ID ${id}, uploaded letter ${i+1}`}/>:<p className="merge-text">{upload.text}</p>}
+      </section>)}
       <h3 className="merge-heading">2. Pack the toys</h3>
       <p>{list.packing}</p>
       <section>
         <p><strong>{list.total}</strong></p>
         <table className="merge-gifts"><thead><tr>{list.columns.map(label=><th scope="col" key={label}>{label}</th>)}</tr></thead>
           <tbody>{rows.map((row,i)=><tr key={i}>
-            <td>{row.name}</td><td>{row.age}</td>{row.choices.map((choice,j)=><td key={j}>{choice}</td>)}<td>□</td>
+            <td>{row.name}</td><td>{row.age}</td><td>{row.gender}</td>{row.choices.map((choice,j)=><td key={j}>{choice}</td>)}<td>□</td>
           </tr>)}</tbody>
         </table>
       </section>
@@ -103,10 +112,6 @@ function WishPage({family,bag,copies}:{family:Family;bag:Bag;copies:number}){
       {list.questions.map(q=><p className="merge-small" key={q}>{q}</p>)}
       <p className="merge-label">QA initials ____________</p>
     </article>
-    {uploads.map((upload,i)=><article className="merge-page sorting-page" key={i} aria-label="Letter attachment">
-      {header(`Letter ${i+1} of ${uploads.length}`)}
-      {'hash' in upload?<AssetImage key={upload.hash} hash={upload.hash} alt={`Entry ID ${id}, uploaded letter ${i+1}`}/>:<p className="merge-text">{upload.text}</p>}
-    </article>)}
     {validStickerCopies(copies)&&<details className="merge-page sorting-stickers">
       <summary>{plural(copies,'sticker')} for Entry ID {id}</summary>
       <div>{Array.from({length:copies},(_,i)=><strong key={i}>{id}
@@ -170,7 +175,6 @@ export function ToySorting({ctx}:{ctx:Ctx}){
   const list=byBatch?batches[batch]:counting?wishing:[];
   const pending=byBatch?list.filter(f=>plan.bags.get(f.id)?.route==='Pending').length:0;
   const letters=volunteer&&list.some(hasUploads);
-  const notes=volunteer&&list.some(f=>f.additional||f.additionalTranslation);
   const saved=volunteer&&!!guide;
   const pos=Math.min(index,list.length-1);
   const f=list[pos];
@@ -230,8 +234,8 @@ export function ToySorting({ctx}:{ctx:Ctx}){
           {volunteer&&<StickerQuantity value={copies} disabled={busy} onChange={n=>{setCopies(n);setGuide(null)}}/>}
         </div>
         {format==='letters'&&<p className="inline-warning">Private letters include names, addresses and original family details. Keep them off sorting tables.</p>}
-        {(letters||notes)&&!saved&&<p className="small-note">
-          Check {notes&&letters?'parent notes and uploaded pages':letters?'uploaded pages':'parent notes'} for personal details before sharing.
+        {volunteer&&list.length>0&&!saved&&<p className="small-note">
+          Check Step 1 for personal details before sharing.
         </p>}
         {saved&&<>
           {ranges}

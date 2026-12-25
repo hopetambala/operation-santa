@@ -982,8 +982,9 @@ details[open] > summary::before { transform: rotate(90deg); }
 .sorting-stickers summary { cursor: default; color: inherit; }
 .sorting-stickers div { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--gap-panels); margin-top: var(--gap-panels); }
 .sorting-stickers strong { text-align: center; font-size: var(--tk-dlite-semantic-typography-size-800); overflow-wrap: anywhere; }
-.sorting-page .merge-gifts th:first-child { width: 20%; }
-.sorting-page .merge-gifts th:nth-child(2) { width: 13%; }
+.sorting-page .merge-gifts th:first-child { width: 16%; }
+.sorting-page .merge-gifts th:nth-child(2) { width: 11%; }
+.sorting-page .merge-gifts th:nth-child(3) { width: 14%; }
 .sorting-page .merge-gifts th:last-child { width: 11%; }
 .demand-counts th:first-child { width: 32%; }
 .category-page ol { list-style: decimal-leading-zero; margin: 0; padding-inline-start: var(--tk-dlite-semantic-spacing-1000); }

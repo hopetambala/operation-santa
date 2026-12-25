@@ -3,7 +3,7 @@ import {notReadyReason,resolutionScope,type Child,notReady,paperEntryId,printChe
 import {groups,wish,giftException,sortingPlan,priority,fulfillmentAudit,validStickerCopies,packingList,qaRoster,type Group} from './sorting';
 import {labelGrid,deliveryLabels,packet,pickupPacket,sortingPdf,stickerSheets} from './printing';
 import {Doc,loadFont} from './print-document';
-import {printQA,printWishList} from './sorting-print';
+import {printQA,printWishList,packingAgeX} from './sorting-print';
 import {openPdf} from './prior-print';
 
 export const batches=['pickup','special','standard'] as const;
@@ -291,8 +291,9 @@ export async function readEvidence(bytes:ArrayBuffer,kind:'master'|'checkin'|'pa
     if(!current||current.id!==id||current.destination!==destination||
       i!==firstPage+Number(match[2])-1||lastPage!==firstPage+Number(match[3])-1)
       throw Error('Mixed or out-of-order packet pages for Entry ID '+id+'.');
-    // One age cell per child, including Infant and Ask lead. A name may wrap.
-    current.children+=parts.filter(p=>Math.abs(p.x-165)<.5&&Math.abs(p.size-11)<.5).length;
+    // The age column is a fixed single-line field. Ignore free text outside the packing table.
+    const ageHeader=parts.find(p=>p.t==='Age'&&Math.abs(p.x-packingAgeX)<.5&&Math.abs(p.size-10)<.5);
+    if(ageHeader)current.children+=parts.filter(p=>p.y>ageHeader.y&&Math.abs(p.x-packingAgeX)<.5&&Math.abs(p.size-11)<.5).length;
    }
    page.cleanup();
   }
@@ -322,12 +323,12 @@ function masterList(doc:Doc,entries:PackingEntry[],lead?:string){
   entries.map(e=>['#'+paperEntryId(e.family),String(e.family.children.length),e.destination,handlingNames[e.handling],stageFor(e),'____']),10);
 }
 function packing(entry:PackingEntry,o:ProductionOptions,s:Season){
- const list=packingList(entry.family);
+ const list=packingList(entry.family,o.uploads);
  const h=entry.handling;
  if(h==='purchase'){
-  return {...list,uploads:[],info:[],questions:[],toysPerChild:2,read:'Confirm Special Purchase',
+  return {...list,questions:[],toysPerChild:2,read:'Confirm Special Purchase',
     packing:['Jaycees, start the bag with the special purchase. Ask the lead before adding any other toys.',o.instructions[h]].filter(Boolean).join(' '),
-    total:list.summary+' · Special Purchase',columns:['Child','Age','First choice','Second choice','Done'],
+    total:list.summary+' · Special Purchase',columns:['Child','Age','Gender','First choice','Second choice','Done'],
     rows:list.rows.map((row,i)=>{
      const {first,second}=wish(entry.family.children[i]);
      return {...row,choices:[first,second].map(v=>v==='—'?'Ask lead':v)};
@@ -337,9 +338,9 @@ function packing(entry:PackingEntry,o:ProductionOptions,s:Season){
  }
  if(h!=='ordinary'){
   const action=h==='none'?'Do not pull toys.':'Use the designated gifts. Do not pull standard toys.';
-  return {...list,uploads:[],info:[],questions:[],toysPerChild:1,
+  return {...list,questions:[],toysPerChild:1,
     read:'Confirm '+handlingNames[h],packing:[action,o.instructions[h]].filter(Boolean).join(' '),
-    total:list.summary+' · '+handlingNames[h],columns:['Child','Age','Handling','Done'],
+    total:list.summary+' · '+handlingNames[h],columns:['Child','Age','Gender','Handling','Done'],
     rows:list.rows.map(row=>({...row,choices:[handlingNames[h]]})),
     label:'Confirm at QA',stick:'Match this Entry ID to the packing control list.',
     bring:'Confirm each child with the lead before marking this family complete.'};
@@ -348,9 +349,8 @@ function packing(entry:PackingEntry,o:ProductionOptions,s:Season){
   const note=noteFor(s,entry.family,entry.family.children[i]);
   if(note)row.choices=row.choices.map((v,j,choices)=>v!=='Ask lead'?v:j===choices.indexOf('Ask lead')?note:'See instruction');
  }
- const uploads=o.uploads?list.uploads:[];
  const extra=o.instructions[entry.family.mode==='pickup'?'pickup':'standard'];
- return {...list,uploads,read:uploads.length?list.read:'Review the wish list',
+ return {...list,
   packing:[list.packing,extra].filter(Boolean).join(' '),
   ...(!o.enabled.stickers||!o.extras[entry.family.mode==='pickup'?'pickup':'standard'].stickers?{label:'Label each bag',stick:'Write Entry ID '+list.id+' on each bag.',bring:'Bring all bags and this packet to QA together.'}:{})};
 }
