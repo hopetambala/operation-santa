@@ -2,7 +2,7 @@
 title: Production Run
 parent: "3. Mail merge"
 nav_order: 4
-description: "Print a one-page handoff guide, packing control lists, QA masters, event files and route packets."
+description: "Include letters, uploads and gender on standard and special packing sheets. Print control lists, QA masters, event files and route packets."
 ---
 
 # Production Run
@@ -46,7 +46,7 @@ Open **families outside packing** and resolve issues before dispatch. Keep holds
 - Under **Distribution guide and print copies**, choose whether to include the guide and set copies for the print lead. Zero keeps private letters digital. Copy counts do not duplicate PDF pages.
 - Under **Routes**, enter standard and short counts, then choose **Apply in Route planner** to plan the mix. Return here and check for overtime.
 - Under **Airtable fields and packing order**, map the checkboxes and priority column. Use **Unused** only for absent or empty fields. Changing one stack swaps it with the selected priority.
-- Under **Stickers and packing instructions**, choose Avery stock and ID stickers per family. Review general notes and any optional volunteer upload pages for privacy.
+- Under **Stickers and packing instructions**, choose Avery stock and ID stickers per family. Step 1 shows parent notes and each child’s letter with any English translation. Review notes, letters and uploads for privacy. Select the upload checkbox to include those pages in Step 1 for this run. Step 2 lists first name, age, gender and choices or special handling. Step 3 covers QA.
 - Under **Folder names**, choose unique names. Choose an output folder on a private drive. **Save as defaults** remembers these settings on this device. Check for a saved subset before a full run.
 
 Choose **Export** and wait for the saved folder name and verification message. The app matches the master to the group lists and the lists to the packing PDFs. It also checks sticker counts, order, destinations and priorities. Use **Show in Finder** on Mac. Keep any folder marked **INCOMPLETE** away from the printer. Resolve the problem and export a fresh set.

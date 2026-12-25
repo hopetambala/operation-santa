@@ -31,7 +31,7 @@ Owns the season file and its passphrase, imports sign-ups, decides on late chang
 
 ## Toy sorting lead
 
-Put one Entry ID sticker on each bag. The wish list PDF includes two per family by default. Ask the print lead for [extra stickers]({{ '/printing/toy-sorting/' | relative_url }}#print-extra-stickers) by Entry ID as needed.
+Read the parent notes and letters together in Step 1. In Step 2, match each child’s name, age and gender to the toy choices or special instructions. Put one Entry ID sticker on each bag. The wish list PDF includes two per family by default. Ask the print lead for [extra stickers]({{ '/printing/toy-sorting/' | relative_url }}#print-extra-stickers) by Entry ID as needed.
 
 [Count toy demand, pack pickup families on Day 1 and prepare the Day 2 tables]({{ '/printing/toy-sorting/' | relative_url }}). Review the wish lists and uploaded letters before giving them to sorters with the Entry ID stickers. Match bags by Entry ID on both days. Print the **QA checklist** separately for the same batch. Give the checklist and its master list to the QA table. The pickup check-in sheet stays at check-in. Keep private letters and detailed labels with the committee.
 

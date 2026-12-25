@@ -7,9 +7,9 @@ description: "Install the app, create the season file, and find your way around.
 
 # Start here
 
-The guide covers **Operation Santa 0.4.23**. [Watch the tour]({{ '/#watch' | relative_url }}) or [practice packing a sample family]({{ '/#sorting' | relative_url }}). Need another sticker while packing? [Print extra stickers for selected families]({{ '/printing/toy-sorting/' | relative_url }}#print-extra-stickers) or [use the export alone]({{ '/printing/print-only/' | relative_url }}#print-stickers-by-themselves).
+The guide covers **Operation Santa 0.4.25**. [Watch the tour]({{ '/#watch' | relative_url }}) or [practice packing a sample family]({{ '/#sorting' | relative_url }}). Need another sticker while packing? [Print extra stickers for selected families]({{ '/printing/toy-sorting/' | relative_url }}#print-extra-stickers) or [use the export alone]({{ '/printing/print-only/' | relative_url }}#print-stickers-by-themselves).
 
-The sample uses fictional sign-ups.
+The sample uses fictional sign-ups. Read parent notes and letters in Step 1, then check each child’s age, gender and toy choices in Step 2. For standard and special packets, see [how to include uploaded letters]({{ '/printing/production-run/' | relative_url }}).
 
 Need just a few letters or labels? Start with [Print only]({{ '/printing/print-only/' | relative_url }}) on the welcome screen.
 

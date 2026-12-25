@@ -28,7 +28,7 @@ What happens to each kind of upload:
 | Upload | What the app does |
 |---|---|
 | Photo or picture (JPEG, PNG, WebP, GIF, HEIC) | Turned into a print-ready picture. |
-| PDF | The first four pages become pictures. |
+| PDF | Each page becomes a picture. For PDFs converted by an earlier version, download again if pages are missing. |
 | Word document | Its text is added under the letter as "[from uploaded document]". |
 | Google Docs link | Can't be downloaded. Marked "Letter submitted online. Paste the text into the cleaned letter." |
 
