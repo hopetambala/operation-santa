@@ -177,3 +177,6 @@ html:not(.mac) .app.shell .topbar:has(.workspace-sections[aria-label="Routes pag
 html:not(.mac) .app.shell .topbar:has(.workspace-sections[aria-label="Routes pages"]) #page-actions .stable-label {
   white-space: nowrap;
 }
+html:not(.mac) .app.shell .topbar:has(.workspace-sections[aria-label="Routes pages"]) #page-actions .btn:has(.stable-label) {
+  flex-shrink: 0;
+}

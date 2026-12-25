@@ -27,6 +27,14 @@ describe('Routes toolbar with the larger Windows controls', () => {
           return [b.textContent, left, top, width, height];
         });
         const plan = header.querySelector('.stable-label > span')!;
+        const button = plan.closest('button')!;
+        const rect = button.getBoundingClientRect();
+        const inset = Math.min(
+          ...[...button.children].map((child) => {
+            const edge = child.getBoundingClientRect();
+            return edge.width ? Math.min(edge.left - rect.left, rect.right - edge.right) : Infinity;
+          })
+        );
         const range = document.createRange();
         range.selectNodeContents(plan);
         const planRows = new Set(
@@ -34,6 +42,7 @@ describe('Routes toolbar with the larger Windows controls', () => {
         ).size;
         return {
           planRows,
+          inset,
           w: innerWidth,
           h: header.clientHeight,
           tabs: tabs.length,
@@ -42,7 +51,14 @@ describe('Routes toolbar with the larger Windows controls', () => {
           controls,
         };
       });
-      if (bar.planRows > 1 || bar.h > 80 || bar.rows !== 1 || bar.tabs !== 3 || bar.overflow > 1)
+      if (
+        bar.inset < 4 ||
+        bar.planRows > 1 ||
+        bar.h > 80 ||
+        bar.rows !== 1 ||
+        bar.tabs !== 3 ||
+        bar.overflow > 1
+      )
         failures.push(bar);
     }
     assert.deepEqual(failures, []);
