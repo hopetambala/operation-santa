@@ -78,6 +78,8 @@ After **every** export, partial run or reprint, have a separate read-only verifi
 
 Reconcile delivered, attempted and unresolved outcomes by family, including multiple families at one address. Assign every follow-up to a person. Collect and secure paper, expire access, and apply committee retention rules to exports, backups and printed material. Record actual route times, packing shortages, printer problems and recovery steps before next year's planning. Keep the release archive separate from operational records.
 
+**By January 31**, the coordinator should follow the [season-end purge guide](site/after-the-season/purge.md) once missed stops and committee follow-ups are resolved. The purge is irreversible. It removes the season’s sensitive records and backups. Exported PDFs, downloaded CSVs, cleanup packets, shared copies, paper and event access require separate cleanup. Remove the Airtable connection on each computer. Keep the remaining season file private because Entry IDs and saved road paths can remain.
+
 ## Engineering backlog and release lessons
 
 1. **Prove the next season with synthetic data.** Write failing regression tests first. Include a multi-family building, incomplete pin, overtime, pickup with a donor flag, missing choices, all priority formats, duplicate imports, late moves, a partial reprint and an incomplete road path. Test compact Windows and Mac layouts. Run the macOS UX review on Dev before merging UI changes.
