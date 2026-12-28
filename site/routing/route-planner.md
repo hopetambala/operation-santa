@@ -57,6 +57,14 @@ For **55 standard routes and 5 short routes**, enter **55** and **5**, then clic
 
 A short route aims for half the **time** of a standard route, including the drive out and back, parking and time at doors. Click the short route count at the top of the list to jump to the first unassigned short route. Check the actual estimate beside each route. A long drive or several families in one building can make an exact half impossible. New routes in a mixed draft start without teams. [Assign teams]({{ '/routing/teams/' | relative_url }}#give-each-route-a-team) after you review the estimates.
 
+### Assign teams from one map
+
+Open **Routes → Assignment map**. Filter for short trips or routes needing a team. Select a route number to check the saved drive from the North Pole and back. A team change here also appears in Route planner in this season.
+
+Choose **Save assignment sheet…** for a one-page map and blank write-in roster. All routes appear even while filtered. For 60 trips, use landscape 17 × 11 inch paper. The dots indicate approximate areas. Give drivers their individual team packets for navigation. Resolve unassigned families and incomplete road paths before saving.
+
+The desktop season and a separate volunteer website do not sync. Choose one assignment record for the shift and have one lead reconcile paper changes.
+
 ### Split or combine without re-planning
 
 - Select an unlocked standard route with at least two buildings. Click **Split route…** and review both trips. The recommended split keeps the longer trip as short as possible. Use **Split after** to choose another stop. The first trip keeps its number and team. The second gets its own number and needs a team. Both become short routes.
