@@ -53,7 +53,7 @@ export function stepWork(c:StepCounts){
     // When addresses are all that's left, say so in the same words as Families and Routes ("5 addresses to confirm").
     Import:c.importWork&&c.importWork===c.addresses?`${c.importWork} ${c.importWork===1?'address':'addresses'} to confirm`:`${c.importWork} ${c.importWork===1?'family':'families'} to check`,
     // Families only waiting on Import are Import's work: don't count them twice. No check mark until they're routed (stepsDone).
-    Routes:c.unrouted&&c.unrouted===(c.waiting??0)?(c.routes?`${c.routes} ${c.routes===1?'route':'routes'}`:'Plan routes'):`${c.unrouted} without a route`,
+    Routes:c.unrouted&&c.unrouted===(c.waiting??0)?(c.routes?`${c.routes} ${c.routes===1?'route':'routes'}`:'Plan routes'):`${plural(c.unrouted,'family','families')} without a route`,
     // Letters to look at are this step's own work, so they count first. U3: otherwise, before the first print, it waits on
     // steps 1–2 instead of re-counting their work as its own blockers.
     'Mail merge':!c.families&&!c.routes?'Toy categories available':!c.routes&&c.pickups?`${c.pickups} pickup ${c.pickups===1?'family':'families'}`:c.printed>0?(c.unrouted?`${plural(c.unrouted,'family','families')} without a route`:c.stale?`${c.stale} to reprint`:c.unprinted?`${c.unprinted} not printed`:c.pendingLetters?`${c.pendingLetters} ${c.pendingLetters===1?'letter':'letters'} to look at`:c.printBlockers?c.printBlockers+' to fix':c.giftIssues?plural(c.giftIssues,'gift check'):'All printed'):c.pendingLetters?`${c.pendingLetters} ${c.pendingLetters===1?'letter':'letters'} to look at`:(!c.routes||c.importWork||c.unrouted)?'After steps 1–2':c.printBlockers?`${c.printBlockers} to fix`:'Ready to print',

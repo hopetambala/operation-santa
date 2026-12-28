@@ -24,12 +24,17 @@ const short: Record<string, string> = {
   Lane: 'Ln',
   Place: 'Pl',
 };
-function draw(canvas: HTMLCanvasElement, proj: Projection, area: Box) {
+const paper:Record<string,string>={land:'#efeee9',road:'#fff',park:'#bbe7ce',campus:'#f6ead4',
+  freeway:'#95aac8',edge:'#d2dadd',text:'#445463',water:'#8ed1ee'};
+export function drawStreets(canvas: HTMLCanvasElement, proj: Projection, area: Box, print?:{w:number;h:number}) {
   const c = canvas.getContext('2d'),
-    w = canvas.clientWidth,
-    h = canvas.clientHeight;
-  if (!c || !w || !h) return;
-  const ratio = Math.min(2, window.devicePixelRatio || 1);
+    w = print?.w ?? canvas.clientWidth,
+    h = print?.h ?? canvas.clientHeight;
+  if (!c || !w || !h) {
+    if(print) throw Error('Unable to draw the street map.');
+    return;
+  }
+  const ratio = print ? 2 : Math.min(2, window.devicePixelRatio || 1, 4096/Math.max(w,h));
   canvas.width = Math.round(w * ratio);
   canvas.height = Math.round(h * ratio);
   c.scale(ratio, ratio);
@@ -40,8 +45,8 @@ function draw(canvas: HTMLCanvasElement, proj: Projection, area: Box) {
   }
   const nw = proj.latLon(area.x, area.y),
     se = proj.latLon(area.x + area.w, area.y + area.h);
-  const theme = getComputedStyle(canvas);
-  const color = (name: string) => theme.getPropertyValue('--street-' + name).trim();
+  const theme = print ? null : getComputedStyle(canvas);
+  const color = (name: string) => theme?.getPropertyValue('--street-' + name).trim() ?? paper[name];
   c.lineCap = 'round';
   c.lineJoin = 'round';
   c.fillStyle = color('land');
@@ -130,7 +135,7 @@ export function StreetLayer({ proj, area }: { proj: Projection; area: Box }) {
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const paint = () => {
-      if (canvas.current) draw(canvas.current, proj, area);
+      if (canvas.current) drawStreets(canvas.current, proj, area);
     };
     const ro = new ResizeObserver(paint);
     ro.observe(canvas.current!);

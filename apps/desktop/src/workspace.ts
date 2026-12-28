@@ -1,6 +1,6 @@
 export const workspaceSteps = [
   {label:'Import', pages:['Families','Address review']},
-  {label:'Routes', pages:['Route planner','Teams']},
+  {label:'Routes', pages:['Route planner','Assignment map','Teams']},
   // Hope, 2026-12-03: after routes, go straight to what the mail merge will look like. Letter review is the second tab.
   {label:'Mail merge', pages:['Letter pages','Letter review','Toy sorting','Production Run']},
 ] as const;
