@@ -76,7 +76,7 @@ Open **Committee follow-up** to check the family and child counts still needing 
 4. Check the preview, then click **Save wish lists**. Check which end of the stack your printer delivers first so Priority 1 reaches the tables first.
 5. A blank cell or missing Priority column puts the family in **Priority 3**. Invalid values stay in **Unassigned** at the end of the stack. Correct them in Airtable and import or sync again.
 
-![A fictional Priority 1 wish list for Entry ID 004 shows two choices per child]({{ '/assets/images/day-two.png' | relative_url }})
+[Practice the three packing steps with a fictional family]({{ '/#sorting' | relative_url }}) or [watch the packing and QA video](#packing-and-qa-video).
 
 ## Print extra stickers
 
