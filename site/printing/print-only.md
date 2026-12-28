@@ -11,10 +11,10 @@ If a few families signed up after you printed, start with the **current export**
 
 ## Watch a second pickup run
 
-This 1:10 walkthrough uses fictional families in Operation Santa 0.4.23 Dev. Of 43 pickup families, 39 appear in earlier PDFs. The remaining four families have six children and two uploaded drawings. The delivery family stays out of the pickup run.
+This 1:10 walkthrough uses fictional families in Operation Santa 0.4.25 Dev. Of 43 pickup families, 39 appear in earlier PDFs. The remaining four families have six children and two uploaded drawings. The delivery family stays out of the pickup run.
 
-<video controls playsinline preload="none" style="width:100%;height:auto" aria-label="Compare previous PDFs and save letters and labels for four pickup families" poster="{{ '/assets/videos/print-only-0.4.23-dev-poster.jpg' | relative_url }}" src="{{ '/assets/videos/print-only-0.4.23-dev.mp4' | relative_url }}">
-  <track kind="captions" srclang="en" label="English" src="{{ '/assets/videos/print-only-0.4.23-dev.vtt' | relative_url }}">
+<video controls playsinline preload="none" style="width:100%;height:auto" aria-label="Compare previous PDFs and save letters and labels for four pickup families" poster="{{ '/assets/videos/print-only-0.4.25-dev-poster.jpg' | relative_url }}" src="{{ '/assets/videos/print-only-0.4.25-dev.mp4' | relative_url }}">
+  <track kind="captions" srclang="en" label="English" src="{{ '/assets/videos/print-only-0.4.25-dev.vtt' | relative_url }}">
 </video>
 
 [Read the transcript](https://github.com/hopetambala/operation-santa/blob/main/walkthroughs/CUE-SHEET.md#print-only)
@@ -53,4 +53,6 @@ For example, if you used both original stickers and need one more, enter **1**. 
 5. Choose **End session** and **Discard session**. The app forgets the import, edits, drawings, selections and exclusions. It creates no season, backup, Keychain item, recent season or print history. Your original files and saved PDFs remain.
 
 {: .warning }
+On volunteer wish lists, check the parent notes, letters and uploads in Step 1 before sharing. Match the child’s age and gender to the toy choices in Step 2.
+
 Saved PDFs are unencrypted. Give [sorting volunteers]({{ '/printing/toy-sorting/' | relative_url }}) only their reviewed wish lists and stickers. Keep the QA list at the QA table, private letters with the coordinator and detailed labels with the pickup team. Follow the [privacy guide]({{ '/reference/privacy/' | relative_url }}) when you finish.

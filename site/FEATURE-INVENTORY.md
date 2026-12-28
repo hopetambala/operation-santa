@@ -1,6 +1,6 @@
 # Feature inventory
 
-Every screen, button, setting, file format and flow a person can use in the Operation Santa desktop app, with Print only, pickup printing and toy sorting updated for 0.4.23. It's for maintainers: it's excluded from the public site build (see `_config.yml`).
+Every screen, button, setting, file format and flow a person can use in the Operation Santa desktop app, with Print only, pickup printing and toy sorting updated for 0.4.25. It's for maintainers: it's excluded from the public site build (see `_config.yml`).
 
 **How it was built:** by reading `apps/desktop/src/*.tsx|ts` and `apps/desktop/src-tauri/src/main.rs`, then checking each flow against the E2E specs in `e2e/specs/` and the unit tests in `apps/desktop/src/model.test.ts` and `updates.test.ts`.
 
@@ -118,7 +118,7 @@ Features cut on 2026-10-30 aren't listed and aren't documented anywhere on the s
 | Feature | Where in the app | Code | Who | Evidence | Guide |
 |---|---|---|---|---|---|
 | Upload counters, **Retry failed** (downloads start by themselves) | Letter review header | `cleanup.tsx`, `attachments.ts` | C, LC | `airtable-export.e2e.ts` | `sign-ups/letter-cleanup.md` |
-| Conversion of uploads: photos to JPEG, PDFs to page images (first 4 pages), Word text appended to the letter; HEIC may fail | automatic | `attachments.ts` | C | unit (Word text) | `sign-ups/letter-cleanup.md` |
+| Conversion of uploads: photos to JPEG, PDFs to page images, Word text appended to the letter; HEIC may fail | automatic | `attachments.ts` | C | unit (Word text) | `sign-ups/letter-cleanup.md` |
 | Per-upload **Retry** and **Skip upload (print placeholder)** | letter view | `cleanup.tsx` | C, LC | none | `sign-ups/letter-cleanup.md` |
 | Tabs: N to look at (only flagged letters: a warning, a failed or unsupported upload, or a flag; `model.ts` `needsLook`), Uploads to check, Looked at, Not printing, All letters | Letter review | `cleanup.tsx` | LC | `cleanup-packets.e2e.ts` | `sign-ups/letter-cleanup.md` |
 | Letter view: original, gift wishes, uploads; "Cleaned letter" box; warnings (contact details, too long, emptied); **Previous**, **Next letter**, **Flag**, **Don't print**, **Looks good · next** | Letter review | `cleanup.tsx`, `model.ts` `letterChecks` | LC | `journey.e2e.ts`, `cleanup-packets.e2e.ts`, `airtable-export.e2e.ts` | `sign-ups/letter-cleanup.md` |

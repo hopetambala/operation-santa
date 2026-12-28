@@ -2,7 +2,7 @@
 
 ## From letters to delivery
 
-[Watch the silent video](../site/assets/videos/walkthrough-0.4.23-dev.mp4) · [English captions](../site/assets/videos/walkthrough-0.4.23-dev.vtt) · 2:06 · 0.4.23 Dev · Fictional families
+[Watch the silent video](../site/assets/videos/walkthrough-0.4.25-dev.mp4) · [English captions](../site/assets/videos/walkthrough-0.4.25-dev.vtt) · 2:22 · 0.4.25 Dev · Fictional families
 
 | Time | What to do |
 |---|---|
@@ -16,33 +16,37 @@
 | 00:54 | **Pack for pickup** Pack both choices, a book and a stocking stuffer per child. Print the pickup packet in Letter pages before routing. |
 | 01:02 | **Check each route** Review standard and short trips, stops and return times. Resolve outstanding problems before freezing the plan. |
 | 01:10 | **Print team packets** In Letter pages, clear any blockers. Print each packet using the paper and sticker ranges on its cover. |
-| 01:18 | **Pack Priority 1** Start Day 2 with Priority 1. Pack both choices per child, plus a book and a stocking stuffer. |
-| 01:26 | **Pack one choice** For Priority 2, Priority 3 and Unassigned, pack the first choice, a book and a stocking stuffer per child. |
-| 01:34 | **Choose sticker copies** Wish lists include two identical ID stickers per family. Change Stickers per family before saving if needed. |
-| 01:42 | **Print extras** Choose Print extra stickers. Find a family by name or Entry ID, then enter just the extra copies you need. |
-| 01:50 | **Check every bag** Save the QA checklist separately for the same batch. Keep the master list at the QA table. |
-| 01:58 | **Sign off once** Match the Entry ID. Initial one row per family and the volunteer’s sheet. Stage bags by route and stop. |
+| 01:18 | **Read before packing** In Step 1, read the parent notes and each letter. Check translations and keep uploaded pages with the family. |
+| 01:26 | **Match each child** In Step 2, check the name, age, gender and toy choices. Follow special instructions and tick each row as you pack. |
+| 01:34 | **Pack Priority 1** Start Day 2 with Priority 1. Pack both choices per child, plus a book and a stocking stuffer. |
+| 01:42 | **Pack one choice** For Priority 2, Priority 3 and Unassigned, pack the first choice, a book and a stocking stuffer per child. |
+| 01:50 | **Choose sticker copies** Wish lists include two identical ID stickers per family. Change Stickers per family before saving if needed. |
+| 01:58 | **Print extras** Choose Print extra stickers. Find a family by name or Entry ID, then enter just the extra copies you need. |
+| 02:06 | **Check every bag** Save the QA checklist separately for the same batch. Keep the master list at the QA table. |
+| 02:14 | **Sign off once** Match the Entry ID. Initial one row per family and the volunteer’s sheet. Stage bags by route and stop. |
 
 ## Packing and QA
 
-[Watch the silent video](../site/assets/videos/packing-0.4.23-dev.mp4) · [English captions](../site/assets/videos/packing-0.4.23-dev.vtt) · 1:18 · 0.4.23 Dev · Fictional families
+[Watch the silent video](../site/assets/videos/packing-0.4.25-dev.mp4) · [English captions](../site/assets/videos/packing-0.4.25-dev.vtt) · 1:34 · 0.4.25 Dev · Fictional families
 
 | Time | What to do |
 |---|---|
-| 00:00 | **Packing and QA** Start with the family’s Entry ID. Keep uploaded letters with the wish list and match the ID on each bag. |
-| 00:06 | **Day 1 pickup** Pack two toys, a book and a stocking stuffer per child. Check off each child on the wish list. |
-| 00:14 | **Pack Priority 1** Start Day 2 with Priority 1. Pack both choices per child, plus a book and a stocking stuffer. |
-| 00:22 | **Pack one choice** For Priority 2, Priority 3 and Unassigned, pack the first choice, a book and a stocking stuffer per child. |
-| 00:30 | **Check the priority** Blank or missing priorities count as Priority 3. Invalid values appear last under Unassigned. |
-| 00:38 | **Choose sticker copies** Wish lists include two identical ID stickers per family. Change Stickers per family before saving if needed. |
-| 00:46 | **Print extras** Choose Print extra stickers. Find a family by name or Entry ID, then enter just the extra copies you need. |
-| 00:54 | **Label each bag** Print single-sided at 100%. Match the Entry ID on each bag to the wish list. Keep any leading zeros. |
-| 01:02 | **At the QA table** Check every bag against the list. Check the children’s names on toys and include batteries where needed. |
-| 01:10 | **Sign off once** Match the Entry ID. Initial one row per family and the volunteer’s sheet. Stage bags by route and stop. |
+| 00:00 | **Packing and QA** Match the Entry ID on every page. Check for private details before giving a packet to volunteers. |
+| 00:06 | **Read before packing** In Step 1, read the parent notes and each letter. Check translations and keep uploaded pages with the family. |
+| 00:14 | **Match each child** In Step 2, check the name, age, gender and toy choices. Follow special instructions and tick each row as you pack. |
+| 00:22 | **Day 1 pickup** Pack two toys, a book and a stocking stuffer per child. Check off each child on the wish list. |
+| 00:30 | **Pack Priority 1** Start Day 2 with Priority 1. Pack both choices per child, plus a book and a stocking stuffer. |
+| 00:38 | **Pack one choice** For Priority 2, Priority 3 and Unassigned, pack the first choice, a book and a stocking stuffer per child. |
+| 00:46 | **Check the priority** Blank or missing priorities count as Priority 3. Invalid values appear last under Unassigned. |
+| 00:54 | **Choose sticker copies** Wish lists include two identical ID stickers per family. Change Stickers per family before saving if needed. |
+| 01:02 | **Print extras** Choose Print extra stickers. Find a family by name or Entry ID, then enter just the extra copies you need. |
+| 01:10 | **Label each bag** Print single-sided at 100%. Match the Entry ID on each bag to the wish list. Keep any leading zeros. |
+| 01:18 | **At the QA table** Check every bag against the list. Check the children’s names on toys and include batteries where needed. |
+| 01:26 | **Sign off once** Match the Entry ID. Initial one row per family and the volunteer’s sheet. Stage bags by route and stop. |
 
 ## Print only
 
-[Watch the silent video](../site/assets/videos/print-only-0.4.23-dev.mp4) · [English captions](../site/assets/videos/print-only-0.4.23-dev.vtt) · 1:10 · 0.4.23 Dev · Fictional families
+[Watch the silent video](../site/assets/videos/print-only-0.4.25-dev.mp4) · [English captions](../site/assets/videos/print-only-0.4.25-dev.vtt) · 1:10 · 0.4.25 Dev · Fictional families
 
 | Time | What to do |
 |---|---|

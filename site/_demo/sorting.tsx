@@ -131,6 +131,13 @@ export function Sorting({ season, plan, packed, setPacked, onContinue, onFinish 
             <h3>1. {packet.read}</h3>
             {packet.info.length > 0 && <h3>{PARENT_NOTES}</h3>}
             {packet.info.map((line, i) => <p key={i}>{line}</p>)}
+            <h3>Letters to Santa</h3>
+            {packet.rows.map((item, i) => item.letters.map((letter, j) => (
+              <section key={i + "-" + j}>
+                <b>{item.name} · {letter.label}</b>
+                <p className="letter-copy">{letter.text}</p>
+              </section>
+            )))}
             <h3>2. Pack the toys</h3>
             <p>{packet.packing}</p>
             <section>
@@ -150,7 +157,7 @@ export function Sorting({ season, plan, packed, setPacked, onContinue, onFinish 
                       }}
                     />
                     <span>
-                      {item.name} · Age {item.age}
+                      {item.name} · Age {item.age} · Gender {item.gender}
                       <br />
                       First choice: <b>{item.choices[0]}</b>
                       {item.choices.length > 1 && <> · Second choice: <b>{item.choices[1]}</b></>}
