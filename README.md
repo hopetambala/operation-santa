@@ -1,53 +1,151 @@
-# Operation Santa
+<a id="readme-top"></a>
 
-Local desktop season and Christmas Eve delivery planning for the Pasadena Jaycees. Built with Tauri, React, TypeScript, and Rust. Start with the [2026 lessons and next-season handoff](NEXT-SEASON.md). Releases use the production build identity; agents use Dev for development and the installed production app for live jobs.
+<div align="center">
+  <img src="apps/desktop/src-tauri/icons/icon.png" alt="" width="96" height="96">
+  <h1>Operation Santa</h1>
+  <p>The Pasadena Jaycees desktop app for reviewing family sign-ups, packing gifts and planning Christmas Eve deliveries.</p>
+  <p>
+    <a href="https://github.com/hopetambala/operation-santa/releases/tag/v0.4.26"><strong>Download Operation Santa 0.4.26</strong></a>
+    &middot; <a href="https://hopetambala.github.io/operation-santa/">Volunteer guide</a>
+    &middot; <a href="https://hopetambala.github.io/operation-santa/#sorting">Practice toy sorting</a>
+  </p>
+  <p>
+    <a href="https://github.com/hopetambala/operation-santa/actions/workflows/ci.yml"><img src="https://github.com/hopetambala/operation-santa/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI on main"></a>
+    <a href="https://github.com/hopetambala/operation-santa/releases/latest"><img src="https://img.shields.io/github/v/release/hopetambala/operation-santa" alt="Latest release"></a>
+  </p>
+</div>
 
-[Download Operation Santa 0.4.26](https://github.com/hopetambala/operation-santa/releases/tag/v0.4.26) · [Volunteer guide](https://hopetambala.github.io/operation-santa/) · [Practice toy sorting](https://hopetambala.github.io/operation-santa/#sorting)
+**Planning the next season?** Start with the [2026 lessons and 2027 handoff](NEXT-SEASON.md). Version 0.4.26 starts with 2026 defaults. Confirm the year, dates and first-visit timing before importing a new roster.
 
-## Video guides · 0.4.25 Dev
+<details>
+<summary>Table of contents</summary>
 
-[![From letters to delivery](site/assets/videos/walkthrough-0.4.25-dev-poster.jpg)](https://hopetambala.github.io/operation-santa/#watch)
+- [About the project](#about-the-project)
+  - [Built with](#built-with)
+- [Getting started](#getting-started)
+- [Usage](#usage)
+  - [Print only](#print-only)
+  - [How routes are planned](#how-routes-are-planned)
+  - [Packing and dispatch](#packing-and-dispatch)
+  - [Video guides](#video-guides)
+- [Family data](#family-data)
+- [Development](#development)
+  - [Run locally](#run-locally)
+  - [Verify](#verify)
+  - [Build and release](#build-and-release)
+- [Roadmap](#roadmap)
+- [Contributing](#contributing)
+- [License and acknowledgments](#license-and-acknowledgments)
 
-- **[From letters to delivery](https://hopetambala.github.io/operation-santa/#watch)** · 2:22 · Review fictional sign-ups, check addresses, plan routes and print packets. [MP4](site/assets/videos/walkthrough-0.4.25-dev.mp4) · [English captions](site/assets/videos/walkthrough-0.4.25-dev.vtt)
-- **[Print only](https://hopetambala.github.io/operation-santa/printing/print-only/)** · 1:10 · Compare previous PDFs, save selected letters and labels, and print extra ID stickers. [MP4](site/assets/videos/print-only-0.4.25-dev.mp4) · [English captions](site/assets/videos/print-only-0.4.25-dev.vtt)
-- **[Packing and QA](https://hopetambala.github.io/operation-santa/printing/toy-sorting/#packing-and-qa-video)** · 1:34 · Pack by priority, choose sticker quantities, print extras and initial one row per family. [MP4](site/assets/videos/packing-0.4.25-dev.mp4) · [English captions](site/assets/videos/packing-0.4.25-dev.vtt)
+</details>
 
-[Transcripts and timestamps](walkthroughs/CUE-SHEET.md)
+## About the project
 
-## Run locally
+Operation Santa helps coordinators follow each family from a sign-up to a pickup bag or a delivery stop. Teams can review letters and drawings, check addresses, plan routes on a local street map and print the pages each volunteer needs.
 
-Requires Node.js 22 or later, Rust, and the platform's Tauri build prerequisites (Xcode command-line tools on macOS; Visual Studio C++ Build Tools and WebView2 on Windows).
+[![Watch From letters to delivery, a 2-minute walkthrough with fictional families](site/assets/videos/walkthrough-0.4.25-dev-poster.jpg)](https://hopetambala.github.io/operation-santa/#watch)
+
+### Built with
+
+[Tauri](https://tauri.app/) runs the [React](https://react.dev/) and [TypeScript](https://www.typescriptlang.org/) interface on macOS and Windows. [Rust](https://www.rust-lang.org/) handles native features such as encrypted season storage. The desktop route planner runs in a TypeScript worker.
+
+## Getting started
+
+| Your role | Start here |
+| --- | --- |
+| Coordinator | [Install the app](https://hopetambala.github.io/operation-santa/start-here/install/) using the universal Mac DMG or the Windows x64 installer. The Windows installer is unsigned. Follow the release page’s checksum instructions before opening it. |
+| Packing or QA volunteer | [Practice with a fictional family](https://hopetambala.github.io/operation-santa/#sorting) and read the [toy sorting guide](https://hopetambala.github.io/operation-santa/printing/toy-sorting/). |
+| Delivery team lead | Use the printed team packet and the [Christmas Eve guide](https://hopetambala.github.io/operation-santa/christmas-eve/team-lead/). No installation needed. |
+| Developer | [Run Operation Santa Dev](#run-locally) with synthetic data. |
+
+## Usage
+
+Use the installed production app for [real family data](#family-data). For a one-time PDF, choose **Print only…** on the welcome screen. For ongoing work, [create an encrypted season](https://hopetambala.github.io/operation-santa/start-here/season-file/) and [import the roster](https://hopetambala.github.io/operation-santa/sign-ups/import-csv/). A season keeps review decisions, route assignments and print history, with automatic saves and backups.
+
+### Print only
+
+1. Open the current Airtable CSV or Excel export. Compare pickup, delivery and child totals with the source. If **Status** or **Flags** is missing, check Airtable before proceeding.
+2. To skip earlier batches, choose **Add printed PDFs…**. Review matches and unmatched IDs. Uncheck families that need a reprint before applying exclusions.
+3. Choose **Pickup** or **Delivery** and select families by name, Entry ID or priority. Switching between pickup and delivery clears the selection.
+4. Choose the output, select **Preview**, resolve warnings and choose **Save PDF…**. **End session** discards the roster, edits and selections. Keep saved PDFs private.
+
+Pickup packets need no routes. Both groups support private letters and extra ID stickers. Delivery packets, stop labels and delivery sorting require a season with planned routes.
+
+**A PDF match only shows that a family appeared in a file.** The app reads Entry IDs from supported letter headers and bag labels. It skips scans and unsupported pages. Review ambiguous matches manually. See the [Print only guide](https://hopetambala.github.io/operation-santa/printing/print-only/) for comparison limits and reprints.
+
+### How routes are planned
+
+Set the number of **Standard routes** and **Short routes**. The planner keeps each building together and aims for half the standard round-trip time on short routes. It counts driving, parking, visits, waiting and the return to the North Pole. Review overtime warnings and unresolved pins before dispatch.
+
+Use **Split route…** or **Combine routes…** to adjust trips. In **Routes → Assignment map**, select a route number to review the trip and assign a team. **Save assignment sheet…** includes every route, even when a filter is active. Use that sheet for dispatch and team packets for navigation.
+
+[Route planning guide](https://hopetambala.github.io/operation-santa/routing/how-routes-are-planned/) · [Offline driving profile](apps/desktop/src/roads/README.md) · [Planner source](apps/desktop/src/solver.ts)
+
+<details>
+<summary>Planner checks and historical benchmarks</summary>
+
+The planner reserves a standard trip for a building that takes at least 90% of the target time when the fleet and pins allow. It moves and swaps whole buildings between nearby routes. For up to 15 buildings, Held–Karp finds the fastest round trip under the directed travel estimates. Larger routes use local search.
+
+For an on-target trip with unchanged families, a new order must save at least 15 seconds and 5% of driving time on the changed legs. If two road approaches are plausible, the savings must hold for both. A draft that loses or duplicates a family or child, splits a building or dispatches a held family cannot replace the previous plan.
+
+In 0.4.6, the team compared the original radial grouping with neighborhood grouping on synthetic seasons. These historical results use straight-line estimates. The current planner uses the bundled Pasadena road network.
+
+| Families / teams | Total miles, old → new | Stops inside another route’s outline, old → new | Unrouted, old → new |
+| --- | --- | --- | --- |
+| 265 / 22 | 173 → 170 | 9% → 9% | 2 → 0 |
+| 265 / 26 | 224 → 187 | 70% → 14% | 0 → 0 |
+| 740 / 59 | 443 → 394 | 30% → 12% | 30 → 19 |
+| 740 / 66 | 488 → 452 | 38% → 18% | 0 → 0 |
+
+The gap between the longest and shortest trips grew from roughly 8–20 to 15–34 minutes. The [neighborhood regression test](apps/desktop/src/model.test.ts) checks how often stops fall inside another route’s outline.
+
+</details>
+
+### Packing and dispatch
+
+Open **Mail merge → Production Run** to review folders, recipients, paper stock and copies. Start with the **Print and Distribution Guide** in the Committee folder. Give the **Master Packing Control List** to one Jaycee lead and keep private committee pages separate from volunteer packets.
+
+Before handing off any export, including a partial run or reprint, have an [independent verifier](NEXT-SEASON.md#release-a-print-job-only-after-independent-verification) compare the final PDFs with the authorized roster. Resolve discrepancies and repeat the check after changes. The [Production Run guide](https://hopetambala.github.io/operation-santa/printing/production-run/) lists each station’s files.
+
+### Video guides
+
+These walkthroughs use fictional families in Operation Santa 0.4.25 Dev. [Read transcripts and timestamps](walkthroughs/CUE-SHEET.md).
+
+| Watch | Duration | Files |
+| --- | --- | --- |
+| [From letters to delivery](https://hopetambala.github.io/operation-santa/#watch) | 2:22 | [MP4](site/assets/videos/walkthrough-0.4.25-dev.mp4) · [English captions](site/assets/videos/walkthrough-0.4.25-dev.vtt) |
+| [Print only](https://hopetambala.github.io/operation-santa/printing/print-only/) | 1:10 | [MP4](site/assets/videos/print-only-0.4.25-dev.mp4) · [English captions](site/assets/videos/print-only-0.4.25-dev.vtt) |
+| [Packing and QA](https://hopetambala.github.io/operation-santa/printing/toy-sorting/#packing-and-qa-video) | 1:34 | [MP4](site/assets/videos/packing-0.4.25-dev.mp4) · [English captions](site/assets/videos/packing-0.4.25-dev.vtt) |
+
+<p align="right"><a href="#readme-top">Back to top</a></p>
+
+## Family data
+
+> [!IMPORTANT]
+> **Exported PDFs and CSVs are unencrypted.** Use the installed production app for real families. Keep sign-ups, attachments, seasons and exports outside checkouts and test folders. Never copy `../letters/` into the project or share real records in issues, screenshots or pull requests.
+
+Route planning runs locally. Address lookups, Airtable sync, attachment downloads and opening navigation links can send information to external services. Review [what leaves the computer](https://hopetambala.github.io/operation-santa/reference/privacy/) and the [season-end cleanup guide](https://hopetambala.github.io/operation-santa/after-the-season/purge/).
+
+## Development
+
+### Run locally
+
+Install Git, Node.js 22 or later with npm, Rust and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your platform. macOS needs Xcode Command Line Tools. Windows needs Visual Studio C++ Build Tools and WebView2.
 
 ```sh
+git clone https://github.com/hopetambala/operation-santa.git
+cd operation-santa
 npm ci
 npm run desktop
 ```
 
-`npm run desktop` (and `desktop:dev-app`, `e2e:build`, the guide screenshots) builds **Operation Santa Dev**: bundle ID `org.pasadenajaycees.opsanta.dev`, a slate icon with a hazard band, and a "Dev build" ribbon. It has its own app data and keychain entries, so it never touches a real install. Only the `release:*` scripts build the production identity, and the release gate refuses a Dev build. The rules for agents are in `AGENTS.md`.
+Use **synthetic data only**. **Operation Santa Dev** (`org.pasadenajaycees.opsanta.dev`) has a slate icon, a yellow Dev ribbon and separate app data and keychain entries. See [AGENTS.md](AGENTS.md) for isolation rules.
 
-For an in-memory preview with synthetic families:
+For an in-memory browser preview, run `npm run dev` and open [localhost:1420](http://127.0.0.1:1420). Both development commands need port 1420, so stop one before starting the other. File imports and encrypted seasons require the desktop app.
 
-```sh
-npm run dev
-```
+The generated [design tokens](apps/desktop/src/brand/TOKENS.md) are committed. After editing `apps/desktop/src/brand/opsanta.tokens.json`, run `npm run tokens` with Git and network access to fetch the pinned [dLite](https://github.com/hopetambala/style-dictionary-dlite) revision.
 
-The development server uses port 1420. If another development server already occupies that port, close that server before starting the desktop development command. Real imports and encrypted season files require the desktop app.
-
-Screen color, type, space, and breakpoints come from the [style-dictionary-dlite](https://github.com/hopetambala/style-dictionary-dlite) `opsanta` brand. The generated files are committed, so building and running the app needs nothing extra. After editing `apps/desktop/src/brand/opsanta.tokens.json`, regenerate them (this fetches the pinned dLite commit, so it needs git and network access):
-
-```sh
-npm run tokens
-```
-
-The contract, including how the app follows the Mac’s Light or Dark appearance (print stays light), is in `apps/desktop/src/brand/TOKENS.md`.
-
-## Build
-
-For a local macOS bundle, run `npm run desktop:dev-app`. Launch the Dev app by its full path under `target/debug/bundle/macos/`.
-
-Production packaging uses the guarded scripts. Use `npm run release:mac` for the Developer ID macOS distribution, `npm run release:mas` for the Mac App Store channel, and `npm run release:windows` on Windows for the installer. The tag workflow builds the notarized universal Mac distribution and the unsigned Windows installer. Installation on the coordinator’s device, packet checks, and physical print acceptance are separate from packaging. [Release workflows](https://github.com/hopetambala/operation-santa/actions/workflows/release.yml)
-
-## Verify
+### Verify
 
 ```sh
 npm test
@@ -55,71 +153,37 @@ cargo test --workspace --locked
 npm run build
 ```
 
-The optional native end-to-end harness and its isolation rules are described in `e2e/README.md`. Its WebDriver server is included only with the explicit `e2e` Cargo feature; do not use an E2E build for live family data.
+For routing changes, run `npx tsx scripts/check-short-routes.ts` to check synthetic trips and packets. The [native end-to-end suite](e2e/README.md) uses isolated app data and a test-only WebDriver server.
 
-## Current workflow
+### Build and release
 
-- Encrypted season files, automatic saves/backups, exclusive file locks, and optional OS keychain storage.
-- CSV/XLSX import with the 2025 mapping profile, idempotent updates, field overrides, and proposed flags.
-- Family review, address review, geocoding providers, Airtable integration, encrypted attachment storage and conversion.
-- Building-aware routing, manual adjustments, locks, offline road travel estimates, and route validation.
-- **Routes → Assignment map** shows approximate route centers. Pick a number to inspect the saved road trip, including the return, and assign its team in the season. **Save assignment sheet…** produces a one-page master map with every route and blank team spaces, even with a filter active. Use the printed map for dispatch and the team packets for navigation. Assignments stay local to this season.
-- A mail merge preview of every family's letter page in route and stop order, printed from the same screen; letter review and encrypted volunteer packets with merge conflict review.
-- [Production Run](site/printing/production-run.md) previews a configurable five-folder export with a master packing control list, includes a one-page print and distribution guide, reconciles packing control lists and separates Avery stock from plain paper.
-- [Toy sorting](https://hopetambala.github.io/operation-santa/printing/toy-sorting/) with a one-page reference for all 15 Airtable toy choices plus Infant and Teen, toy demand counts, Day 1 pickup and Day 2 delivery batches, optional Airtable Priority groups 1–3 and private letters. Volunteer PDFs put parent notes, letters, translations and included uploads in Step 1, show gender in the Step 2 packing table and end with two identical Entry ID stickers per family by default. **Print extra stickers…** saves a separate Avery PDF with individually chosen quantities. A separate QA team checklist includes a master list in Entry ID order with one initials line per family.
-- Team packets, pickup packets available before route planning, short Entry IDs on paper, manifests, letters, labels, navigation links, print snapshots, and replacement-page exports.
-- Change history, reprint call lists and post-season cleanup.
+On macOS, `npm run desktop:dev-app` creates a local Dev bundle. Launch it by its full path under `target/debug/bundle/macos/`. Keep development builds out of `/Applications`.
 
-## Print only (desktop)
+Build the production identity (`org.pasadenajaycees.opsanta`) only through the guarded scripts used by the [release workflow](.github/workflows/release.yml). Never enable the `e2e` feature in a release.
 
-1. From the welcome screen choose **Print only…**, then choose an Airtable CSV or Excel export. Check the pickup and delivery totals and import warnings. If Status or Flags is missing, verify the families in Airtable before continuing. A blank field in an incomplete export cannot establish clearance.
-2. Optionally choose **Add printed PDFs…** and select one or more previous Operation Santa PDFs. Review each file, unmatched IDs and checked families. Uncheck anyone you want to print again. Apply the exclusions. **Review excluded families** lets you reverse them or remove a file. Removing the last match makes a family available for selection again.
-3. Pick pickup or delivery, search by name or Entry ID, and narrow by priority. Select individual rows or all available matches. Search and priority changes retain selections. Changing between pickup and delivery clears them.
-4. Choose the PDF and **Preview**. Resolve letter warnings or deselect the family. Check the pages, then **Save PDF…**. You can save another format with the same selection. Only open the PDFs with the intended team. They are unencrypted.
-5. **End session** discards the roster, selection, exclusions, letter edits and drawings. The app creates no season, backup, Keychain item, recent season or print history. Keep any saved PDFs you need for a later comparison.
+| Distribution | Packaging command |
+| --- | --- |
+| macOS Developer ID | `npm run release:mac` |
+| Mac App Store | `npm run release:mas` |
+| Windows x64 | `npm run release:windows` on Windows |
 
-Pickup needs no routes. Choose a complete packet, family letters, bag labels, volunteer wish lists with stickers, QA checklist or private coordinator letters. Keep coordinator material separate from volunteer sheets. Review uploaded images for personal details before sharing. Delivery families can have private letters before routing. **Extra ID stickers** works for both pickup and delivery, with a separate quantity for each selected family. For route packets, stop labels or delivery sorting, plan actual routes in a season.
+Release checks also cover installation, live integrations with public addresses and a dedicated test Airtable base, season-scale rehearsal and coordinator approval of physical print samples. PDF output uses jsPDF and strips unsupported emoji. HEIC support depends on the webview decoder.
 
-**Matching limits.** Comparison runs locally on text in Operation Santa packet letter headers and Avery bag label fields. Separate letters or labels in the same layouts work too. The app compares full and paper Entry IDs across the entire CSV and preserves leading zeros. It counts a family once across files, labels and continuation pages. Check-in lists, “Not in this packet” rows, private proofs, QA, sorting sheets and free text do not identify printed families. Unsupported pages are ignored and counted. Scans have no OCR. Review ambiguous IDs, conflicts and unreadable files manually. A match identifies a family in a PDF and cannot confirm physical printing or which materials were handed out.
+## Roadmap
 
-Only selected families’ uploads are fetched on preview. Refresh expired links by downloading a new export and starting again. There is no geocoding, Airtable sync or write-back in this mode.
+The [engineering backlog](NEXT-SEASON.md#engineering-backlog-and-release-lessons) covers rollover tests, offline recovery and a proposed shared dispatch pilot. Route assignments currently stay in the local season file.
 
-## How routes are planned
+## Contributing
 
-Set **Standard routes** and **Short routes** independently of the roster. A fresh draft of 55 standard and 5 short routes uses 02–61. The planner aims for half the standard round-trip time on a short route. **Split route…** previews two shorter trips and **Combine routes…** joins two short trips without re-planning other routes. A team can take multiple trips. Check the later start time and allow time to reload. Run `npx tsx scripts/check-short-routes.ts` for the synthetic road and packet check.
+[Report a bug or request a feature](https://github.com/hopetambala/operation-santa/issues/new). Include the app version, operating system and steps to reproduce with fictional data. For code changes, work on a branch, run the [checks](#verify) and open a pull request. Follow the [UI principles](apps/desktop/UI-PRINCIPLES.md) for interface changes.
 
-Choose a route from the list or the route name menu in smaller windows. Select a stop to see it on the offline map. **Fit stops** shows the neighbourhood, **Round trip** includes the North Pole, and **Expand map** keeps the stop list beside the map. Choose **Done** or press Escape to return.
+## License and acknowledgments
 
-The desktop app uses a bundled Pasadena-area OpenStreetMap car network to estimate travel time and miles in each direction. A local worker computes the cost matrix, and a second worker plans the routes in `apps/desktop/src/solver.ts`. Route planning sends no addresses or pins to a routing service. The volunteer version, with the same numbers, is in the guide: [How routes are planned](https://hopetambala.github.io/operation-santa/routing/how-routes-are-planned/).
+This repository has no project-wide license file. The bundled assets have their own licenses.
 
-1. **Buildings become nodes.** Families at one building are one stop (`nodesFor`), so a building is never split or visited twice.
-2. **Reserve large buildings and group neighbourhoods** (`build`, `cluster`). A multi-family building taking at least 90% of the target on its own gets a dedicated standard trip when the fleet and pins allow. The remaining routes start near widely separated buildings. A short trip gets half a standard share of work from the first assignment. Travel, parking, waiting and the trip back count toward that share.
-3. **Initial order** (`Plan.sequence`). Nearest neighbour from the North Pole, then 2-opt and or-opt (segments of 1–3). For 2026, the first leg includes any time left until 4:30 PM after driving and parking. The map and driving total still show actual road estimates.
-4. **Improvement** (`improve`, `workload`, `exchangeBuildings`). Move and swap whole buildings between neighbouring routes. Protect dedicated trips and aim for short routes that take half the average standard time. Overruns trigger a schedule warning. No building can be dropped to save time.
-5. **Round trips and coverage** (`finishOrder`, `validatePlan`). For up to 15 buildings, Held–Karp finds the fastest order under the directed time estimates, including the return to the North Pole. Larger routes use local search. Reject a draft that loses or duplicates a family or child, splits a building or dispatches an Airtable hold. The previous plan stays intact if locks or pins prevent a valid draft.
-6. **Shorter drives** (`exchangeBuildings`). Once all eligible buildings fit, neighbouring standard road routes can exchange runs of one or two buildings. The planner accepts savings within the draft’s existing duration range, without adding routes above target. It checks the order again for both teams.
+- [Pasadena road data](apps/desktop/src/roads/README.md) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under ODbL 1.0.
+- [Noto packet fonts](apps/desktop/public/fonts/README.md), available under the SIL Open Font License.
 
-When an existing route keeps the same families, both re-planning and **Optimize stop order** compare the new order with the old one under the current road profile. For an on-target route, a change must save at least 15 seconds and 5% of the driving time on the changed legs. When the closest road differs from the address street, the saving must hold using either approach. This stability check leaves the exact search for a new route and the capacity checks intact.
+README structure adapted from [Best-README-Template](https://github.com/othneildrew/Best-README-Template).
 
-Locked and special routes, pinned families, route numbers and teams carry over a re-plan. New plans use directed road travel times plus parking and door time. The planner and packet maps draw the selected road legs, including the return to the North Pole. Older saved routes retain their original estimates until replanned. Pins that cannot reach the regional network require review. The [offline driving profile](apps/desktop/src/roads/README.md) uses the address street for nearby automatically placed pins and includes partial blocks, junction delays and slowing down at stops. For a pin near a private road with a single mapped public entrance, the planner can route to that entrance. It excludes live traffic and walking time inside a gated complex.
-
-**Why (0.4.6, Dec 2026).** The earlier build cut the map into pie slices around the North Pole and weighted evenness at 0.4 instead of 0.05, so it traded several minutes of driving for a minute of evenness. Coordinators comparing it with MyRouteOnline said the routes "seem random". The following historical measurements compare the two neighbourhood-building strategies on synthetic seasons using the earlier straight-line travel estimates (old → new).
-
-| Families / teams | Total miles | Stops inside another route's outline | Unrouted |
-|---|---|---|---|
-| 265 / 22 | 173 → 170 | 9% → 9% | 2 → 0 |
-| 265 / 26 | 224 → 187 | 70% → 14% | 0 → 0 |
-| 740 / 59 | 443 → 394 | 30% → 12% | 30 → 19 |
-| 740 / 66 | 488 → 452 | 38% → 18% | 0 → 0 |
-
-The longest-to-shortest gap grew from about 8–20 to 15–34 minutes, still under the 45-minute aim. `model.test.ts` ("keeps each route to its own neighbourhood…") fails if more than a quarter of stops sit inside another route's outline.
-
-## Release limits
-
-Passing local tests does not make this a production-approved release. The network integrations need a live contract check with public addresses and a dedicated test Airtable base. The custom routing heuristic is not the full ALNS/Rayon implementation described in the PRD; the standalone Rust solver is a baseline, while the desktop uses the TypeScript worker solver. PDFs currently use jsPDF instead of Typst, and unsupported emoji are removed. HEIC conversion depends on the webview's decoder. Candidate distribution, Windows installation, season-scale rehearsal, and coordinator approval of physical printed packets are tracked separately for each release.
-
-Maintainers keep additional findings in the local-only `docs/PROBLEMS-AND-CHALLENGES.md`.
-
-## Family data
-
-Use synthetic fixtures for development and tests. Never copy the sibling `letters/` directory into this project or commit real sign-ups, attachments, exports, or season files. Encrypted season files do not encrypt exported PDF/CSV files; handle those separately. No real family records are bundled in the app.
+<p align="right"><a href="#readme-top">Back to top</a></p>
