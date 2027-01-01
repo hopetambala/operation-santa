@@ -34,6 +34,14 @@ describe('Planner map',()=>{
  });
 });
 describe('States',()=>{
+ it('keeps the full focus ring on macOS and uses the feedback label on red fills',()=>{
+  const kit=read('./brand/kit.css');
+  expect(rule(ui,':focus-visible')).toContain('outline: var(--tk-dlite-semantic-focus-ring-width) solid var(--tk-dlite-semantic-color-focus-ring)');
+  expect(rule(kit,'html.mac :focus-visible')).not.toMatch(/outline(?:-color|-width)?:/);
+  const label='color: var(--tk-dlite-semantic-color-text-on-feedback)';
+  for(const block of [rule(ui,'.btn.danger'),rule(kit,'.mac .btn.danger'),rule(ui,'.nav-pills b')])expect(block).toContain(label);
+  expect(ui).toMatch(/\.btn\.danger:hover:not\(:disabled\) \{[^}]*color: var\(--tk-dlite-semantic-color-text-on-feedback\)/);
+ });
  it('the check on the current step is dark on white, not white on pale green',()=>{expect(rule(layout,'.step-bar button.active.done .step-number')).toMatch(/color-action-primary/);});
  it('pressed wins over hover, so a click shows',()=>{
   const hover=ui.indexOf('.btn.primary:hover');const press=ui.indexOf('.btn.primary:active',hover);expect(hover).toBeGreaterThan(0);expect(press).toBeGreaterThan(hover);

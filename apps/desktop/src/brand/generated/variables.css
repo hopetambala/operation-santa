@@ -302,6 +302,7 @@
   --tk-dlite-semantic-color-route-8: #a23a33; /** Route 8 swatch. White route numbers sit on it at 4.5:1. The number, not the color, identifies the route. */
   --tk-dlite-semantic-color-route-9: #4a6b25; /** Route 9 swatch. White route numbers sit on it at 4.5:1. The number, not the color, identifies the route. */
   --tk-dlite-semantic-color-route-10: #4d5a66; /** Route 10 swatch. White route numbers sit on it at 4.5:1. The number, not the color, identifies the route. */
+  --tk-dlite-semantic-color-text-on-feedback: #ffffff;
   --tk-dlite-semantic-focus-ring-width: 3px; /** The product brand guide specifies a 3px ring, one step thicker than the shared 2px default, so gold focus stays obvious on warm paper for volunteers. */
   --tk-dlite-semantic-focus-ring-offset: 2px;
   --tk-dlite-semantic-z-index-default: 0;

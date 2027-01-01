@@ -238,7 +238,7 @@ html.mac {
   --gap-panels: var(--tk-dlite-semantic-spacing-400);
 }
 html.mac body { line-height: var(--tk-dlite-semantic-typography-line-height-snug); }
-html.mac :focus-visible { outline-width: 3px; outline-color: color-mix(in srgb, var(--tk-dlite-semantic-color-action-primary) 55%, transparent); outline-offset: 1px; }
+html.mac :focus-visible { outline-offset: 1px; }
 
 /* Push buttons: a light capsule with a hairline shadow, regular weight, as AppKit draws them. The primary one is filled. */
 .mac .btn, .mac .cta {
@@ -258,7 +258,7 @@ html.mac :focus-visible { outline-width: 3px; outline-color: color-mix(in srgb, 
 }
 .mac .btn svg { width: 14px; height: 14px; }
 .mac .btn.primary, .mac .cta { background: var(--tk-dlite-semantic-color-action-primary); color: var(--tk-dlite-semantic-color-text-on-primary); font-weight: var(--tk-dlite-primitive-fontWeight-medium); box-shadow: 0 1px 1.5px color-mix(in srgb, var(--kit-shade) 18%, transparent); }
-.mac .btn.danger { background: var(--tk-dlite-semantic-color-feedback-danger); color: var(--tk-dlite-semantic-color-text-on-primary); font-weight: var(--tk-dlite-primitive-fontWeight-medium); }
+.mac .btn.danger { background: var(--tk-dlite-semantic-color-feedback-danger); color: var(--tk-dlite-semantic-color-text-on-feedback); font-weight: var(--tk-dlite-primitive-fontWeight-medium); }
 .mac .btn.danger-quiet { color: var(--tk-dlite-semantic-color-feedback-danger-fg); }
 .mac .btn:focus-visible:not(:disabled):not(.primary):not(.danger) { background: var(--kit-control); }
 @media (hover: hover) and (pointer: fine) {
