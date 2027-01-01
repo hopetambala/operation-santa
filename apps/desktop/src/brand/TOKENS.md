@@ -1,31 +1,48 @@
 # Design tokens
 
-Screens read tokens built by [style-dictionary-dlite](https://github.com/hopetambala/style-dictionary-dlite). The brand source in this repo is `apps/desktop/src/brand/opsanta.tokens.json`. Layout, type, color, space, radius, elevation, and motion use the generated `--tk-dlite-*` custom properties. Do not add a second palette in CSS.
+Edit [dLite](https://github.com/hopetambala/style-dictionary-dlite) at `tokens/brands/operation-santa.tokens.json`. The catalog and desktop app both use `operation-santa/default`. The app has no editable brand JSON. Use the generated `--tk-dlite-*` custom properties for layout, type, color, spacing, corners, elevation and motion.
 
-## Rebuild
+## Refresh the app
 
-From the repo root, after changing `apps/desktop/src/brand/opsanta.tokens.json`:
+Run these commands from the repository root.
 
 ```sh
+npm ci
 npm run tokens
+git diff -- apps/desktop/src/brand/generated
 ```
 
-That fetches style-dictionary-dlite at the commit pinned in `scripts/build-tokens.mjs` (`v0.4.0`, `90def0b`) into `node_modules/.cache/style-dictionary-dlite`, copies the brand file in, runs the dictionary's `build/index.ts` with this repo's exact-pinned `style-dictionary` and `tsx` (dLite's own lockfile and `node_modules` are not used), and copies into `apps/desktop/src/brand/generated/`:
+`scripts/build-tokens.mjs` reads the following public exports of the locked development dependency `style-dictionary-dlite-tokens`. It copies them unchanged into `apps/desktop/src/brand/generated/`. It also extracts the ten ordered route swatches into `route-colors.json` for canvas and PDF rendering, checking that both modes agree before writing any files.
 
-| File | What it is |
-|---|---|
-| `variables.css` | Light custom properties. Imported by `tokens.css`. This is what the app paints. |
-| `variables.dark.css` | Dark custom properties, imported by `tokens.css` for `screen and (prefers-color-scheme: dark)`. Warm near-black surfaces, a mid green for actions (white text 5.2:1); the map and letter preview keep their light colors. Print stays light. |
-| `custom-media.css` | `@custom-media --tk-dlite-bp-*` from `semantic.breakpoint`. Reference only. |
-| `breakpoints.json` | The same breakpoints as numbers. `apps/desktop/dlite-breakpoints.ts` reads this during Vite so `@media (--tk-dlite-bp-md-down)` works. Vite processes each CSS file alone, so the `@custom-media` sheet is not in scope otherwise. `-down` stays `breakpoint - 0.02px`, matching the dictionary. |
+| Package export | Desktop use |
+| --- | --- |
+| `web/operation-santa/default/variables.css` | Light appearance and print |
+| `web/operation-santa/default/variables.dark.css` | Dark appearance on screen. Maps and children's letters keep their light colors. |
+| `web/custom-media.css` | Reference for named media queries |
+| `web/breakpoints.json` | Vite reads the numeric breakpoints through `apps/desktop/dlite-breakpoints.ts` |
 
-`generated/` is build output, committed so the app builds without the generator. Edit `opsanta.tokens.json` in this folder, then rerun `npm run tokens` and commit both. CI on macOS runs `npm run tokens` and fails if `generated/` differs from what is committed.
+Commit the generated files. Normal builds use them offline without running Style Dictionary, fetching a Git repository or contacting npm. The macOS CI job runs `npm run tokens` and checks the generated directory for drift.
 
-To move to a newer dLite release, change `tag` and `commit` in `scripts/build-tokens.mjs`, run `npm run tokens`, and review the diff in `generated/`.
+## Package handoff
+
+The published version 0.6.0 predates this brand. The local migration branch uses `vendor/dlite-preview.tgz` from dLite revision `b8a05bc29baa6e97457e8f031cd4961a88fc0e84`. The SHA-512 integrity in `package-lock.json` pins its bytes. This temporary npm pack archive has the same version label as 0.6.0. Its contents differ from the registry package.
+
+Before merging, verify that the published tarball contains the four exports above. Set `DLITE_VERSION` to its exact release number and run the following commands.
+
+```sh
+npm install --save-dev --save-exact "style-dictionary-dlite-tokens@${DLITE_VERSION:?Set the verified release number}"
+npm ci
+npm run tokens
+git diff -- apps/desktop/src/brand/generated
+npm test
+npm run build
+```
+
+Review the generated diff. Remove the temporary archive and commit both npm manifests with any generated changes. The app keeps its own variable font.
 
 ## Names the screens use
 
-The dictionary's name transform is `tk-dlite-{primitive|semantic}-{path}`. Confirmed against `variables.css` after a build, not guessed. Examples:
+The dictionary uses `tk-dlite-{primitive|semantic}-{path}`. The following names appear in the generated CSS.
 
 - `--tk-dlite-semantic-color-action-primary`
 - `--tk-dlite-semantic-spacing-400`
@@ -37,7 +54,7 @@ The dictionary's name transform is `tk-dlite-{primitive|semantic}-{path}`. Confi
 - `--tk-dlite-semantic-focus-ring-width` (3px on this brand; the shared default is 2px)
 - `--tk-dlite-primitive-fontWeight-semibold` (the transform does not kebab `fontWeight`)
 
-Route swatches are `--tk-dlite-semantic-color-route-1` through `-route-10`. `model.ts` still keeps the same hexes in `colors` because canvas and PDF fills cannot resolve a CSS variable. `model.test.ts` fails if the two drift.
+Route swatches are `--tk-dlite-semantic-color-route-1` through `-route-10`. `model.ts` exports the generated array as `colors`. Tests check both modes and the contrast of white route numbers.
 
 ## Breakpoints
 
@@ -53,7 +70,7 @@ xl is not a fourth layout. The content max-width is the brand's own `--tk-dlite-
 
 ## What this brand overrides, and why
 
-- **Color** is the Operation Santa guide (paper, forest, crimson, gold, the ten route colors), stored as DTCG colors on the `opsanta` brand. The shared semantic layer is Puente blue. Putting the hexes in the brand file is the dictionary's extension point, not a parallel system.
+- **Color** is the Operation Santa guide (paper, forest, crimson, gold, the ten route colors), stored as DTCG colors on the `operation-santa` brand. The brand overrides dLite’s shared colors.
 - **font-body** is Plus Jakarta Sans. The shared token is Source Serif 4. The product brand uses Plus Jakarta for every UI string. `font-letter` is Georgia for a child's letter; the shared faces have no letter slot. The app still serves `public/fonts/PlusJakartaSans.ttf`.
 - **Focus ring width** is 3px. The shared token is 2px. The brand guide asks for 3px so the gold ring stays obvious on warm paper.
 - **Sizes** follow the brand book, not dLite's shared scale: `typography.size-600/700/800/900` are 19/22/32/34px (letter, title, stat, page-title), `border.radius-sm/md/lg` are 8/12/16px and a brand `radius-xl` (24px) rounds dialogs, `elevation.low/high` are the brand's ink-tinted shadow-card and shadow-overlay, and `sizing.content-width` is 1440px. The scale stays in increasing order. `model.test.ts` checks the generated values.
@@ -76,4 +93,4 @@ The scale (`--tk-dlite-semantic-spacing-*`) says which sizes exist. Four aliases
 
 ## Contrast
 
-`npm run tokens` does not fail the build on this brand (the dictionary's gate is Puente). The opsanta light pairs were checked with the dictionary's own `build/a11y/contrast.ts` and passed WCAG 2.2 AA (4.5:1 text, 3:1 UI). Gold `#9a7a2e` is focus only: it clears 3:1 and fails 4.5:1 as text, so it is not a text color.
+Compared with desktop 0.4.26, dLite changes the dark primary and action green from `#2f7a5a` to `#32805e`, hover from `#296b4f` to `#20865a` and pressed from `#235c44` to `#428051`. The resting fill now measures 3.03:1 on raised panels, up from 2.80:1. White labels clear 4.5:1 in all three states. The new `text-on-feedback` token supplies white labels in light mode and dark ink in dark mode for dLite’s success and danger buttons. Existing light colors are unchanged. Gold `#9a7a2e` is reserved for the light focus ring.

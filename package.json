@@ -55,6 +55,7 @@
     "@wdio/tauri-plugin": "1.5.0",
     "@wdio/tauri-service": "1.5.0",
     "style-dictionary": "5.7.1",
+    "style-dictionary-dlite-tokens": "file:vendor/dlite-preview.tgz",
     "tsx": "4.23.15",
     "typescript": "5.9.2",
     "vite": "6.3.6",

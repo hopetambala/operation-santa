@@ -238,7 +238,7 @@
   --tk-dlite-primitive-shadow-200: 0px 2px 4px -1px #0000001a;
   --tk-dlite-primitive-shadow-300: 0px 4px 8px -2px #00000026;
   --tk-dlite-primitive-shadow-400: 0px 8px 24px -4px #00000033;
-  --tk-dlite-semantic-color-primary: #2f7a5a;
+  --tk-dlite-semantic-color-primary: #32805e;
   --tk-dlite-semantic-color-secondary: #d4b26a;
   --tk-dlite-semantic-color-brand: #c4a15a;
   --tk-dlite-semantic-color-background: #1a1917;
@@ -257,9 +257,9 @@
   --tk-dlite-semantic-color-text-tertiary: #b3ada0;
   --tk-dlite-semantic-color-text-on-brand: #1c1917;
   --tk-dlite-semantic-color-text-on-primary: #ffffff;
-  --tk-dlite-semantic-color-action-primary: #2f7a5a;
-  --tk-dlite-semantic-color-action-primary-hover: #296b4f;
-  --tk-dlite-semantic-color-action-primary-active: #235c44;
+  --tk-dlite-semantic-color-action-primary: #32805e; /** Forest adjusted for dLite buttons. The fill clears 3:1 on raised panels and 4.5:1 against white labels. */
+  --tk-dlite-semantic-color-action-primary-hover: #20865a;
+  --tk-dlite-semantic-color-action-primary-active: #428051;
   --tk-dlite-semantic-color-action-secondary: #2b2925;
   --tk-dlite-semantic-color-action-secondary-active: #3a3732;
   --tk-dlite-semantic-color-feedback-info: #7fc4a2;
@@ -302,6 +302,7 @@
   --tk-dlite-semantic-color-route-8: #a23a33; /** Route 8 swatch. White route numbers sit on it at 4.5:1. The number, not the color, identifies the route. */
   --tk-dlite-semantic-color-route-9: #4a6b25; /** Route 9 swatch. White route numbers sit on it at 4.5:1. The number, not the color, identifies the route. */
   --tk-dlite-semantic-color-route-10: #4d5a66; /** Route 10 swatch. White route numbers sit on it at 4.5:1. The number, not the color, identifies the route. */
+  --tk-dlite-semantic-color-text-on-feedback: #1a1917;
   --tk-dlite-semantic-focus-ring-width: 3px; /** The product brand guide specifies a 3px ring, one step thicker than the shared 2px default, so gold focus stays obvious on warm paper for volunteers. */
   --tk-dlite-semantic-focus-ring-offset: 2px;
   --tk-dlite-semantic-z-index-default: 0;

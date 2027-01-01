@@ -1,3 +1,4 @@
+import routeColors from './brand/generated/route-colors.json';
 import {rosterErrors} from './roster';
 import {coordinateKey,roadCost,roadPath,roadVersion,frontageVersion,legacyRoadVersion,deliveryPoint,type RoadRoute,type Point} from './roads/network';
 export type Mode = 'home'|'pickup'|'special';
@@ -52,9 +53,8 @@ if(!s.frozen&&!s.routes.length&&!s.prints.length&&s.settings.depot===defaults.de
   s.settings.lon=defaults.lon;
 }
 s.teams=s.teams.map(t=>{const {seats:_,...rest}=t as Team&{seats?:number};return {...rest,notes:t.notes??'',backBy:t.backBy??''}});s.routes=s.routes.map(r=>({...r,pinned:r.pinned||[],kind:r.kind==='normal'?'normal':r.kind?'special':'normal'}));s.families=s.families.map(f=>{const legacy=f as Family&{uploads?:string[]};const next={...blankFamily(f.id),...f};next.children=f.children.map(c=>{const old=c as Child&{uploads?:string[]};const child={...blankChild(c.id),...c};if(old.uploads){child.files=old.uploads.map((u,i)=>attachmentFrom(`${c.id}-legacy${i}`,u,u,''));delete (child as Child&{uploads?:string[]}).uploads}return child});delete legacy.uploads;const st=next.status as string;if(st==='delivered'||st==='missed')next.status=s.routes.some(r=>r.ids.includes(next.id))?'routed':'verified';return next});return s;}
-// Route swatches. Hex stays for canvas and PDF fills, which cannot resolve a CSS variable.
-// Screens use routeColor(), which points at --tk-dlite-semantic-color-route-N. model.test.ts locks the two together.
-export const colors=['#1f6b5c','#a64f1d','#3a5aa0','#8f3f6e','#6b6118','#24697a','#6a4a99','#a23a33','#4a6b25','#4d5a66'];
+// Canvas and PDF fills use the same generated swatches as the CSS route tokens.
+export const colors = routeColors;
 export const routeColor=(i:number)=>`var(--tk-dlite-semantic-color-route-${(i%colors.length)+1})`;
 export function clean(v:unknown):string {const s=String(v??'').trim().replace(/\r\n?/g,'\n').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/[“”]/g,'"').replace(/[‘’]/g,"'");return /^(none|null|undefined|n\/a|out of area)$/i.test(s)?'':s;}
 export const placeholder=/(^|[\s,])(none|null|undefined|n\/a)([\s,]|$)/i;
