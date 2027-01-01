@@ -1,3 +1,4 @@
+import palette from './brand/generated/print-colors.json';
 import {jsPDF} from 'jspdf';
 import {duration, plural, type Season} from './model';
 import {assignmentRoutes, assignmentIssue, routeNumber, type Assignment} from './assignment-map';
@@ -22,7 +23,7 @@ export async function masterMapPdf(s: Season): Promise<ArrayBuffer> {
   pdf.addFileToVFS('OperationSantaPacket.ttf', await loadFont());
   pdf.addFont('OperationSantaPacket.ttf', 'OperationSantaPacket', 'normal');
   pdf.setFont('OperationSantaPacket');
-  const ink = '#172e48';
+  const ink = palette.mapInk;
   function text(
     str: string,
     x: number,
@@ -37,8 +38,8 @@ export async function masterMapPdf(s: Season): Promise<ArrayBuffer> {
       .text(str, x * scale, y * scale, {align});
   }
   function marker(r: Assignment, x: number, y: number, radius: number) {
-    pdf.setFillColor(r.kind === 'short' ? '#8f4310' : r.kind === 'special' ? '#67389b' : '#204a87');
-    pdf.setDrawColor('#ffffff').setLineWidth(1.3);
+    pdf.setFillColor(r.kind === 'short' ? palette.assignmentShort : r.kind === 'special' ? palette.assignmentSpecial : palette.assignmentStandard);
+    pdf.setDrawColor(palette.paper).setLineWidth(1.3);
     if (r.kind === 'short')
       pdf.roundedRect(
         (x - radius) * scale,
@@ -55,11 +56,11 @@ export async function masterMapPdf(s: Season): Promise<ArrayBuffer> {
       x,
       y + radius * 0.31,
       radius * (r.number >= 100 ? 0.79 : 0.94),
-      '#ffffff',
+      palette.paper,
       'center'
     );
   }
-  text('Operation Santa   /   ' + s.settings.year, 25, 29, 12, '#455d72');
+  text('Operation Santa   /   ' + s.settings.year, 25, 29, 12, palette.mapCaption);
   text('Master route map', 24, 62, 26);
   const summary = ['standard', 'short', 'special'].flatMap((kind) => {
     const n = rows.filter((r) => r.kind === kind).length;
@@ -82,7 +83,7 @@ export async function masterMapPdf(s: Season): Promise<ArrayBuffer> {
   const canvas = document.createElement('canvas');
   drawStreets(canvas, view.proj, view.area, {w, h});
   pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', x * scale, y * scale, w * scale, h * scale);
-  pdf.setDrawColor('#576471').setLineWidth(0.65);
+  pdf.setDrawColor(palette.mapLine).setLineWidth(0.65);
   for (const {
     at: [a, b],
     center: [u, v],
@@ -94,8 +95,8 @@ export async function masterMapPdf(s: Season): Promise<ArrayBuffer> {
   } of view.pins)
     marker(route, x + a, y + b, 12);
   const [dx, dy] = view.depot;
-  pdf.setFillColor('#93293f').circle((x + dx) * scale, (y + dy) * scale, 12 * scale, 'F');
-  text('NP', x + dx, y + dy + 3.5, 10, '#ffffff', 'center');
+  pdf.setFillColor(palette.assignmentNorthPole).circle((x + dx) * scale, (y + dy) * scale, 12 * scale, 'F');
+  text('NP', x + dx, y + dy + 3.5, 10, palette.paper, 'center');
   text('Approximate centers   ·   Square = short route   ·   NP = North Pole', 24, 760, 11);
   text('© OpenStreetMap contributors · ODbL', 554, 760, 9);
   const step = Math.min(22, 653 / per);
@@ -116,7 +117,7 @@ export async function masterMapPdf(s: Season): Promise<ArrayBuffer> {
     text(duration(r.minutes), col + 76, baseline, Math.min(11, step * 0.56));
     pdf
       .setLineWidth(0.55)
-      .setDrawColor('#8895a2')
+      .setDrawColor(palette.mapRule)
       .line((col + 133) * scale, (baseline + 2) * scale, (col + 205) * scale, (baseline + 2) * scale);
   });
   return pdf.output('arraybuffer');

@@ -62,7 +62,7 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  border: 1.4px solid light-dark(#617078, #b5bbc4);
+  border: 1.4px solid var(--tk-dlite-semantic-color-planner-stop-border);
   background: transparent;
   color: inherit;
   cursor: pointer;
@@ -115,16 +115,16 @@
   font-size: 12px;
 }
 .route-split .selected {
-  background: light-dark(#edf4ff, #1f354a);
-  box-shadow: inset 3px 0 #2c60d4;
+  background: var(--tk-dlite-semantic-color-planner-stop-selected);
+  box-shadow: inset 3px 0 var(--tk-dlite-semantic-color-planner-stop-accent);
 }
 .route-split .selected .stop-index {
-  background: #245bcb;
-  color: white;
-  border-color: #245bcb;
+  background: var(--tk-dlite-semantic-color-planner-stop-badge);
+  color: var(--tk-dlite-semantic-color-marker-paper);
+  border-color: var(--tk-dlite-semantic-color-planner-stop-badge);
 }
 .route-split .selected .stop-family strong {
-  color: light-dark(#1448a5, #a5caff);
+  color: var(--tk-dlite-semantic-color-planner-stop-name);
 }
 .route-split .stop {
   padding-block: 8px;
@@ -191,8 +191,8 @@
   gap: 6px;
   position: relative;
   background: var(--tk-dlite-semantic-color-surface-base);
-  border: 1px solid light-dark(#d6d9d9, #626568);
-  box-shadow: 0 1px 2px #18282c0c;
+  border: 1px solid var(--tk-dlite-semantic-color-planner-switch-border);
+  box-shadow: 0 1px 2px var(--tk-dlite-semantic-color-planner-switch-shadow);
   border-radius: 8px;
   padding: 4px 9px;
   font-size: 14px;
@@ -438,7 +438,7 @@
   white-space: nowrap;
 }
 .planner-grid .route-list .compact-route.selected {
-  background: light-dark(#e3efe8, #1c3731);
+  background: var(--tk-dlite-semantic-color-planner-route-selected);
 }
 .route-split .stop:not(.selected) .stop-tools,
 .route-split .stop:not(.selected) .move-stop {
@@ -506,35 +506,19 @@ body:has(.big-map) {
   min-height: 265px;
 }
 .route-map {
-  --marker-paper: #fff;
-  --street-land: #efeee9;
-  --street-road: #fff;
-  --street-park: #bbe7ce;
-  --street-campus: #f6ead4;
-  --street-freeway: #95aac8;
-  --street-edge: #d2dadd;
-  --street-text: #445463;
-  --street-water: #8ed1ee;
-  --route-rim: #232eac;
-  --route-ink: #4957fb;
-  --route-highlight: #ecf3ff;
-  --route-link: #184cba;
-}
-@media (prefers-color-scheme: dark) {
-  .route-map {
-    --street-land: #252a31;
-    --street-road: #424951;
-    --street-park: #203f33;
-    --street-campus: #3a3326;
-    --street-freeway: #647790;
-    --street-edge: #303740;
-    --street-text: #e6edf5;
-    --street-water: #365871;
-    --route-rim: #bcc8ff;
-    --route-ink: #3d55d7;
-    --route-highlight: #253f62;
-    --route-link: #c6ddff;
-  }
+  --marker-paper: var(--tk-dlite-semantic-color-marker-paper);
+  --street-land: var(--tk-dlite-semantic-color-street-land);
+  --street-road: var(--tk-dlite-semantic-color-street-road);
+  --street-park: var(--tk-dlite-semantic-color-street-park);
+  --street-campus: var(--tk-dlite-semantic-color-street-campus);
+  --street-freeway: var(--tk-dlite-semantic-color-street-freeway);
+  --street-edge: var(--tk-dlite-semantic-color-street-edge);
+  --street-text: var(--tk-dlite-semantic-color-street-text);
+  --street-water: var(--tk-dlite-semantic-color-street-water);
+  --route-rim: var(--tk-dlite-semantic-color-route-rim);
+  --route-ink: var(--tk-dlite-semantic-color-route-ink);
+  --route-highlight: var(--tk-dlite-semantic-color-route-highlight);
+  --route-link: var(--tk-dlite-semantic-color-route-link);
 }
 .street-layer {
   position: absolute;
@@ -556,7 +540,7 @@ body:has(.big-map) {
   cursor: pointer;
 }
 .route-marker:hover circle:first-of-type {
-  fill: #4767f644;
+  fill: var(--tk-dlite-semantic-color-marker-hover);
 }
 .route-split .map-fit,
 .route-split .expand-map,
@@ -569,7 +553,7 @@ body:has(.big-map) {
   overflow: hidden;
   color: var(--tk-dlite-semantic-color-text-primary);
   background: var(--tk-dlite-semantic-color-surface-base);
-  box-shadow: 0 1px 6px #17233736;
+  box-shadow: 0 1px 6px var(--tk-dlite-semantic-color-map-control-shadow);
   z-index: 1;
 }
 .route-split .map-fit {

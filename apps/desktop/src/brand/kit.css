@@ -21,8 +21,6 @@
   --kit-control: var(--tk-dlite-semantic-color-surface-base);
   --kit-shade: var(--tk-dlite-semantic-color-surface-overlay);
   --kit-shadow-control: 0 0 0 0.5px color-mix(in srgb, var(--kit-shade) 14%, transparent), 0 1px 1.5px color-mix(in srgb, var(--kit-shade) 10%, transparent);
-  --kit-shadow-floating: 0 0 0 0.5px color-mix(in srgb, var(--kit-shade) 10%, transparent), 0 1px 4px color-mix(in srgb, var(--kit-shade) 7%, transparent);
-  --kit-shadow-sheet: 0 0 0 0.5px color-mix(in srgb, var(--kit-shade) 16%, transparent), 0 18px 50px color-mix(in srgb, var(--kit-shade) 28%, transparent);
 }
 /* In Dark a control is a lighter grey than the window, as in AppKit, and shadows barely show. */
 @media (prefers-color-scheme: dark) {
@@ -69,7 +67,7 @@
   padding: var(--tk-dlite-semantic-spacing-400) var(--tk-dlite-semantic-spacing-200) var(--tk-dlite-semantic-spacing-300);
   border-radius: var(--tk-dlite-semantic-border-radius-lg);
   background: var(--kit-sidebar);
-  box-shadow: var(--kit-shadow-floating);
+  box-shadow: var(--tk-dlite-semantic-elevation-floating);
   overflow-y: auto;
 }
 .sidebar-season { display: flex; align-items: center; gap: var(--tk-dlite-semantic-spacing-200); padding: 0 var(--tk-dlite-semantic-spacing-200) var(--tk-dlite-semantic-spacing-400); }
@@ -154,7 +152,7 @@
   padding: var(--tk-dlite-semantic-spacing-800);
   border-radius: var(--tk-dlite-semantic-border-radius-lg);
   background: var(--tk-dlite-semantic-color-surface-base);
-  box-shadow: var(--kit-shadow-floating);
+  box-shadow: var(--tk-dlite-semantic-elevation-floating);
 }
 .setup h2 { margin-bottom: var(--tk-dlite-semantic-spacing-200); font-size: var(--tk-dlite-semantic-typography-size-700); }
 .setup > div > p { margin-bottom: var(--tk-dlite-semantic-spacing-500); color: var(--tk-dlite-semantic-color-text-tertiary); }
@@ -213,27 +211,8 @@
 }
 
 /* ── 3. The Mac skin ──────────────────────────────────────────────────────────────────────────────────────────── */
-/* 1rem is 13px, the macOS body size, so every rem token (type, space, widths) takes the Mac's density at once.
-   Sizes in pixels (corners, targets) are set here. Targets stay at least 24px (WCAG 2.5.8). */
+/* dLite supplies the Mac root, typography, control sizes, focus and elevations. */
 html.mac {
-  font-size: 81.25%;
-  --kit-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
-  --tk-dlite-semantic-typography-font-body: var(--kit-font);
-  --tk-dlite-semantic-typography-font-heading: var(--kit-font);
-  --tk-dlite-semantic-typography-letter-spacing-tight: 0;
-  --tk-dlite-semantic-typography-letter-spacing-wide: 0;
-  --tk-dlite-semantic-typography-letter-spacing-wider: 0;
-  --tk-dlite-semantic-sizing-target-comfortable: 28px;
-  --tk-dlite-semantic-border-radius-sm: 4px;
-  --tk-dlite-semantic-border-radius-md: 7px;
-  --tk-dlite-semantic-border-radius-lg: 12px;
-  --tk-dlite-semantic-border-radius-xl: 18px;
-  /* The window is the content colour, not paper; the sidebar and controls take the greys. */
-  --tk-dlite-semantic-color-background: var(--tk-dlite-semantic-color-surface-base);
-  /* macOS draws focus in the accent colour. Forest holds 3:1 on the window in Light and Dark. */
-  --tk-dlite-semantic-color-focus-ring: var(--tk-dlite-semantic-color-action-primary);
-  --tk-dlite-semantic-elevation-low: var(--kit-shadow-floating);
-  --tk-dlite-semantic-elevation-high: var(--kit-shadow-sheet);
   --inset-panel: var(--tk-dlite-semantic-spacing-400);
   --gap-panels: var(--tk-dlite-semantic-spacing-400);
 }
@@ -301,7 +280,7 @@ html.mac :focus-visible { outline-offset: 1px; }
 
 /* Sheets drop from the top of the window, as a macOS sheet does, with a title in the body size. */
 .mac .overlay { align-items: flex-start; padding-top: var(--tk-dlite-semantic-spacing-300); background: color-mix(in srgb, var(--kit-shade) 12%, transparent); }
-.mac .modal { width: min(100%, 34rem); --modal-pad: var(--tk-dlite-semantic-spacing-500); box-shadow: var(--kit-shadow-sheet); background: color-mix(in srgb, var(--tk-dlite-semantic-color-foreground) 1.5%, var(--tk-dlite-semantic-color-surface-base)); }
+.mac .modal { width: min(100%, 34rem); --modal-pad: var(--tk-dlite-semantic-spacing-500); box-shadow: var(--tk-dlite-semantic-elevation-high); background: color-mix(in srgb, var(--tk-dlite-semantic-color-foreground) 1.5%, var(--tk-dlite-semantic-color-surface-base)); }
 .mac .modal.wide { width: min(100%, 56rem); }
 .mac .modal-head { margin-bottom: var(--tk-dlite-semantic-spacing-200); }
 /* A Mac sheet with Cancel has no close box; Esc and Cancel close it. Sheets without buttons keep theirs. */
@@ -315,5 +294,5 @@ html.mac :focus-visible { outline-offset: 1px; }
 .mac .badge { padding: 1px var(--tk-dlite-semantic-spacing-200); font-size: var(--tk-dlite-semantic-typography-size-300); font-weight: var(--tk-dlite-primitive-fontWeight-medium); }
 
 /* A notice floats like a HUD at the bottom of the work. */
-.mac .toast { left: calc(var(--kit-sidebar-width) + var(--tk-dlite-semantic-spacing-500)); border-radius: var(--tk-dlite-semantic-border-radius-lg); box-shadow: var(--kit-shadow-sheet); font-size: 1rem; }
+.mac .toast { left: calc(var(--kit-sidebar-width) + var(--tk-dlite-semantic-spacing-500)); border-radius: var(--tk-dlite-semantic-border-radius-lg); box-shadow: var(--tk-dlite-semantic-elevation-high); font-size: 1rem; }
 .mac .error-banner, .mac .inline-warning, .mac .info-banner, .mac .update-offer { border-radius: var(--tk-dlite-semantic-border-radius-md); font-size: 1rem; }

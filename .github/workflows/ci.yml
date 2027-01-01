@@ -32,9 +32,9 @@ jobs:
       - run: npm test
       # The committed brand tokens must be exactly what the pinned dLite package supplies (apps/desktop/src/brand/TOKENS.md).
       # macOS only: a Windows checkout may convert line endings in the committed copies.
-      - name: Brand tokens match dLite
+      - name: Check app and website for dLite drift and hardcoded colors
         if: runner.os == 'macOS'
-        run: npm run tokens && git diff --exit-code -- apps/desktop/src/brand/generated
+        run: npm run tokens:check
       - run: cargo test --workspace
       - run: npm run build
   e2e:

@@ -2,6 +2,14 @@
 
 This folder is the GitHub Pages site for `hopetambala/operation-santa`, live at https://hopetambala.github.io/operation-santa/ since 2026-11-05 (Hope's go). Every push to `main` that changes `site/` republishes it. This file and `FEATURE-INVENTORY.md` are excluded from the site build.
 
+## Brand and typography
+
+Use the [shared dLite package](../apps/desktop/src/brand/TOKENS.md) for brand changes. From the repository root run `npm ci`, `npm run tokens` and `npm run tokens:check`. Commit the generated assets with the app changes. Pages checks them before building the sample season.
+
+- The guide theme maps Just the Docs variables to dLite roles in `_sass/color_schemes/opsanta.scss`. The generator supplies Sass values in `_sass/_santa.scss` so the theme can compute color variations.
+- The volunteer homepage loads `assets/home/brand.css` before `home.css`. The generated file includes the light roles used by the homepage and the local font face.
+- Use `site.data.santa` in the brand reference. Its swatches, hex labels and typeface names come from the generated `_data/santa.json`. The guide keeps its larger reading size and the homepage keeps its responsive headings.
+
 ## What's here
 
 ```text

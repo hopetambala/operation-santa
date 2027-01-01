@@ -1,0 +1,18 @@
+/* Generated macOS overrides. Load after the mode variables. */
+html.mac {
+  font-size: 81.25%;
+  --tk-dlite-semantic-typography-font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --tk-dlite-semantic-typography-font-heading: var(--tk-dlite-semantic-typography-font-body);
+  --tk-dlite-semantic-typography-letter-spacing-tight: 0;
+  --tk-dlite-semantic-typography-letter-spacing-wide: 0;
+  --tk-dlite-semantic-typography-letter-spacing-wider: 0;
+  --tk-dlite-semantic-sizing-target-comfortable: 28px;
+  --tk-dlite-semantic-border-radius-sm: 4px;
+  --tk-dlite-semantic-border-radius-md: 7px;
+  --tk-dlite-semantic-border-radius-lg: 12px;
+  --tk-dlite-semantic-border-radius-xl: 18px;
+  --tk-dlite-semantic-color-background: var(--tk-dlite-semantic-color-surface-base);
+  --tk-dlite-semantic-color-focus-ring: var(--tk-dlite-semantic-color-action-primary);
+  --tk-dlite-semantic-elevation-low: var(--tk-dlite-semantic-elevation-floating);
+  --tk-dlite-semantic-elevation-high: 0 0 0 0.5px color-mix(in srgb, var(--tk-dlite-semantic-color-surface-overlay) 16%, transparent), 0 18px 50px color-mix(in srgb, var(--tk-dlite-semantic-color-surface-overlay) 28%, transparent);
+}

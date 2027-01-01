@@ -1,3 +1,4 @@
+import palette from './brand/generated/print-colors.json';
 import type {Season,Attachment,Family} from './model';
 import {native,fetchAttachment,airtableGet,assetPut,fromB64} from './native';
 // §11.3: download every upload right after import (links expire within hours) and convert once to print-ready JPEGs.
@@ -20,7 +21,7 @@ async function decode(blob:Blob):Promise<CanvasImageSource&{width:number;height:
  try{const dim=imageSize(new Uint8Array(await blob.slice(0,262144).arrayBuffer()));if(dim&&Math.max(dim.w,dim.h)>MAX_EDGE){if(dim.w>=dim.h)opts.resizeWidth=MAX_EDGE;else opts.resizeHeight=MAX_EDGE;}return await createImageBitmap(blob,opts);}
  catch{const url=URL.createObjectURL(blob);try{const img=new Image();img.src=url;await img.decode();return img}finally{setTimeout(()=>URL.revokeObjectURL(url),1000)}}}
 async function canvasJpeg(c:HTMLCanvasElement):Promise<Uint8Array<ArrayBuffer>>{const b=await new Promise<Blob|null>(r=>c.toBlob(r,'image/jpeg',.85));if(!b)throw Error('Could not encode the image.');return new Uint8Array(await b.arrayBuffer());}
-export async function imageToJpeg(blob:Blob){const img=await decode(blob);const scale=Math.min(1,MAX_EDGE/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));const ctx=c.getContext('2d')!;ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);return canvasJpeg(c);}
+export async function imageToJpeg(blob:Blob){const img=await decode(blob);const scale=Math.min(1,MAX_EDGE/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));const ctx=c.getContext('2d')!;ctx.fillStyle=palette.paper;ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);return canvasJpeg(c);}
 // Store each page as it is rendered. A multi-page letter must never silently lose its last pages.
 async function pdfToJpegs(bytes:Uint8Array<ArrayBuffer>,put:typeof assetPut){
  const pdfjs=await import('pdfjs-dist');

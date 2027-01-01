@@ -2,14 +2,8 @@
 /* The app follows macOS: dark when the Mac is in Dark Mode (Hope, 2026-12-03). Printing always uses the light colors. */
 @import "./generated/variables.dark.css" screen and (prefers-color-scheme: dark);
 
+@import "./generated/macos.css";
+@import "./generated/font.css";
+
 :root { color-scheme: light dark; }
 @media print { :root { color-scheme: light; } }
-
-/* The variable font's design axis is 200–800. Weights in the UI use the dLite weight tokens, not this range. */
-@font-face {
-  font-family: "Plus Jakarta Sans";
-  src: url("/fonts/PlusJakartaSans.ttf") format("truetype");
-  font-weight: 200 800;
-  font-style: normal;
-  font-display: swap;
-}

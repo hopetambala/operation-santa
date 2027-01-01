@@ -37,7 +37,7 @@ The mark is a green tile with a gold four-point star, the North Star, for the No
 - **One color** is for single-ink printing, in forest green: [opsanta-mark-mono.svg]({{ '/assets/images/opsanta-mark-mono.svg' | relative_url }}).
 - **The app icon** has the margin each platform expects: [opsanta-app-icon.svg]({{ '/assets/images/opsanta-app-icon.svg' | relative_url }}).
 
-**The name is set in type, not drawn.** Put the mark first, then "Operation Santa" in Plus Jakarta Sans, extra bold, in ink. Under it, put "Pasadena Jaycees" smaller, in muted grey:
+**The name is set in type, not drawn.** Put the mark first, then "Operation Santa" in {{ site.data.santa.body }}, extra bold, in ink. Under it, put "Pasadena Jaycees" smaller, in muted grey:
 
 <div class="lockup-sample">
   <img src="{{ '/assets/images/opsanta-mark.svg' | relative_url }}" alt="" width="40" height="40">
@@ -51,17 +51,17 @@ The mark is a green tile with a gold four-point star, the North Star, for the No
 
 ## Color has a job
 
-Every color means one thing. Color never carries meaning on its own: every badge has a word, and every route color has its route number.
+These swatches show the [dLite](https://hopetambala.github.io/style-dictionary-dlite/catalog.html) light palette. Pair each badge with a word and each route color with its route number.
 
 | Job | Colors | Rule |
 |---|---|---|
-| Ground | <span class="swatch" style="background:#f7f6f2"></span>Paper `#f7f6f2`<br><span class="swatch" style="background:#ffffff"></span>Surface `#ffffff`<br><span class="swatch" style="background:#f4f1ea"></span>Sunken `#f4f1ea` | Paper goes behind the page, surface for panels and inputs, and sunken for hover and neutral badges. |
-| Text | <span class="swatch" style="background:#1c1917"></span>Ink `#1c1917`<br><span class="swatch" style="background:#2b2a27"></span>Text `#2b2a27`<br><span class="swatch" style="background:#5f5c55"></span>Muted `#5f5c55` | Ink for names and headings, text for body, muted for secondary lines. Never lighter than muted. |
-| Go | <span class="swatch" style="background:#1f4d38"></span>Forest `#1f4d38`<br><span class="swatch" style="background:#2c6a4f"></span>Forest light `#2c6a4f`<br><span class="swatch" style="background:#e7f0ea"></span>Forest fill `#e7f0ea` | One forest button per screen, the main action. Forest light is for links and "ready". The fill is for calm backgrounds. |
-| Blocks work | <span class="swatch" style="background:#b4232c"></span>Crimson `#b4232c`<br><span class="swatch" style="background:#8b1c22"></span>Crimson dark `#8b1c22`<br><span class="swatch" style="background:#fbe9ea"></span>Crimson fill `#fbe9ea` | Only for things that stop work, such as errors and the purge, and counts of them. Never for decoration. |
-| Needs a look | <span class="swatch" style="background:#7a5d1d"></span>Gold dark `#7a5d1d`<br><span class="swatch" style="background:#f8f0dc"></span>Gold fill `#f8f0dc` | Warnings that don't block, such as proposed flags or a "doesn't fit" note. |
-| Focus | <span class="swatch" style="background:#9a7a2e"></span>Gold `#9a7a2e` | A 3px ring around whatever the keyboard is on. |
-| Decoration | <span class="swatch" style="background:#c4a15a"></span>Star gold `#c4a15a` | The North Star in the logo and empty-screen pictures. Never text. |
+| Ground | <span class="swatch" style="background:{{ site.data.santa.colors.background }}"></span>Paper `{{ site.data.santa.colors.background }}`<br><span class="swatch" style="background:{{ site.data.santa.colors.surface-base }}"></span>Surface `{{ site.data.santa.colors.surface-base }}`<br><span class="swatch" style="background:{{ site.data.santa.colors.surface-sunken }}"></span>Sunken `{{ site.data.santa.colors.surface-sunken }}` | Paper goes behind the page, surface for panels and inputs, and sunken for hover and neutral badges. |
+| Text | <span class="swatch" style="background:{{ site.data.santa.colors.text-primary }}"></span>Ink `{{ site.data.santa.colors.text-primary }}`<br><span class="swatch" style="background:{{ site.data.santa.colors.text-secondary }}"></span>Text `{{ site.data.santa.colors.text-secondary }}`<br><span class="swatch" style="background:{{ site.data.santa.colors.text-tertiary }}"></span>Muted `{{ site.data.santa.colors.text-tertiary }}` | Ink for names and headings, text for body, muted for secondary lines. Never lighter than muted. |
+| Go | <span class="swatch" style="background:{{ site.data.santa.colors.action-primary }}"></span>Forest `{{ site.data.santa.colors.action-primary }}`<br><span class="swatch" style="background:{{ site.data.santa.colors.text-link }}"></span>Forest light `{{ site.data.santa.colors.text-link }}`<br><span class="swatch" style="background:{{ site.data.santa.colors.feedback-success-bg }}"></span>Forest fill `{{ site.data.santa.colors.feedback-success-bg }}` | One forest button per screen, the main action. Forest light is for links and "ready". The fill is for calm backgrounds. |
+| Blocks work | <span class="swatch" style="background:{{ site.data.santa.colors.site-red }}"></span>Crimson `{{ site.data.santa.colors.site-red }}`<br><span class="swatch" style="background:{{ site.data.santa.colors.feedback-danger }}"></span>Crimson dark `{{ site.data.santa.colors.feedback-danger }}`<br><span class="swatch" style="background:{{ site.data.santa.colors.feedback-danger-bg }}"></span>Crimson fill `{{ site.data.santa.colors.feedback-danger-bg }}` | Only for things that stop work, such as errors and the purge, and counts of them. Never for decoration. |
+| Needs a look | <span class="swatch" style="background:{{ site.data.santa.colors.feedback-warning }}"></span>Gold dark `{{ site.data.santa.colors.feedback-warning }}`<br><span class="swatch" style="background:{{ site.data.santa.colors.feedback-warning-bg }}"></span>Gold fill `{{ site.data.santa.colors.feedback-warning-bg }}` | Warnings that don't block, such as proposed flags or a "doesn't fit" note. |
+| Focus | <span class="swatch" style="background:{{ site.data.santa.colors.focus-ring }}"></span>Gold `{{ site.data.santa.colors.focus-ring }}` | The keyboard focus ring is gold by default. The Mac app uses its primary action color. |
+| Decoration | <span class="swatch" style="background:{{ site.data.santa.colors.brand }}"></span>Star gold `{{ site.data.santa.colors.brand }}` | The North Star in the logo and empty-screen pictures. Never text. |
 
 ### Route colors
 
@@ -69,26 +69,25 @@ Mail merge uses route colors. The planner shows the selected route in blue, with
 
 | Route | Color | Route | Color |
 |---|---|---|---|
-| 1 | <span class="swatch" style="background:#1f6b5c"></span>`#1f6b5c` | 6 | <span class="swatch" style="background:#24697a"></span>`#24697a` |
-| 2 | <span class="swatch" style="background:#a64f1d"></span>`#a64f1d` | 7 | <span class="swatch" style="background:#6a4a99"></span>`#6a4a99` |
-| 3 | <span class="swatch" style="background:#3a5aa0"></span>`#3a5aa0` | 8 | <span class="swatch" style="background:#a23a33"></span>`#a23a33` |
-| 4 | <span class="swatch" style="background:#8f3f6e"></span>`#8f3f6e` | 9 | <span class="swatch" style="background:#4a6b25"></span>`#4a6b25` |
-| 5 | <span class="swatch" style="background:#6b6118"></span>`#6b6118` | 10 | <span class="swatch" style="background:#4d5a66"></span>`#4d5a66` |
+| 1 | <span class="swatch" style="background:{{ site.data.santa.colors.route-1 }}"></span>`{{ site.data.santa.colors.route-1 }}` | 6 | <span class="swatch" style="background:{{ site.data.santa.colors.route-6 }}"></span>`{{ site.data.santa.colors.route-6 }}` |
+| 2 | <span class="swatch" style="background:{{ site.data.santa.colors.route-2 }}"></span>`{{ site.data.santa.colors.route-2 }}` | 7 | <span class="swatch" style="background:{{ site.data.santa.colors.route-7 }}"></span>`{{ site.data.santa.colors.route-7 }}` |
+| 3 | <span class="swatch" style="background:{{ site.data.santa.colors.route-3 }}"></span>`{{ site.data.santa.colors.route-3 }}` | 8 | <span class="swatch" style="background:{{ site.data.santa.colors.route-8 }}"></span>`{{ site.data.santa.colors.route-8 }}` |
+| 4 | <span class="swatch" style="background:{{ site.data.santa.colors.route-4 }}"></span>`{{ site.data.santa.colors.route-4 }}` | 9 | <span class="swatch" style="background:{{ site.data.santa.colors.route-9 }}"></span>`{{ site.data.santa.colors.route-9 }}` |
+| 5 | <span class="swatch" style="background:{{ site.data.santa.colors.route-5 }}"></span>`{{ site.data.santa.colors.route-5 }}` | 10 | <span class="swatch" style="background:{{ site.data.santa.colors.route-10 }}"></span>`{{ site.data.santa.colors.route-10 }}` |
 
 Routes after 10 reuse the colors in order. The color helps; the number decides.
 
 ## Easy to read
 
 - Text is at least 4.5 times darker or lighter than what's behind it, and control borders and the focus ring at least 3 times. That's the WCAG AA standard.
-- **Nothing is smaller than 13px.** Body text is 16px and secondary lines are 14px.
-- Every button, box and menu is at least 44px tall, so it's easy to hit.
+- Use 16px body text and 44px touch targets as a starting point. The Mac app uses the system font and smaller native controls.
 - Steps and tabs always show their names. An icon may stand alone only for close (×), the up and down arrows, and pin.
 
 ## Type
 
-**Plus Jakarta Sans** is used for everything, from 34px page titles down to 13px labels. Small labels are uppercase and letter-spaced. Big numbers such as times and counts use figures that line up. The font is free under the SIL Open Font License, and these guides serve their own copy of it.
+The guides and Windows app use **{{ site.data.santa.body }}**. The guides serve a local copy under the SIL Open Font License. On macOS the app uses the system font. Printed packets use bundled fonts for consistent rendering.
 
-A child's own Letter to Santa is set in **Georgia** on warm paper, so it reads as the child's words rather than the app's voice.
+A child's letter preview uses **{{ site.data.santa.letter }}** on warm paper.
 
 ## Space, shape and depth
 
@@ -116,6 +115,6 @@ A child's own Letter to Santa is set in **Georgia** on warm paper, so it reads a
 
 ## Appearance and printing
 
-The app follows the Mac’s Light or Dark setting. Maps, letter previews, and printouts stay light.
+The app and the street map follow the system’s light or dark appearance. Letter previews and printed maps stay light.
 
 Route colors appear on the packet’s cover map. Route sheets, letters, and labels use their own print layout.

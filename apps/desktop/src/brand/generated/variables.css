@@ -302,6 +302,115 @@
   --tk-dlite-semantic-color-route-8: #a23a33; /** Route 8 swatch. White route numbers sit on it at 4.5:1. The number, not the color, identifies the route. */
   --tk-dlite-semantic-color-route-9: #4a6b25; /** Route 9 swatch. White route numbers sit on it at 4.5:1. The number, not the color, identifies the route. */
   --tk-dlite-semantic-color-route-10: #4d5a66; /** Route 10 swatch. White route numbers sit on it at 4.5:1. The number, not the color, identifies the route. */
+  --tk-dlite-semantic-color-marker-paper: #ffffff; /** White marker face and outline in either appearance. */
+  --tk-dlite-semantic-color-marker-ink: #172133;
+  --tk-dlite-semantic-color-marker-selected: #cf342b;
+  --tk-dlite-semantic-color-marker-hover: #4767f644;
+  --tk-dlite-semantic-color-street-land: #efeee9; /** Street map background. Use the light street palette for printed routes. */
+  --tk-dlite-semantic-color-street-road: #ffffff;
+  --tk-dlite-semantic-color-street-park: #bbe7ce;
+  --tk-dlite-semantic-color-street-campus: #f6ead4;
+  --tk-dlite-semantic-color-street-freeway: #95aac8;
+  --tk-dlite-semantic-color-street-edge: #d2dadd;
+  --tk-dlite-semantic-color-street-text: #445463;
+  --tk-dlite-semantic-color-street-water: #8ed1ee;
+  --tk-dlite-semantic-color-route-rim: #232eac;
+  --tk-dlite-semantic-color-route-ink: #4957fb;
+  --tk-dlite-semantic-color-route-highlight: #ecf3ff;
+  --tk-dlite-semantic-color-route-link: #184cba;
+  --tk-dlite-semantic-color-route-callout: #173ed1;
+  --tk-dlite-semantic-color-map-control-shadow: #17233736;
+  --tk-dlite-semantic-color-planner-stop-border: #617078;
+  --tk-dlite-semantic-color-planner-stop-selected: #edf4ff;
+  --tk-dlite-semantic-color-planner-stop-accent: #2c60d4;
+  --tk-dlite-semantic-color-planner-stop-badge: #245bcb;
+  --tk-dlite-semantic-color-planner-stop-name: #1448a5;
+  --tk-dlite-semantic-color-planner-switch-border: #d6d9d9;
+  --tk-dlite-semantic-color-planner-switch-shadow: #18282c0c;
+  --tk-dlite-semantic-color-planner-route-selected: #e3efe8;
+  --tk-dlite-semantic-color-assignment-standard: #204a87; /** Standard route marker on the assignment screen and master map PDF. */
+  --tk-dlite-semantic-color-assignment-short: #8f4310;
+  --tk-dlite-semantic-color-assignment-special: #67389b;
+  --tk-dlite-semantic-color-assignment-north-pole: #93293f; /** North Pole star on screen and in print. */
+  --tk-dlite-semantic-color-assignment-count: #124736;
+  --tk-dlite-semantic-color-assignment-focus: #151b39;
+  --tk-dlite-semantic-color-assignment-line: #1548b5;
+  --tk-dlite-semantic-color-assignment-fill: #69958040;
+  --tk-dlite-semantic-color-assignment-shadow: #00000055;
+  --tk-dlite-semantic-color-print-paper: #ffffff; /** White paper for documents and image exports in either appearance. */
+  --tk-dlite-semantic-color-print-black: #000000;
+  --tk-dlite-semantic-color-print-green: #214c3e; /** Document headings, route banners and packet map labels. */
+  --tk-dlite-semantic-color-print-table-fill: #e9eee6;
+  --tk-dlite-semantic-color-print-table-rule: #ccd3c8;
+  --tk-dlite-semantic-color-print-ink: #111111;
+  --tk-dlite-semantic-color-print-body: #333333;
+  --tk-dlite-semantic-color-print-note: #555555;
+  --tk-dlite-semantic-color-print-footer: #666666;
+  --tk-dlite-semantic-color-print-continued: #666677;
+  --tk-dlite-semantic-color-print-guide: #999999;
+  --tk-dlite-semantic-color-print-map-ink: #172e48;
+  --tk-dlite-semantic-color-print-map-caption: #455d72;
+  --tk-dlite-semantic-color-print-map-line: #576471;
+  --tk-dlite-semantic-color-print-map-rule: #8895a2;
+  --tk-dlite-semantic-color-print-packet-paper: #faf9f6;
+  --tk-dlite-semantic-color-print-packet-street: #b5bab8;
+  --tk-dlite-semantic-color-print-packet-ink: #303835;
+  --tk-dlite-semantic-color-print-sort-ink: #161c19;
+  --tk-dlite-semantic-color-print-sort-rule: #b9c8bd;
+  --tk-dlite-semantic-color-print-sort-red: #b72539;
+  --tk-dlite-semantic-color-print-sort-green: #095749;
+  --tk-dlite-semantic-color-print-sort-checkbox: #34493e;
+  --tk-dlite-semantic-color-print-sort-note: #424c46;
+  --tk-dlite-semantic-color-print-sort-header: #e8ede5;
+  --tk-dlite-semantic-color-print-sort-line: #455d55;
+  --tk-dlite-semantic-color-print-distribution-ink: #182d25;
+  --tk-dlite-semantic-color-print-distribution-band: #e1ede6;
+  --tk-dlite-semantic-color-print-distribution-checkbox: #365346;
+  --tk-dlite-semantic-color-print-distribution-rule: #d4dfd9;
+  --tk-dlite-semantic-color-dev-icon-tile: #3a4049;
+  --tk-dlite-semantic-color-dev-icon-hazard: #f2c230; /** Yellow half of the development app icon safety stripe. */
+  --tk-dlite-semantic-color-dev-icon-stripe: #1b1d21;
+  --tk-dlite-semantic-color-dev-icon-trail: #f4f1ea;
+  --tk-dlite-semantic-color-dev-icon-star: #c4a15a;
+  --tk-dlite-semantic-color-site-red: #b4232c; /** Documentation palette for the first two red steps. */
+  --tk-dlite-semantic-color-site-walkthrough-border: #d6d1c4;
+  --tk-dlite-semantic-color-site-table-border: #e4e1d9;
+  --tk-dlite-semantic-color-site-ink: #1f201f;
+  --tk-dlite-semantic-color-site-gray: #616461;
+  --tk-dlite-semantic-color-site-line: #e5e6e3;
+  --tk-dlite-semantic-color-site-soft: #f6f7f5;
+  --tk-dlite-semantic-color-site-disclosure: #777777;
+  --tk-dlite-semantic-color-site-menu-shadow: #102c1814;
+  --tk-dlite-semantic-color-site-key-border: #dedfdc;
+  --tk-dlite-semantic-color-site-download-border: #dde0dc;
+  --tk-dlite-semantic-color-site-download-shadow: #2425240a;
+  --tk-dlite-semantic-color-site-download-hover: #adb4ae;
+  --tk-dlite-semantic-color-site-edition-border: #dce6dd;
+  --tk-dlite-semantic-color-site-edition: #f6f9f6;
+  --tk-dlite-semantic-color-site-star-shadow: #63432415;
+  --tk-dlite-semantic-color-site-action-border: #dddfdf;
+  --tk-dlite-semantic-color-site-action-highlight: #ffffff33;
+  --tk-dlite-semantic-color-site-action-shadow: #2425240d;
+  --tk-dlite-semantic-color-site-primary-border: #173c2b;
+  --tk-dlite-semantic-color-site-primary-hover: #153727;
+  --tk-dlite-semantic-color-site-backdrop: #0f1813aa;
+  --tk-dlite-semantic-color-site-video: #111111;
+  --tk-dlite-semantic-color-site-panorama: #bddfce;
+  --tk-dlite-semantic-color-site-window-border: #18241c24;
+  --tk-dlite-semantic-color-site-window-shadow: #12342a20;
+  --tk-dlite-semantic-color-site-window-shadow-near: #13231d0d;
+  --tk-dlite-semantic-color-site-chapter-hover: #acbeb3;
+  --tk-dlite-semantic-color-site-cursor: #191a19; /** Pointer in the interactive website walkthrough. */
+  --tk-dlite-semantic-color-site-cursor-shadow: #13251a66;
+  --tk-dlite-semantic-color-site-click: #20644130;
+  --tk-dlite-semantic-color-site-practice-hover: #f4f5f3;
+  --tk-dlite-semantic-color-site-practice-selected: #e5efe8;
+  --tk-dlite-semantic-color-site-tool-border: #bdc4be;
+  --tk-dlite-semantic-color-site-sample-list: #f8f8f6;
+  --tk-dlite-semantic-color-site-sheet: #faf8f2;
+  --tk-dlite-semantic-color-site-sheet-rule: #dadbd5;
+  --tk-dlite-semantic-color-site-tool-shadow: #142c1e26;
+  --tk-dlite-semantic-color-site-compare: #eff6f0;
   --tk-dlite-semantic-color-text-on-feedback: #ffffff;
   --tk-dlite-semantic-focus-ring-width: 3px; /** The product brand guide specifies a 3px ring, one step thicker than the shared 2px default, so gold focus stays obvious on warm paper for volunteers. */
   --tk-dlite-semantic-focus-ring-offset: 2px;
@@ -437,4 +546,5 @@
   --tk-dlite-semantic-elevation-low: 0 1px 2px #1c19170f, 0 4px 16px #1c19170f; /** Brand book shadow-card: ink at 6%, two layers, on panels and the step bar. */
   --tk-dlite-semantic-elevation-medium: 0px 4px 8px -2px #00000026;
   --tk-dlite-semantic-elevation-high: 0 18px 50px #1c19172e; /** Brand book shadow-overlay: ink at 18%, on dialogs and toasts. */
+  --tk-dlite-semantic-elevation-floating: 0 0 0 0.5px rgba(0, 0, 0, 0.10), 0 1px 4px rgba(0, 0, 0, 0.07); /** Hairline and soft shadow on floating desktop controls in both window styles. */
 }

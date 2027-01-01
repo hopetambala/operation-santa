@@ -1,8 +1,9 @@
+import palette from './brand/generated/print-colors.json';
 import {PARENT_NOTES,pdfText} from './merge';
 import {Doc,W,M,CW,BOTTOM,GREEN} from './print-document';
 import {qaColumns,sortingCategories,type packingList,type qaRoster} from './sorting';
 
-const ink='#161c19',rule='#b9c8bd';
+const ink=palette.sortInk,rule=palette.sortRule;
 const right=W-M;
 export const packingAgeX=148;
 type List=ReturnType<typeof packingList>;
@@ -12,17 +13,17 @@ function write(doc:Doc,x:number,y:number,text:string,size:number,bold=false,colo
   const pdf=doc.pdf;
   pdf.setFontSize(size).setTextColor(color).setDrawColor(color).setLineWidth(size/37);
   pdf.text(pdfText(text),x,y,{align,renderingMode:bold?'fillThenStroke':'fill'});
-  pdf.setDrawColor('#000').setTextColor('#000');
+  pdf.setDrawColor(palette.black).setTextColor(palette.black);
 }
 function line(doc:Doc,y:number,x=M,width=CW,color=rule){
-  doc.pdf.setDrawColor(color).setLineWidth(.65).line(x,y,x+width,y).setDrawColor('#000');
+  doc.pdf.setDrawColor(color).setLineWidth(.65).line(x,y,x+width,y).setDrawColor(palette.black);
 }
 
 // A shared reference sheet, independent of the season, batch and family packet footer.
 export function printToyCategories(doc:Doc){
   doc.newPage();
   const {pdf}=doc;
-  const red='#b72539',green='#095749',margin=48,top=118,rowHeight=(748-top)/sortingCategories.length;
+  const red=palette.sortRed,green=palette.sortGreen,margin=48,top=118,rowHeight=(748-top)/sortingCategories.length;
   pdf.setProperties({title:'Toy categories | Operation Santa'});
   write(doc,margin,50,'OPERATION SANTA',11,true,red);
   write(doc,margin-2,97,'Toy categories',38,true,green);
@@ -44,10 +45,10 @@ export function printToyCategories(doc:Doc){
   return pdf.output('arraybuffer');
 }
 function box(doc:Doc,x:number,y:number){
-  doc.pdf.setDrawColor('#34493e').setLineWidth(.85).rect(x,y,12,12).setDrawColor('#000');
+  doc.pdf.setDrawColor(palette.sortCheckbox).setLineWidth(.85).rect(x,y,12,12).setDrawColor(palette.black);
 }
 function columns(doc:Doc,labels:string[],xs:number[]){
-  doc.pdf.setFillColor('#e9eee6').rect(M,doc.y,CW,21,'F');
+  doc.pdf.setFillColor(palette.tableFill).rect(M,doc.y,CW,21,'F');
   labels.forEach((label,i)=>write(doc,xs[i],doc.y+14,label,10,true,GREEN));
   doc.y+=21;
 }
@@ -99,7 +100,7 @@ function letterLines(doc:Doc,text:string,size=11){
 function step(doc:Doc,n:number,title:string){
   const y=doc.y+12;
   doc.pdf.setFillColor(GREEN).circle(M+9,y-5,9,'F');
-  write(doc,M+9,y-1,String(n),11,true,'#fff','center');
+  write(doc,M+9,y-1,String(n),11,true,palette.paper,'center');
   write(doc,M+26,y,title,15,true,GREEN);
   doc.y=y+8;
 }
@@ -165,7 +166,7 @@ export async function printWishList(doc:Doc,list:List,title:string,pickup:boolea
       for(const [index,line] of nameLines.entries()){
         space(18);
         write(doc,M,doc.y+12,line,12,true,GREEN);
-        if(index===0)write(doc,right,doc.y+12,letter.label,10,false,'#424c46','right');
+        if(index===0)write(doc,right,doc.y+12,letter.label,10,false,palette.sortNote,'right');
         doc.y+=18;
       }
       while(offset<lines.length&&doc.y+lead<=BOTTOM){
@@ -246,7 +247,7 @@ export async function printWishList(doc:Doc,list:List,title:string,pickup:boolea
   }
   for(const ln of questions){
     space(15);
-    write(doc,M,doc.y+10,ln,10,false,'#424c46');
+    write(doc,M,doc.y+10,ln,10,false,palette.sortNote);
     doc.y+=15;
   }
   if(!controlList){
@@ -275,7 +276,7 @@ export function printQA(doc:Doc,{sections,rows}:ReturnType<typeof qaRoster>){
   page('QA Team Checklist');
   doc.y=121;
   for(const {title,items} of sections){
-    pdf.setFillColor('#e8ede5').rect(margin,doc.y,width,34,'F');
+    pdf.setFillColor(palette.sortHeader).rect(margin,doc.y,width,34,'F');
     write(doc,margin+13,doc.y+23,title,16,true,GREEN);
     doc.y+=60;
     for(const item of items){
@@ -307,7 +308,7 @@ export function printQA(doc:Doc,{sections,rows}:ReturnType<typeof qaRoster>){
     page('Master List for QA Info');
     write(doc,margin,122,`Families ${first+1}–${end} of ${rows.length}`,11,true,GREEN);
     write(doc,W-margin,122,'Sorted by Entry ID',10.5,false,GREEN,'right');
-    pdf.setFillColor('#e8ede5').rect(margin,133,width,26,'F');
+    pdf.setFillColor(palette.sortHeader).rect(margin,133,width,26,'F');
     qaColumns.forEach((label,i)=>write(doc,xs[i],150,label.toUpperCase(),10,true,GREEN,i<2?'left':'center'));
     doc.y=top;
     for(const {cells,height} of measured.slice(first,end)){
@@ -315,7 +316,7 @@ export function printQA(doc:Doc,{sections,rows}:ReturnType<typeof qaRoster>){
       cells.forEach((cell,i)=>cell.forEach((ln,j)=>{
         write(doc,xs[i],mid+4+(j-(cell.length-1)/2)*15,ln,12,i===0,i===0?GREEN:ink,i<2?'left':'center');
       }));
-      line(doc,mid+6,xs[4]-32,64,'#455d55');
+      line(doc,mid+6,xs[4]-32,64,palette.sortLine);
       doc.y+=height;
       line(doc,doc.y,margin,width);
     }

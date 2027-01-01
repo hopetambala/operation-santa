@@ -87,22 +87,22 @@ export function RouteDrawing({
       <path d={'M' + points} stroke="var(--route-rim)" strokeWidth={8 * k} />
       <polyline points={points} stroke="var(--route-ink)" strokeWidth={5.5 * k} />
       {arrows.map((t, i) => (
-        <path key={i} transform={t} stroke="white" strokeWidth={1.8} d="M-2 -3L1.5 0L-2 3" />
+        <path key={i} transform={t} stroke="var(--tk-dlite-semantic-color-marker-paper)" strokeWidth={1.8} d="M-2 -3L1.5 0L-2 3" />
       ))}
       {estimate && card && (
         <g className="drive-time" transform={`translate(${card.join(' ')}) scale(${k})`} pointerEvents="none">
-          <rect x="-68" y="-69" width="136" height="54" rx="8" fill="#173ed1" />
-          <path d="M-8 -16H8L0 -7Z" fill="#173ed1" />
+          <rect x="-68" y="-69" width="136" height="54" rx="8" fill="var(--tk-dlite-semantic-color-route-callout)" />
+          <path d="M-8 -16H8L0 -7Z" fill="var(--tk-dlite-semantic-color-route-callout)" />
           <path
             transform="translate(-58 -54)"
-            stroke="white"
+            stroke="var(--tk-dlite-semantic-color-marker-paper)"
             strokeWidth="1.7"
             d="M4 10l2-6h12l2 6m-17 0h18v8H3zM5 18v3m14-3v3M6 14h2m8 0h2"
           />
-          <text x="-28" y="-46" fontSize={14} fontWeight={650} fill="white">
+          <text x="-28" y="-46" fontSize={14} fontWeight={650} fill="var(--tk-dlite-semantic-color-marker-paper)">
             {estimate.minutes} min drive
           </text>
-          <text x="-28" y="-28" fontSize={12} fill="white">
+          <text x="-28" y="-28" fontSize={12} fill="var(--tk-dlite-semantic-color-marker-paper)">
             {estimate.miles.toFixed(1)} miles
           </text>
         </g>

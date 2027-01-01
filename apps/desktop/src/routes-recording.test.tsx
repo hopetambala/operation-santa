@@ -81,7 +81,8 @@ describe('The map',()=>{
  it('uses dark land and road colours offline and keeps the address-review tile filter',()=>{
   const s=placed();s.routes=solve(s).routes;const html=renderToStaticMarkup(React.createElement(MapView,{s,selected:s.routes[0].number,large:true}));
   expect(html).toContain('street-layer');
-  expect(read('./planner.css')).toMatch(/prefers-color-scheme:\s*dark[\s\S]*--street-land:/);
+  expect(read('./planner.css')).toContain('--street-land: var(--tk-dlite-semantic-color-street-land)');
+  expect(read('./brand/generated/variables.dark.css')).toContain('--tk-dlite-semantic-color-street-land: #252a31');
   const address=renderToStaticMarkup(<MapView s={s} focus={s.families[0]} solo/>);
   expect(address).toContain('tile.openstreetmap.org');expect(address).toMatch(/<filter id="map-dark"/);
   const dark=layout.slice(layout.indexOf('.map-tiles {',layout.indexOf('prefers-color-scheme: dark) { .map-tiles')));
