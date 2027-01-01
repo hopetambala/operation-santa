@@ -142,7 +142,7 @@ svg { flex-shrink: 0; }
 .btn.danger {
   border-color: var(--tk-dlite-semantic-color-feedback-danger);
   background: var(--tk-dlite-semantic-color-feedback-danger);
-  color: var(--tk-dlite-semantic-color-text-on-primary);
+  color: var(--tk-dlite-semantic-color-text-on-feedback);
 }
 .btn.danger-quiet { border-color: var(--tk-dlite-semantic-color-feedback-danger); color: var(--tk-dlite-semantic-color-feedback-danger-fg); }
 .form-footer > .danger-quiet { margin-right: auto; }
@@ -155,9 +155,7 @@ svg { flex-shrink: 0; }
 .btn.primary:focus-visible:not(:disabled),
 .btn.primary:active:not(:disabled),
 .cta:focus-visible,
-.cta:active,
-.btn.danger:focus-visible:not(:disabled),
-.btn.danger:active:not(:disabled) {
+.cta:active {
   background: var(--tk-dlite-semantic-color-action-primary-active);
   border-color: var(--tk-dlite-semantic-color-action-primary-active);
   color: var(--tk-dlite-semantic-color-text-on-primary);
@@ -519,7 +517,7 @@ tr:last-child td { border-bottom: 0; }
   padding: 0 var(--tk-dlite-semantic-spacing-200);
   border-radius: var(--tk-dlite-semantic-border-radius-full);
   background: var(--tk-dlite-semantic-color-feedback-danger);
-  color: var(--tk-dlite-semantic-color-text-on-primary);
+  color: var(--tk-dlite-semantic-color-text-on-feedback);
   font-size: var(--tk-dlite-semantic-typography-size-300);
   line-height: var(--tk-dlite-semantic-sizing-target-min);
   font-weight: var(--tk-dlite-primitive-fontWeight-bold);
@@ -578,7 +576,7 @@ button, a, .tabs button, .nav-pills button {
   .cta:hover,
   .nav-pills button.active:hover { background: var(--tk-dlite-semantic-color-action-primary-hover); border-color: var(--tk-dlite-semantic-color-action-primary-hover); color: var(--tk-dlite-semantic-color-text-on-primary); }
   .btn.danger-quiet:hover:not(:disabled) { background: var(--tk-dlite-semantic-color-feedback-danger-bg); color: var(--tk-dlite-semantic-color-feedback-danger-fg); }
-  .btn.danger:hover:not(:disabled) { background: var(--tk-dlite-semantic-color-feedback-danger-active); border-color: var(--tk-dlite-semantic-color-feedback-danger-active); color: var(--tk-dlite-semantic-color-text-on-primary); }
+  .btn.danger:hover:not(:disabled) { background: var(--tk-dlite-semantic-color-feedback-danger-active); border-color: var(--tk-dlite-semantic-color-feedback-danger-active); color: var(--tk-dlite-semantic-color-text-on-feedback); }
   /* Only rows that open something. */
   tr.row-link:hover { background: var(--tk-dlite-semantic-color-surface-sunken); }
   .text-button:hover, .stop-family:hover strong { text-decoration: underline; text-underline-offset: var(--tk-dlite-semantic-spacing-xxs); }
