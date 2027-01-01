@@ -23,11 +23,11 @@ git diff -- apps/desktop/src/brand/generated
 
 Commit the generated files. Normal builds use them offline without running Style Dictionary, fetching a Git repository or contacting npm. The macOS CI job runs `npm run tokens` and checks the generated directory for drift.
 
-## Package handoff
+## Upgrade dLite
 
-The published version 0.6.0 predates this brand. The local migration branch uses `vendor/dlite-preview.tgz` from dLite revision `b8a05bc29baa6e97457e8f031cd4961a88fc0e84`. The SHA-512 integrity in `package-lock.json` pins its bytes. This temporary npm pack archive has the same version label as 0.6.0. Its contents differ from the registry package.
+[Version 0.6.1](https://github.com/hopetambala/style-dictionary-dlite/releases/tag/v0.6.1) is the first published package with Operation Santa. The app pins an exact npm version in `package.json` and verifies the downloaded archive against the SHA-512 integrity in `package-lock.json`.
 
-Before merging, verify that the published tarball contains the four exports above. Set `DLITE_VERSION` to its exact release number and run the following commands.
+For an upgrade, verify that the published tarball contains the four exports above. Set `DLITE_VERSION` to the release number and run the following commands.
 
 ```sh
 npm install --save-dev --save-exact "style-dictionary-dlite-tokens@${DLITE_VERSION:?Set the verified release number}"
@@ -38,7 +38,7 @@ npm test
 npm run build
 ```
 
-Review the generated diff. Remove the temporary archive and commit both npm manifests with any generated changes. The app keeps its own variable font.
+Review the generated diff and commit both npm manifests with any generated changes. The app keeps its own variable font.
 
 ## Names the screens use
 

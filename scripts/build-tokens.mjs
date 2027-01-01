@@ -9,7 +9,7 @@ const pkg = 'style-dictionary-dlite-tokens';
 const pin = require('../package.json').devDependencies[pkg];
 const installed = require(pkg + '/package.json').version;
 const locked = require('../package-lock.json').packages['node_modules/' + pkg];
-if (!locked?.integrity || locked.version !== installed || (pin !== installed && pin !== locked.resolved)) {
+if (!locked?.integrity || locked.version !== installed || pin !== installed) {
   throw new Error(`Expected an exact, locked ${pkg} dependency. Check the pin and run npm ci.`);
 }
 const out = new URL('../apps/desktop/src/brand/generated/', import.meta.url);
