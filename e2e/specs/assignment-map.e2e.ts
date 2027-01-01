@@ -18,6 +18,13 @@ describe('Assignment map in Operation Santa Dev', () => {
     await $('.planner-grid').waitForDisplayed({timeout: 120000});
     await click('Assignment map');
     await $('.assignment-board').waitForDisplayed({timeout: 4000});
+    // The chart's toolbar and legend need the same surface as the sidebar in either appearance.
+    const [chart, sidebar] = await browser.execute(() =>
+      ['.assignment-chart', '.assignment-side'].map(selector =>
+        getComputedStyle(document.querySelector(selector)!).backgroundColor
+      )
+    );
+    assert.equal(chart, sidebar, 'The street background must stay inside the map viewport');
     await shot('map-overview');
     const count = () => browser.execute(() => document.querySelectorAll('button[data-map-route]').length);
     assert.equal(await count(), 60);

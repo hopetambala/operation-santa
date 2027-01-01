@@ -99,12 +99,12 @@ function MapPanel({
           >
             {path ? (
               <g fill="none" strokeLinejoin="round" strokeLinecap="round">
-                <polyline points={path} stroke="white" strokeWidth="7" />
+                <polyline points={path} stroke="var(--tk-dlite-semantic-color-marker-paper)" strokeWidth="7" />
                 <polyline
                   className="saved-drive"
                   data-route={selected!.number}
                   points={path}
-                  stroke="#1548b5"
+                  stroke="var(--tk-dlite-semantic-color-assignment-line)"
                   strokeWidth="4"
                 />
               </g>

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "tokens": "node scripts/build-tokens.mjs",
+    "tokens:check": "node scripts/build-tokens.mjs --check",
     "dev": "vite --host 127.0.0.1 --port 1420",
     "build": "tsc -b && vite build",
     "test": "vitest run",
@@ -54,8 +55,9 @@
     "@wdio/spec-reporter": "9.32.0",
     "@wdio/tauri-plugin": "1.5.0",
     "@wdio/tauri-service": "1.5.0",
+    "color-name": "1.1.4",
     "style-dictionary": "5.7.1",
-    "style-dictionary-dlite-tokens": "0.6.1",
+    "style-dictionary-dlite-tokens": "0.6.2",
     "tsx": "4.23.15",
     "typescript": "5.9.2",
     "vite": "6.3.6",

@@ -1,3 +1,4 @@
+import palette from './brand/generated/print-colors.json';
 import {routeMap} from './packet-map';
 export {routeMap,routeMapFont} from './packet-map';
 import QRCode from 'qrcode';
@@ -23,15 +24,15 @@ function reservePrintGuide(doc:Doc,s:Season,duplex=false){
     const pdf=doc.pdf;
     pdf.setPage(page);
     pdf.setFontSize(11);
-    pdf.setTextColor('#214c3e');
+    pdf.setTextColor(GREEN);
     if(stickers)pdf.text(`Avery ${s.settings.labelFormat} stickers · ${stickers.first===stickers.last?'page':'pages'} ${rangeText(stickers)} · US Letter · 100% · single-sided`,M,y+10);
     pdf.setFontSize(10);
-    pdf.setTextColor('#333');
+    pdf.setTextColor(palette.body);
     pdf.text(`Plain paper · ${paper.map(rangeText).join(', ')} · ${duplex?'two-sided':'single-sided'}`,M,y+25);
     pdf.setPage(doc.pages);
   };
 }
-async function cover(doc:Doc,r:Route,s:Season,version:number,duplex=false){const st=routeStats(r,s);const team=s.teams.find(t=>t.id===r.team);doc.newPage();const pdf=doc.pdf;pdf.setFillColor(GREEN);pdf.rect(0,0,W,30,'F');doc.y=M-20;doc.text('OPERATION SANTA · PASADENA JAYCEES',10,{color:'#555'});doc.text(r.label,34,{bold:true,color:GREEN,gap:2});doc.text(team?`${team.name} · Lead ${team.lead||'—'} · ${team.phone||'—'}`:'Team ________________   Lead ________________   Phone ______________',14,{gap:8});doc.text(`North Pole: ${s.settings.depot}`,10);if(s.settings.depotPhone)doc.text(`North Pole phone: ${s.settings.depotPhone}`,14,{bold:true,color:GREEN});doc.text(`${st.places} stops (${st.stops.length} families) · ${st.kids} children · leave ${clock(routeStatsStart(r,s))} · back about ${clock(st.finish)} (${duration(st.total)}, ${st.miles.toFixed(1)} mi est.)`,10,{gap:8});const guide=reservePrintGuide(doc,s,duplex);const map=routeMap(r,s,1200,600);if(map){pdf.addImage(map,'JPEG',M,doc.y,CW,CW*.5);doc.y+=CW*.5+6;doc.text(currentRoadRoute(r,s)?'Road map © OpenStreetMap contributors · NP = North Pole':'Streets © OpenStreetMap contributors · Numbers show stop order · NP = North Pole',10,{color:'#555',gap:8});}const legs=navigation(r,s);doc.text('Phone navigation: scan each code in order and open it in the Google Maps app (mobile browsers only allow 3 stops).',10,{gap:6});let x=M;for(const [i,l] of legs.entries()){if(x+100>W-M){x=M;doc.y+=118;}if(doc.y+118>BOTTOM){doc.newPage();x=M;}const qr=await QRCode.toDataURL(l.url,{width:240,margin:1});pdf.addImage(qr,'PNG',x,doc.y,92,92);pdf.setFontSize(10);pdf.text(`Leg ${i+1}: stops ${l.from}–${l.to}`,x,doc.y+104);pdf.link(x,doc.y,92,92,{url:l.url});x+=112;}doc.y+=124;doc.text(`Version ${version}. Travel times use ${currentRoadRoute(r,s)?'regional roads and typical road-class speeds':s.settings.speed+' mph straight-line estimates'}; confirm before departure. Shred all pages after December 26.`,10,{color:'#555'});return guide;}
+async function cover(doc:Doc,r:Route,s:Season,version:number,duplex=false){const st=routeStats(r,s);const team=s.teams.find(t=>t.id===r.team);doc.newPage();const pdf=doc.pdf;pdf.setFillColor(GREEN);pdf.rect(0,0,W,30,'F');doc.y=M-20;doc.text('OPERATION SANTA · PASADENA JAYCEES',10,{color:palette.note});doc.text(r.label,34,{bold:true,color:GREEN,gap:2});doc.text(team?`${team.name} · Lead ${team.lead||'—'} · ${team.phone||'—'}`:'Team ________________   Lead ________________   Phone ______________',14,{gap:8});doc.text(`North Pole: ${s.settings.depot}`,10);if(s.settings.depotPhone)doc.text(`North Pole phone: ${s.settings.depotPhone}`,14,{bold:true,color:GREEN});doc.text(`${st.places} stops (${st.stops.length} families) · ${st.kids} children · leave ${clock(routeStatsStart(r,s))} · back about ${clock(st.finish)} (${duration(st.total)}, ${st.miles.toFixed(1)} mi est.)`,10,{gap:8});const guide=reservePrintGuide(doc,s,duplex);const map=routeMap(r,s,1200,600);if(map){pdf.addImage(map,'JPEG',M,doc.y,CW,CW*.5);doc.y+=CW*.5+6;doc.text(currentRoadRoute(r,s)?'Road map © OpenStreetMap contributors · NP = North Pole':'Streets © OpenStreetMap contributors · Numbers show stop order · NP = North Pole',10,{color:palette.note,gap:8});}const legs=navigation(r,s);doc.text('Phone navigation: scan each code in order and open it in the Google Maps app (mobile browsers only allow 3 stops).',10,{gap:6});let x=M;for(const [i,l] of legs.entries()){if(x+100>W-M){x=M;doc.y+=118;}if(doc.y+118>BOTTOM){doc.newPage();x=M;}const qr=await QRCode.toDataURL(l.url,{width:240,margin:1});pdf.addImage(qr,'PNG',x,doc.y,92,92);pdf.setFontSize(10);pdf.text(`Leg ${i+1}: stops ${l.from}–${l.to}`,x,doc.y+104);pdf.link(x,doc.y,92,92,{url:l.url});x+=112;}doc.y+=124;doc.text(`Version ${version}. Travel times use ${currentRoadRoute(r,s)?'regional roads and typical road-class speeds':s.settings.speed+' mph straight-line estimates'}; confirm before departure. Shred all pages after December 26.`,10,{color:palette.note});return guide;}
 const routeStatsStart=(r:Route,s:Season)=>{const [h,m]=(r.start||s.settings.start).split(':').map(Number);return h*60+m;};
 function sheet(doc:Doc,r:Route,s:Season){
   doc.newPage(`${r.label} · Route sheet`);
@@ -41,7 +42,7 @@ function sheet(doc:Doc,r:Route,s:Season){
     {title:'ADDRESS + UNIT',w:100},{title:'GATE / ACCESS',w:74},{title:'PHONE',w:58},{title:'KIDS',w:40},{title:'',w:14}],
     st.stops.map(({f,eta,stopLabel})=>[stopLabel,clock(eta),'#'+paperEntryId(f),f.name,
       addressLines(f).join('\n'),accessText(f),phoneDisplay(f.phone),String(f.children.length),'']),10,true);
-  doc.text('Mark each stop delivered. Call the North Pole about any missed stop.',10,{color:'#555'});
+  doc.text('Mark each stop delivered. Call the North Pole about any missed stop.',10,{color:palette.note});
 }
 function manifest(doc:Doc,r:Route,s:Season){
   doc.newPage(`${r.label} · Packing manifest`);
@@ -52,13 +53,13 @@ function manifest(doc:Doc,r:Route,s:Season){
   ]);
   doc.table([{title:'STOP',w:36},{title:'ENTRY',w:52},{title:'FAMILY',w:100},{title:'CHILDREN · 1ST CHOICE',w:264},{title:'',w:16}],rows,10,true);
 }
-export async function letter(doc:Doc,f:Family,s:Season,o:{title:string;continued:string;right:string;delivery?:boolean;coordinator?:boolean},duplex?:boolean){doc.pad(duplex);doc.newPage(o.continued);const pdf=doc.pdf;pdf.setFillColor(GREEN);pdf.rect(M-12,doc.y-8,CW+24,44,'F');pdf.setTextColor('#fff');pdf.setFontSize(20);pdf.setLineWidth(.5);pdf.text(pdfText(o.title),M,doc.y+21,{renderingMode:'fillThenStroke'});pdf.setFontSize(10);pdf.text(pdfText(o.right),W-M,doc.y+19,{align:'right'});pdf.setTextColor('#000');doc.y+=48;if(held(f)){doc.text(`Entry ID: ${paperEntryId(f)}`,12);doc.box(HELD_FAMILY,13);return;}
+export async function letter(doc:Doc,f:Family,s:Season,o:{title:string;continued:string;right:string;delivery?:boolean;coordinator?:boolean},duplex?:boolean){doc.pad(duplex);doc.newPage(o.continued);const pdf=doc.pdf;pdf.setFillColor(GREEN);pdf.rect(M-12,doc.y-8,CW+24,44,'F');pdf.setTextColor(palette.paper);pdf.setFontSize(20);pdf.setLineWidth(.5);pdf.text(pdfText(o.title),M,doc.y+21,{renderingMode:'fillThenStroke'});pdf.setFontSize(10);pdf.text(pdfText(o.right),W-M,doc.y+19,{align:'right'});pdf.setTextColor(palette.black);doc.y+=48;if(held(f)){doc.text(`Entry ID: ${paperEntryId(f)}`,12);doc.box(HELD_FAMILY,13);return;}
  // Field labels, order and gift-table proportions follow the 2025 Word template (see docs/golden-2025-merge-format.md).
  doc.text(`Rudolph Route: ${rudolphLabel(f.rudolph)}`,10,{gap:2});/* Golden field 2: the 2025 template printed the label even with no answer (Dec 11 real-data run). */doc.text(`Eaton Status: ${f.hardship}`.trim(),10,{gap:2});doc.text(`Family Name: ${f.name||'Family'}`,16,{bold:true,gap:6});doc.text('Address',10,{bold:true,gap:1});for(const ln of addressLines(f))doc.text(ln,12,{gap:0});doc.y+=6;if(f.access||f.accessTranslation){doc.text('Gate Code or Other Notes',10,{bold:true,gap:2});doc.box(accessText(f),12);}const tags=familyTags(f);doc.text([`Phone Number: ${phoneDisplay(f.phone)}`,tags].filter(Boolean).join('   ·   '),11,{gap:8});doc.table(GIFT_COLS,f.children.map(giftRow),10);for(const section of familyNotes(f,o.delivery)){
    doc.room(36);
    doc.text(section.title,11,{bold:true,gap:2});
    for(const n of section.lines)doc.text(n,10);
- }doc.heading('Letters:',13);for(const c of f.children){doc.text(c.name||'Child',12,{bold:true,gap:2});const note=heldNote(c,!!o.coordinator);if(note)doc.text(note,11,{color:'#555'});if(note&&!o.coordinator)continue;if(noLetter(c))doc.text(NO_LETTER,11,{color:'#555'});const t=letterOf(c);if(t.trim())doc.text(t,11.5);if(c.translation?.trim()){doc.text('English translation',10,{bold:true,color:'#555',gap:2});doc.text(c.translation,11.5);}for(const a of c.files){if(a.state==='converted')for(const h of a.renders)await doc.image(h,`#${f.id}: ${c.name||'a child'}`);else if(a.state==='unsupported')doc.text(UNSUPPORTED_UPLOAD,10,{color:'#555'});}doc.y+=6;}}
+ }doc.heading('Letters:',13);for(const c of f.children){doc.text(c.name||'Child',12,{bold:true,gap:2});const note=heldNote(c,!!o.coordinator);if(note)doc.text(note,11,{color:palette.note});if(note&&!o.coordinator)continue;if(noLetter(c))doc.text(NO_LETTER,11,{color:palette.note});const t=letterOf(c);if(t.trim())doc.text(t,11.5);if(c.translation?.trim()){doc.text('English translation',10,{bold:true,color:palette.note,gap:2});doc.text(c.translation,11.5);}for(const a of c.files){if(a.state==='converted')for(const h of a.renders)await doc.image(h,`#${f.id}: ${c.name||'a child'}`);else if(a.state==='unsupported')doc.text(UNSUPPORTED_UPLOAD,10,{color:palette.note});}doc.y+=6;}}
 type BagLabel={title:string;id:string;name:string;kids:string;address:string};
 type StickerDetails=ReadonlyMap<string,{destination:string;priority:string}>;
 export const labelGrid=(fmt:string)=>fmt==='5160'?{cols:3,rows:10,w:189,h:72,x:13.5,y:36,dx:198}:{cols:2,rows:5,w:288,h:144,x:11.2,y:36,dx:301.5};
@@ -74,13 +75,13 @@ function labels(doc:Doc,items:(BagLabel|string)[],s:Season,test=false,detailsByI
     if(slot===0){
       doc.newPage();
       doc.bare.add(doc.pages);
-      pdf.setTextColor('#333');
+      pdf.setTextColor(palette.body);
       pdf.setFontSize(10);
       pdf.text(test?'Plain US Letter · Print at 100%, then hold against a label sheet to check alignment.':`${typeof it==='string'?'ID stickers':'Bag labels'} · Avery ${fmt} · US Letter · Actual Size (100%) · Single-sided`,W/2,25,{align:'center'});
     }
     const x=g.x+(slot%g.cols)*g.dx,y=g.y+Math.floor(slot/g.cols)*g.h;
     if(!it){
-      pdf.setDrawColor('#999');
+      pdf.setDrawColor(palette.guide);
       pdf.rect(x,y,g.w,g.h);
       pdf.setFontSize(9);
       pdf.text(`Avery ${fmt} · slot ${slot+1}`,x+10,y+20);
@@ -92,7 +93,7 @@ function labels(doc:Doc,items:(BagLabel|string)[],s:Season,test=false,detailsByI
       pdf.setFontSize(size);
       const fit=Math.min(size,size*(g.w-26)/pdf.getTextWidth(it));
       if(fit<10)throw Error(`Entry ID ${it} is too long for Avery ${fmt} stickers.`);
-      pdf.setFontSize(fit).setLineWidth(fit*.03).setDrawColor('#111').setTextColor('#111');
+      pdf.setFontSize(fit).setLineWidth(fit*.03).setDrawColor(palette.ink).setTextColor(palette.ink);
       pdf.text(it,x+g.w/2,y+g.h/2+fit*.36-(detail?(compact?9:17):0),{align:'center',renderingMode:'fillThenStroke'});
       if(detail){
         const radius=compact?9:14,cx=x+g.w-(compact?16:25),cy=y+g.h-(compact?15:24);
@@ -267,8 +268,8 @@ export async function sortingPdf(s:Season,batch:Batch,output:Output,options:{rea
       doc.table(cols,rows.map(r=>[r.label,...r.cells.map(n=>n?String(n):''),String(r.total)]),10,false);
     }
     doc.y+=10;
-    doc.small('A choice that names two toys counts in both rows.'+(d.blankFirst?` ${plural(d.blankFirst,'child','children')} with no first choice.`:''),9,'#555');
-    if(plan.uncounted)doc.small(`Not counted: ${plural(plan.uncounted,'family','families')} on hold, not ready, toy tag or special purchase.`,9,'#555');
+    doc.small('A choice that names two toys counts in both rows.'+(d.blankFirst?` ${plural(d.blankFirst,'child','children')} with no first choice.`:''),9,palette.note);
+    if(plan.uncounted)doc.small(`Not counted: ${plural(plan.uncounted,'family','families')} on hold, not ready, toy tag or special purchase.`,9,palette.note);
     return {bytes:doc.finish(),pages:doc.pages};
   }
   const families=plan.batches[batch];

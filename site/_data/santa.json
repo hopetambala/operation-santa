@@ -1,0 +1,32 @@
+{
+  "body": "Plus Jakarta Sans",
+  "letter": "Georgia",
+  "colors": {
+    "action-primary": "#1f4d38",
+    "background": "#f7f6f2",
+    "brand": "#c4a15a",
+    "feedback-danger": "#8b1c22",
+    "feedback-danger-bg": "#fbe9ea",
+    "feedback-success-bg": "#e7f0ea",
+    "feedback-warning": "#7a5d1d",
+    "feedback-warning-bg": "#f8f0dc",
+    "focus-ring": "#9a7a2e",
+    "route-1": "#1f6b5c",
+    "route-10": "#4d5a66",
+    "route-2": "#a64f1d",
+    "route-3": "#3a5aa0",
+    "route-4": "#8f3f6e",
+    "route-5": "#6b6118",
+    "route-6": "#24697a",
+    "route-7": "#6a4a99",
+    "route-8": "#a23a33",
+    "route-9": "#4a6b25",
+    "site-red": "#b4232c",
+    "surface-base": "#ffffff",
+    "surface-sunken": "#f4f1ea",
+    "text-link": "#2c6a4f",
+    "text-primary": "#1c1917",
+    "text-secondary": "#2b2a27",
+    "text-tertiary": "#5f5c55"
+  }
+}

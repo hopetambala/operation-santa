@@ -25,8 +25,10 @@ describe('The kit',()=>{
   expect(main).toMatch(/<aside className="sidebar" aria-label="Season">/);
   expect(main).toMatch(/<header ref=\{topbar\} className="topbar page-head">/);
   // 1rem is the Mac's 13px body size, and targets stay at least 24px (WCAG 2.5.8).
-  expect(css).toMatch(/html\.mac \{[^}]*font-size: 81\.25%/);
-  expect(css).toMatch(/--tk-dlite-semantic-sizing-target-comfortable: 28px/);
+  const mac=read('./brand/generated/macos.css');
+  expect(read('./brand/tokens.css')).toContain('@import "./generated/macos.css"');
+  expect(mac).toMatch(/html\.mac \{[^}]*font-size: 81\.25%/);
+  expect(mac).toMatch(/--tk-dlite-semantic-sizing-target-comfortable: 28px/);
   expect(css).toMatch(/\.mac \.btn, \.mac \.cta \{[^}]*min-height: var\(--tk-dlite-semantic-sizing-target-min\)/);
  });
  it('each step is an icon, its name and what is left; a done step shows a check, and its number stays in its name',()=>{

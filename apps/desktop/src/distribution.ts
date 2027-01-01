@@ -1,3 +1,4 @@
+import palette from './brand/generated/print-colors.json';
 import type {ProductionOptions,RunFile} from './production';
 import {type Doc,GREEN} from './print-document';
 import {pdfText} from './merge';
@@ -42,7 +43,7 @@ export function printDistributionGuide(doc:Doc,files:RunFile[],o:ProductionOptio
  const rows=guideRows(files,o);
  const {pdf}=doc;
  doc.newPage();doc.bare.add(1);
- const line=(text:string,x:number,y:number,width:number,size=10,color='#182d25')=>{
+ const line=(text:string,x:number,y:number,width:number,size=10,color=palette.distributionInk)=>{
   pdf.setTextColor(color).setFontSize(size);
   const value=pdfText(text);
   pdf.setFontSize(Math.min(size,size*width/Math.max(1,pdf.getTextWidth(value))));
@@ -55,12 +56,12 @@ export function printDistributionGuide(doc:Doc,files:RunFile[],o:ProductionOptio
  line('Private = hand directly to the named role. Keep digital files with the committee.',38,104,535,10);
  band(130,GREEN);
  for(const [title,x,width] of [['Document',39,174],['Stock',233,61],['Copies',300,38],['Give to',346,94],['Access',445,43],['Printed',493,35],['Delivered',531,46]] as const)
-  line(title,x,130,width,9,'#ffffff');
+  line(title,x,130,width,9,palette.paper);
  const step=Math.min(23,592/(rows.length+new Set(rows.map(r=>r.folder)).size));
  let y=130,group='';
  for(const row of rows){
   if(group!==row.folder){
-   group=row.folder;y+=step;band(y,'#e1ede6');line(group,39,y,530,11,GREEN);
+   group=row.folder;y+=step;band(y,palette.distributionBand);line(group,39,y,530,11,GREEN);
   }
   y+=step;
   line(row.title,39,y,189);
@@ -68,8 +69,8 @@ export function printDistributionGuide(doc:Doc,files:RunFile[],o:ProductionOptio
   line(row.copies?String(row.copies):'—',311,y,26);
   line(row.recipient,346,y,95);
   line(row.restricted?'Private':'Crew',445,y,44,9);
-  if(row.copies)for(const x of [503,548])pdf.setDrawColor('#365346').setLineWidth(.7).rect(x,y-8,9,9);
-  pdf.setDrawColor('#d4dfd9').setLineWidth(.35).line(34,y+5,578,y+5);
+  if(row.copies)for(const x of [503,548])pdf.setDrawColor(palette.distributionCheckbox).setLineWidth(.7).rect(x,y-8,9,9);
+  pdf.setDrawColor(palette.distributionRule).setLineWidth(.35).line(34,y+5,578,y+5);
  }
  line('Check every stack before handoff. Keep one team packet together for each route.',38,743,536,10,GREEN);
 }

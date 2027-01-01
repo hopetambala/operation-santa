@@ -1,3 +1,4 @@
+import palette from './brand/generated/print-colors.json';
 import {stopMarkers} from './map-markers';
 import {colors,roadLine,routeStats,type Route,type Season} from './model';
 import {roads,type Point} from './roads/network';
@@ -24,7 +25,7 @@ export function routeMap(r:Route,s:Season,w=1200,h=750):string|null {
   const span=1.14*Math.max(north-south,(east-west)*cos*h/w,.004);
   const top=(south+north+span)/2,width=span*w/h/cos,left=(west+east-width)/2;
   const xy=(p:Point):[number,number]=>[(p.lon-left)/width*w,(top-p.lat)/span*h];
-  ctx.fillStyle='#faf9f6';
+  ctx.fillStyle=palette.packetPaper;
   ctx.fillRect(0,0,w,h);
   ctx.beginPath();
   const segments=roads().drawStreets(top-span,top,left,left+width,(from,to)=>{
@@ -33,7 +34,7 @@ export function routeMap(r:Route,s:Season,w=1200,h=750):string|null {
   });
   if(!segments)return null;
   ctx.lineWidth=2;
-  ctx.strokeStyle='#b5bab8';
+  ctx.strokeStyle=palette.packetStreet;
   ctx.stroke();
   const color=colors[Math.max(0,s.routes.indexOf(r))%colors.length];
   if(line){
@@ -71,9 +72,9 @@ export function routeMap(r:Route,s:Season,w=1200,h=750):string|null {
       if(left<0||top<0||left+width>w||top+height>h||
         occupied.some(b=>left<b.x+b.w&&left+width>b.x&&top<b.y+b.h&&top+height>b.y))continue;
       occupied.push({x:left,y:top,w:width,h:height});
-      ctx.fillStyle='#fff';
+      ctx.fillStyle=palette.paper;
       ctx.fillRect(left,top,width,height);
-      ctx.fillStyle='#303835';
+      ctx.fillStyle=palette.packetInk;
       ctx.fillText(name,left+6,top+height/2);
       break;
     }
@@ -85,15 +86,15 @@ export function routeMap(r:Route,s:Season,w=1200,h=750):string|null {
     ctx.beginPath();
     ctx.arc(x,y,px*.85,0,2*Math.PI);
     ctx.fill();
-    ctx.strokeStyle='#fff';
+    ctx.strokeStyle=palette.paper;
     ctx.lineWidth=4;
     ctx.stroke();
-    ctx.fillStyle='#fff';
+    ctx.fillStyle=palette.paper;
     ctx.fillText(String(i+1),x,y+1);
   });
-  ctx.fillStyle='#214c3e';
+  ctx.fillStyle=palette.green;
   ctx.fillRect(dx-px*.95,dy-px*.85,px*1.9,px*1.7);
-  ctx.fillStyle='#fff';
+  ctx.fillStyle=palette.paper;
   ctx.fillText('NP',dx,dy+1);
   return canvas.toDataURL('image/jpeg',.88);
 }

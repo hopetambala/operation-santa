@@ -1,24 +1,19 @@
-@font-face {
-  font-family: Jakarta;
-  src: url("../fonts/PlusJakartaSans.ttf") format("truetype");
-  font-weight: 200 800;
-  font-display: swap;
-}
 * {
   box-sizing: border-box;
 }
 :root {
-  --ink: #1f201f;
-  --green: #1f4d38;
-  --gray: #616461;
-  --line: #e5e6e3;
-  --soft: #f6f7f5;
+  --ink: var(--tk-dlite-semantic-color-site-ink);
+  --green: var(--tk-dlite-semantic-color-action-primary);
+  --gray: var(--tk-dlite-semantic-color-site-gray);
+  --line: var(--tk-dlite-semantic-color-site-line);
+  --soft: var(--tk-dlite-semantic-color-site-soft);
   --max: 1320px;
-  font:
-    500 16px/1.5 Jakarta,
-    sans-serif;
+  font: 500 16px/1.5 var(--tk-dlite-semantic-typography-font-body);
   color: var(--ink);
   scroll-padding-top: 36px;
+}
+h1, h2, h3 {
+  font-family: var(--tk-dlite-semantic-typography-font-heading);
 }
 body,
 p,
@@ -48,7 +43,7 @@ summary {
   -webkit-tap-highlight-color: transparent;
 }
 :focus-visible {
-  outline: 3px solid #9a7a2e;
+  outline: var(--tk-dlite-semantic-focus-ring-width) solid var(--tk-dlite-semantic-color-focus-ring);
   outline-offset: 3px;
 }
 svg {
@@ -138,7 +133,7 @@ summary::-webkit-details-marker {
   display: none;
 }
 summary svg {
-  color: #777;
+  color: var(--tk-dlite-semantic-color-site-disclosure);
   width: 15px !important;
 }
 details[open] summary svg {
@@ -152,9 +147,9 @@ details div {
   top: 100%;
   left: -16px;
   min-width: 214px;
-  background: white;
+  background: var(--tk-dlite-semantic-color-surface-base);
   border: 1px solid var(--line);
-  box-shadow: 0 10px 30px #102c1814;
+  box-shadow: 0 10px 30px var(--tk-dlite-semantic-color-site-menu-shadow);
   border-radius: 15px;
   padding: 6px;
 }
@@ -171,7 +166,7 @@ details a:hover,
 nav > a:hover,
 summary:hover,
 #find:hover {
-  color: #2c6a4f;
+  color: var(--tk-dlite-semantic-color-text-link);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -183,12 +178,10 @@ summary:hover,
   gap: 8px;
 }
 kbd {
-  font:
-    600 13px Jakarta,
-    sans-serif;
-  background: white;
+  font: 600 13px var(--tk-dlite-semantic-typography-font-body);
+  background: var(--tk-dlite-semantic-color-surface-base);
   color: var(--gray);
-  border: 1px solid #dedfdc;
+  border: 1px solid var(--tk-dlite-semantic-color-site-key-border);
   border-radius: 6px;
   padding: 3px 5px;
 }
@@ -197,9 +190,9 @@ kbd {
   font-weight: 650;
   padding: 0 16px;
   border-radius: 12px;
-  border: 1px solid #dde0dc;
-  background: white;
-  box-shadow: 0 1px 2px #2425240a;
+  border: 1px solid var(--tk-dlite-semantic-color-site-download-border);
+  background: var(--tk-dlite-semantic-color-surface-base);
+  box-shadow: 0 1px 2px var(--tk-dlite-semantic-color-site-download-shadow);
 }
 .download span {
   white-space: pre;
@@ -209,7 +202,7 @@ kbd {
   width: 16px;
 }
 .download:hover {
-  border-color: #adb4ae;
+  border-color: var(--tk-dlite-semantic-color-site-download-hover);
 }
 #toggle {
   display: none;
@@ -226,8 +219,8 @@ kbd {
   font-size: 14px;
   font-weight: 650;
   letter-spacing: -0.015em;
-  border: 1px solid #dce6dd;
-  background: #f6f9f6;
+  border: 1px solid var(--tk-dlite-semantic-color-site-edition-border);
+  background: var(--tk-dlite-semantic-color-site-edition);
   border-radius: 10px;
 }
 .edition svg:first-child {
@@ -239,7 +232,7 @@ kbd {
   margin-left: 1px;
 }
 .edition:hover {
-  background: #e7f0ea;
+  background: var(--tk-dlite-semantic-color-feedback-success-bg);
 }
 h1 {
   font-size: min(5.75vw, 84px);
@@ -263,7 +256,7 @@ h1 i {
   height: 0.93em;
   margin: -0.19em -0.045em 0 -0.055em;
   background: url(objects.webp) 0 53%/300% auto no-repeat;
-  filter: drop-shadow(0 3px 2px #63432415);
+  filter: drop-shadow(0 3px 2px var(--tk-dlite-semantic-color-site-star-shadow));
 }
 h1 .map {
   background-position: 50% 54%;
@@ -294,15 +287,15 @@ h1 .gifts {
   letter-spacing: -0.025em;
   font-weight: 650;
   border-radius: 14px;
-  border: 1px solid #dddfdf;
+  border: 1px solid var(--tk-dlite-semantic-color-site-action-border);
   box-shadow:
-    inset 0 1px 2px #fff3,
-    0 2px 3px #2425240d;
+    inset 0 1px 2px var(--tk-dlite-semantic-color-site-action-highlight),
+    0 2px 3px var(--tk-dlite-semantic-color-site-action-shadow);
 }
 .actions .primary {
-  border-color: #173c2b;
+  border-color: var(--tk-dlite-semantic-color-site-primary-border);
   background: var(--green);
-  color: white;
+  color: var(--tk-dlite-semantic-color-text-on-primary);
   min-width: 190px;
   gap: 22px;
 }
@@ -311,7 +304,7 @@ h1 .gifts {
   height: 21px;
 }
 .primary:hover {
-  background: #153727;
+  background: var(--tk-dlite-semantic-color-site-primary-hover);
 }
 #watch span {
   font-size: 14px;
@@ -395,7 +388,7 @@ footer,
 }
 .steps a:hover,
 .dates a:hover {
-  background: #f6f9f6;
+  background: var(--tk-dlite-semantic-color-site-edition);
   color: var(--green);
 }
 .steps svg,
@@ -441,7 +434,7 @@ dialog {
   color: inherit;
 }
 dialog::backdrop {
-  background: #0f1813aa;
+  background: var(--tk-dlite-semantic-color-site-backdrop);
 }
 dialog .heading {
   margin: 8px 12px 8px 20px;
@@ -460,7 +453,7 @@ dialog button {
 }
 dialog video {
   display: block;
-  background: #111;
+  background: var(--tk-dlite-semantic-color-site-video);
   width: 100%;
   max-height: 64dvh;
 }
@@ -540,8 +533,8 @@ dialog p {
     top: calc(100% + 5px);
     left: 0;
     right: 0;
-    background: white;
-    box-shadow: 0 10px 30px #102c1814;
+    background: var(--tk-dlite-semantic-color-surface-base);
+    box-shadow: 0 10px 30px var(--tk-dlite-semantic-color-site-menu-shadow);
     padding: 10px 22px;
     border: 1px solid var(--line);
     border-radius: 16px;
@@ -711,20 +704,20 @@ dialog p {
   inset: 0 0 auto;
   content: "";
   height: 91%;
-  background: #bddfce url(pasadena.webp) center/100% 100% no-repeat;
+  background: var(--tk-dlite-semantic-color-site-panorama) url(pasadena.webp) center/100% 100% no-repeat;
   border-radius: 24px;
   z-index: -1;
 }
 .window {
   width: 74%;
   margin: auto;
-  border: 1px solid #18241c24;
+  border: 1px solid var(--tk-dlite-semantic-color-site-window-border);
   border-radius: 18px;
-  background: white;
+  background: var(--tk-dlite-semantic-color-surface-base);
   overflow: hidden;
   box-shadow:
-    0 18px 42px #12342a20,
-    0 3px 9px #13231d0d;
+    0 18px 42px var(--tk-dlite-semantic-color-site-window-shadow),
+    0 3px 9px var(--tk-dlite-semantic-color-site-window-shadow-near);
 }
 .titlebar,
 .transport,
@@ -799,7 +792,7 @@ dialog p {
   pointer-events: auto;
 }
 #chapters button:hover {
-  background: #acbeb3;
+  background: var(--tk-dlite-semantic-color-site-chapter-hover);
 }
 .stage {
   width: 100%;
@@ -826,7 +819,7 @@ dialog p {
 #pointer {
   width: clamp(21px, 2.2vw, 34px);
   height: auto;
-  filter: drop-shadow(0 2px 2px #13251a66);
+  filter: drop-shadow(0 2px 2px var(--tk-dlite-semantic-color-site-cursor-shadow));
   transform: translate(-10%, -7%);
   z-index: 1;
 }
@@ -834,7 +827,7 @@ dialog p {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: #20644130;
+  background: var(--tk-dlite-semantic-color-site-click);
   border: 2px solid var(--green);
   opacity: 0;
 }
@@ -920,20 +913,20 @@ dialog p {
   cursor: pointer;
 }
 #practice button:hover {
-  background: #f4f5f3;
+  background: var(--tk-dlite-semantic-color-site-practice-hover);
 }
 #practice button:disabled {
   opacity: 0.4;
   cursor: default;
 }
 #practice button[aria-pressed="true"] {
-  background: #e5efe8;
+  background: var(--tk-dlite-semantic-color-site-practice-selected);
   color: var(--green);
 }
 #practice select,
 .stop-tools button {
-  border: 1px solid #bdc4be;
-  background: white;
+  border: 1px solid var(--tk-dlite-semantic-color-site-tool-border);
+  background: var(--tk-dlite-semantic-color-surface-base);
 }
 .sample-heading,
 .sample-tools,
@@ -978,7 +971,7 @@ dialog p {
   grid-template-columns: 23% 1fr;
 }
 .sample-list {
-  background: #f8f8f6;
+  background: var(--tk-dlite-semantic-color-site-sample-list);
   border-right: 1px solid var(--line);
   padding: 12px;
   display: flex;
@@ -1036,15 +1029,15 @@ dialog p {
 }
 #practice .next {
   background: var(--green);
-  color: white;
+  color: var(--tk-dlite-semantic-color-text-on-primary);
   border-color: var(--green);
 }
 #practice .next:hover {
-  background: #153727;
+  background: var(--tk-dlite-semantic-color-site-primary-hover);
 }
 .sheet {
   padding: 16px 20px;
-  background: #faf8f2;
+  background: var(--tk-dlite-semantic-color-site-sheet);
   border: 1px solid var(--line);
   border-radius: 12px;
 }
@@ -1052,7 +1045,7 @@ dialog p {
   display: block;
   padding: 10px 15px;
   background: var(--green);
-  color: white;
+  color: var(--tk-dlite-semantic-color-text-on-primary);
   border-radius: 6px;
 }
 .sheet h3 {
@@ -1062,7 +1055,7 @@ dialog p {
 .sheet label {
   margin: 16px 0 0;
   padding-top: 12px;
-  border-top: 1px solid #dadbd5;
+  border-top: 1px solid var(--tk-dlite-semantic-color-site-sheet-rule);
 }
 .sheet label {
   display: flex;
@@ -1076,9 +1069,7 @@ dialog p {
   accent-color: var(--green);
 }
 .letter-copy {
-  font:
-    17px/1.5 Georgia,
-    serif;
+  font: 17px/1.5 var(--tk-dlite-semantic-typography-font-letter);
   margin-top: 5px;
 }
 
@@ -1109,8 +1100,8 @@ dialog a {
   background: var(--soft);
 }
 #practice .sample-tools button[aria-pressed="true"] {
-  background: white;
-  box-shadow: 0 1px 4px #142c1e26;
+  background: var(--tk-dlite-semantic-color-surface-base);
+  box-shadow: 0 1px 4px var(--tk-dlite-semantic-color-site-tool-shadow);
 }
 #practice .sample-tools button:disabled {
   color: var(--gray);
@@ -1150,7 +1141,7 @@ dialog a {
   width: min(100%, 390px);
   padding: 10px 12px;
   border-radius: 10px;
-  border: 1px solid #bdc4be;
+  border: 1px solid var(--tk-dlite-semantic-color-site-tool-border);
 }
 .family-list,
 .counts {
@@ -1187,7 +1178,7 @@ dialog a {
   background: var(--soft);
 }
 .compare section + section {
-  background: #eff6f0;
+  background: var(--tk-dlite-semantic-color-site-compare);
 }
 .compare p {
   margin-top: 8px;
@@ -1275,7 +1266,7 @@ dialog a {
     background: transparent;
   }
   #practice .sample-tools > div + div button[aria-pressed="true"] {
-    background: #e5efe8;
+    background: var(--tk-dlite-semantic-color-site-practice-selected);
     box-shadow: none;
   }
   #practice {

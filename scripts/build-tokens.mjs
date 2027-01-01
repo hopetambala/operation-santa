@@ -1,48 +1,113 @@
-// Copy the same web exports the dLite catalog serves. This is an explicit
-// maintenance command. Normal desktop builds read the committed files offline.
-import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+// Normal desktop builds and Jekyll read the committed outputs offline.
+import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
-import {basename} from 'node:path';
+import {basename, dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {checkSources} from './check-brand.mjs';
 
+process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const require = createRequire(import.meta.url);
 const pkg = 'style-dictionary-dlite-tokens';
 const pin = require('../package.json').devDependencies[pkg];
 const installed = require(pkg + '/package.json').version;
 const locked = require('../package-lock.json').packages['node_modules/' + pkg];
 if (!locked?.integrity || locked.version !== installed || pin !== installed) {
-  throw new Error(`Expected an exact, locked ${pkg} dependency. Check the pin and run npm ci.`);
+  throw new Error('Expected an exact, locked dLite package. Check the pin and run npm ci.');
 }
-const out = new URL('../apps/desktop/src/brand/generated/', import.meta.url);
-const paths = [
+
+const brand = 'apps/desktop/src/brand/';
+const generated = brand + 'generated/';
+const files = new Map();
+const json = value => JSON.stringify(value, null, 2) + '\n';
+const read = path => readFileSync(path, 'utf8');
+for (const path of [
   'operation-santa/default/variables.css',
   'operation-santa/default/variables.dark.css',
+  'operation-santa/default/macos.css',
   'custom-media.css',
   'breakpoints.json',
-];
-
-// Resolve all four exports before replacing any committed files.
-const files = new Map(paths.map(path => [
-  basename(path), readFileSync(require.resolve(`${pkg}/web/${path}`)),
-]));
-
-// Canvas and PDF fills need plain hex values, even outside a browser.
-function routeColors(file) {
-  const css = files.get(file).toString('utf8');
-  return Array.from({length: 10}, (_, i) => {
-    const name = `--tk-dlite-semantic-color-route-${i + 1}`;
-    const hex = css.match(new RegExp(`${name}:\\s*(#[0-9a-f]{6});`, 'i'))?.[1];
-    if (!hex) throw new Error(`Missing or invalid ${name} in ${file}`);
-    return hex;
-  });
+]) {
+  files.set(generated + basename(path), read(require.resolve(`${pkg}/web/${path}`)));
 }
 
-const routes = routeColors('variables.css');
-const darkRoutes = routeColors('variables.dark.css');
-if (routes.some((hex, i) => hex !== darkRoutes[i])) {
-  throw new Error('Route colors must match in both modes for the light map and printed packets.');
+function semantics(file) {
+  return new Map([...files.get(generated + file).matchAll(/--tk-dlite-semantic-([\w-]+):\s*([^;]+);/g)]
+    .map(([, name, value]) => [name, value]));
 }
-files.set('route-colors.json', JSON.stringify(routes, null, 2) + '\n');
+const light = semantics('variables.css');
+const dark = semantics('variables.dark.css');
+function token(name) {
+  if (!light.has(name) || !dark.has(name)) throw new Error(`Missing dLite token: ${name}`);
+  return light.get(name);
+}
+function color(role) {
+  const value = token('color-' + role);
+  if (!/^#[\da-f]{6}([\da-f]{2})?$/i.test(value)) throw new Error(`Expected hex for ${role}`);
+  return value;
+}
 
-mkdirSync(out, {recursive: true});
-for (const [name, contents] of files) writeFileSync(new URL(name, out), contents);
-console.log(`Copied operation-santa/default from ${pkg} (${pin})`);
+// Print and canvas renderers run without the DOM. Streets always print in light mode.
+const routes = Array.from({length: 10}, (_, i) => `route-${i + 1}`);
+const pins = ['assignment-standard', 'assignment-short', 'assignment-special', 'assignment-north-pole'];
+const print = [...light.keys()].filter(k => k.startsWith('color-print-')).map(k => k.slice(6));
+for (const role of [...routes, ...pins, ...print]) {
+  if (color(role) !== dark.get('color-' + role)) throw new Error(`${role} must match across modes`);
+}
+const camel = name => name.replace(/-(\w)/g, (_, ch) => ch.toUpperCase());
+const street = ['land', 'road', 'park', 'campus', 'freeway', 'edge', 'text', 'water'];
+files.set(generated + 'route-colors.json', json(routes.map(color)));
+files.set(generated + 'print-colors.json', json({
+  ...Object.fromEntries([...print, ...pins].map(k => [camel(k.replace(/^print-/, '')), color(k)])),
+  street: Object.fromEntries(street.map(k => [k, color('street-' + k)])),
+}));
+files.set(generated + 'theme.json', json({themeColor: color('action-primary')}));
+
+// Standalone SVGs need literal fills. Geometry is maintained once, in scripts/brand.
+for (const name of ['opsanta-mark', 'opsanta-mark-mono', 'opsanta-app-icon', 'opsanta-app-icon-dev']) {
+  const svg = read(`scripts/brand/${name}.svg.in`).replace(/\{\{([\w-]+)\}\}/g, (_, role) => color(role));
+  files.set(brand + name + '.svg', svg);
+  if (!name.endsWith('-dev')) files.set(`site/assets/images/${name}.svg`, svg);
+}
+
+const header = '/* Generated by npm run tokens from dLite. */\n';
+const family = role => token('typography-font-' + role).split(',')[0].replaceAll('"', '');
+const face = prefix => `@font-face {
+  font-family: "${family('body')}";
+  src: url("${prefix}/fonts/PlusJakartaSans.ttf") format("truetype");
+  font-weight: 200 800;
+  font-display: swap;
+}
+`;
+files.set(generated + 'font.css', header + face(''));
+for (const name of ['PlusJakartaSans.ttf', 'PlusJakartaSans-OFL.txt']) {
+  files.set('site/assets/fonts/' + name, readFileSync('apps/desktop/public/fonts/' + name));
+}
+
+// Emit only the roles each site surface uses. Just the Docs needs Sass colors
+// for calculations, the standalone home page needs CSS, and Liquid prints hex labels.
+function referenced(paths, pattern) {
+  const names = paths.flatMap(path => [...read(path).matchAll(pattern)].map(match => match[1]));
+  return [...new Set(names)].sort();
+}
+const sass = referenced(['site/_sass/color_schemes/opsanta.scss', 'site/_sass/custom/custom.scss'], /\$santa-([\w-]+)/g);
+files.set('site/_sass/_santa.scss', header + sass.map(k => `$santa-${k}: ${token(k)};\n`).join(''));
+const home = referenced(['site/assets/home/home.css', 'site/_layouts/volunteer-home.html'], /var\(--tk-dlite-semantic-([\w-]+)/g);
+files.set('site/assets/home/brand.css', header + face('..') + ':root {\n' +
+  home.map(k => `  --tk-dlite-semantic-${k}: ${token(k)};\n`).join('') + '}\n');
+const swatches = referenced(['site/reference/brand.md'], /site\.data\.santa\.colors\.([\w-]+)/g);
+files.set('site/_data/santa.json', json({
+  body: family('body'), letter: family('letter'),
+  colors: Object.fromEntries(swatches.map(k => [k, color(k)])),
+}));
+
+if (process.argv.includes('--check')) {
+  const drift = [...files].filter(([path, contents]) => !existsSync(path) || !readFileSync(path).equals(Buffer.from(contents)));
+  if (drift.length) throw new Error('Run npm run tokens. Stale outputs:\n' + drift.map(([path]) => path).join('\n'));
+  checkSources(files);
+} else {
+  for (const [path, contents] of files) {
+    mkdirSync(dirname(path), {recursive: true});
+    writeFileSync(path, contents);
+  }
+}
+console.log(`${files.size} Operation Santa outputs from dLite ${installed}`);

@@ -6,7 +6,8 @@
   --board-line: var(--tk-dlite-semantic-color-border-control);
   --board-fg: var(--tk-dlite-semantic-color-text-secondary);
 }
-.assignment-chart,
+/* Keep the toolbar and legend on the window surface. Only the streets use the map palette. */
+.route-map.assignment-chart,
 .assignment-side {
   display: flex;
   flex-direction: column;
@@ -70,7 +71,7 @@
   background: color-mix(in srgb, currentColor 6%, transparent);
 }
 .assignment-list button[aria-pressed='true'] {
-  background: var(--kit-fill-strong, #69958040);
+  background: var(--kit-fill-strong, var(--tk-dlite-semantic-color-assignment-fill));
   box-shadow: inset 3px 0 var(--tk-dlite-semantic-color-action-primary);
 }
 .assignment-list button:focus-visible {
@@ -125,38 +126,39 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: #204a87;
-  color: white;
-  border: 2px solid white;
-  box-shadow: 0 1px 3px #0005;
+  background: var(--tk-dlite-semantic-color-assignment-standard);
+  color: var(--tk-dlite-semantic-color-marker-paper);
+  border: 2px solid var(--tk-dlite-semantic-color-marker-paper);
+  box-shadow: 0 1px 3px var(--tk-dlite-semantic-color-assignment-shadow);
   font: bold 13px system-ui;
   padding: 0;
 }
 .assignment-pin.short {
   border-radius: 6px;
-  background: #8f4310;
+  background: var(--tk-dlite-semantic-color-assignment-short);
 }
 .assignment-pin.special {
-  background: #67389b;
+  background: var(--tk-dlite-semantic-color-assignment-special);
 }
 .assignment-pin sup {
   position: absolute;
   top: -5px;
   right: -5px;
   border-radius: 50%;
-  background: white;
-  color: #124736;
+  background: var(--tk-dlite-semantic-color-marker-paper);
+  color: var(--tk-dlite-semantic-color-assignment-count);
   font-size: 11px;
   width: 15px;
   height: 15px;
 }
 .assignment-pin:is(:focus-visible, :hover) {
-  outline: 3px solid #151b39;
+  outline: var(--tk-dlite-semantic-focus-ring-width) solid
+    light-dark(var(--tk-dlite-semantic-color-assignment-focus), var(--tk-dlite-semantic-color-street-text));
   z-index: 2;
 }
 .assignment-star {
   font-size: 18px;
-  background: #93293f;
+  background: var(--tk-dlite-semantic-color-assignment-north-pole);
 }
 
 /* The Windows shell uses larger text and 44px targets. Keep the three route tabs

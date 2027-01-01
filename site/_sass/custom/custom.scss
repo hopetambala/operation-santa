@@ -1,7 +1,8 @@
+@import "santa";
 // Many Santa-team volunteers are older readers: slightly larger body text and roomier lines.
 // Colors and the font come from the Operation Santa brand (_sass/color_schemes/opsanta.scss).
 @font-face {
-  font-family: "Plus Jakarta Sans";
+  font-family: nth($santa-typography-font-body, 1);
   src: url("../fonts/PlusJakartaSans.ttf") format("truetype"); // self-hosted: no request to a font service
   font-weight: 200 800;
   font-display: swap;
@@ -22,11 +23,11 @@
   align-items: center;
   gap: 0.6rem;
   font-weight: 750;
-  color: #1c1917;
+  color: $santa-color-text-primary;
 }
 .site-title small {
   font-weight: 600;
-  color: #5f5c55;
+  color: $santa-color-text-tertiary;
 }
 .site-mark {
   flex-shrink: 0;
@@ -37,7 +38,7 @@
 a:focus-visible,
 button:focus-visible,
 input:focus-visible {
-  outline: 3px solid #9a7a2e;
+  outline: $santa-focus-ring-width solid $santa-color-focus-ring;
   outline-offset: 2px;
 }
 
@@ -47,9 +48,9 @@ input:focus-visible {
   width: 100%;
   height: auto;
   margin: 0.5rem 0 1rem;
-  border: 1px solid #d6d1c4;
+  border: 1px solid $santa-color-site-walkthrough-border;
   border-radius: 8px;
-  background: #1c1917;
+  background: $santa-color-text-primary;
 }
 
 // Screenshot spots that haven't been filled yet stay invisible: they're HTML comments in the Markdown.
@@ -61,7 +62,7 @@ input:focus-visible {
   height: 1.4em;
   margin-right: 0.4em;
   vertical-align: -0.3em;
-  border: 1px solid #8f8a7d;
+  border: 1px solid $santa-color-border-control;
   border-radius: 4px;
 }
 .logo-row {
@@ -78,7 +79,7 @@ input:focus-visible {
 .logo-row figcaption {
   margin-top: 0.4rem;
   font-size: 14px;
-  color: #5f5c55;
+  color: $santa-color-text-tertiary;
 }
 .lockup-sample {
   display: inline-flex;
@@ -86,22 +87,22 @@ input:focus-visible {
   gap: 0.75rem;
   padding: 1rem 1.25rem;
   border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.06), 0 4px 16px rgba(28, 25, 23, 0.06);
+  background: $santa-color-surface-base;
+  box-shadow: 0 1px 2px rgba($santa-color-text-primary, 0.06), 0 4px 16px rgba($santa-color-text-primary, 0.06);
 }
 .lockup-sample strong {
   display: block;
   font-size: 18px;
   line-height: 22px;
   font-weight: 750;
-  color: #1c1917;
+  color: $santa-color-text-primary;
 }
 .lockup-sample small {
   display: block;
   font-size: 13px;
   line-height: 16px;
   font-weight: 600;
-  color: #5f5c55;
+  color: $santa-color-text-tertiary;
 }
 
 // Keep the name and mark inside the theme's fixed-height header at every width.
@@ -135,6 +136,7 @@ input:focus-visible {
 .main-content h1,
 .main-content h2,
 .main-content h3 {
+  font-family: $santa-typography-font-heading;
   font-weight: 700;
   line-height: 1.28;
   letter-spacing: -0.025em;
@@ -156,12 +158,12 @@ input:focus-visible {
   display: block;
   margin: 1.25rem auto 1.75rem;
   border-radius: 0.55rem;
-  border: 1px solid #ebe8e0;
+  border: 1px solid $santa-color-border;
 }
 .main-content .table-wrapper {
   margin: 1rem 0 1.75rem;
   box-shadow: none;
-  border: 1px solid #e4e1d9;
+  border: 1px solid $santa-color-site-table-border;
 }
 .main-content table {
   border-spacing: 0;
@@ -177,7 +179,7 @@ input:focus-visible {
   font-size: 0.9375rem !important;
 }
 .main-content th {
-  background-color: #f7f6f2;
+  background-color: $santa-color-background;
 }
 .main-content td code {
   white-space: normal;
@@ -217,7 +219,7 @@ input:focus-visible {
       padding: 0.45rem 0.9rem;
     }
     td:first-child {
-      background: #f7f6f2;
+      background: $santa-color-background;
       padding-block: 0.7rem;
       margin-bottom: 0.3rem;
     }
@@ -226,7 +228,7 @@ input:focus-visible {
     }
     .column-label {
       display: block;
-      color: #5f5c55;
+      color: $santa-color-text-tertiary;
       font-size: 0.875rem;
       font-weight: 700;
       margin-bottom: 0.2rem;

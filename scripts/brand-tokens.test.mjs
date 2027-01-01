@@ -29,3 +29,37 @@ describe.each(['variables.css', 'variables.dark.css'])('Operation Santa %s', fil
     routes.forEach((hex, i) => expect(values.get(`color-route-${i + 1}`)).toBe(hex));
   });
 });
+
+it('uses the light streets for print and the same assignment colors on screen and paper', () => {
+  const palette = JSON.parse(read('print-colors.json'));
+  for (const file of ['variables.css', 'variables.dark.css']) {
+    const css = read(file);
+    for (const pin of ['standard', 'short', 'special', 'north-pole']) {
+      const key = ('assignment-' + pin).replace(/-(\w)/g, (_, ch) => ch.toUpperCase());
+      expect(css).toContain('--tk-dlite-semantic-color-assignment-' + pin + ': ' + palette[key] + ';');
+    }
+    expect(css).toContain('--tk-dlite-semantic-color-print-green: ' + palette.green + ';');
+    expect(css).toContain('--tk-dlite-semantic-color-print-table-fill: ' + palette.tableFill + ';');
+  }
+  expect(Object.keys(palette.street)).toHaveLength(8);
+  for (const [name, hex] of Object.entries(palette.street)) {
+    expect(read('variables.css')).toContain('--tk-dlite-semantic-color-street-' + name + ': ' + hex + ';');
+  }
+  expect(read('variables.dark.css')).not.toContain('--tk-dlite-semantic-color-street-land: ' + palette.street.land);
+});
+
+it('keeps all 14 native overrides scoped to macOS and the shared focus thickness intact', () => {
+  const mac = read('macos.css');
+  const block = mac.match(/html\.mac\s*\{([^}]+)\}/)?.[1] ?? '';
+  expect(block.match(/--tk-dlite-semantic-[\w-]+:/g)).toHaveLength(14);
+  expect(block).toContain('font-size: 81.25%');
+  expect(block).toContain('font-body: -apple-system');
+  expect(block).toContain('color-focus-ring: var(--tk-dlite-semantic-color-action-primary)');
+  expect(mac).not.toContain('focus-ring-width:');
+  expect(mac).not.toContain('--kit-');
+});
+
+it('ships the same self-hosted variable font in the app and volunteer guide', () => {
+  const asset = path => readFileSync(new URL('../' + path + '/fonts/PlusJakartaSans.ttf', import.meta.url));
+  expect(asset('apps/desktop/public').equals(asset('site/assets'))).toBe(true);
+});

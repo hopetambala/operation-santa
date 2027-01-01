@@ -143,7 +143,7 @@ Use **synthetic data only**. **Operation Santa Dev** (`org.pasadenajaycees.opsan
 
 For an in-memory browser preview, run `npm run dev` and open [localhost:1420](http://127.0.0.1:1420). Both development commands need port 1420, so stop one before starting the other. File imports and encrypted seasons require the desktop app.
 
-[dLite](https://github.com/hopetambala/style-dictionary-dlite) owns the Operation Santa brand in `tokens/brands/operation-santa.tokens.json`. The app and catalog use `operation-santa/default`. After installing the locked dependencies, run `npm run tokens` to refresh the [committed files](apps/desktop/src/brand/TOKENS.md). Normal builds use those files offline.
+[dLite](https://github.com/hopetambala/style-dictionary-dlite) owns the Operation Santa brand. The desktop app, volunteer website and catalog use `operation-santa/default`. Run `npm run tokens` after a dependency update and `npm run tokens:check` to verify generated assets and check for hardcoded colors. The [brand maintenance guide](apps/desktop/src/brand/TOKENS.md) explains how to upgrade the pinned npm package. Normal app builds use the committed files offline.
 
 ### Verify
 

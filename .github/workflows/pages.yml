@@ -28,6 +28,7 @@ jobs:
       - name: Build the browser-only sample season
         run: |
           npm ci --ignore-scripts
+          npm run tokens:check
           npx tsc -p site/_demo
           npx vite build --config site/_demo/vite.config.ts
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0

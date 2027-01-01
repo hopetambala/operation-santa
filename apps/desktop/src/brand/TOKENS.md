@@ -1,44 +1,48 @@
-# Design tokens
+# Operation Santa design tokens
 
-Edit [dLite](https://github.com/hopetambala/style-dictionary-dlite) at `tokens/brands/operation-santa.tokens.json`. The catalog and desktop app both use `operation-santa/default`. The app has no editable brand JSON. Use the generated `--tk-dlite-*` custom properties for layout, type, color, spacing, corners, elevation and motion.
+Maintain the brand in [dLite](https://github.com/hopetambala/style-dictionary-dlite) at `tokens/brands/operation-santa.tokens.json`. The app, website and catalog share `operation-santa/default`. Use the generated `--tk-dlite-*` properties in components. Mac-specific layout rules stay in `kit.css`. The platform token values belong to dLite.
 
-## Refresh the app
+## Refresh the app and website
 
-Run these commands from the repository root.
+Run from the repository root.
 
 ```sh
 npm ci
 npm run tokens
-git diff -- apps/desktop/src/brand/generated
+npm run tokens:check
+git diff -- apps/desktop/src/brand site
 ```
 
-`scripts/build-tokens.mjs` reads the following public exports of the locked development dependency `style-dictionary-dlite-tokens`. It copies them unchanged into `apps/desktop/src/brand/generated/`. It also extracts the ten ordered route swatches into `route-colors.json` for canvas and PDF rendering, checking that both modes agree before writing any files.
+Commit the generated files for offline builds. The check compares every output against freshly computed bytes without rewriting anything. It scans app and site sources for literal colors and local dLite overrides. Tests can use known values as regression expectations. The macOS CI job and Pages run the check.
 
-| Package export | Desktop use |
+| Package export under `web/` | Use |
 | --- | --- |
-| `web/operation-santa/default/variables.css` | Light appearance and print |
-| `web/operation-santa/default/variables.dark.css` | Dark appearance on screen. Maps and children's letters keep their light colors. |
-| `web/custom-media.css` | Reference for named media queries |
-| `web/breakpoints.json` | Vite reads the numeric breakpoints through `apps/desktop/dlite-breakpoints.ts` |
+| `operation-santa/default/variables.css` | Desktop light mode, print, guide and homepage |
+| `operation-santa/default/variables.dark.css` | Desktop dark mode including streets |
+| `operation-santa/default/macos.css` | Load after both mode styles. Scopes 14 overrides and the 81.25% root size to `html.mac` |
+| `custom-media.css` | Reference for named media queries |
+| `breakpoints.json` | Numeric breakpoints for Vite |
 
-Commit the generated files. Normal builds use them offline without running Style Dictionary, fetching a Git repository or contacting npm. The macOS CI job runs `npm run tokens` and checks the generated directory for drift.
+`scripts/build-tokens.mjs` copies those exports unchanged. It derives `route-colors.json` and `print-colors.json` for PDF and canvas rendering. Routes, assignment markers and print colors must match in both modes. Printed streets always use the light palette. Vite reads `theme.json` to supply the HTML theme color.
+
+Edit SVG geometry in `scripts/brand/*.svg.in` and reference semantic color names inside double braces. The generator renders standalone SVG files for both projects. Platform icon binaries remain separate build assets. The site uses [generated Sass, CSS and Liquid data](../../../../site/PUBLISHING.md). The font file and license are maintained in `apps/desktop/public/fonts` and copied to the site.
 
 ## Upgrade dLite
 
-[Version 0.6.1](https://github.com/hopetambala/style-dictionary-dlite/releases/tag/v0.6.1) is the first published package with Operation Santa. The app pins an exact npm version in `package.json` and verifies the downloaded archive against the SHA-512 integrity in `package-lock.json`.
+The app pins an exact release of [style-dictionary-dlite-tokens](https://www.npmjs.com/package/style-dictionary-dlite-tokens) in `package.json`. The lockfile records its registry URL and integrity hash. No separate dLite checkout is needed.
 
-For an upgrade, verify that the published tarball contains the four exports above. Set `DLITE_VERSION` to the release number and run the following commands.
+Verify that the published package contains all five exports above. Set `DLITE_VERSION` to the release number and run the following from the repository root.
 
 ```sh
 npm install --save-dev --save-exact "style-dictionary-dlite-tokens@${DLITE_VERSION:?Set the verified release number}"
 npm ci
 npm run tokens
-git diff -- apps/desktop/src/brand/generated
+npm run tokens:check
 npm test
 npm run build
 ```
 
-Review the generated diff and commit both npm manifests with any generated changes. The app keeps its own variable font.
+Review changes to both modes, the Mac stylesheet and site outputs. Commit both npm manifests and the generated changes together.
 
 ## Names the screens use
 
@@ -68,15 +72,11 @@ Route swatches are `--tk-dlite-semantic-color-route-1` through `-route-10`. `mod
 
 xl is not a fourth layout. The content max-width is the brand's own `--tk-dlite-semantic-sizing-content-width` (1440px), not a breakpoint. Equal card grids use `repeat(auto-fit, minmax(min(100%, …), 1fr))` so they reflow without a private query.
 
-## What this brand overrides, and why
+## Appearance
 
-- **Color** is the Operation Santa guide (paper, forest, crimson, gold, the ten route colors), stored as DTCG colors on the `operation-santa` brand. The brand overrides dLite’s shared colors.
-- **font-body** is Plus Jakarta Sans. The shared token is Source Serif 4. The product brand uses Plus Jakarta for every UI string. `font-letter` is Georgia for a child's letter; the shared faces have no letter slot. The app still serves `public/fonts/PlusJakartaSans.ttf`.
-- **Focus ring width** is 3px. The shared token is 2px. The brand guide asks for 3px so the gold ring stays obvious on warm paper.
-- **Sizes** follow the brand book, not dLite's shared scale: `typography.size-600/700/800/900` are 19/22/32/34px (letter, title, stat, page-title), `border.radius-sm/md/lg` are 8/12/16px and a brand `radius-xl` (24px) rounds dialogs, `elevation.low/high` are the brand's ink-tinted shadow-card and shadow-overlay, and `sizing.content-width` is 1440px. The scale stays in increasing order. `model.test.ts` checks the generated values.
-- **Unrouted map pin** is `#5f5c55` and **danger** is crimson-800 `#8b1c22`, darker than the brand book's `#77756e` and crimson-700. Both read better (the pin is 5.8:1 on the map ground instead of 4.0:1); the brand book is to be updated to match.
-- **color-scheme** is `light dark` on `:root` (light for print), so the webview's own form controls follow the Mac's appearance. Until 2026-12-03 the brand guide had the app light only; Hope asked for both appearances. `theme-color` in `index.html` is `#1f4d38` (action-primary) because a meta tag cannot read a custom property.
-- **Motion** tokens time color changes and the busy spinner only. The brand guide forbids decorative motion, so buttons do not scale on hover.
+- Desktop and web use the Plus Jakarta Sans stack for the default UI. Letter previews use the Georgia stack. The guide keeps a larger reading size and the volunteer homepage has its own responsive scale. Packet fonts are bundled separately.
+- The Mac variant uses the system stack, tighter tracking and native radii and shadows. It sets a 28px comfortable target and uses the primary action color for the focus ring. Both platforms keep the 3px ring width.
+- The default desktop scale uses a 44px comfortable target and a gold focus ring. The native controls and street map follow the system appearance. Letter paper and printed materials stay light.
 
 ## Spacing roles
 
@@ -93,4 +93,4 @@ The scale (`--tk-dlite-semantic-spacing-*`) says which sizes exist. Four aliases
 
 ## Contrast
 
-Compared with desktop 0.4.26, dLite changes the dark primary and action green from `#2f7a5a` to `#32805e`, hover from `#296b4f` to `#20865a` and pressed from `#235c44` to `#428051`. The resting fill now measures 3.03:1 on raised panels, up from 2.80:1. White labels clear 4.5:1 in all three states. The new `text-on-feedback` token supplies white labels in light mode and dark ink in dark mode for dLite’s success and danger buttons. Existing light colors are unchanged. Gold `#9a7a2e` is reserved for the light focus ring.
+Compared with desktop 0.4.26, dLite changes the dark primary and action green from `#2f7a5a` to `#32805e`, hover from `#296b4f` to `#20865a` and pressed from `#235c44` to `#428051`. The resting fill now measures 3.03:1 on raised panels, up from 2.80:1. White labels clear 4.5:1 in all three states. The new `text-on-feedback` token supplies white labels in light mode and dark ink in dark mode for dLite’s success and danger buttons. Existing light colors are unchanged. The default light focus ring uses gold.

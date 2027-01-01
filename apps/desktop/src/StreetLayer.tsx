@@ -1,3 +1,4 @@
+import {street} from './brand/generated/print-colors.json';
 import React, { useRef, useEffect } from 'react';
 import type { Projection, Box } from './ui';
 import { roads } from './roads/network';
@@ -24,8 +25,6 @@ const short: Record<string, string> = {
   Lane: 'Ln',
   Place: 'Pl',
 };
-const paper:Record<string,string>={land:'#efeee9',road:'#fff',park:'#bbe7ce',campus:'#f6ead4',
-  freeway:'#95aac8',edge:'#d2dadd',text:'#445463',water:'#8ed1ee'};
 export function drawStreets(canvas: HTMLCanvasElement, proj: Projection, area: Box, print?:{w:number;h:number}) {
   const c = canvas.getContext('2d'),
     w = print?.w ?? canvas.clientWidth,
@@ -46,7 +45,7 @@ export function drawStreets(canvas: HTMLCanvasElement, proj: Projection, area: B
   const nw = proj.latLon(area.x, area.y),
     se = proj.latLon(area.x + area.w, area.y + area.h);
   const theme = print ? null : getComputedStyle(canvas);
-  const color = (name: string) => theme?.getPropertyValue('--street-' + name).trim() ?? paper[name];
+  const color = (name: keyof typeof street) => theme?.getPropertyValue('--street-' + name).trim() || street[name];
   c.lineCap = 'round';
   c.lineJoin = 'round';
   c.fillStyle = color('land');
